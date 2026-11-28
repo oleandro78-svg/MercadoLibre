@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611281956";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611282224";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1156,6 +1156,14 @@ h3 .te{font-size:13px;margin-left:4px}
 .etq-slot[data-s=img]{grid-area:img}.etq-slot[data-s=esq]{grid-area:esq}.etq-slot[data-s=r1]{grid-area:r1}.etq-slot[data-s=r2]{grid-area:r2}.etq-slot[data-s=r3]{grid-area:r3}.etq-slot[data-s=r4]{grid-area:r4}.etq-slot[data-s=d2]{grid-area:d2}.etq-slot[data-s=d3]{grid-area:d3}.etq-slot[data-s=d4]{grid-area:d4}.etq-slot[data-s=mar]{grid-area:mar}
 .etq-slot.sobre,.etq-pal.sobre{border-color:var(--cielo);background:var(--cielo-2)}
 .etq-pal{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed var(--linea);border-radius:14px;min-height:52px}
+.etq-pal-g{display:block;padding:4px 12px}
+.etq-bus{font:inherit;width:100%;box-sizing:border-box;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;background:var(--sup);color:var(--tinta);margin:2px 0 6px}
+.etq-gr{border-top:1px solid var(--linea);padding:6px 0}.etq-gr:first-child{border-top:0}
+.etq-grt{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:4px 0;font-size:13.5px}
+.etq-grt i{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--piz)}
+.etq-grt[aria-expanded="false"] i::after{content:" ›"}
+.etq-grt:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.etq-grc{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px}
 .etq-it{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:13px;font-weight:500;padding:6px 10px;border-radius:8px;background:var(--sup);border:1px solid var(--tinta);color:var(--tinta);display:inline-flex;gap:6px;align-items:center}
 .etq-it::before{content:"⠿";color:var(--piz)}.etq-pal .etq-it{border-style:dashed;border-color:var(--linea);color:var(--piz)}
 .etq-it.sel{outline:2px solid var(--cielo);outline-offset:2px}.etq-it.origen{opacity:.35}
@@ -4296,6 +4304,18 @@ async function cambiarFavorita(id) {
 // ---------- Qué se ve en cada fila de las listas (Ventas, Despacho, Devoluciones) ----------
 // El administrador del cliente arma la etiqueta de cada módulo: elige una plantilla y la ajusta arrastrando
 // los datos a los casilleros. Se guarda en el cliente y vale para todos los que la operan.
+const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Datos agrupados por tema en el editor de cada lista (los que no estén en un grupo van a "Otros")
+const ETQ_GRUPOS = {
+  ventas: [["La venta", ["nro", "orden", "fecha", "hace", "pago", "fact", "cuenta", "negocio", "fav"]], ["El producto", ["foto", "prod", "var", "cant", "sku"]], ["El comprador", ["nombre", "nick", "zona"]],
+    ["Envío", ["envio", "estado", "llega", "plazo"]], ["Conversación", ["ult", "resp", "conv", "recl"]], ["Equipo", ["notas", "comp", "asig"]]],
+  despacho: [["La venta", ["nro", "orden", "fecha", "hace", "pago", "fact", "cuenta", "negocio"]], ["El producto", ["foto", "prod", "var", "cant", "sku"]], ["El comprador", ["nombre", "nick", "zona"]],
+    ["Envío", ["envio", "plazo", "llega"]], ["Preparación", ["imp", "etiq", "verif", "asig"]]],
+  devoluciones: [["La devolución", ["motivo", "tipo", "estado", "ml", "reclamo", "freclamo"]], ["El viaje", ["transporte", "seguimiento", "llegada"]], ["Plazos y cierre", ["vence", "cerrada", "afavor"]],
+    ["Plata y riesgo", ["dinero", "reembolso", "rep", "precio"]], ["La venta", ["foto", "prod", "var", "sku", "cant", "carrito", "orden", "fventa", "envio", "cuenta"]], ["El comprador", ["comprador", "nick"]], ["Equipo", ["notas", "asig"]]],
+  reclamos: [["El reclamo", ["tipo", "reclamo", "motivo", "pide"]], ["Quién tiene que moverse", ["letoca", "estado", "etapa"]], ["Plazos y fechas", ["vence", "plazoml", "freclamo", "mediacion", "cierre", "hace"]],
+    ["Riesgo", ["reput", "afavor"]], ["La devolución", ["devest", "devllega"]], ["La venta", ["foto", "prod", "var", "sku", "carrito", "fventa", "precio"]], ["El comprador", ["comprador", "nick", "ultmsj"]]],
+};
 const ETQ_CASILLEROS = [["img", "Foto"], ["r1", "Renglón 1"], ["esq", "Derecha 1"], ["r2", "Renglón 2"], ["d2", "Derecha 2"], ["r3", "Renglón 3"], ["d3", "Derecha 3"], ["r4", "Renglón 4"], ["d4", "Derecha 4"], ["mar", "Etiquetas de color"]];
 const etqCopiar = (v) => v ? `<span class="cp-b" role="button" tabindex="0" data-copiar="${esc(v)}" title="Copiar" aria-label="Copiar ${esc(v)}">⧉</span>` : "";
 const etqFechaHora = (f) => f ? `${new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "short" }).replace(".", "")} ${new Date(f).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} hs` : "";
@@ -4386,6 +4406,8 @@ const ETQ = {
     ["Compacta", { img: ["foto"], r1: ["nombre"], esq: ["hace", "fav"], r2: ["prod"], r3: [], r4: [], mar: ["resp", "recl", "comp"] }],
     ["Completa", { img: ["foto"], r1: ["nombre", "nick"], esq: ["fecha", "fav"], r2: ["prod", "var", "cant", "sku"], r3: ["pago", "envio", "estado", "llega"], r4: ["ult"], mar: ["notas", "resp", "recl", "comp", "conv", "asig"] }],
     ["Como MercadoLibre", { img: ["foto"], r1: ["nick"], esq: ["fecha", "fav"], r2: ["prod", "var"], r3: ["cant", "sku", "envio"], r4: ["estado", "llega", "nro", "orden"], mar: [] }],
+    ["Para atender mensajes", { img: ["foto"], r1: ["nombre"], esq: ["hace", "fav"], r2: ["prod"], r3: ["ult"], r4: [], mar: ["resp", "conv", "asig"] }],
+    ["Para seguir envíos", { img: ["foto"], r1: ["nombre"], esq: ["llega"], r2: ["prod"], r3: ["envio", "estado", "plazo"], r4: [], mar: ["recl"] }],
   ] },
   despacho: { titulo: "Despacho", datos: {
     foto: ["Foto", (c) => foto(c.item_thumbnail)],
@@ -4408,6 +4430,7 @@ const ETQ = {
     ["Como está", { img: ["foto"], r1: ["nombre"], esq: [], r2: ["cant", "prod"], r3: ["envio", "plazo"], r4: ["imp"], mar: ["etiq", "verif", "asig"] }],
     ["Compacta", { img: ["foto"], r1: ["nombre"], esq: ["plazo"], r2: ["cant", "prod"], r3: [], r4: [], mar: ["etiq"] }],
     ["Para armar paquetes", { img: ["foto"], r1: ["prod"], esq: ["cant"], r2: ["var", "sku"], r3: ["nombre", "envio", "plazo"], r4: ["imp"], mar: ["etiq", "verif", "asig"] }],
+    ["Para controlar plazos", { img: ["foto"], r1: ["nombre"], esq: ["plazo"], r2: ["prod"], r3: ["envio", "llega"], r4: [], mar: ["etiq", "verif"] }],
     ["Como MercadoLibre", { img: ["foto"], r1: ["nick"], esq: ["fecha"], r2: ["prod", "var"], r3: ["cant", "sku", "envio"], r4: ["llega", "nro", "orden"], mar: ["etiq"] }],
   ] },
   devoluciones: { titulo: "Devoluciones", datos: {
@@ -4441,6 +4464,8 @@ const ETQ = {
     ["Como está", { img: ["foto"], r1: ["prod"], esq: [], r2: ["comprador", "motivo"], r3: [], r4: [], mar: ["estado", "notas", "asig"] }],
     ["Compacta", { img: ["foto"], r1: ["prod"], esq: [], r2: ["comprador"], r3: [], r4: [], mar: ["estado"] }],
     ["Completa", { img: ["foto"], r1: ["prod"], esq: [], r2: ["comprador", "orden"], r3: ["motivo"], r4: [], mar: ["estado", "notas", "asig"] }],
+    ["Para recibir", { img: ["foto"], r1: ["prod"], esq: ["llegada"], r2: ["comprador", "motivo"], r3: ["transporte", "seguimiento"], d3: ["vence"], r4: [], mar: ["estado", "asig"] }],
+    ["Para controlar", { img: ["foto"], r1: ["prod"], esq: ["cerrada"], r2: ["comprador"], d2: ["afavor"], r3: ["dinero", "reembolso"], d3: ["rep"], r4: [], mar: ["estado"] }],
   ] },
   reclamos: { titulo: "Reclamos", datos: {
     foto: ["Foto", (x) => foto(x.foto)],
@@ -4456,10 +4481,24 @@ const ETQ = {
     fventa: ["Fecha de la venta", (x) => x.fecha_venta ? `Vendida ${etqFechaHora(x.fecha_venta)}` : ""],
     freclamo: ["Fecha del reclamo", (x) => x.abierto_at ? `Reclamo ${etqFechaHora(x.abierto_at)}` : ""],
     hace: ["Último movimiento", (x) => x.actualizado ? haceVivo(x.actualizado) : ""],
+    letoca: ["Le toca a", (x) => x.abierto && x.d?.le_toca ? `<span class="rc-chip ${x.d.le_toca === "A vos" ? "r" : x.d.le_toca === "A MercadoLibre" ? "c" : "a"}">Le toca ${esc(x.d.le_toca.replace(/^A /, "a ").replace(/^Al /, "al "))}</span>` : ""],
+    motivo: ["Motivo", (x) => esc(x.d?.motivo ?? "")],
+    pide: ["Qué pide el comprador", (x) => x.d?.pide ? `Pide: ${esc(x.d.pide.charAt(0).toLowerCase() + x.d.pide.slice(1))}` : ""],
+    reput: ["Afecta tu reputación", (x) => x.d?.reputacion ? (x.d.reputacion.afecta ? `<span class="rc-chip r">Afecta tu reputación${x.d.reputacion.vence ? ` · evitalo hasta ${esc(fechaRec(x.d.reputacion.vence))}` : ""}</span>` : `<span class="rc-chip a">No afecta tu reputación</span>`) : ""],
+    mediacion: ["Pasó a mediación", (x) => x.d?.mediacion_at ? `Mediación desde ${etqFechaHora(x.d.mediacion_at)}` : ""],
+    cierre: ["Fecha de cierre", (x) => x.d?.cierre_at ? `Cerrado ${etqFechaHora(x.d.cierre_at)}` : ""],
+    afavor: ["A favor de quién se cerró", (x) => esc(x.d?.a_favor ?? "")],
+    plazoml: ["Plazo de MercadoLibre", (x) => x.abierto && x.d?.plazo_ml ? esc(x.d.plazo_ml) : ""],
+    devest: ["Estado de la devolución", (x) => x.d?.dev_estado ? `Devolución: ${esc(x.d.dev_estado.toLowerCase())}` : ""],
+    devllega: ["Llegada estimada de la devolución", (x) => x.d?.dev_llega ? `Llega ${esc(diaMes(x.d.dev_llega))}` : ""],
+    ultmsj: ["Último mensaje del reclamo", (x) => x.d?.ult_msj ? `Último mensaje: ${esc(x.d.ult_msj.de.toLowerCase())}, ${haceVivo(x.d.ult_msj.at)}` : ""],
   }, plantillas: [
     ["Como está", { img: ["foto"], r1: ["prod"], esq: ["vence"], r2: ["comprador", "tipo"], r3: [], r4: [], mar: ["estado", "etapa"] }],
     ["Compacta", { img: ["foto"], r1: ["prod"], esq: ["vence"], r2: ["comprador"], r3: [], r4: [], mar: ["estado"] }],
     ["Completa", { img: ["foto"], r1: ["prod"], esq: ["vence"], r2: ["comprador", "carrito"], r3: ["tipo", "fventa"], r4: [], mar: ["estado", "etapa"] }],
+    ["Para atender", { img: ["foto"], r1: ["prod"], esq: ["letoca", "vence"], r2: ["comprador", "motivo"], d2: ["plazoml"], r3: ["pide"], d3: ["reput"], r4: [], mar: ["estado"] }],
+    ["Para seguir devoluciones", { img: ["foto"], r1: ["prod"], esq: ["devest"], r2: ["comprador", "motivo"], d2: ["devllega"], r3: [], r4: [], mar: ["letoca"] }],
+    ["Para controlar", { img: ["foto"], r1: ["prod"], esq: ["cierre"], r2: ["comprador", "tipo"], d2: ["afavor"], r3: ["motivo"], d3: ["reput"], r4: [], mar: ["estado"] }],
   ] },
 };
 // Configuración guardada del cliente (se trae una vez por cliente)
@@ -4547,16 +4586,25 @@ function etqEditor(mod, emp, filas, alGuardar) {
         return otras.length ? `<h3 class="etq-h">Copiar a otras listas</h3><p class="peq mut" style="margin:0 0 6px">Marcá las listas donde querés la misma etiqueta: al guardar se aplica también ahí, solo con los datos que existen en cada una.</p>
         <div class="fx-ops" id="etqCopia">${otras.map((m) => `<label><input type="checkbox" value="${m}"><span>${ETQ[m].titulo}</span></label>`).join("")}</div><p class="peq mut" id="etqCopiaN" style="margin:6px 0 0"></p>` : ""; })()}
       <h3 class="etq-h">Etiqueta</h3><div class="etq-molde" id="etqMolde"></div>
-      <h3 class="etq-h">Datos sin usar</h3><div class="etq-pal" id="etqPal" data-s="pal"></div>
+      <h3 class="etq-h" id="etqPalT">Datos sin usar</h3><input type="search" class="etq-bus" id="etqBus" placeholder="Buscar un dato…" aria-label="Buscar un dato"><div class="etq-pal etq-pal-g" id="etqPal" data-s="pal"></div>
       <h3 class="etq-h">Así se ve</h3><div class="etq-prev" id="etqPrev"></div>
     </div>
     <div class="fx-pie"><button class="btn lin" type="button" data-cerrar>Cancelar</button><button class="btn pri" type="button" id="etqOk">Guardar</button></div>`);
   const chip = (k) => `<span class="etq-it" data-i="${k}" tabindex="0" role="button">${esc(D[k][0])}</span>`;
   const muestra = filas.slice(0, 2);
+  const abiertos = {};
   const pintar = () => {
     const usados = new Set(Object.values(cfg).flat());
     h.querySelector("#etqMolde").innerHTML = ETQ_CASILLEROS.map(([s, t]) => `<div class="etq-slot ${cfg[s].length ? "" : "vacio"}" data-s="${s}" data-t="${t}">${cfg[s].filter((k) => D[k]).map(chip).join("")}</div>`).join("");
-    h.querySelector("#etqPal").innerHTML = Object.keys(D).filter((k) => !usados.has(k)).map(chip).join("") || `<span class="peq mut">Están todos en la etiqueta.</span>`;
+    const q = sinTildes(h.querySelector("#etqBus")?.value ?? "").trim();
+    const libres = Object.keys(D).filter((k) => !usados.has(k));
+    h.querySelector("#etqPalT").textContent = `Datos sin usar · ${libres.length}`;
+    const grs = [...(ETQ_GRUPOS[mod] ?? [])].map(([t, ks]) => [t, ks.filter((k) => D[k])]);
+    const enGr = new Set(grs.flatMap(([, ks]) => ks)); const otros = Object.keys(D).filter((k) => !enGr.has(k)); if (otros.length) grs.push(["Otros", otros]);
+    h.querySelector("#etqPal").innerHTML = !libres.length ? `<span class="peq mut">Están todos en la etiqueta.</span>` : grs.map(([t, ks], i) => {
+      const l = ks.filter((k) => libres.includes(k) && (!q || sinTildes(D[k][0]).includes(q))); if (q && !l.length) return "";
+      const ab = q ? true : (abiertos[t] ?? true);
+      return `<div class="etq-gr"><button type="button" class="etq-grt" data-gr="${esc(t)}" aria-expanded="${ab}"><b>${esc(t)}</b><i>${l.length ? `${l.length} sin usar` : "todos en la etiqueta"}</i></button>${ab && l.length ? `<div class="etq-grc">${l.map(chip).join("")}</div>` : ""}</div>`; }).join("") || `<span class="peq mut">Ningún dato se llama así.</span>`;
     if (sel) h.querySelector(`[data-i="${sel}"]`)?.classList.add("sel");
     h.querySelector("#etqPl").querySelectorAll("[data-pl]").forEach((b) => b.classList.toggle("on", ETQ_CASILLEROS.every(([k]) => JSON.stringify(def.plantillas[b.dataset.pl][1][k] ?? []) === JSON.stringify(cfg[k] ?? []))));
     const cn = h.querySelector("#etqCopiaN");
@@ -4590,10 +4638,12 @@ function etqEditor(mod, emp, filas, alGuardar) {
   document.addEventListener("pointermove", mov); document.addEventListener("pointerup", sol);
   new MutationObserver((_, o) => { if (!h.isConnected) { document.removeEventListener("pointermove", mov); document.removeEventListener("pointerup", sol); o.disconnect(); } }).observe(document.body, { childList: true });
   h.addEventListener("click", (e) => {
+    const gt = e.target.closest("[data-gr]"); if (gt && !sel) { abiertos[gt.dataset.gr] = gt.getAttribute("aria-expanded") !== "true"; pintar(); return; }
     const pl = e.target.closest("[data-pl]"); if (pl) { cfg = JSON.parse(JSON.stringify(def.plantillas[pl.dataset.pl][1])); for (const [k] of ETQ_CASILLEROS) cfg[k] ??= []; sel = null; pintar(); return; }
     if (sel && !e.target.closest(".etq-it")) { const s = e.target.closest(".etq-slot,.etq-pal"); if (s) mover(sel, s.dataset.s); }
   });
   h.querySelector("#etqCopia")?.addEventListener("change", () => pintar());
+  h.querySelector("#etqBus").addEventListener("input", () => pintar());
   h.addEventListener("keydown", (e) => { const t = e.target.closest(".etq-it"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sel = t.dataset.i; pintar(); } });
   h.querySelector("#etqOk").onclick = async () => {
     const ident = { ventas: ["nombre", "nick", "prod", "nro", "orden"], despacho: ["nombre", "nick", "prod", "nro", "orden", "sku"], devoluciones: ["prod", "comprador", "orden"], reclamos: ["prod", "comprador", "nick", "carrito", "reclamo"] }[mod] ?? [];
