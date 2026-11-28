@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611282224";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611282235";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4307,11 +4307,18 @@ async function cambiarFavorita(id) {
 const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // Datos agrupados por tema en el editor de cada lista (los que no estén en un grupo van a "Otros")
 const ETQ_GRUPOS = {
-  ventas: [["La venta", ["nro", "orden", "fecha", "hace", "pago", "fact", "cuenta", "negocio", "fav"]], ["El producto", ["foto", "prod", "var", "cant", "sku"]], ["El comprador", ["nombre", "nick", "zona"]],
-    ["Envío", ["envio", "estado", "llega", "plazo"]], ["Conversación", ["ult", "resp", "conv", "recl"]], ["Equipo", ["notas", "comp", "asig"]]],
-  despacho: [["La venta", ["nro", "orden", "fecha", "hace", "pago", "fact", "cuenta", "negocio"]], ["El producto", ["foto", "prod", "var", "cant", "sku"]], ["El comprador", ["nombre", "nick", "zona"]],
-    ["Envío", ["envio", "plazo", "llega"]], ["Preparación", ["imp", "etiq", "verif", "asig"]]],
-  devoluciones: [["La devolución", ["motivo", "tipo", "estado", "ml", "reclamo", "freclamo"]], ["El viaje", ["transporte", "seguimiento", "llegada"]], ["Plazos y cierre", ["vence", "cerrada", "afavor"]],
+  ventas: [["La venta", ["nro", "orden", "fecha", "hace", "estado", "total", "precio", "cargo", "impuestos", "productos", "pub", "cond", "garantia", "canal", "cancel", "fact", "cuenta", "negocio", "fav"]],
+    ["El pago", ["pago", "medio", "tarjeta", "pagada", "cupon", "envpago"]], ["El producto", ["foto", "prod", "var", "cant", "sku"]],
+    ["El comprador", ["nombre", "nick", "zona", "recibe", "direccion", "ciudad", "cp", "refdir"]],
+    ["Envío", ["envio", "estenvio", "llega", "plazo", "metodo", "transp", "nenvio", "seguim", "impresa", "despachado", "entregado", "medidas", "declarado"]],
+    ["Costo del envío", ["costovend", "costocomp", "bonif", "costolista", "cargoflex"]],
+    ["Conversación", ["ult", "resp", "conv", "recl"]], ["Equipo", ["notas", "comp", "asig"]]],
+  despacho: [["Preparación", ["imp", "impresa", "etiq", "verif", "asig"]], ["Envío", ["envio", "estenvio", "plazo", "llega", "metodo", "transp", "nenvio", "seguim", "despachado", "entregado", "medidas", "declarado"]],
+    ["El producto", ["foto", "prod", "var", "cant", "sku"]], ["El comprador", ["nombre", "nick", "zona", "recibe", "direccion", "ciudad", "cp", "refdir"]],
+    ["La venta", ["nro", "orden", "fecha", "hace", "total", "precio", "cargo", "impuestos", "productos", "pub", "cond", "garantia", "canal", "cancel", "fact", "cuenta", "negocio"]],
+    ["El pago", ["pago", "medio", "tarjeta", "pagada", "cupon", "envpago"]], ["Costo del envío", ["costovend", "costocomp", "bonif", "costolista", "cargoflex"]]],
+  devoluciones: [["La devolución", ["motivo", "tipo", "estado", "ml", "reclamo", "freclamo", "mediacion"]], ["Quién tiene que moverse", ["letoca", "plazoml", "ultmsj"]],
+    ["El viaje", ["transporte", "seguimiento", "devimp", "devdesp", "visita", "devllega", "llegada"]], ["Plazos y cierre", ["vence", "cerrada", "afavor"]],
     ["Plata y riesgo", ["dinero", "reembolso", "rep", "precio"]], ["La venta", ["foto", "prod", "var", "sku", "cant", "carrito", "orden", "fventa", "envio", "cuenta"]], ["El comprador", ["comprador", "nick"]], ["Equipo", ["notas", "asig"]]],
   reclamos: [["El reclamo", ["tipo", "reclamo", "motivo", "pide"]], ["Quién tiene que moverse", ["letoca", "estado", "etapa"]], ["Plazos y fechas", ["vence", "plazoml", "freclamo", "mediacion", "cierre", "hace"]],
     ["Riesgo", ["reput", "afavor"]], ["La devolución", ["devest", "devllega"]], ["La venta", ["foto", "prod", "var", "sku", "carrito", "fventa", "precio"]], ["El comprador", ["comprador", "nick", "ultmsj"]]],
@@ -4378,6 +4385,9 @@ const DATOS_VENTA_MAS = {
   ciudad: ["Ciudad y provincia", (c) => esc([ER(c).destino?.ciudad, ER(c).destino?.provincia].filter(Boolean).join(", "))],
   cp: ["Código postal", (c) => ER(c).destino?.cp ? `CP ${esc(ER(c).destino.cp)}` : ""],
   refdir: ["Referencia de la dirección", (c) => esc(ER(c).destino?.referencia ?? "")],
+  transp: ["Transportista", (c) => esc(ER(c).transportista ?? "")],
+  medidas: ["Peso y medidas del paquete", (c) => { const m = ER(c).medidas; return m ? `${String(m.largo).replace(".", ",")} × ${String(m.ancho).replace(".", ",")} × ${String(m.alto).replace(".", ",")} cm · ${(m.peso / 1000).toLocaleString("es-AR", { maximumFractionDigits: 2 })} kg` : ""; }],
+  impresa: ["Cuándo se imprimió la etiqueta", (c) => ER(c).impresa ? `Etiqueta impresa ${etqFechaHora(ER(c).impresa)}` : ""],
 };
 const ETQ = {
   ventas: { titulo: "Ventas", datos: {
@@ -4459,6 +4469,14 @@ const ETQ = {
     reembolso: ["Cuándo se reembolsa", (d) => esc({ shipped: "Reembolso al despacharla", delivered: "Reembolso al llegar", n_a: "", after_review: "Reembolso después de la revisión" }[EX(d).reembolso_cuando] ?? "")],
     ml: ["Qué dice MercadoLibre", (d) => esc(d.ml_detalle?.titulo ?? "")],
     cerrada: ["Fecha de cierre", (d) => EX(d).cerrada_at ? `Cerrada ${etqFechaHora(EX(d).cerrada_at)}` : ""],
+    letoca: ["Le toca a", (x) => x.abierto && x.d?.le_toca ? `<span class="rc-chip ${x.d.le_toca === "A vos" ? "r" : x.d.le_toca === "A MercadoLibre" ? "c" : "a"}">Le toca ${esc(x.d.le_toca.replace(/^A /, "a ").replace(/^Al /, "al "))}</span>` : ""],
+    plazoml: ["Plazo de MercadoLibre", (x) => x.abierto && x.d?.plazo_ml ? esc(x.d.plazo_ml) : ""],
+    devllega: ["Llegada estimada", (x) => x.d?.dev_llega && !x.llegada_at ? `Llega ${esc(diaMes(x.d.dev_llega))}` : ""],
+    visita: ["Primera visita del correo", (x) => x.visita_at ? `El correo pasó ${etqFechaHora(x.visita_at)}` : ""],
+    devimp: ["Cuándo se imprimió la etiqueta", (x) => x.d?.dev_impresa_at ? `Etiqueta impresa ${etqFechaHora(x.d.dev_impresa_at)}` : ""],
+    devdesp: ["Cuándo se despachó", (x) => x.d?.dev_despachada_at ? `Despachada ${etqFechaHora(x.d.dev_despachada_at)}` : ""],
+    ultmsj: ["Último mensaje del reclamo", (x) => x.d?.ult_msj ? `Último mensaje: ${esc(x.d.ult_msj.de.toLowerCase())}, ${haceVivo(x.d.ult_msj.at)}` : ""],
+    mediacion: ["Pasó a mediación", (x) => x.d?.mediacion_at ? `Mediación desde ${etqFechaHora(x.d.mediacion_at)}` : ""],
     afavor: ["A favor de quién se cerró", (d) => esc({ complainant: "A favor del comprador", respondent: "A favor tuyo" }[EX(d).a_favor] ?? "")],
   }, plantillas: [
     ["Como está", { img: ["foto"], r1: ["prod"], esq: [], r2: ["comprador", "motivo"], r3: [], r4: [], mar: ["estado", "notas", "asig"] }],
@@ -4484,7 +4502,7 @@ const ETQ = {
     letoca: ["Le toca a", (x) => x.abierto && x.d?.le_toca ? `<span class="rc-chip ${x.d.le_toca === "A vos" ? "r" : x.d.le_toca === "A MercadoLibre" ? "c" : "a"}">Le toca ${esc(x.d.le_toca.replace(/^A /, "a ").replace(/^Al /, "al "))}</span>` : ""],
     motivo: ["Motivo", (x) => esc(x.d?.motivo ?? "")],
     pide: ["Qué pide el comprador", (x) => x.d?.pide ? `Pide: ${esc(x.d.pide.charAt(0).toLowerCase() + x.d.pide.slice(1))}` : ""],
-    reput: ["Afecta tu reputación", (x) => x.d?.reputacion ? (x.d.reputacion.afecta ? `<span class="rc-chip r">Afecta tu reputación${x.d.reputacion.vence ? ` · evitalo hasta ${esc(fechaRec(x.d.reputacion.vence))}` : ""}</span>` : `<span class="rc-chip a">No afecta tu reputación</span>`) : ""],
+    reput: ["Afecta tu reputación", (x) => x.d?.reputacion ? (x.d.reputacion.afecta ? `<span class="rc-chip r">Afecta tu reputación${x.d.reputacion.vence ? ` · evitalo hasta ${esc(fechaRec(x.d.reputacion.vence))}` : ""}</span>` : `<span class="rc-chip">No afecta tu reputación</span>`) : ""],
     mediacion: ["Pasó a mediación", (x) => x.d?.mediacion_at ? `Mediación desde ${etqFechaHora(x.d.mediacion_at)}` : ""],
     cierre: ["Fecha de cierre", (x) => x.d?.cierre_at ? `Cerrado ${etqFechaHora(x.d.cierre_at)}` : ""],
     afavor: ["A favor de quién se cerró", (x) => esc(x.d?.a_favor ?? "")],
