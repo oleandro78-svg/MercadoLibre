@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611281923";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611281956";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9020,7 +9020,7 @@ const optsTrato = (v) => TRATOS.map(([k, t]) => `<option value="${k}" ${k === v 
 const TRIB_NOMBRE = { "010": "Derechos de importación", "011": "Tasa de estadística", "061": "Tasa de estadística (monto máximo)", "500": "Arancel SIM", "415": "IVA", "422": "IVA adicional (percepción)", "424": "Percepción de Ganancias", "900": "Percepción de Ingresos Brutos", "096": "Pago a cuenta Impuesto PAIS" };
 const TRIB_TRATO = { "010": "costo", "011": "costo", "061": "costo", "500": "costo", "415": "iva", "422": "a_cuenta_iva", "424": "ganancias", "900": "iibb", "096": "ganancias" };
 const DET_RENT = { venta: "Ventas", devuelto: "Devoluciones de dinero", reclamos: "Reclamos y mediaciones", comision: "Cargos por vender", financiacion: "Costo por ofrecer cuotas", cupon: "Cupones a tu cargo", cargos_a_liberar: "Cargos (ventas sin liberar)",
-  envio_cobrado: "Envíos a tu cargo", bonif_envio: "Bonificaciones de envío", factura_venta: "Cargos de la factura de MercadoLibre", publicidad: "Publicidad (Product Ads)",
+  envio_cobrado: "Envíos a tu cargo", bonif_envio: "Bonificaciones de envío", mensajeria: "Costo Flex (mensajería)", factura_venta: "Cargos de la factura de MercadoLibre", publicidad: "Publicidad (Product Ads)",
   imp_dyc: "Impuesto a los débitos y créditos", imp_iibb: "Retenciones de Ingresos Brutos", imp_ganancias: "Retenciones de Ganancias", imp_iva: "Retenciones de IVA", imp_otros: "Impuestos sin detallar" };
 
 // ---------- Tablero ----------
@@ -9129,12 +9129,12 @@ VISTAS.rentabilidad = async () => {
 };
 // Cuadro "Por tipo de envío": suma lo de cada publicación (ya filtrada) por tipo de envío
 function panelEnvioRent(filas) {
-  const K = ["ventas", "venta", "devoluciones", "cargos", "envios", "publicidad", "factura", "impuestos", "costo"];
+  const K = ["ventas", "venta", "devoluciones", "cargos", "envios", "flex", "publicidad", "factura", "impuestos", "costo"];
   const por = {};
   for (const x of filas) for (const [l, v] of Object.entries(x.por_envio ?? {})) { const a = (por[l] ??= Object.fromEntries(K.map((k) => [k, 0]))); for (const k of K) a[k] += Number(v[k]) || 0; }
   const sinA = por.sin_asignar; delete por.sin_asignar;
   const nom = Object.fromEntries(LOG_RENT);
-  const ls = Object.entries(por).map(([l, a]) => ({ l, ...a, ganancia: a.venta + a.devoluciones + a.cargos + a.envios + a.publicidad + a.factura + a.impuestos + a.costo })).sort((a, b) => b.ventas - a.ventas);
+  const ls = Object.entries(por).map(([l, a]) => ({ l, ...a, ganancia: a.venta + a.devoluciones + a.cargos + a.envios + a.flex + a.publicidad + a.factura + a.impuestos + a.costo })).sort((a, b) => b.ventas - a.ventas);
   if (!ls.length) return "";
   const tot = Object.fromEntries([...K, "ganancia"].map((k) => [k, ls.reduce((s, x) => s + x[k], 0)]));
   const mg = (x) => x.venta ? Math.round(x.ganancia / x.venta * 1000) / 10 : null;
@@ -9143,10 +9143,10 @@ function panelEnvioRent(filas) {
   const sinTxt = sinA ? [sinA.publicidad ? `publicidad ${pz0(sinA.publicidad)}` : "", sinA.factura ? `cargos de la factura ${pz0(sinA.factura)}` : ""].filter(Boolean).join(" y ") : "";
   return `<div class="panel" style="margin-top:16px"><h2>Por tipo de envío</h2>
     <p class="mut peq" style="margin:0 0 6px">Lo mismo que la tabla de publicaciones, sumado por tipo de envío. La publicidad se reparte según lo vendido cada día por cada tipo de envío (MercadoLibre no la informa separada). Tocá un tipo para filtrar el tablero.</p>
-    <div class="tabla-scroll"><table class="tabla rt-tabla rt-env" data-ord="por_envio"><tr><th>Tipo de envío</th><th>Ventas</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
-    ${ls.map((x) => { const m = mg(x); return `<tr class="fila-click" data-rtenv="${esc(x.l)}" tabindex="0"><td><b>${esc(nom[x.l] ?? x.l)}</b></td><td>${num(Math.round(x.ventas))}</td>${col(x.venta)}${col(x.devoluciones)}${col(x.cargos)}${col(x.envios)}${col(x.publicidad)}${col(x.factura)}${col(x.impuestos)}${col(x.costo)}<td class="${signo(x.ganancia)}"><b>${pz0(x.ganancia)}</b></td>
+    <div class="tabla-scroll"><table class="tabla rt-tabla rt-env" data-ord="por_envio"><tr><th>Tipo de envío</th><th>Ventas</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
+    ${ls.map((x) => { const m = mg(x); return `<tr class="fila-click" data-rtenv="${esc(x.l)}" tabindex="0"><td><b>${esc(nom[x.l] ?? x.l)}</b></td><td>${num(Math.round(x.ventas))}</td>${col(x.venta)}${col(x.devoluciones)}${col(x.cargos)}${col(x.envios)}${col(x.flex)}${col(x.publicidad)}${col(x.factura)}${col(x.impuestos)}${col(x.costo)}<td class="${signo(x.ganancia)}"><b>${pz0(x.ganancia)}</b></td>
       <td class="rt-mg">${m == null ? "—" : `<span class="rt-mgb${m < 0 ? " neg" : ""}" style="width:${Math.round(Math.abs(m) / mMax * 70)}px"></span>${String(m).replace(".", ",")}%`}</td></tr>`; }).join("")}
-    <tr class="rt-tot"><td><b>Total</b></td><td>${num(Math.round(tot.ventas))}</td>${col(tot.venta)}${col(tot.devoluciones)}${col(tot.cargos)}${col(tot.envios)}${col(tot.publicidad)}${col(tot.factura)}${col(tot.impuestos)}${col(tot.costo)}<td class="${signo(tot.ganancia)}"><b>${pz0(tot.ganancia)}</b></td><td>${mg(tot) == null ? "—" : String(mg(tot)).replace(".", ",") + "%"}</td></tr>
+    <tr class="rt-tot"><td><b>Total</b></td><td>${num(Math.round(tot.ventas))}</td>${col(tot.venta)}${col(tot.devoluciones)}${col(tot.cargos)}${col(tot.envios)}${col(tot.flex)}${col(tot.publicidad)}${col(tot.factura)}${col(tot.impuestos)}${col(tot.costo)}<td class="${signo(tot.ganancia)}"><b>${pz0(tot.ganancia)}</b></td><td>${mg(tot) == null ? "—" : String(mg(tot)).replace(".", ",") + "%"}</td></tr>
     </table></div>${sinTxt ? `<p class="mut peq" style="margin:8px 0 0">De publicaciones sin ventas en el período (no se pueden asignar a un tipo de envío): ${sinTxt}.</p>` : ""}</div>`;
 }
 function pintarRent() {
@@ -9154,7 +9154,7 @@ function pintarRent() {
   const nf = cantFil(f), local = f.categorias.length || f.sel.length || f.margen.t !== "todos" || f.pub !== "todas";
   const filas = local ? filtrarRent(d.filas, f) : d.filas;
   const sum = (k) => filas.reduce((a, x) => a + (Number(x[k]) || 0), 0);
-  const t = local ? { ...Object.fromEntries(["ventas", "unidades", "venta", "devoluciones", "cargos", "envios", "publicidad", "factura", "impuestos", "costo", "ganancia", "iva_debito", "iva_credito", "iva_retenido", "rec_iibb", "rec_ganancias", "costo_recuperable", "sin_costo", "a_cobrar", "estimadas", "retenido"].map((k) => [k, sum(k)])), generales: d.totales.generales } : d.totales;
+  const t = local ? { ...Object.fromEntries(["ventas", "unidades", "venta", "devoluciones", "cargos", "envios", "flex", "publicidad", "factura", "impuestos", "costo", "ganancia", "iva_debito", "iva_credito", "iva_retenido", "rec_iibb", "rec_ganancias", "costo_recuperable", "sin_costo", "a_cobrar", "estimadas", "retenido"].map((k) => [k, sum(k)])), generales: d.totales.generales } : d.totales;
   t.resultado = t.ganancia + t.generales;
   const hist = d.historial.filter((h) => !h.completo);
   const ivaNeto = t.iva_debito - t.iva_credito - t.iva_retenido;
@@ -9181,11 +9181,11 @@ function pintarRent() {
     </div>
     ${t.a_cobrar || t.estimadas ? `<p class="mut peq" style="margin:10px 0 0">${t.a_cobrar ? `${num(t.a_cobrar)} ventas todavía no se liberaron: se usan los montos del reporte de liquidaciones de Mercado Pago. ` : ""}${t.estimadas ? `${num(t.estimadas)} ventas todavía no figuran en Mercado Pago: se usa lo que dice la venta.` : ""}${t.retenido ? ` Hay ${pz0(t.retenido)} retenidos por reclamos.` : ""}</p>` : ""}
     <div class="panel" style="margin-top:16px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero">
-      <tr><th>Publicación</th><th>Unid.</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
+      <tr><th>Publicación</th><th>Unid.</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
       ${filas.map((f, i) => `<tr class="fila-click" data-rf="${i}" tabindex="0"><td><div class="rt-pub">${foto(f.thumbnail, "rt-foto")}<div><b>${esc(f.titulo)}</b><div class="peq mut">${esc(f.item_id)}${(f.categorias ?? []).length ? ` · ${esc(f.categorias.join(", "))}` : ""}${f.sin_costo ? ` · <span class="rt-falta">${num(f.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
-        <td>${num(f.unidades)}</td>${col(f.venta)}${col(f.devoluciones)}${col(f.cargos)}${col(f.envios)}${col(f.publicidad)}${col(f.factura)}${col(f.impuestos)}${col(f.costo)}<td class="${signo(f.ganancia)}"><b>${pz0(f.ganancia)}</b></td><td>${f.margen == null ? "—" : String(f.margen).replace(".", ",") + "%"}</td></tr>
-        <tr class="rt-det oculto" data-rd="${i}"><td colspan="12"></td></tr>`).join("")}
-      <tr class="rt-tot"><td><b>Total</b></td><td>${num(t.unidades)}</td>${col(t.venta)}${col(t.devoluciones)}${col(t.cargos)}${col(t.envios)}${col(t.publicidad)}${col(t.factura)}${col(t.impuestos)}${col(t.costo)}<td class="${signo(t.ganancia)}"><b>${pz0(t.ganancia)}</b></td><td></td></tr>
+        <td>${num(f.unidades)}</td>${col(f.venta)}${col(f.devoluciones)}${col(f.cargos)}${col(f.envios)}${col(f.flex)}${col(f.publicidad)}${col(f.factura)}${col(f.impuestos)}${col(f.costo)}<td class="${signo(f.ganancia)}"><b>${pz0(f.ganancia)}</b></td><td>${f.margen == null ? "—" : String(f.margen).replace(".", ",") + "%"}</td></tr>
+        <tr class="rt-det oculto" data-rd="${i}"><td colspan="13"></td></tr>`).join("")}
+      <tr class="rt-tot"><td><b>Total</b></td><td>${num(t.unidades)}</td>${col(t.venta)}${col(t.devoluciones)}${col(t.cargos)}${col(t.envios)}${col(t.flex)}${col(t.publicidad)}${col(t.factura)}${col(t.impuestos)}${col(t.costo)}<td class="${signo(t.ganancia)}"><b>${pz0(t.ganancia)}</b></td><td></td></tr>
     </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>
     ${panelEnvioRent(filas)}
     <div class="grilla rt-dos" style="margin-top:16px">
@@ -9223,6 +9223,7 @@ function detalleRent(f) {
   return `<div class="rt-detalle">
     ${grupo("Ventas y devoluciones", (k) => ["venta", "devuelto", "reclamos"].includes(k))}
     ${grupo("MercadoLibre y Mercado Pago", (k) => ["comision", "financiacion", "cupon", "cargos_a_liberar", "envio_cobrado", "bonif_envio", "factura_venta", "publicidad"].includes(k) || k.startsWith("fsv_"))}
+    ${grupo("Costo Flex", (k) => k === "mensajeria")}
     ${grupo("Impuestos de los cobros", (k) => k.startsWith("imp_"))}
     ${grupo("Costo del producto", (k) => k.startsWith("prod_"))}
     <div class="rt-g"><b>Variantes vendidas</b>${f.variantes.map((v) => `<div class="rt-l"><span>${esc(v.atributos || "Sin variante")}${v.sku ? ` · SKU ${esc(v.sku)}` : ""}${v.con_costo ? "" : ` · <span class="rt-falta">sin costo</span>`}</span><span>${num(v.unidades)} u.</span></div>`).join("") || `<p class="mut peq">—</p>`}
