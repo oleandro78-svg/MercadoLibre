@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290252";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290337";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9310,7 +9310,7 @@ function pintarRent() {
     </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>
     ${panelEnvioRent(filas)}
     <div class="grilla rt-dos" style="margin-top:16px">
-      <div class="panel"><h2>Costos generales</h2><p class="mut peq" style="margin:0 0 8px">De la factura de MercadoLibre, sin venta ni publicación: colecta y almacenamiento de Full, mantenimiento de la tienda y otros. No se reparten entre publicaciones.</p>
+      <div class="panel"><h2>Costos generales</h2><p class="mut peq" style="margin:0 0 8px">De la factura de MercadoLibre, sin venta ni publicación: colecta y almacenamiento de Full, mantenimiento de la tienda y otros. También lo que MercadoLibre cobra o paga por Mercado Pago sin decir de qué venta es (cobros por devoluciones y compensaciones). No se reparten entre publicaciones.</p>
         ${d.generales.length ? d.generales.map((g) => `<div class="rt-l"><span>${esc(g.concepto)}</span><span class="${signo(g.monto)}">${pz0(g.monto)}</span></div>`).join("") + `<div class="rt-l rt-t"><span>Total</span><span class="${signo(t.generales)}">${pz0(t.generales)}</span></div>` : `<p class="mut">No hubo en el período.</p>`}</div>
       <div class="panel"><h2>Impuestos</h2><p class="mut peq" style="margin:0 0 8px">Lo que se recupera no está en la ganancia: es IVA o pagos a cuenta de otros impuestos.</p>
         <div class="rt-l"><span>IVA de las ventas (débito)</span><span>${pz0(t.iva_debito)}</span></div>
