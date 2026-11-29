@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611291531";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611291700";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1263,6 +1263,24 @@ h3 .te{font-size:13px;margin-left:4px}
 .per-bt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .per-bt:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
 .dv-per{margin:-4px 0 12px}
+
+.bp{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);padding:0 10px;min-width:0;flex:1}
+.bp:focus-within{border-color:var(--tinta);box-shadow:0 0 0 3px color-mix(in srgb,var(--tinta) 10%,transparent)}
+.bp svg{width:16px;height:16px;stroke:var(--piz);fill:none;stroke-width:2;flex:none}
+.bp .bp-in{all:unset;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 0;font:inherit;color:var(--tinta);font-weight:600}
+.bp .bp-in:focus{font-weight:400}.bp .bp-in::placeholder{color:var(--piz);font-weight:400}
+.bp-cod{color:var(--piz);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-lista{position:fixed;z-index:200;max-height:300px;overflow:auto;background:var(--sup);border:1px solid var(--linea);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.bp-op{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;cursor:pointer;border-top:1px solid var(--linea)}.bp-op:first-child{border-top:0}
+.bp-op small{color:var(--piz);white-space:nowrap}.bp-op.act{background:color-mix(in srgb,var(--tinta) 7%,var(--sup))}
+.bp-op mark{background:color-mix(in srgb,#e0a21a 22%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.bp-op.nuevo{color:var(--pino);font-weight:600}
+.bp-vacio{padding:9px 12px;color:var(--piz);font-size:13px}
+.rt-comp{display:grid!important;grid-template-columns:minmax(0,1fr) 84px 32px;gap:8px;align-items:center}
+.rt-comp>input{width:100%;box-sizing:border-box;text-align:center}
+.rt-quitar{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--piz);font-size:20px}
+.rt-quitar:hover{background:color-mix(in srgb,var(--tinta) 7%,transparent);color:var(--tinta)}.rt-quitar:focus-visible{outline:2px solid var(--cielo)}
+@media (max-width:700px){.rt-comp{grid-template-columns:minmax(0,1fr) 64px 28px;gap:6px}}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -9928,21 +9946,21 @@ function editarComposicion(x, todas) {
     <div id="ecL"></div><button class="btn chico lin" id="ecA" type="button" style="margin-top:8px">+ Agregar componente</button>
     <label class="et" for="ecI">IVA de la venta</label><select id="ecI" style="max-width:260px"><option value="">El de la razón social</option>${[21, 10.5, 27, 0].map((n) => `<option value="${n}" ${String(x.iva_venta ?? "") === String(n) ? "selected" : ""}>${String(n).replace(".", ",")}%</option>`).join("")}</select>
     ${hermanas.length ? `<label class="peq" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="ecT"> Aplicar también a las otras ${hermanas.length} variantes de esta publicación</label>` : ""}
-    <p class="mut peq">Si una venta es de varias unidades, se multiplica todo. Lo que no está en la lista se agrega desde "Agregar producto o insumo".</p>
+    <p class="mut peq">Buscá por nombre o por código. Si no está, elegí «Agregar como producto nuevo». La cantidad admite decimales (0,5). Si una venta es de varias unidades, se multiplica todo.</p>
     <div class="fila" style="margin-top:14px"><button class="btn pri" id="ecG" type="button">Guardar</button></div>`);
   const pintar = () => {
-    v.querySelector("#ecL").innerHTML = comps.map((c, i) => `<div class="fila rt-comp" style="align-items:center;margin-top:6px"><select data-ecp="${i}" aria-label="Producto o insumo"><option value="">Elegí…</option>${S.rentProds.map((p) => `<option value="${p.id}" ${String(p.id) === String(c.producto_id) ? "selected" : ""}>${esc(p.nombre)}${p.codigo ? ` (${esc(p.codigo)})` : ""}</option>`).join("")}<option value="nuevo">+ Agregar producto o insumo…</option></select>
-      <input class="n" style="width:90px" inputmode="decimal" data-ecc="${i}" value="${nTxt(c.cantidad, 4)}" aria-label="Cantidad por venta"><button class="btn pel chico n" type="button" data-ecq="${i}" aria-label="Quitar">Quitar</button></div>`).join("");
-    v.querySelectorAll("[data-ecp]").forEach((s) => s.onchange = () => {
-      const i = Number(s.dataset.ecp);
-      if (s.value === "nuevo") { editarProducto(null, async (id) => { S.rentProds = (await rApi("rent_productos")).productos; if (id) comps[i].producto_id = id; pintar(); }); s.value = comps[i].producto_id; return; }
-      comps[i].producto_id = s.value;
-    });
+    v.querySelector("#ecL").innerHTML = comps.map((c, i) => `<div class="fila rt-comp" style="align-items:center;margin-top:6px">${campoProd(c.producto_id, "comp", `data-ecp="${i}"`)}
+      <input class="n" inputmode="decimal" data-ecc="${i}" value="${nTxt(c.cantidad, 4)}" aria-label="Cantidad por venta"><button class="rt-quitar" type="button" data-ecq="${i}" aria-label="Quitar" title="Quitar">×</button></div>`).join("");
+    BP_ACC.comp = (el, id, texto) => {
+      const i = Number(el.dataset.ecp);
+      if (id == null) { editarProducto(null, async (nid) => { S.rentProds = (await rApi("rent_productos")).productos; if (nid) comps[i].producto_id = nid; pintar(); }, texto ?? ""); return; }
+      comps[i].producto_id = id;
+    };
     v.querySelectorAll("[data-ecc]").forEach((s) => s.oninput = () => { comps[Number(s.dataset.ecc)].cantidad = nAR(s.value); });
     v.querySelectorAll("[data-ecq]").forEach((s) => s.onclick = () => { comps.splice(Number(s.dataset.ecq), 1); pintar(); });
   };
   pintar();
-  v.querySelector("#ecA").onclick = () => { comps.push({ producto_id: "", cantidad: 1 }); pintar(); };
+  v.querySelector("#ecA").onclick = () => { comps.push({ producto_id: "", cantidad: 1 }); pintar(); v.querySelector(`[data-ecp="${comps.length - 1}"] .bp-in`)?.focus(); };
   v.querySelector("#ecG").onclick = async () => {
     const variaciones = [x.variacion, ...(v.querySelector("#ecT")?.checked ? hermanas.map((h) => h.variacion) : [])];
     const r = await seguro(() => rApi("rent_composicion_guardar", { cuenta_id: x.cuenta_id, item_id: x.item_id, variaciones, componentes: comps.filter((c) => c.producto_id && c.cantidad > 0), iva_venta: v.querySelector("#ecI").value }));
@@ -10124,7 +10142,78 @@ function enganchesRevCod(c) {
   $("#main").querySelectorAll("[data-rvok]").forEach((b) => b.onclick = () => { const x = l[Number(b.dataset.rvok)]; (d.codigos_ok ??= []).push(x.codigo); pintarCompra(); });
   $("#main").querySelectorAll("[data-rvo]").forEach((b) => b.onclick = () => { const i = Number(b.dataset.rvo), x = l[i], cod = $("#main").querySelector(`[data-rvc="${i}"]`).value.trim(); if (!cod) return aviso("Poné el código del producto nuevo"); if ((S.rentProds ?? []).some((p) => (p.codigo ?? "").toLowerCase() === cod.toLowerCase())) return aviso("Ya hay un producto con ese código"); crear(cod, x); });
 }
-const optProd = (v) => `<option value="">Elegí…</option>${(S.rentProds ?? []).map((p) => `<option value="${p.id}" ${String(p.id) === String(v) ? "selected" : ""}>${esc(p.nombre)}${p.codigo ? ` (${esc(p.codigo)})` : ""}</option>`).join("")}<option value="nuevo">+ Agregar producto o insumo…</option>`;
+// Buscador de productos e insumos: un campo donde se escribe y se elige (por nombre o código). Se usa en «Qué lleva» y en los renglones
+// de las compras. Cada pantalla registra qué hacer al elegir en BP_ACC[clave](elemento, id) y al pedir uno nuevo en BP_ACC[clave](elemento, null, texto).
+const BP_ACC = {};
+const prodDe = (id) => (S.rentProds ?? []).find((p) => String(p.id) === String(id));
+function campoProd(valor, clave, extra = "") {
+  const p = prodDe(valor);
+  return `<div class="bp" data-bpk="${clave}" ${extra}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" class="bp-in" value="${esc(p?.nombre ?? "")}" data-orig="${esc(p?.nombre ?? "")}" placeholder="Buscar producto o insumo" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Producto o insumo">${p?.codigo ? `<small class="bp-cod">${esc(p.codigo)}</small>` : ""}</div>`;
+}
+(() => {
+  let lista = null, campo = null, ops = [], act = 0;
+  const cerrar = (restaurar = true) => {
+    if (campo && restaurar) { const i = campo.querySelector(".bp-in"); i.value = i.dataset.orig ?? ""; }
+    campo?.querySelector(".bp-in")?.setAttribute("aria-expanded", "false");
+    lista?.remove(); lista = null; campo = null;
+  };
+  const ubicar = () => {
+    if (!lista || !campo) return;
+    if (!campo.isConnected) return cerrar(false);
+    const r = campo.getBoundingClientRect(), abajo = innerHeight - r.bottom, alto = Math.min(300, lista.scrollHeight);
+    lista.style.left = r.left + "px"; lista.style.width = Math.max(r.width, 260) + "px";
+    if (abajo < alto + 12 && r.top > abajo) { lista.style.top = ""; lista.style.bottom = (innerHeight - r.top + 4) + "px"; }
+    else { lista.style.bottom = ""; lista.style.top = (r.bottom + 4) + "px"; }
+  };
+  const marcar = (t, ws) => {
+    let h = esc(t);
+    const w = ws.find((x) => sinTildes(t).includes(x));
+    if (w) { const i = sinTildes(t).indexOf(w); h = esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + w.length)) + "</mark>" + esc(t.slice(i + w.length)); }
+    return h;
+  };
+  const pintar = () => {
+    const txt = campo.querySelector(".bp-in").value.trim(), ws = sinTildes(txt).split(/\s+/).filter(Boolean);
+    const todos = (S.rentProds ?? []).filter((p) => { const h = sinTildes(`${p.nombre} ${p.codigo ?? ""}`); return ws.every((w) => h.includes(w)); });
+    todos.sort((a, b) => { const ca = sinTildes(a.codigo ?? ""), cb = sinTildes(b.codigo ?? ""), w = ws[0] ?? ""; return (cb === w) - (ca === w) || String(a.nombre).localeCompare(String(b.nombre), "es"); });
+    ops = todos.slice(0, 40).map((p) => ({ id: p.id, html: `<span>${marcar(p.nombre, ws)}</span>${p.codigo ? `<small>${marcar(p.codigo, ws)}</small>` : ""}` }));
+    ops.push({ nuevo: txt, html: `<span>+ ${txt ? `Agregar «${esc(txt)}» como producto nuevo` : "Agregar producto o insumo nuevo"}</span>` });
+    act = Math.min(act, ops.length - 1);
+    lista.innerHTML = (todos.length ? "" : `<div class="bp-vacio">${txt ? "No hay productos con ese nombre o código." : "No hay productos cargados."}</div>`)
+      + ops.map((o, k) => `<div class="bp-op${o.nuevo != null ? " nuevo" : ""}${k === act ? " act" : ""}" role="option" aria-selected="${k === act}" data-k="${k}">${o.html}</div>`).join("")
+      + (todos.length > 40 ? `<div class="bp-vacio">Hay ${todos.length - 40} más: escribí algo más para encontrarlos.</div>` : "");
+    lista.querySelector(".act")?.scrollIntoView({ block: "nearest" });
+    ubicar();
+  };
+  const abrir = (c) => {
+    if (campo !== c) { cerrar(); campo = c; act = 0; lista = document.createElement("div"); lista.className = "bp-lista"; lista.setAttribute("role", "listbox"); document.body.appendChild(lista);
+      lista.addEventListener("mousedown", (e) => { e.preventDefault(); const o = e.target.closest("[data-k]"); if (o) elegir(Number(o.dataset.k)); }); }
+    c.querySelector(".bp-in").setAttribute("aria-expanded", "true");
+    pintar();
+  };
+  const elegir = (k) => {
+    const o = ops[k], c = campo; if (!o || !c) return;
+    const f = BP_ACC[c.dataset.bpk];
+    if (o.nuevo != null) { cerrar(); f?.(c, null, o.nuevo); return; }
+    const p = prodDe(o.id), i = c.querySelector(".bp-in");
+    i.value = p?.nombre ?? ""; i.dataset.orig = i.value;
+    c.querySelector(".bp-cod")?.remove(); if (p?.codigo) i.insertAdjacentHTML("afterend", `<small class="bp-cod">${esc(p.codigo)}</small>`);
+    cerrar(false); i.blur(); f?.(c, o.id);
+  };
+  // La lista se abre al tocar el campo, al escribir o con la flecha abajo (no al recibir el foco solo, para no taparle la hoja al abrirla)
+  document.addEventListener("focusin", (e) => { const i = e.target.closest?.(".bp-in"); if (i) i.select(); });
+  document.addEventListener("pointerup", (e) => { const i = e.target.closest?.(".bp-in"); if (i && campo !== i.closest(".bp")) abrir(i.closest(".bp")); });
+  document.addEventListener("input", (e) => { const i = e.target.closest?.(".bp-in"); if (i) { act = 0; abrir(i.closest(".bp")); } });
+  document.addEventListener("focusout", (e) => { if (e.target.closest?.(".bp-in") && campo === e.target.closest(".bp")) setTimeout(() => { if (campo && !campo.contains(document.activeElement)) cerrar(); }, 120); });
+  document.addEventListener("keydown", (e) => {
+    if (!e.target.closest?.(".bp-in")) return;
+    if (!campo) { if (e.key === "ArrowDown") { e.preventDefault(); abrir(e.target.closest(".bp")); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); act = Math.min(act + 1, ops.length - 1); pintar(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); act = Math.max(act - 1, 0); pintar(); }
+    else if (e.key === "Enter") { e.preventDefault(); elegir(act); }
+    else if (e.key === "Escape") { e.stopPropagation(); cerrar(); }
+  }, true);
+  addEventListener("scroll", ubicar, true); addEventListener("resize", ubicar);
+})();
 const optMon = (v) => ["ARS", "USD", "CNY", "EUR"].map((m) => `<option ${m === (v || "ARS") ? "selected" : ""}>${m}</option>`).join("");
 const inp = (path, val, extra = "") => `<input data-rp="${path}" value="${esc(val ?? "")}" ${extra}>`;
 
@@ -10182,7 +10271,7 @@ function pintarCompra() {
       ${panelRevCod(c)}
       ${faltaProd ? `<p class="rt-nota">${faltaProd} códigos sin producto vinculado. <button class="btn chico lin" type="button" id="rcCrear">Crear un producto por cada código</button></p>` : ""}
       <div class="tabla-scroll"><table class="tabla rt-reng" data-ord="renglones"><tr><th>Producto o insumo</th>${imp ? "<th>Código del proveedor</th><th>Ítem</th><th>FOB (USD)</th>" : ""}<th>Unidades</th>${sinI ? "" : "<th>Precio en la factura</th>"}<th>${sinI ? "Total pagado" : "Precio pagado por unidad"}</th>${sinI ? "" : "<th>Subtotal pagado</th>"}${sinI ? "" : "<th>Moneda</th><th>Tipo de cambio</th>"}${conI ? "<th>IVA</th><th>Importe de IVA</th>" : ""}<th>Costo por unidad</th><th>Recuperable</th><th></th></tr>
-        ${idx.slice(0, 200).map((i) => { const r = d.renglones[i], k = calc?.[i]; return `<tr><td><select data-rp="datos.renglones.${i}.producto_id" data-rprod="${i}">${optProd(r.producto_id)}</select></td>
+        ${idx.slice(0, 200).map((i) => { const r = d.renglones[i], k = calc?.[i]; return `<tr><td>${campoProd(r.producto_id, "renglon", `data-rprod="${i}"`)}</td>
           ${imp ? `<td>${inp(`datos.renglones.${i}.codigo_proveedor`, r.codigo_proveedor, `style="width:100px"`)}</td><td>${inp(`datos.renglones.${i}.item_despacho`, r.item_despacho, `style="width:70px"`)}</td><td>${inp(`datos.renglones.${i}.fob_usd`, nTxt(r.fob_usd), `inputmode="decimal" data-num style="width:100px"`)}</td>` : ""}
           <td>${inp(`datos.renglones.${i}.unidades`, nTxt(r.unidades, 4), `inputmode="decimal" data-num style="width:90px"`)}</td>
           ${sinI ? "" : `<td>${inp(`datos.renglones.${i}.precio_factura`, nTxt(r.precio_factura, 6), `inputmode="decimal" data-num data-rpf="${i}" style="width:100px" placeholder="${imp && Number(r.fob_usd) && Number(r.unidades) ? "FOB " + nTxt(Number(r.fob_usd) / Number(r.unidades), 4) : ""}"`)}</td>`}
@@ -10223,9 +10312,13 @@ function pintarCompra() {
     if (x.dataset.rtotal != null) { const r = d.renglones[Number(x.dataset.rtotal)]; r.precio_editado = true; r.precio_unit = Number(r.unidades) ? nAR(x.value) / Number(r.unidades) : 0; r.moneda = "ARS"; }
     if (x.id === "rcRenFil") { S.rentRenFil = x.value; clearTimeout(S.rcFT); S.rcFT = setTimeout(() => { pintarCompra(); const b = $("#rcRenFil"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }, 300); }
   };
+  BP_ACC.renglon = (el, id, texto) => {
+    const i = Number(el.dataset.rprod);
+    if (id == null) { editarProducto(null, async (nid) => { await prodsRent(); if (nid) d.renglones[i].producto_id = nid; pintarCompra(); }, texto || d.renglones[i].codigo_proveedor); return; }
+    d.renglones[i].producto_id = id;
+  };
   m.onchange = (e) => {
     const x = e.target;
-    if (x.dataset.rprod != null && x.value === "nuevo") { const i = Number(x.dataset.rprod); x.value = ""; editarProducto(null, async (id) => { await prodsRent(); if (id) d.renglones[i].producto_id = id; pintarCompra(); }, d.renglones[i].codigo_proveedor); return; }
     if (x.dataset.rp) { setp(x.dataset.rp, x.hasAttribute("data-num") ? nAR(x.value) : x.value); if ((x.tagName === "SELECT" && /moneda$/.test(x.dataset.rp)) || (pais && (x.dataset.rp === "comprobante" || x.dataset.rp === "datos.factura_tipo"))) { S.rcCalc = null; const y = window.scrollY; pintarCompra(); window.scrollTo(0, y); } }
     if (x.dataset.rtt) d.tributos_trato[x.dataset.rtt] = x.value;
     if (x.hasAttribute("data-rtr")) { S.rentItemsAb = true; S.rcCalc = null; const y = window.scrollY; pintarCompra(); window.scrollTo(0, y); }
