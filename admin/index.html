@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611290351";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611290430";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1202,6 +1202,39 @@ h3 .te{font-size:13px;margin-left:4px}
 .mfx-t td{vertical-align:top}.mfx-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mfx-op{display:flex;gap:4px;flex-wrap:wrap}.mfx-op button{border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600;cursor:pointer}
 .mfx-op button.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+
+.sim{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+@media (max-width:960px){.sim{grid-template-columns:1fr}}
+.sim .panel{padding:16px 18px}
+.sim-et{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.sim-pub{display:flex;gap:12px;align-items:center;border:1px solid var(--linea);border-radius:12px;padding:10px}
+.sim-pub .foto{width:46px;height:46px;border-radius:10px;flex:none;object-fit:cover}
+.sim-pub b{display:block;font-size:14px;line-height:1.3}
+.sim-modo{display:flex;background:var(--sup2);border-radius:10px;padding:3px;gap:3px}
+.sim-modo button{flex:1;border:0;background:none;padding:7px;border-radius:8px;font:inherit;font-weight:600;font-size:13.5px;color:var(--piz);cursor:pointer}
+.sim-modo button.on{background:var(--papel);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sim-precio{font-size:30px;font-weight:700;letter-spacing:-.02em;border:2px solid var(--tinta);border-radius:12px;padding:6px 14px;width:100%;box-sizing:border-box}
+.sim-rango{width:100%;margin-top:10px;accent-color:var(--tinta)}
+.sim-rl{display:flex;justify-content:space-between;font-size:12px;color:var(--piz);margin-top:4px;gap:8px}
+.sim-chips{display:flex;gap:6px;flex-wrap:wrap}
+.sim-chips button{border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.sim-chips button.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.sim-chips button:disabled{opacity:.45;cursor:default}
+.sim-res{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.sim-res div{padding:12px 16px;border-left:1px solid var(--linea)}.sim-res div:first-child{border-left:0}
+.sim-res span{font-size:12.5px;color:var(--piz)}.sim-res b{display:block;font-size:26px;letter-spacing:-.02em}
+@media (max-width:600px){.sim-res{grid-template-columns:1fr}.sim-res div{border-left:0;border-top:1px solid var(--linea)}.sim-res div:first-child{border-top:0}}
+.sim-cas{display:grid;gap:6px}
+.sim-f{display:grid;grid-template-columns:190px 1fr 110px 52px;gap:10px;align-items:center;font-size:14px}
+@media (max-width:600px){.sim-f{grid-template-columns:1fr 92px 46px}.sim-f .sim-b{display:none}}
+.sim-b{height:20px;border-radius:5px;background:var(--sup2);position:relative;overflow:hidden}.sim-b i{position:absolute;top:0;bottom:0;border-radius:5px}
+.sim-f .n{text-align:right;font-variant-numeric:tabular-nums}.sim-f .p{text-align:right;color:var(--piz);font-size:12.5px}
+.sim-f.tot{border-top:1px solid var(--linea);padding-top:8px;margin-top:4px;font-weight:700}
+.sim-nota{background:var(--sup2);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.sim-t td,.sim-t th{text-align:right}.sim-t td:first-child,.sim-t th:first-child{text-align:left}.sim-t tr.on td{font-weight:700}
+.sim-busca{display:grid;gap:6px;max-height:60vh;overflow:auto;margin-top:10px}
+.sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -1714,7 +1747,7 @@ const TABS = [["#", "Para empezar"], ["hoy", "Inicio"],
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
   preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["probar", "Probar el bot"]],
-  rentabilidad: [["rentabilidad", "Tablero"]],
+  rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
   cuentas: [["config", "Mi negocio"], ["cuentas", "Cuentas de MercadoLibre"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"], ["uso", "Plan y uso"]],
@@ -1726,11 +1759,11 @@ const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === 
 const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
   merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
-  numeros: ["numeros"], rentabilidad: ["rentabilidad"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
+  numeros: ["numeros"], rentabilidad: ["rentabilidad", "rent_simulador"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
   conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
-const VISTAS_ELEV = new Set(["hoy", "rentabilidad", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
+const VISTAS_ELEV = new Set(["hoy", "rentabilidad", "rent_simulador", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
 const OPC_ELEV = ["hoy", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
@@ -9338,6 +9371,7 @@ function pintarRent() {
     if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
     det.firstElementChild.innerHTML = detalleRent(filas[i]); det.classList.remove("oculto"); tr.classList.add("on");
     det.querySelector("[data-rcomp]")?.addEventListener("click", () => { S.rentPubFil = filas[i].item_id; ir("rent_publicaciones"); });
+    det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: filas[i].item_id }; ir("rent_simulador"); });
   });
 }
 function detalleRent(f) {
@@ -9350,7 +9384,7 @@ function detalleRent(f) {
     ${grupo("Impuestos de los cobros", (k) => k.startsWith("imp_"))}
     ${grupo("Costo del producto", (k) => k.startsWith("prod_"))}
     <div class="rt-g"><b>Variantes vendidas</b>${f.variantes.map((v) => `<div class="rt-l"><span>${esc(v.atributos || "Sin variante")}${v.sku ? ` · SKU ${esc(v.sku)}` : ""}${v.con_costo ? "" : ` · <span class="rt-falta">sin costo</span>`}</span><span>${num(v.unidades)} u.</span></div>`).join("") || `<p class="mut peq">—</p>`}
-      <button class="btn chico lin" type="button" data-rcomp style="margin-top:8px">Ver qué lleva</button></div>
+      <button class="btn chico lin" type="button" data-rcomp style="margin-top:8px">Ver qué lleva</button> <button class="btn chico lin" type="button" data-rsim style="margin-top:8px">Simular precio</button></div>
     <div class="rt-g"><b>Lo que se recupera</b>
       <div class="rt-l"><span>IVA de la venta (débito)</span><span>${pz0(f.iva_debito)}</span></div>
       <div class="rt-l"><span>IVA de cargos de MercadoLibre (crédito)</span><span>${pz0(-f.iva_credito)}</span></div>
@@ -9508,6 +9542,122 @@ function enlazarFlexDin(caja, r) {
   };
 }
 async function rentCuentas() { S.rentCfg ??= (await rApi("rent_config")).cuentas; return S.rentCfg; }
+
+// ---------- Simulador de precio ----------
+// Cuánto deja un precio (o qué precio hace falta para un margen) en una publicación, con sus números reales de los
+// últimos 90 días y la comisión que informa MercadoLibre para cada precio
+VISTAS.rent_simulador = async () => {
+  if (sinEmpRent("Simulador de precio")) return;
+  S.sim ??= { modo: "precio" };
+  const z = S.sim;
+  if (!z.item_id) return simElegirPub();
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días.</p></div></div><div class="panel vacio">${buscandoTxt("Calculando")}</div>`;
+  await simCalcular(true);
+};
+async function simElegirPub() {
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Elegí una publicación para ver cuánto te deja cada precio.</p></div></div><div class="panel"><input type="search" id="simBus" placeholder="Buscar por título o número de publicación"><div class="sim-busca" id="simLista"><p class="mut peq">${buscandoTxt("Cargando publicaciones")}</p></div></div>`;
+  const r = await seguro(() => rApi("rent_simulador_pubs", {}, 120_000)); if (!r || S.tab !== "rent_simulador") return;
+  const pintar = () => {
+    const q = sinTildes(($("#simBus")?.value ?? "").toLowerCase());
+    const xs = r.publicaciones.filter((p) => !q || sinTildes(`${p.titulo} ${p.item_id}`.toLowerCase()).includes(q)).slice(0, 60);
+    $("#simLista").innerHTML = xs.map((p) => `<button type="button" data-sim="${esc(p.item_id)}">${foto(p.thumbnail)}<span><b>${esc(p.titulo)}</b><span class="mut peq" style="display:block">${num(p.unidades)} ${p.unidades === 1 ? "unidad vendida" : "unidades vendidas"} en 90 días${p.margen != null ? ` · margen ${String(p.margen).replace(".", ",")} %` : ""}</span></span></button>`).join("") || `<p class="mut">No hay publicaciones con ventas en los últimos 90 días que coincidan.</p>`;
+  };
+  pintar();
+  $("#simBus").oninput = pintar;
+  $("#simLista").onclick = (e) => { const b = e.target.closest("[data-sim]"); if (!b) return; S.sim = { modo: "precio", item_id: b.dataset.sim }; VISTAS.rent_simulador(); };
+}
+async function simCalcular(todo) {
+  const z = S.sim;
+  const pedido = { item_id: z.item_id, modo: z.modo, precio: z.precio, tipo: z.tipo, logistica: z.logistica, publicidad: z.publicidad, publicidad_pct: z.publicidad_pct, costo: z.costo, costo_otro: z.costo_otro, margen_buscado: z.margen_buscado, margen_objetivo: z.margen_objetivo };
+  const n = (S.simN = (S.simN ?? 0) + 1);
+  const r = await seguro(() => rApi("rent_simulador", pedido, 120_000));
+  if (n !== S.simN || S.tab !== "rent_simulador") return;
+  if (!r) { if (todo) $("#main .vacio") && ($("#main .vacio").textContent = "No se pudo calcular."); return; }
+  S.simR = r;
+  z.tipo = r.elegido.tipo; z.logistica = r.elegido.logistica; z.costo = r.elegido.costo;
+  if (z.modo === "necesito" || !z.precio) z.precio = r.resultado.precio;
+  if (todo) simPintar(); else { $("#simDer").innerHTML = simDerecha(r); simRango(r); enlazarSimDer(); }
+}
+const pctTxt1 = (n) => n == null ? "—" : String(Math.round(n * 10) / 10).replace(".", ",") + " %";
+function simDerecha(r) {
+  const x = r.resultado, P = x.precio || 1;
+  const fila = (t, v, color, izq) => { const w = Math.min(100, Math.abs(v) / P * 100); return `<div class="sim-f"><span>${t}</span><div class="sim-b"><i style="left:${Math.max(0, izq - w).toFixed(2)}%;width:${w.toFixed(2)}%;background:${color}"></i></div><span class="n ${v < 0 ? "rt-neg" : ""}">${v < 0 ? "−" : ""}${pesos0(Math.abs(v))}</span><span class="p">${pctTxt1(Math.abs(v) / P * 100)}</span></div>`; };
+  const pasos = [["IVA de la venta", x.iva, "#9aa3b2"], ["Cargo de MercadoLibre", x.cargo, "#4f6bff"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
+    ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
+  let izq = 100; const filas = [`<div class="sim-f"><span>Precio de venta</span><div class="sim-b"><i style="left:0;width:100%;background:var(--tinta)"></i></div><span class="n">${pesos0(x.precio)}</span><span class="p">100 %</span></div>`];
+  for (const [t, v, c] of pasos) { filas.push(fila(t, -v, c, izq)); izq -= Math.abs(v) / P * 100; }
+  const g = x.ganancia, dif = g - r.hoy.ganancia;
+  const obj = r.elegido.margen_objetivo;
+  return `<div class="sim-res"><div><span>Ganancia por venta</span><b class="${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</b></div>
+      <div><span>Margen sobre el precio sin IVA</span><b class="${signo(g)}">${pctTxt1(x.margen)}</b></div>
+      <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
+    <h3 style="font-size:15px;margin:0 0 10px">De dónde sale</h3>
+    <div class="sim-cas">${filas.join("")}<div class="sim-f tot"><span>Ganancia</span><div class="sim-b"><i style="left:0;width:${Math.max(0, Math.min(100, g / P * 100)).toFixed(2)}%;background:var(--pino)"></i></div><span class="n ${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</span><span class="p">${pctTxt1(g / P * 100)}</span></div></div>
+    <div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
+      <span style="white-space:nowrap">Margen buscado: <input id="simObj" inputmode="decimal" value="${esc(String(obj).replace(".", ","))}" style="width:60px;padding:2px 6px"> %</span></div>
+    ${!r.costo_ok ? `<p class="estado e-mot" style="margin-top:12px">${r.costos.sin_composicion ? "La publicación no tiene cargado qué lleva: el costo del producto no está incluido." : "Algún producto de la publicación no tiene compras cargadas: el costo del producto no está incluido."} <button type="button" class="lnk" id="simIrComp">Cargar qué lleva</button></p>` : ""}
+    <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
+    <div class="tabla-scroll"><table class="tabla sim-t"><tr><th>Precio</th><th>Cargo ML</th><th>Envío</th><th>Publicidad</th><th>Ganancia</th><th>Margen</th></tr>
+      ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
+    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} La comisión la informa MercadoLibre para cada precio.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+}
+function simRango(r) {
+  const el = $("#simRango"); if (!el) return;
+  const hoy = r.pub.precio_hoy, lo = Math.max(100, Math.round(Math.min(r.minimo ?? hoy, hoy) * 0.7 / 100) * 100), hi = Math.round(Math.max(hoy, r.precio_objetivo ?? hoy, S.sim.precio ?? hoy) * 1.4 / 100) * 100;
+  el.min = lo; el.max = hi; el.step = 100; el.value = S.sim.precio;
+  $("#simRl").innerHTML = `<span>${pesos0(lo)}</span>${r.minimo ? `<span>${pesos0(r.minimo)} ni gana ni pierde</span>` : ""}<span>${pesos0(hi)}</span>`;
+}
+function simPintar() {
+  const r = S.simR, z = S.sim;
+  const env = Object.entries(r.real.envios);
+  const ads = r.real.publicidad_pct;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días.</p></div></div>
+  <div class="sim"><div class="panel">
+    <div class="sim-pub">${foto(r.pub.thumbnail)}<div style="flex:1;min-width:0"><b>${esc(r.pub.titulo)}</b><div class="mut peq">Precio actual ${pesos0(r.pub.precio_hoy)} · ${r.pub.tipo === "premium" ? "Premium" : "Clásica"}${r.real.envios[r.pub.logistica] ? ` · ${r.real.envios[r.pub.logistica].nombre}` : ""}</div></div><button class="btn lin chico" type="button" id="simOtra">Cambiar</button></div>
+    <span class="sim-et">Qué querés calcular</span>
+    <div class="sim-modo" role="group"><button type="button" data-modo="precio" class="${z.modo !== "necesito" ? "on" : ""}">Qué deja un precio</button><button type="button" data-modo="necesito" class="${z.modo === "necesito" ? "on" : ""}">Qué precio necesito</button></div>
+    ${z.modo === "necesito" ? `<label class="sim-et" for="simMargen">Margen que querés ganar (%)</label><input class="sim-precio" id="simMargen" inputmode="decimal" value="${esc(String(z.margen_buscado ?? 25).replace(".", ","))}">
+      <p class="mut peq" style="margin:8px 0 0">Precio necesario: <b>${pesos0(z.precio)}</b></p>`
+    : `<label class="sim-et" for="simPrecio">Precio de venta</label><input class="sim-precio" id="simPrecio" inputmode="decimal" value="${esc("$ " + num(z.precio))}">
+      <input type="range" class="sim-rango" id="simRango" aria-label="Precio"><div class="sim-rl" id="simRl"></div>`}
+    <span class="sim-et">Tipo de publicación</span>
+    <div class="sim-chips" data-g="tipo"><button type="button" data-v="clasica" class="${z.tipo === "clasica" ? "on" : ""}">Clásica</button><button type="button" data-v="premium" class="${z.tipo === "premium" ? "on" : ""}">Premium</button></div>
+    <span class="sim-et">Tipo de envío</span>
+    ${env.length ? `<div class="sim-chips" data-g="logistica">${env.map(([k, e]) => `<button type="button" data-v="${k}" class="${z.logistica === k ? "on" : ""}">${esc(e.nombre)}</button>`).join("")}</div>
+      <p class="mut peq" style="margin:6px 0 0">${z.logistica && r.real.envios[z.logistica] ? `${pesos0(r.real.envios[z.logistica].por_unidad)} por unidad, promedio real de ${num(r.real.envios[z.logistica].unidades)} ${r.real.envios[z.logistica].unidades === 1 ? "unidad" : "unidades"}${z.logistica === "self_service" ? " (incluye la mensajería de Flex)" : ""}.` : ""} Solo aparecen los tipos de envío con ventas de esta publicación en los últimos 90 días.</p>`
+      : `<p class="mut peq" style="margin:0">Sin ventas en los últimos 90 días: no hay costo de envío real para usar.</p>`}
+    <span class="sim-et">Publicidad</span>
+    <div class="sim-chips" data-g="publicidad"><button type="button" data-v="real" class="${!z.publicidad || z.publicidad === "real" ? "on" : ""}">La de siempre (${pctTxt1(ads)})</button><button type="button" data-v="sin" class="${z.publicidad === "sin" ? "on" : ""}">Sin publicidad</button><button type="button" data-v="otro" class="${z.publicidad === "otro" ? "on" : ""}">Otro %</button></div>
+    ${z.publicidad === "otro" ? `<input id="simAds" inputmode="decimal" value="${esc(String(z.publicidad_pct ?? "").replace(".", ","))}" placeholder="% sobre el precio sin IVA" style="margin-top:8px">` : ""}
+    <label class="sim-et" for="simCosto">Costo del producto</label>
+    <select id="simCosto">
+      <option value="proxima" ${z.costo === "proxima" ? "selected" : ""} ${Number.isFinite(r.costos.proxima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Próxima unidad a vender: ${Number.isFinite(r.costos.proxima.producto) && !r.costos.sin_composicion ? pesos0(r.costos.proxima.producto) : "sin dato"}</option>
+      <option value="ultima" ${z.costo === "ultima" ? "selected" : ""} ${Number.isFinite(r.costos.ultima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Última compra: ${Number.isFinite(r.costos.ultima.producto) && !r.costos.sin_composicion ? pesos0(r.costos.ultima.producto) : "sin dato"}</option>
+      <option value="otro" ${z.costo === "otro" ? "selected" : ""}>Otro importe</option></select>
+    ${z.costo === "otro" ? `<input id="simCostoOtro" inputmode="decimal" value="${esc(z.costo_otro != null ? num(z.costo_otro) : "")}" placeholder="Costo del producto sin IVA" style="margin-top:8px">` : ""}
+  </div>
+  <div class="panel" id="simDer">${simDerecha(r)}</div></div>`;
+  simRango(r);
+  let t;
+  const luego = (f) => { clearTimeout(t); t = setTimeout(f, 450); };
+  $("#simOtra").onclick = () => { S.sim = { modo: "precio" }; simElegirPub(); };
+  $("#main").querySelectorAll("[data-modo]").forEach((b) => b.onclick = () => { S.sim.modo = b.dataset.modo; if (S.sim.modo === "necesito") S.sim.margen_buscado ??= S.simR.elegido.margen_objetivo; simCalcular(true); });
+  $("#main").querySelectorAll(".sim-chips[data-g] button").forEach((b) => b.onclick = () => { const g = b.parentElement.dataset.g; S.sim[g] = b.dataset.v; if (g === "publicidad" && b.dataset.v === "real") S.sim.publicidad = null; simCalcular(true); });
+  if ($("#simPrecio")) {
+    $("#simPrecio").oninput = (e) => { const v = nAR(e.target.value.replace(/[^\d.,]/g, "")); if (v > 0) { S.sim.precio = v; $("#simRango").value = v; luego(() => simCalcular(false)); } };
+    $("#simRango").oninput = (e) => { S.sim.precio = Number(e.target.value); $("#simPrecio").value = "$ " + num(S.sim.precio); luego(() => simCalcular(false)); };
+  }
+  if ($("#simMargen")) $("#simMargen").oninput = (e) => { const v = nAR(e.target.value); S.sim.margen_buscado = v; luego(() => simCalcular(true)); };
+  if ($("#simAds")) $("#simAds").oninput = (e) => { S.sim.publicidad_pct = nAR(e.target.value); luego(() => simCalcular(false)); };
+  $("#simCosto").onchange = (e) => { S.sim.costo = e.target.value; simCalcular(true); };
+  if ($("#simCostoOtro")) $("#simCostoOtro").oninput = (e) => { S.sim.costo_otro = nAR(e.target.value); luego(() => simCalcular(false)); };
+  enlazarSimDer();
+}
+function enlazarSimDer() {
+  let t;
+  if ($("#simObj")) $("#simObj").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { S.sim.margen_objetivo = nAR(e.target.value); simCalcular(false); }, 500); };
+  if ($("#simIrComp")) $("#simIrComp").onclick = () => { S.rentPubFil = S.sim.item_id; ir("rent_publicaciones"); };
+}
 
 // ---------- Productos e insumos ----------
 VISTAS.rent_productos = async () => {
