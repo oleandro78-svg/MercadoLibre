@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611291715";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611292328";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1281,6 +1281,13 @@ h3 .te{font-size:13px;margin-left:4px}
 .rt-quitar{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--piz);font-size:20px}
 .rt-quitar:hover{background:color-mix(in srgb,var(--tinta) 7%,transparent);color:var(--tinta)}.rt-quitar:focus-visible{outline:2px solid var(--cielo)}
 @media (max-width:700px){.rt-comp{grid-template-columns:minmax(0,1fr) 64px 28px;gap:6px}}
+
+/* Despacho: elegir, resumen e imprimir arriba de la lista; queda fija al bajar */
+.ds-acc{position:sticky;top:0;z-index:15;display:flex;gap:8px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m,12px);padding:8px;margin:0 0 12px}
+.ds-acc #dsImp{margin-left:auto}.ds-acc .btn{white-space:nowrap}
+.ds-acc.pegada{border-radius:0 0 var(--r-m,12px) var(--r-m,12px);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
+.ds-acc>*{min-width:0}.ds-acc .btn{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -8845,11 +8852,11 @@ VISTAS.despacho = async (op = {}) => {
         <span class="mas-menu oculto" id="dsOrdM" role="menu" style="top:calc(100% + 6px);bottom:auto;left:auto;right:0">${ORDEN_DS.map(([k, t]) => `<button type="button" role="menuitemradio" data-dord="${k}">${t}</button>`).join("")}</span></span>
       <div class="fx-act" id="dsAct"></div></div>
     ${conCirc ? `<div class="ds-fp" id="dsFp" aria-label="Qué falta"></div>` : ""}
-    <div class="rec-lista" id="dsLista"></div>
-    <div class="rec-pie"><button class="btn lin" type="button" id="dsTodas">Elegir todas</button>
+    <div class="ds-acc" id="dsAcc"><button class="btn lin" type="button" id="dsTodas">Elegir todas</button>
       <div class="mas-caja"><button class="btn lin" type="button" id="dsRes" aria-expanded="false" aria-controls="dsResM">Resumen ▾</button>
-        <div class="mas-menu oculto" id="dsResM" role="menu" style="left:auto;right:0"><button type="button" role="menuitem" data-res="sel">De las elegidas</button><button type="button" role="menuitem" data-res="vis">De las que se ven en la lista</button><button type="button" role="menuitem" data-res="imp">De las ya impresas</button></div></div>
-      <button class="btn pri" type="button" id="dsImp" disabled><span id="dsN">Imprimir etiquetas</span></button></div>`;
+        <div class="mas-menu oculto" id="dsResM" role="menu" style="left:auto;right:0;top:calc(100% + 6px);bottom:auto"><button type="button" role="menuitem" data-res="sel">De las elegidas</button><button type="button" role="menuitem" data-res="vis">De las que se ven en la lista</button><button type="button" role="menuitem" data-res="imp">De las ya impresas</button></div></div>
+      <button class="btn pri" type="button" id="dsImp" disabled><span id="dsN">Imprimir etiquetas</span></button></div>
+    <div class="rec-lista" id="dsLista"></div>`;
   if (op.rapido) { requestAnimationFrame(() => { window.scrollTo(0, scroll); if (foco) document.getElementById(foco)?.focus(); }); }
   pintar();
   enlazarBusMod("despacho", emp, () => { pintar(); return visibles().length; }, "Despacho");
