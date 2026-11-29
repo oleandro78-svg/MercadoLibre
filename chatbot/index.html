@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290337";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290351";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3571,7 +3571,7 @@ VISTAS.config = async () => {
     : nivel === "cliente" ? (S.rol === "cliente" ? `<p class="mut" style="margin:0">Valen para todas tus cuentas, salvo que una cuenta tenga su propio valor.</p>`
       : `<select id="cfDest" style="width:auto">${r.clientes.map((e) => `<option value="${e.id}" ${e.id === empId ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select>`)
     : `<select id="cfDest" style="width:auto">${optsCuentas(S.confCta)}</select>`;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1><p>Cada nivel hereda del anterior: ${dueno() ? "Fábrica → App → Cliente → Cuenta" : "Mi negocio → Cuenta"}. Lo que fijás en un nivel pisa lo heredado solo ahí.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1></div></div>
     <div class="filtros"><div class="seg" id="cfNiv">${niveles.map(([k, t]) => `<button data-n="${k}" class="${k === nivel ? "on" : ""}">${t}</button>`).join("")}</div>${destino}</div>
     <div id="cfCuerpo"><p class="mut">Cargando…</p></div>`;
   $("#cfNiv").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.confNivel = b.dataset.n; VISTAS.config(); } };
@@ -3588,7 +3588,7 @@ VISTAS.config = async () => {
   if (!cv) return;
   const A = cv.ajustes, cambios = {};
   const enApp = sup1?.propios ?? {}, enCli = sup2?.propios ?? {};
-  const origen = (k) => k in enCli ? (dueno() ? "Heredado del cliente" : "Heredado de Mi negocio") : k in enApp ? "Heredado de la App" : "Valor de fábrica";
+  const origen = (k) => k in enCli || k in enApp ? "" : "Valor de fábrica";
   const visibles = (k) => A[k].niveles.includes(nivel) && (adm || A[k].quien === "cliente");
   const fmt = (k, v) => {
     const a = A[k];
@@ -3615,7 +3615,7 @@ VISTAS.config = async () => {
     const a = A[k], propio = k in cv.propios, v = propio ? cv.propios[k] : cv.heredado[k];
     const editable = nivel === "app" ? adm : (adm || a.quien === "cliente");
     return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span>
-      <span class="peq" style="display:block;margin-top:6px">${propio ? `<span class="chip c-simulada">Valor propio de este nivel</span> <button class="btn lin chico" data-heredar="${k}">Usar el heredado (${esc(fmt(k, cv.heredado[k]))})</button>` : `<span class="chip">${origen(k)}</span>`}</span></div>
+      <span class="peq" style="display:block;margin-top:6px">${propio ? `<span class="chip c-simulada">Valor propio de este nivel</span> <button class="btn lin chico" data-heredar="${k}">Quitar este valor (queda ${esc(fmt(k, cv.heredado[k]))})</button>` : origen(k) ? `<span class="chip">${origen(k)}</span>` : ""}</span></div>
       <div ${editable ? "" : 'style="pointer-events:none;opacity:.6"'}>${control(k, v)}</div></div>`;
   };
   const grupos = cv.grupos.map(([g, t]) => { const ks = Object.keys(A).filter((k) => A[k].grupo === g && visibles(k)); return ks.length ? `<div class="panel"><h2>${t}</h2>${ks.map(fila).join("")}</div>` : ""; }).join("");
@@ -3640,7 +3640,7 @@ VISTAS.config = async () => {
     hz.querySelectorAll(".hD,.hDe,.hHa").forEach((x) => x.onchange = leer);
   });
   cuerpo.querySelectorAll("[data-heredar]").forEach((b) => b.onclick = async () => {
-    if (await seguro(() => api("config_guardar", { nivel, id, valores: { [b.dataset.heredar]: null } }))) { aviso("Vuelve a usar el valor heredado"); await recargar(); armarNav(); VISTAS.config(); }
+    if (await seguro(() => api("config_guardar", { nivel, id, valores: { [b.dataset.heredar]: null } }))) { aviso("Valor quitado"); await recargar(); armarNav(); VISTAS.config(); }
   });
   $("#cfG").onclick = async () => {
     if (!Object.keys(cambios).length) return aviso("No hay cambios para guardar");
