@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290503";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290541";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1243,6 +1243,21 @@ h3 .te{font-size:13px;margin-left:4px}
 .gx-env{margin-top:12px}
 .gx-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
 .gx-cmp div{border:1px solid var(--linea);border-radius:12px;padding:10px 12px}.gx-cmp div.on{border-color:var(--pino);box-shadow:0 0 0 1px var(--pino)}.gx-cmp b{display:block;font-size:18px}.gx-cmp span{display:block}
+
+.gx-t .chip{white-space:nowrap}
+@media (max-width:700px){
+  .gx-t, .gx-t tbody, .gx-t tr, .gx-t td{display:block;width:auto}
+  .gx-t tr:first-child{display:none}
+  .gx-t tr{border-bottom:1px solid var(--linea);padding:10px 0}
+  .gx-t tr:last-child{border-bottom:0}
+  .gx-t td{border:0;padding:3px 0;text-align:left;white-space:normal}
+  .gx-t td[data-l]{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .gx-t td[data-l]::before{content:attr(data-l);color:var(--piz);font-size:12.5px;font-weight:600;flex:none;max-width:55%}
+  .gx-t td[data-l] > *{text-align:right}
+  .gx-t td.n{text-align:right}
+  .gx-t .gx-pub{min-width:0}
+  .gx-t td.larga[data-l]{display:block}.gx-t td.larga[data-l]::before{display:block;max-width:none;margin-bottom:2px}.gx-t td.larga > *{text-align:left}
+}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -9559,6 +9574,8 @@ const verPorPub = () => S.rol !== "operador" || opsOp().has("rentabilidad");
 const pctV = (n) => n == null ? "—" : String(Math.round(n * 10) / 10).replace(".", ",") + " %";
 const pzS = (n) => n == null ? "—" : (n < 0 ? "−" : "") + pesos0(Math.abs(n));
 const pubCel = (t, th, sub) => `<div class="gx-pub">${foto(th)}<div><b>${esc(t ?? "")}</b>${sub ? `<div class="mut peq">${sub}</div>` : ""}</div></div>`;
+// En el celular las tablas se ven como fichas: cada dato con el nombre de su columna
+function gxFichas() { $("#main").querySelectorAll("table.gx-t").forEach((t) => { const cab = [...t.querySelectorAll("tr:first-child th")].map((th) => th.textContent.trim()); t.querySelectorAll("tr").forEach((tr, i) => { if (!i) return; [...tr.children].forEach((td, j) => { if (j > 0 && cab[j]) td.dataset.l = cab[j]; }); }); }); }
 const cargandoGx = (t, p) => { $("#main").innerHTML = `<div class="cabecera"><div><h1>${t}</h1><p>${p}</p></div></div><div class="panel vacio">${buscandoTxt("Calculando")}</div>`; };
 
 // 1. Precios para revisar
@@ -9572,9 +9589,10 @@ function pintarPrecios(r) {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Precios para revisar</h1><p>Publicaciones activas que, con el costo de la próxima unidad, la comisión y el envío de hoy, quedan debajo del margen que buscás: <b>${pctV(r.objetivo)}</b> <button class="btn lin chico" type="button" id="gxObj">Cambiar</button></p></div>
       <div><button class="btn lin" type="button" id="gxRe">Volver a calcular</button></div></div>
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Qué cambió</th><th class="n">Margen 90 días</th><th class="n">Margen hoy</th><th class="n">Precio hoy</th><th class="n">Precio sugerido</th><th></th></tr>
-      ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td>${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
+      ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="larga">${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>Ninguna publicación quedó debajo de ${pctV(r.objetivo)}</b>Se revisaron ${num(r.revisadas)} publicaciones con ventas en los últimos 90 días.</div>`}
     <p class="mut peq" style="margin:10px 2px 0">La app no cambia precios en MercadoLibre: sugiere y te lleva al simulador. El precio sugerido es el que llega al margen buscado con la comisión que informa MercadoLibre.${r.sin_costo ? ` ${num(r.sin_costo)} ${r.sin_costo === 1 ? "publicación no se revisó porque no tiene" : "publicaciones no se revisaron porque no tienen"} cargado qué llevan o la compra de sus productos.` : ""} Cuando aparece una publicación nueva en esta lista, los administradores reciben una notificación (una vez por día).</p>`;
+  gxFichas();
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
   $("#gxObj").onclick = async () => {
     const v = cajon(`<div class="cab"><h2>Margen que buscás</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxM">Margen sobre el precio sin IVA (%)</label><input id="gxM" inputmode="decimal" value="${esc(String(r.objetivo).replace(".", ","))}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxMG">Guardar</button></div>`);
@@ -9598,6 +9616,7 @@ VISTAS.rent_publicidad = async () => {
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="n">${pesos0(x.gasto)}</td><td class="n">${num(x.ventas)}</td><td class="n">${pzS(x.ganancia_ventas)}</td><td class="n">${x.por_venta != null ? pesos0(x.por_venta) : "—"}</td><td class="n ${signo(x.resultado)}">${pzS(x.resultado)}</td><td><span class="chip ${est[x.estado][0]}">${est[x.estado][1]}</span></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio" style="margin-top:14px"><b>No hubo gasto en publicidad en esos días</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">MercadoLibre informa, por publicación, qué ventas vinieron por un anuncio (directas e indirectas). La ganancia de cada venta, antes de la publicidad, es la de esa publicación en los últimos 90 días. «Rinde poco»: deja menos de lo que cuesta el anuncio.${r.errores ? " MercadoLibre no devolvió la publicidad de alguna cuenta." : ""}</p>`;
+  gxFichas();
   $("#gxDias").onchange = (e) => { S.gxAds = Number(e.target.value); VISTAS.rent_publicidad(); };
 };
 
@@ -9616,6 +9635,7 @@ VISTAS.rent_reposicion = async (demora) => {
         ${r.parado.map((x) => `<tr><td>${esc(x.nombre)}${x.codigo ? `<div class="mut peq">${esc(x.codigo)}</div>` : ""}</td><td class="n">${num(x.stock)}</td><td class="n">${x.full ? num(x.full) : "—"}</td><td class="n">${x.ultima_venta ? `hace ${num(Math.floor((Date.now() - new Date(x.ultima_venta).getTime()) / 86400000))} días` : "sin ventas en un año"}</td></tr>`).join("")}</table></div>` : `<p class="mut">No hay stock parado.</p>`}
       ${r.almacenamiento_full_30d ? `<p class="mut peq" style="margin:8px 0 0">En los últimos 30 días MercadoLibre te cobró <b>${pesos0(r.almacenamiento_full_30d)}</b> de almacenamiento en Full. La factura no lo separa por producto.</p>` : ""}</div></div>
     <p class="mut peq" style="margin:10px 2px 0">Stock leído de MercadoLibre${r.stock_leido_at ? ` el ${esc(diaMes(r.stock_leido_at))}` : ""}: para actualizarlo, Mercadería → Productos y stock → «Actualizar stock de MercadoLibre». Las ventas se cuentan por producto según qué lleva cada publicación.</p>`;
+  gxFichas();
   $("#gxDem").onclick = () => {
     const v = cajon(`<div class="cab"><h2>Lo que tarda una importación</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxD">Días desde que pedís hasta que la mercadería está para vender</label><input id="gxD" inputmode="numeric" value="${r.demora}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxDG">Guardar</button></div>`);
     v.querySelector("#gxDG").onclick = () => { const d = Math.round(nAR(v.querySelector("#gxD").value)); if (!(d > 0)) { aviso("Poné una cantidad de días"); return; } v.remove(); VISTAS.rent_reposicion(d); };
@@ -9629,12 +9649,13 @@ VISTAS.rent_envio = async () => {
   const r = await seguro(() => rApi("rent_tipo_envio", {}, 120_000)); if (!r || S.tab !== "rent_envio") return;
   const varios = r.items.filter((x) => x.opciones.length > 1), uno = r.items.filter((x) => x.opciones.length === 1);
   const tarjeta = (x) => `<div class="panel gx-env">${pubCel(x.titulo, x.thumbnail, `${num(x.unidades)} ${x.unidades === 1 ? "unidad" : "unidades"} en 90 días${x.sin_costo ? " · falta el costo de algún producto" : ""}`)}
-      <div class="gx-cmp">${x.opciones.map((o) => `<div class="${o.logistica === x.mejor ? "on" : ""}"><span class="mut peq">${esc(o.nombre)}${o.logistica === x.principal ? " (la más usada)" : ""} · ${num(o.unidades)} ${o.unidades === 1 ? "unidad" : "unidades"}</span><b class="${signo(o.por_unidad)}">${pzS(o.por_unidad)}</b><span class="mut peq">por unidad · envío ${pesos0(o.envio_unidad)}${o.full_unidad > 0.5 ? ` · cargos de Full ${pesos0(o.full_unidad)}` : ""}</span></div>`).join("")}</div>
+      <div class="gx-cmp">${x.opciones.map((o) => `<div class="${o.logistica === x.mejor ? "on" : ""}"><span class="mut peq">${esc(o.nombre)}${o.logistica === x.principal ? " (la más usada)" : ""} · ${num(o.unidades)} ${o.unidades === 1 ? "unidad" : "unidades"}</span><b class="${signo(o.por_unidad)}">${pzS(o.por_unidad)}</b><span class="mut peq">por unidad · envío ${pesos0(o.envio_unidad)}${o.devoluciones_unidad > 0.5 ? ` · devoluciones ${pesos0(o.devoluciones_unidad)}` : ""}${o.publicidad_unidad > 0.5 ? ` · publicidad ${pesos0(o.publicidad_unidad)}` : ""}${o.cargos_unidad > 0.5 ? ` · ${o.logistica === "fulfillment" ? "cargos de Full" : "otros cargos de MercadoLibre"} ${pesos0(o.cargos_unidad)}` : ""}</span></div>`).join("")}</div>
       ${x.diferencia > 0.5 && x.mejor !== x.principal ? `<p class="peq" style="margin:10px 0 0">Por ${esc(x.opciones.find((o) => o.logistica === x.mejor).nombre)} te queda <b class="rt-pos">${pesos0(x.diferencia)} más por unidad</b>. Acá solo se compara la plata: el tipo de envío también cambia la velocidad de venta y la posición.</p>` : ""}</div>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Qué tipo de envío te deja más</h1><p>Ganancia por unidad de cada publicación según el tipo de envío, con lo que realmente costó en los últimos 90 días: envío, mensajería de Flex, cargos de Full y publicidad.</p></div></div>
     ${varios.length ? varios.map(tarjeta).join("") : `<div class="panel vacio"><b>Ninguna publicación vendió por más de un tipo de envío en los últimos 90 días</b>Sin ventas por cada tipo no hay números reales para comparar.</div>`}
     ${uno.length ? `<details class="panel" style="margin-top:12px"><summary><b>Publicaciones con un solo tipo de envío (${num(uno.length)})</b></summary><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Tipo de envío</th><th class="n">Unidades</th><th class="n">Ganancia por unidad</th></tr>
       ${uno.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td>${esc(x.opciones[0].nombre)}</td><td class="n">${num(x.unidades)}</td><td class="n ${signo(x.opciones[0].por_unidad)}">${pzS(x.opciones[0].por_unidad)}</td></tr>`).join("")}</table></div></details>` : ""}`;
+  gxFichas();
 };
 
 // 7. Se compran juntos
@@ -9647,6 +9668,7 @@ VISTAS.rent_juntos = async () => {
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo_a, x.thumbnail_a)}</td><td>${esc(x.titulo_b)}</td><td class="n">${num(x.veces)}</td><td class="n">${String(x.de_cada_100).replace(".", ",")}</td><td>${x.combo == null ? `<span class="chip c-blo">Falta qué lleva</span>` : x.combo ? `<span class="chip c-ok">Sí</span>` : `<span class="chip c-blo">No</span>`}</td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>No hay productos que se compren juntos al menos 3 veces</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">Se muestran los pares que se compraron juntos al menos 3 veces. «Combo» quiere decir que hay otra publicación que lleva los productos de las dos, según qué lleva cada publicación.</p>`;
+  gxFichas();
 };
 
 // 8. Posventa → Por publicación
@@ -9659,6 +9681,7 @@ async function vistaPorPub() {
       : `<div class="panel vacio"><b>No hubo reclamos en las ventas de los últimos 90 días</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">Solo lo ven los administradores del negocio y quienes tienen habilitada Rentabilidad.</p>`;
   enlazarPvTabs();
+  gxFichas();
 }
 
 // ---------- Simulador de precio ----------
