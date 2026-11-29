@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611291526";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611291531";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1189,8 +1189,6 @@ h3 .te{font-size:13px;margin-left:4px}
 @media (min-width:961px){.c-tabs .solo-movil{display:none}}@media (max-width:960px){.c-tabs .largo{display:none}.c-tabs{flex-wrap:nowrap;overflow-x:auto}}
 .etq-ld{display:flex!important;align-items:baseline;gap:6px 10px;-webkit-line-clamp:unset!important}.etq-ld .etq-esq{margin-left:auto}.etq-li{min-width:0;flex:0 1 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.etq-ld .etq-esq{text-align:right;flex:none;max-width:45%}
 .fav-in,.hilo-w .fav-in,.etq-fila .fav-in{position:static;width:24px;height:24px;vertical-align:middle;margin:-4px 0}.fav-in svg{width:18px;height:18px}.tags .fav-in{margin:0}
-.dv-per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 12px}.dv-per .et{margin:0}.dv-per select{width:auto;min-width:170px}
-.dv-fx{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.dv-fx input{width:auto}
 .mfx-zona{display:block;border:1.5px dashed var(--linea);border-radius:12px;padding:20px;text-align:center;cursor:pointer;margin:12px 0}
 .mfx-zona.sobre{border-color:var(--tinta);background:rgba(0,0,0,.03)}
 .mfx-zona b{display:block;font-size:15px}
@@ -1258,6 +1256,13 @@ h3 .te{font-size:13px;margin-left:4px}
   .gx-t .gx-pub{min-width:0}
   .gx-t td.larga[data-l]{display:block}.gx-t td.larga[data-l]::before{display:block;max-width:none;margin-bottom:2px}.gx-t td.larga > *{text-align:left}
 }
+
+.per-bt{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;color:var(--tinta);min-width:200px;max-width:100%}
+.per-bt span{display:grid;min-width:0}.per-bt small{font-size:11.5px;color:var(--piz)}.per-bt b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.per-bt i{margin-left:auto;font-style:normal;color:var(--piz)}
+.per-bt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.per-bt:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+.dv-per{margin:-4px 0 12px}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -2581,14 +2586,14 @@ VISTAS.actividad = async () => {
     return `${cab}<li class="act-l"><span class="act-h">${horaAct(e.at)}</span>${avAct(p, colorDe(pers, e.uid))}<span><b class="act-q">${esc(p?.nombre ?? "Ex integrante")}</b> <span class="act-m ${mc}">${esc(mt)}</span><span class="${e.alerta ? "act-al" : ""}">${esc(e.texto)}</span>${e.nota ? `<span class="peq mut" style="display:block">${esc(e.nota)}</span>` : ""}</span>${e.ir ? `<button type="button" class="enlace" data-ir="${esc(e.ir)}">Ver</button>` : "<span></span>"}</li>`;
   }).join("");
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Actividad</h1><p>Qué hizo cada persona del equipo, con fecha y hora. Del chat del equipo solo se cuenta cuántos mensajes escribió cada uno, no qué escribió.</p></div></div>
-    <div class="act-fil">${nfSeg("_per", "p", S.actPer, ACT_PER)}
+    <div class="act-fil">${botonPer("actPer", ACT_PER.find(([k]) => k === S.actPer)?.[1] ?? "")}
       <select id="actQuien" aria-label="Persona"><option value="">Todo el equipo</option>${pers.map((p) => `<option value="${p.id}" ${S.actQuien === p.id ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>
       <select id="actMod" aria-label="Módulo"><option value="">Todos los módulos</option>${modsHay.map((k) => `<option value="${k}" ${S.actMod === k ? "selected" : ""}>${ACT_MOD[k][0]}</option>`).join("")}</select></div>
     <div class="act-res">${pers.filter((p) => !S.actQuien || p.id === S.actQuien).map((p) => `<div class="panel act-p"><div class="act-pc">${avAct(p, colorDe(pers, p.id))}<div><b>${esc(p.nombre)}</b><div class="peq mut">${p.conectado ? "Con la app abierta ahora" : p.ultima_conexion ? `Última vez ${hace(p.ultima_conexion)}` : "No entró en el período"}</div></div></div>
       <div class="act-d"><span>${unDia ? "Entró" : "Primera entrada"}<b>${p.entro ? (unDia ? horaAct(p.entro) : fechaCorta(p.entro)) : "—"}</b></span><span>Con la app abierta<b>${durAct(p.segundos)}</b></span><span>Acciones<b>${num(p.acciones)}</b></span><span>Mensajes en el chat<b>${num(p.chat)}</b></span></div></div>`).join("")}</div>
     <div class="panel"><h2>Registro${r.total > r.eventos.length ? ` <span class="peq mut">(las ${r.eventos.length} más recientes de ${num(r.total)})</span>` : ""}</h2>${lineas ? `<ul class="act-lista">${lineas}</ul>` : `<p class="mut">No hay actividad en este período.</p>`}</div>`;
   $("#main").onclick = (e) => {
-    const s = e.target.closest("[data-sec='_per']"); if (s) { S.actPer = s.dataset.v; VISTAS.actividad(); return; }
+    if (e.target.closest("#actPer")) { hojaPer({ lista: ACT_PER, actual: S.actPer, alElegir: (k) => { S.actPer = k; VISTAS.actividad(); } }); return; }
     const b = e.target.closest("[data-ir]"); if (b) { recordarLugar(/^calendario\//.test(b.dataset.ir)); abrirDesdeEnlace("#" + b.dataset.ir); }
   };
   $("#actQuien").onchange = (e) => { S.actQuien = e.target.value; VISTAS.actividad(); };
@@ -3801,49 +3806,43 @@ function rangoPer() {
   return { desde: desde.toISOString(), hasta: hasta.toISOString() };
 }
 const nombrePer = () => S.per === "fechas" ? `del ${new Date(S.perDesde + "T00:00").toLocaleDateString("es-AR")} al ${new Date(S.perHasta + "T00:00").toLocaleDateString("es-AR")}` : PERIODOS.find((p) => p[0] === S.per)[1].toLowerCase();
-function selPeriodo() {
-  return `<div class="periodo"><select id="perSel" aria-label="Período">${PERIODOS.map(([k, t]) => `<option value="${k}" ${k === S.per ? "selected" : ""}>${t}</option>`).join("")}</select>
-    ${S.per === "fechas" ? `<input type="date" id="perD" aria-label="Desde" value="${S.perDesde}" max="${diaISO(new Date())}"><input type="date" id="perH" aria-label="Hasta" value="${S.perHasta}" max="${diaISO(new Date())}">` : ""}</div>`;
-}
-// Celular: elegir el período en una hoja desde abajo
-function abrirPeriodoCel(volver) {
-  let sel = S.per;
+// Selector de período: el mismo en toda la app. Un botón «Período» que abre una hoja con las opciones; las fechas
+// «Desde / Hasta» aparecen solo al tocar «Elegir fechas».
+const fechaAR = (iso) => iso ? new Date(iso + "T00:00").toLocaleDateString("es-AR") : "";
+const botonPer = (id, texto) => `<button type="button" class="per-bt" id="${id}" aria-haspopup="dialog">${icoBarra("calendario")}<span><small>Período</small><b>${esc(texto)}</b></span><i aria-hidden="true">▾</i></button>`;
+function hojaPer({ lista, actual, desde, hasta, alElegir }) {
+  let sel = actual;
   const hoy = diaISO(new Date());
+  let d0 = desde, h0 = hasta;
+  if (!d0) { const d = new Date(); d.setDate(d.getDate() - 6); d0 = diaISO(d); }
+  if (!h0) h0 = hoy;
   const pintar = () => `<div class="cajon-cab"><h2>Período</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
-    <div class="per-chips">${PERIODOS.map(([k, t]) => `<button type="button" data-pk="${k}" aria-pressed="${k === sel}" class="${k === sel ? "on" : ""}">${t.replace("…", "")}</button>`).join("")}</div>
-    ${sel === "fechas" ? `<div class="per-fx"><label>Desde<input type="date" id="pcD" value="${S.perDesde || ""}" max="${hoy}"></label><label>Hasta<input type="date" id="pcH" value="${S.perHasta || hoy}" max="${hoy}"></label></div>
+    <div class="per-chips">${lista.map(([k, t]) => `<button type="button" data-pk="${k}" aria-pressed="${String(k) === String(sel)}" class="${String(k) === String(sel) ? "on" : ""}">${String(t).replace("…", "")}</button>`).join("")}</div>
+    ${sel === "fechas" ? `<div class="per-fx"><label>Desde<input type="date" id="pcD" value="${d0}" max="${hoy}"></label><label>Hasta<input type="date" id="pcH" value="${h0}" max="${hoy}"></label></div>
     <button type="button" class="btn pri" id="pcOk" style="width:100%;margin-top:16px">Ver este período</button>` : ""}`;
-  if (sel === "fechas" && !S.perDesde) { const d = new Date(); d.setDate(d.getDate() - 6); S.perDesde = diaISO(d); S.perHasta = hoy; }
   const v = abrirHoja(pintar());
-  const cerrar = () => v.querySelector("[data-cerrar]")?.click();
+  const cerrar = () => v.click();
   v.onclick = (e) => {
     const b = e.target.closest("[data-pk]");
     if (b) {
       sel = b.dataset.pk;
-      if (sel !== "fechas") { S.per = sel; cerrar(); volver(); return; }
-      if (!S.perDesde) { const d = new Date(); d.setDate(d.getDate() - 6); S.perDesde = diaISO(d); S.perHasta = hoy; }
+      if (sel !== "fechas") { cerrar(); alElegir(sel); return; }
       const cont = v.querySelector(".cajon-cab").parentElement; cont.innerHTML = pintar(); return;
     }
     if (e.target.closest("#pcOk")) {
       const d = v.querySelector("#pcD").value, h = v.querySelector("#pcH").value;
       if (!d || !h) return aviso("Elegí las dos fechas");
       if (d > h) return aviso("La fecha de inicio tiene que ser anterior a la de fin");
-      S.per = "fechas"; S.perDesde = d; S.perHasta = h; cerrar(); volver();
+      cerrar(); alElegir("fechas", d, h);
     }
   };
 }
-function enlazarPeriodo(volver) {
-  $("#perSel").onchange = () => {
-    S.per = $("#perSel").value;
-    if (S.per === "fechas" && !S.perDesde) { const h = new Date(), d = new Date(); d.setDate(d.getDate() - 6); S.perDesde = diaISO(d); S.perHasta = diaISO(h); }
-    volver();
-  };
-  for (const id of ["perD", "perH"]) if ($("#" + id)) $("#" + id).onchange = () => {
-    const d = $("#perD").value, h = $("#perH").value; if (!d || !h) return;
-    if (d > h) return aviso("La fecha de inicio tiene que ser anterior a la de fin");
-    S.perDesde = d; S.perHasta = h; volver();
-  };
+const textoPer = () => S.per === "fechas" ? `${fechaAR(S.perDesde)} al ${fechaAR(S.perHasta)}` : (PERIODOS.find((p) => p[0] === S.per)?.[1] ?? "");
+function selPeriodo() { return botonPer("perSel", textoPer()); }
+function abrirPeriodoCel(volver) {
+  hojaPer({ lista: PERIODOS, actual: S.per, desde: S.perDesde, hasta: S.perHasta, alElegir: (k, d, h) => { S.per = k; if (k === "fechas") { S.perDesde = d; S.perHasta = h; } volver(); } });
 }
+function enlazarPeriodo(volver) { if ($("#perSel")) $("#perSel").onclick = () => abrirPeriodoCel(volver); }
 const avEmp = (e, g = "") => `<span class="av-e ${g}" style="background:${esc(e.color || "#5A6776")}" aria-hidden="true">${esc(iniciales(e.nombre))}</span>`;
 const pct = (x) => x == null ? "—" : x + "%";
 const quienResp = (p) => p.respondida_por === "bot" ? "El bot" : p.respondida_por === "panel" ? (p.usuario ?? "Desde el panel") : p.respondida_por === "mercadolibre" ? "Desde MercadoLibre" : null;
@@ -7725,25 +7724,15 @@ function perDevCerradas() {
 }
 function guardarPerDev(p) { try { localStorage.setItem("devPerCerradas", JSON.stringify(p)); } catch { /* sin guardar */ } }
 function perDevHTML(per, info) {
-  const fd = (x) => x ? x.split("-").reverse().join("/") : "";
+  const t = per.k === "fechas" ? `${fechaAR(per.desde)} al ${per.hasta ? fechaAR(per.hasta) : "hoy"}` : PER_DEV.find(([k]) => k === per.k)?.[1] ?? "";
   const falta = info?.guardadas_desde && per.desde < info.guardadas_desde;
-  return `<div class="dv-per"><label class="et" for="dvPer">Período</label>
-    <select id="dvPer">${PER_DEV.map(([k, t]) => `<option value="${k}" ${k === per.k ? "selected" : ""}>${t}</option>`).join("")}</select>
-    <span class="dv-fx" ${per.k === "fechas" ? "" : "hidden"}><input type="date" id="dvPerD" value="${esc(per.desde)}" aria-label="Desde"><input type="date" id="dvPerH" value="${esc(per.hasta ?? "")}" aria-label="Hasta"><button class="btn lin chico" type="button" id="dvPerV">Ver</button></span>
-    ${falta ? `<p class="mut peq" style="margin:6px 0 0;flex-basis:100%">Por ahora hay devoluciones guardadas desde el ${fd(info.guardadas_desde)}. Las anteriores se van trayendo de MercadoLibre en las próximas horas.</p>` : ""}</div>`;
+  return `<div class="dv-per">${botonPer("dvPer", t)}
+    ${falta ? `<p class="mut peq" style="margin:6px 0 0">Por ahora hay devoluciones guardadas desde el ${fechaAR(info.guardadas_desde)}. Las anteriores se van trayendo de MercadoLibre en las próximas horas.</p>` : ""}</div>`;
 }
 function enlazarPerDev() {
-  const sel = $("#dvPer"); if (!sel) return;
-  sel.onchange = () => {
-    if (sel.value === "fechas") { $("#main .dv-fx").hidden = false; $("#dvPerD").focus(); return; }
-    guardarPerDev({ k: sel.value }); VISTAS.devoluciones();
-  };
-  $("#dvPerV").onclick = () => {
-    const d = $("#dvPerD").value, h = $("#dvPerH").value;
-    if (!d) { aviso("Elegí desde qué fecha"); return; }
-    if (h && h < d) { aviso("La fecha final es anterior a la inicial"); return; }
-    guardarPerDev({ k: "fechas", d, h: h || null }); VISTAS.devoluciones();
-  };
+  const b = $("#dvPer"); if (!b) return;
+  const per = perDevCerradas();
+  b.onclick = () => hojaPer({ lista: PER_DEV, actual: per.k, desde: per.desde, hasta: per.hasta, alElegir: (k, d, h) => { guardarPerDev(k === "fechas" ? { k, d, h } : { k }); VISTAS.devoluciones(); } });
 }
 // Unidades para retirar de los depósitos de Full, por publicación y motivo (sale del stock real, no de los reclamos)
 function fullRetirosHTML(fr) {
@@ -9624,7 +9613,7 @@ VISTAS.rent_publicidad = async () => {
   const r = await seguro(() => rApi("rent_publicidad_rinde", { dias: S.gxAds }, 180_000)); if (!r || S.tab !== "rent_publicidad") return;
   const est = { pierde: ["c-urg", "Pierde plata"], poco: ["c-mot", "Rinde poco"], rinde: ["c-ok", "Rinde"], sin_costo: ["c-blo", "Sin costo del producto"] };
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Publicidad por publicación</h1><p>Lo que gastaste en anuncios contra lo que te dejaron las ventas que vinieron por la publicidad.</p></div>
-      <div><select id="gxDias">${[7, 30, 60, 90].map((d) => `<option value="${d}" ${d === r.dias ? "selected" : ""}>Últimos ${d} días</option>`).join("")}</select></div></div>
+      <div>${botonPer("gxDias", `Últimos ${r.dias} días`)}</div></div>
     <div class="medidas"><div class="medida"><b class="med-grande">${pesos0(r.totales.gasto)}</b><span>gastado en publicidad</span></div><div class="medida"><b class="med-grande">${num(r.totales.ventas)}</b><span>ventas por publicidad</span></div>
       <div class="medida"><b class="med-grande ${signo(r.totales.ganancia_ventas)}">${pzS(r.totales.ganancia_ventas)}</b><span>ganancia de esas ventas, antes de la publicidad</span></div><div class="medida"><b class="med-grande ${r.totales.pierden ? "rt-neg" : ""}">${num(r.totales.pierden)}</b><span>${r.totales.pierden === 1 ? "anuncio que pierde" : "anuncios que pierden"} plata</span></div></div>
     ${r.items.length ? `<div class="panel" style="margin-top:14px"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th class="n">Gasto</th><th class="n">Ventas por publicidad</th><th class="n">Ganancia de esas ventas</th><th class="n">Gasto por venta</th><th class="n">Resultado</th><th></th></tr>
@@ -9632,7 +9621,7 @@ VISTAS.rent_publicidad = async () => {
       : `<div class="panel vacio" style="margin-top:14px"><b>No hubo gasto en publicidad en esos días</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">MercadoLibre informa, por publicación, qué ventas vinieron por un anuncio (directas e indirectas). La ganancia de cada venta, antes de la publicidad, es la de esa publicación en los últimos 90 días. «Rinde poco»: deja menos de lo que cuesta el anuncio.${r.errores ? " MercadoLibre no devolvió la publicidad de alguna cuenta." : ""}</p>`;
   gxFichas();
-  $("#gxDias").onchange = (e) => { S.gxAds = Number(e.target.value); VISTAS.rent_publicidad(); };
+  $("#gxDias").onclick = () => hojaPer({ lista: [7, 30, 60, 90].map((d) => [String(d), `Últimos ${d} días`]), actual: String(r.dias), alElegir: (k) => { S.gxAds = Number(k); VISTAS.rent_publicidad(); } });
 };
 
 // 3. Reposición
