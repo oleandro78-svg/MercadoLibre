@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611290210";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611290252";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9139,7 +9139,7 @@ const TRATOS = [["costo", "Costo"], ["iva", "Crédito fiscal IVA"], ["a_cuenta_i
 const optsTrato = (v) => TRATOS.map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join("");
 const TRIB_NOMBRE = { "010": "Derechos de importación", "011": "Tasa de estadística", "061": "Tasa de estadística (monto máximo)", "500": "Arancel SIM", "415": "IVA", "422": "IVA adicional (percepción)", "424": "Percepción de Ganancias", "900": "Percepción de Ingresos Brutos", "096": "Pago a cuenta Impuesto PAIS" };
 const TRIB_TRATO = { "010": "costo", "011": "costo", "061": "costo", "500": "costo", "415": "iva", "422": "a_cuenta_iva", "424": "ganancias", "900": "iibb", "096": "ganancias" };
-const DET_RENT = { venta: "Ventas", devuelto: "Devoluciones de dinero", reclamos: "Reclamos y mediaciones", comision: "Cargos por vender", financiacion: "Costo por ofrecer cuotas", cupon: "Cupones a tu cargo", cargos_a_liberar: "Cargos (ventas sin liberar)",
+const DET_RENT = { venta: "Ventas", devuelto: "Devoluciones de dinero", reclamos: "Reclamos y mediaciones", compensacion: "Compensaciones de MercadoLibre", comision: "Cargos por vender", financiacion: "Costo por ofrecer cuotas", cupon: "Cupones a tu cargo", cargos_a_liberar: "Cargos (ventas sin liberar)",
   envio_cobrado: "Envíos a tu cargo", bonif_envio: "Bonificaciones de envío", mensajeria: "Costo Flex (mensajería)", factura_venta: "Cargos de la factura de MercadoLibre", publicidad: "Publicidad (Product Ads)",
   imp_dyc: "Impuesto a los débitos y créditos", imp_iibb: "Retenciones de Ingresos Brutos", imp_ganancias: "Retenciones de Ganancias", imp_iva: "Retenciones de IVA", imp_otros: "Impuestos sin detallar" };
 
@@ -9344,7 +9344,7 @@ function detalleRent(f) {
   const ks = Object.entries(f.detalle).filter(([, v]) => Math.abs(v) >= 0.01);
   const grupo = (tit, filtro) => { const xs = ks.filter(([k]) => filtro(k)); return xs.length ? `<div class="rt-g"><b>${tit}</b>${xs.map(([k, v]) => `<div class="rt-l"><span>${esc(k.startsWith("prod_") ? k.slice(5) : k.startsWith("fsv_") ? k.slice(4) : DET_RENT[k] ?? k)}</span><span class="${signo(v)}">${pz0(v)}</span></div>`).join("")}</div>` : ""; };
   return `<div class="rt-detalle">
-    ${grupo("Ventas y devoluciones", (k) => ["venta", "devuelto", "reclamos"].includes(k))}
+    ${grupo("Ventas y devoluciones", (k) => ["venta", "devuelto", "reclamos", "compensacion"].includes(k))}
     ${grupo("MercadoLibre y Mercado Pago", (k) => ["comision", "financiacion", "cupon", "cargos_a_liberar", "envio_cobrado", "bonif_envio", "factura_venta", "publicidad"].includes(k) || k.startsWith("fsv_"))}
     ${grupo("Costo Flex", (k) => k === "mensajeria")}
     ${grupo("Impuestos de los cobros", (k) => k.startsWith("imp_"))}
