@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611290541";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611291526";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7533,19 +7533,33 @@ async function subirFoto(file, etiqueta) {
 }
 // Casillas de fotos guiadas; devuelve el estado (lista de fotos) que se va llenando
 // Descarga las fotos al teléfono o a la computadora (una por una, con el nombre de lo que muestran)
+// Descargar las fotos: en el celular el navegador deja bajar un solo archivo por toque, así que se comparten todas
+// juntas (menú de compartir del teléfono) o, si no se puede, van en un solo .zip. En la computadora, una por una.
+// Las fotos se precargan al mostrar el botón para que el toque siga valiendo cuando se abre el menú de compartir.
+const fotoBlobs = new Map();
+const blobFoto = (url) => { if (!fotoBlobs.has(url)) fotoBlobs.set(url, fetch(url).then((r) => r.ok ? r.blob() : null).catch(() => null)); return fotoBlobs.get(url); };
+function precargarFotos(fotos) { for (const f of fotos ?? []) if (f.url) blobFoto(f.url); }
 async function descargarFotos(fotos, base = "foto") {
   const nombre = (f, i) => `${base}-${String(f.etiqueta ?? "foto").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "foto"}-${i + 1}.${/png/.test(f.tipo ?? "") ? "png" : "jpg"}`;
-  let n = 0;
-  for (const [i, f] of fotos.entries()) {
-    if (!f.url) continue;
+  const lista = fotos.map((f, i) => ({ f, i })).filter((x) => x.f.url);
+  const blobs = await Promise.all(lista.map((x) => blobFoto(x.f.url)));
+  const archivos = lista.map((x, k) => blobs[k] ? new File([blobs[k]], nombre(x.f, x.i), { type: blobs[k].type || "image/jpeg" }) : null).filter(Boolean);
+  if (!archivos.length) { lista.forEach((x) => window.open(x.f.url, "_blank")); aviso("No se pudieron descargar las fotos"); return; }
+  const bajar = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const movil = matchMedia("(pointer: coarse)").matches;
+  if (movil && archivos.length > 1) {
+    try { if (navigator.canShare?.({ files: archivos })) { await navigator.share({ files: archivos }); return; } }
+    catch (e) { if (e?.name === "AbortError") return; }
     try {
-      const b = await (await fetch(f.url)).blob();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nombre(f, i);
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      n++; await new Promise((x) => setTimeout(x, 400));
-    } catch { window.open(f.url, "_blank"); }
+      const Z = await cargarScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", "JSZip");
+      const z = new Z(); for (const a of archivos) z.file(a.name, a);
+      bajar(await z.generateAsync({ type: "blob" }), `${base}-fotos.zip`);
+      aviso(`Se descargó un archivo .zip con ${archivos.length} fotos`); return;
+    } catch { /* si falla el .zip, una por una */ }
   }
-  aviso(n ? `${n === 1 ? "Se descargó 1 foto" : `Se descargaron ${n} fotos`}` : "No se pudieron descargar las fotos");
+  let n = 0;
+  for (const a of archivos) { bajar(a, a.name); n++; if (n < archivos.length) await new Promise((x) => setTimeout(x, 400)); }
+  aviso(n === 1 ? "Se descargó 1 foto" : `Se descargaron ${n} fotos`);
 }
 function casillasFotos(caja, guias, fotos, cambio, base) {
   const pintar = () => {
@@ -7562,6 +7576,7 @@ function casillasFotos(caja, guias, fotos, cambio, base) {
     for (const f of [...inp.files].slice(0, 6)) { const r = await seguro(() => subirFoto(f, inp.dataset.g)); if (r) fotos.push(r); }
     pintar(); cambio?.();
   };
+  if (caja.querySelector("[data-bajar]")) precargarFotos(fotos);
   caja.onclick = (e) => { if (e.target.closest("[data-bajar]")) { descargarFotos(fotos, base); return; } const x = e.target.closest("[data-x]"); if (!x) return; e.preventDefault(); fotos.splice(Number(x.dataset.x), 1); pintar(); cambio?.(); };
   pintar();
 }
@@ -7787,7 +7802,7 @@ async function detalleDevolucion0(id) {
       ${mt ? `<p style="margin:0 0 6px"><b>${esc(mt)}</b></p>` : ""}<p class="peq mut" style="margin:0">${rml.at ? `El ${fecha(rml.at).replace(/\.$/, "")}. ` : ""}Ya no hace falta revisarla en la app: el resto lo resuelve MercadoLibre.</p>
       ${rv?.fotos?.length ? `<div class="fotos-g" style="margin-top:12px">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}</div>`;
     $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
-    if ($("#recBajar")) $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`);
+    if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
   if (!enviada && !deposito && d.llegada_at && !d.se_puede_revisar && d.destino === "seller_address" && rv?.estado !== "para_aprobar") {
@@ -7795,7 +7810,7 @@ async function detalleDevolucion0(id) {
       <p style="margin:0 0 10px">MercadoLibre ya no pide la revisión de esta devolución: se hizo desde MercadoLibre${d.abierto ? " y ahora decide MercadoLibre" : ""}.</p>
       ${rv?.fotos?.length ? `<div class="fotos-g">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}</div>`;
     $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
-    if ($("#recBajar")) $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`);
+    if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
   // Todavía no llegó (o no va a llegar): MercadoLibre recién habilita la revisión cuando la recibís
@@ -7814,7 +7829,7 @@ async function detalleDevolucion0(id) {
       ${rv.fotos?.length ? `<div class="fotos-g">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}
       <p class="peq mut" style="margin:10px 0 0">Enviada el ${fecha(rv.enviado_at).replace(/\.$/, "")}. Ya no se puede cambiar: el resto lo resuelve MercadoLibre.</p></div>`;
     $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
-    if ($("#recBajar")) $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`);
+    if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
   const env = r.enviado ?? {};
