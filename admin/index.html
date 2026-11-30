@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300310";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300454";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9770,7 +9770,7 @@ function simDerecha(r) {
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
     <div class="tabla-scroll"><table class="tabla sim-t"><tr><th>Precio</th><th>Cargo ML</th><th>Envío</th><th>Publicidad</th><th>Ganancia</th><th>Margen</th></tr>
       ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
-    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} La comisión la informa MercadoLibre para cada precio.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} La comisión la informa MercadoLibre para cada precio.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
 }
 function simRango(r) {
   const el = $("#simRango"); if (!el) return;
