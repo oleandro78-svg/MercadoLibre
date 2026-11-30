@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300135";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300253";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9229,7 +9229,7 @@ const TRIB_NOMBRE = { "010": "Derechos de importación", "011": "Tasa de estadí
 const TRIB_TRATO = { "010": "costo", "011": "costo", "061": "costo", "500": "costo", "415": "iva", "422": "a_cuenta_iva", "424": "ganancias", "900": "iibb", "096": "ganancias" };
 const DET_RENT = { venta: "Ventas", devuelto: "Devoluciones de dinero", reclamos: "Reclamos y mediaciones", compensacion: "Compensaciones de MercadoLibre", comision: "Cargos por vender", financiacion: "Costo por ofrecer cuotas", cupon: "Cupones a tu cargo", cargos_a_liberar: "Cargos (ventas sin liberar)",
   envio_cobrado: "Envíos a tu cargo", bonif_envio: "Bonificaciones de envío", mensajeria: "Costo Flex (mensajería)", factura_venta: "Cargos de la factura de MercadoLibre", publicidad: "Publicidad (Product Ads)",
-  imp_dyc: "Impuesto a los débitos y créditos", imp_iibb: "Retenciones de Ingresos Brutos", imp_ganancias: "Retenciones de Ganancias", imp_iva: "Retenciones de IVA", imp_otros: "Impuestos sin detallar" };
+  imp_dyc: "Impuesto a los débitos y créditos", imp_iibb: "Retenciones de Ingresos Brutos", imp_iibb_alicuota: "Ingresos Brutos (alícuota)", imp_ganancias: "Retenciones de Ganancias", imp_iva: "Retenciones de IVA", imp_otros: "Impuestos sin detallar" };
 
 // ---------- Tablero ----------
 // En el tablero los importes van sin centavos
@@ -9620,6 +9620,7 @@ function pintarPrecios(r) {
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Qué cambió</th><th class="n">Margen 90 días</th><th class="n">Margen hoy</th><th class="n">Precio hoy</th><th class="n">Precio sugerido</th><th></th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="larga">${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>Ninguna publicación quedó debajo de ${pctV(r.objetivo)}</b>Se revisaron ${num(r.revisadas)} publicaciones con ventas en los últimos 90 días.</div>`}
+    ${r.iibb_falta ? `<div class="rt-rev" style="margin:12px 0 0">El margen todavía no incluye Ingresos Brutos: cargá la alícuota en Configuración fiscal.</div>` : ""}
     <p class="mut peq" style="margin:10px 2px 0">La app no cambia precios en MercadoLibre: sugiere y te lleva al simulador. El precio sugerido es el que llega al margen buscado moviendo solo el precio: la comisión de MercadoLibre y los impuestos se recalculan; publicidad, envío, devoluciones y costo quedan en los mismos pesos por venta.${r.sin_costo ? ` ${num(r.sin_costo)} ${r.sin_costo === 1 ? "publicación no se revisó porque no tiene" : "publicaciones no se revisaron porque no tienen"} cargado qué llevan o la compra de sus productos.` : ""} Cuando aparece una publicación nueva en esta lista, los administradores reciben una notificación (una vez por día).</p>`;
   gxFichas();
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
@@ -9763,7 +9764,7 @@ function simDerecha(r) {
       <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
     <h3 style="font-size:15px;margin:0 0 10px">De dónde sale</h3>
     <div class="sim-cas">${filas.join("")}<div class="sim-f tot"><span>Ganancia</span><div class="sim-b"><i style="left:0;width:${Math.max(0, Math.min(100, g / P * 100)).toFixed(2)}%;background:var(--pino)"></i></div><span class="n ${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</span><span class="p">${pctTxt1(g / P * 100)}</span></div></div>
-    <div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
+    ${r.iibb_falta ? `<div class="rt-rev" style="margin:0 0 12px">El margen todavía no incluye Ingresos Brutos: cargá la alícuota en Configuración fiscal.</div>` : ""}<div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
       <span style="white-space:nowrap">Margen buscado: <input id="simObj" inputmode="decimal" value="${esc(String(obj).replace(".", ","))}" style="width:60px;padding:2px 6px"> %</span></div>
     ${!r.costo_ok ? `<p class="estado e-mot" style="margin-top:12px">${r.costos.sin_composicion ? "La publicación no tiene cargado qué lleva: el costo del producto no está incluido." : "Algún producto de la publicación no tiene compras cargadas: el costo del producto no está incluido."} <button type="button" class="lnk" id="simIrComp">Cargar qué lleva</button></p>` : ""}
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
@@ -9984,13 +9985,15 @@ VISTAS.rent_fiscal = async () => {
       <div class="fila"><div><label class="et">Condición frente al IVA</label><select data-k="condicion_iva"><option value="ri" ${c.condicion_iva === "ri" ? "selected" : ""}>Responsable Inscripto</option><option value="monotributo" ${c.condicion_iva === "monotributo" ? "selected" : ""}>Monotributista</option><option value="exento" ${c.condicion_iva === "exento" ? "selected" : ""}>Exento</option></select></div>
         <div><label class="et">IVA de las ventas (si la publicación no dice otro)</label><select data-k="iva_ventas">${[21, 10.5, 27, 0].map((n) => `<option value="${n}" ${Number(c.iva_ventas) === n ? "selected" : ""}>${String(n).replace(".", ",")}%</option>`).join("")}</select></div>
         <div><label class="et">Impuesto a los débitos y créditos a cuenta de Ganancias</label><input data-k="pct_dyc_ganancias" type="number" min="0" max="100" step="0.01" value="${c.pct_dyc_ganancias}"></div></div>
+      <div class="fila" style="margin-top:12px"><div><label class="et" for="rfIibb${c.cuenta_id}">Alícuota de Ingresos Brutos (%)</label><input id="rfIibb${c.cuenta_id}" data-k="alicuota_iibb" inputmode="decimal" placeholder="Sin cargar" value="${c.alicuota_iibb != null ? String(c.alicuota_iibb).replace(".", ",") : ""}">
+        <p class="mut peq" style="margin:6px 0 0">La alícuota efectiva sobre las ventas sin IVA, la de las declaraciones juradas mensuales (en Convenio Multilateral, la del CM03). Se resta de cada venta como costo. Las retenciones de MercadoPago son pagos a cuenta de este impuesto.</p></div></div>
       <label class="peq" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" data-k="recupera_iibb" ${c.recupera_iibb ? "checked" : ""}> Las retenciones y percepciones de Ingresos Brutos se recuperan</label>
       <label class="peq" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-k="recupera_ganancias" ${c.recupera_ganancias ? "checked" : ""}> Las retenciones y percepciones de Ganancias se recuperan</label>
       <div style="margin-top:14px"><button class="btn pri chico" type="button" data-rfg>Guardar</button></div></div>`).join("")}
     <p class="mut peq">Para un monotributista o un exento, el IVA de los cargos y de las compras no se recupera: queda como costo. Conviene confirmar estos valores con el contador.</p>`;
   $("#main").querySelectorAll("[data-rfg]").forEach((b) => b.onclick = async () => {
     const p = b.closest("[data-rfc]"), val = {};
-    p.querySelectorAll("[data-k]").forEach((x) => { val[x.dataset.k] = x.type === "checkbox" ? x.checked : x.value; });
+    p.querySelectorAll("[data-k]").forEach((x) => { val[x.dataset.k] = x.type === "checkbox" ? x.checked : x.dataset.k === "alicuota_iibb" ? (x.value.trim() === "" ? "" : nAR(x.value)) : x.value; });
     if (await seguro(() => rApi("rent_config_guardar", { cuenta_id: p.dataset.rfc, valores: val }))) { S.rentCfg = null; aviso("Guardado"); }
   });
 };
