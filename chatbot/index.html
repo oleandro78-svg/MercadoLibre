@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611300454";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611300507";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5521,8 +5521,8 @@ async function cargarDinero(id) {
       ${(r.grupos ?? []).map(grupoD).join("")}${totalD(r.provisorio && r.estado === "a_liberar" ? "A cobrar" : "Total", r.cobrado)}</div>
     ${r.eventos.length ? `<div class="din-sec"><h4>Después de la venta <small>${r.eventos.length === 1 ? "1 movimiento" : r.eventos.length + " movimientos"}</small></h4>${r.eventos.map(ev).join("")}</div>` : ""}
     ${r.publicidad ? `<div class="din-sec"><h4>Publicidad <small>estimado</small></h4>
-      <p class="mut peq">El ${esc(diaMes(r.publicidad.dia + "T12:00:00"))} esta publicación gastó ${pesosD(r.publicidad.costo)} en publicidad${r.publicidad.ventas ? ` y vendió ${r.publicidad.ventas} ${r.publicidad.ventas === 1 ? "unidad" : "unidades"} por publicidad: <b>${pesosD(r.publicidad.promedio)} por venta</b> en promedio` : " y no vendió por publicidad ese día"}. MercadoLibre no informa qué venta vino por un anuncio, así que es un promedio del día, no el costo exacto de esta venta.</p>
-      ${r.publicidad.promedio ? `<div class="din-gt"><span>Te quedó descontando ese promedio</span><span class="din-m">${pesosD(r.quedo - r.publicidad.promedio)}</span></div>` : ""}</div>` : ""}
+      <p class="mut peq">El ${esc(diaMes(r.publicidad.dia + "T12:00:00"))} esta publicación gastó ${pesosD(r.publicidad.costo * 1.21)} en publicidad (IVA incluido)${r.publicidad.ventas ? ` y vendió ${r.publicidad.ventas} ${r.publicidad.ventas === 1 ? "unidad" : "unidades"} por publicidad: <b>${pesosD(r.publicidad.promedio * 1.21)} por venta</b> en promedio, con IVA` : " y no vendió por publicidad ese día"}. MercadoLibre no informa qué venta vino por un anuncio, así que es un promedio del día, no el costo exacto de esta venta.</p>
+      ${r.publicidad.promedio ? `<div class="din-gt"><span>Te quedó descontando ese promedio</span><span class="din-m">${pesosD(r.quedo - r.publicidad.promedio * 1.21)}</span></div>` : ""}</div>` : ""}
     ${r.flex ? `<div class="din-sec" id="cFlx">${flexDinHTML(r)}</div>` : ""}
     ${cp ? `<details class="din-cp-b"><summary>Lo que pagó el comprador</summary>
       ${lin("Precio", pesosD(cp.precio))}
@@ -9372,14 +9372,14 @@ function pintarRent() {
       <div class="rt-acc rt-pc">${selPeriodo()}<button class="btn lin" type="button" id="rtFlex">Cargar costos de mensajería</button><button class="btn lin" type="button" id="rtFil">Filtros${nf ? ` <span class="rt-fn">${nf}</span>` : ""}</button></div></div>
     <div class="rt-cel rt-barra"><button type="button" class="rt-per" id="rtPer" aria-haspopup="dialog">${icoBarra("calendario")}<span><small>Período</small><b>${esc(S.per === "fechas" ? nombrePer().replace(/^del /, "") : (PERIODOS.find(([k]) => k === S.per)?.[1] ?? nombrePer()))}</b></span><i aria-hidden="true">▾</i></button><button type="button" class="rt-fbt" id="rtFil2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<em>${nf}</em>` : ""}</button></div>
     ${chipsRent(d, f)}
-    ${hist.length ? `<p class="rt-nota">Se está trayendo el historial de ventas desde MercadoLibre${hist[0].hasta ? ` (va por las del ${new Date(hist[0].hasta).toLocaleDateString("es-AR")})` : ""}. Hasta que termine, los números de este período pueden estar incompletos.</p>` : ""}
+    ${hist.length ? `<p class="rt-nota">Se está trayendo el historial de ventas desde MercadoLibre${hist[0].hasta ? ` (va por las del ${new Date(String(hist[0].hasta).length === 10 ? hist[0].hasta + "T12:00:00" : hist[0].hasta).toLocaleDateString("es-AR")})` : ""}. Hasta que termine, los números de este período pueden estar incompletos.</p>` : ""}
     ${t.sin_costo ? `<p class="rt-nota"><span class="rt-pc">${num(t.sin_costo)} unidades vendidas no tienen costo del producto: falta cargar qué lleva la publicación o la compra de alguno de sus componentes.</span><span class="rt-cel"><b>${num(t.sin_costo)} ${t.sin_costo === 1 ? "unidad" : "unidades"} sin costo</b>Falta qué lleva la publicación o su compra.</span> <button class="btn chico lin" id="rtIrComp" type="button">Completar</button></p>` : ""}
     ${!d.publicidad.ok ? `<p class="rt-nota rt-nota-gris"><span class="rt-pc">${esc(d.publicidad.motivo)}: la publicidad de esos días va en costos generales, según la factura de MercadoLibre.</span><span class="rt-cel">${esc(d.publicidad.motivo.replace(/ \(.*\)$/, ""))}: va en costos generales.</span></p>` : ""}
     <div class="medidas rt-med">
       <div class="medida"><b class="med-grande" title="${pesos0(t.venta + t.devoluciones)}">${pzCorto(t.venta + t.devoluciones)}</b><span>vendido neto de devoluciones (${num(t.ventas)} ventas, ${num(t.unidades)} unidades)</span></div>
       ${nf ? `<div class="medida"><b class="${signo(t.ganancia)} med-grande" title="${pesos0(t.ganancia)}">${pzCorto(t.ganancia)}</b><span>ganancia de las publicaciones filtradas</span></div>
       <div class="medida"><b class="med-grande" title="${pesos0(-t.costo)}">${pzCorto(-t.costo)}</b><span>costo del producto</span></div>
-      <div class="medida"><b class="${signo(t.ganancia)} med-grande">${pct(t.ganancia, t.venta)}</b><span>margen sobre lo vendido</span></div>
+      <div class="medida"><b class="${signo(t.ganancia)} med-grande">${pct(t.ganancia, t.venta + t.devoluciones)}</b><span>margen sobre lo vendido</span></div>
     </div>
     <p class="mut peq" style="margin:8px 0 0">Con los filtros elegidos: ${num(filas.length)} de ${num(d.filas.length)} publicaciones, ${num(t.ventas)} ventas. Los costos generales no se filtran.</p>
     <div class="oculto">` : ""}
@@ -9694,6 +9694,7 @@ VISTAS.rent_juntos = async () => {
   cargandoGx("Productos que se compran juntos", "Compras del mismo comprador en el mismo carrito o en la misma semana, últimos 6 meses.");
   const r = await seguro(() => rApi("rent_juntos", {}, 120_000)); if (!r || S.tab !== "rent_juntos") return;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Productos que se compran juntos</h1><p>Compras del mismo comprador en el mismo carrito o en la misma semana, últimos 6 meses.</p></div></div>
+    ${r.actualizando ? `<div class="rt-rev" style="margin:0 0 12px">Se están completando los compradores de las ventas más viejas: por ahora se cuentan las del mismo carrito; en la próxima hora se suman las de la misma semana.</div>` : ""}
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Con</th><th class="n">Veces</th><th class="n">De cada 100 que compran la primera</th><th>¿Hay publicación combo?</th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo_a, x.thumbnail_a)}</td><td>${esc(x.titulo_b)}</td><td class="n">${num(x.veces)}</td><td class="n">${String(x.de_cada_100).replace(".", ",")}</td><td>${x.combo == null ? `<span class="chip c-blo">Falta qué lleva</span>` : x.combo ? `<span class="chip c-ok">Sí</span>` : `<span class="chip c-blo">No</span>`}</td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>No hay productos que se compren juntos al menos 3 veces</b></div>`}
@@ -9705,7 +9706,8 @@ VISTAS.rent_juntos = async () => {
 async function vistaPorPub() {
   $("#main").innerHTML = posventaTabs() + `<div class="panel vacio">${buscandoTxt("Calculando")}</div>`; enlazarPvTabs();
   const r = await seguro(() => rApi("rent_reclamos_pub", {}, 120_000)); if (!r || S.tab !== "devoluciones" || S.pvTab !== "porpub") return;
-  $("#main").innerHTML = posventaTabs() + `<p class="mut" style="margin:0 0 10px">Ventas de los últimos 90 días: cuántas tuvieron reclamo, el motivo más frecuente y la plata devuelta según Mercado Pago.</p>
+  $("#main").innerHTML = posventaTabs() + `<p class="mut" style="margin:0 0 10px">Ventas de los últimos 90 días: cuántas tuvieron reclamo, el motivo más frecuente y la plata devuelta en esas ventas según Mercado Pago. Las cancelaciones del comprador antes del envío no cuentan como reclamo.</p>
+    ${r.actualizando ? `<div class="rt-rev" style="margin:0 0 12px">Se están completando los reclamos de las ventas más viejas: en la próxima hora pueden aparecer más.</div>` : ""}
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th class="n">Ventas</th><th class="n">Reclamos</th><th class="n">% de las ventas</th><th>Motivo más frecuente</th><th class="n">Plata devuelta</th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="n">${num(x.ventas)}</td><td class="n">${num(x.reclamos)}</td><td class="n ${x.pct >= 10 ? "rt-neg" : ""}">${pctV(x.pct)}</td><td>${esc(x.motivo ?? "—")}</td><td class="n ${signo(x.devuelto)}">${pzS(x.devuelto)}</td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>No hubo reclamos en las ventas de los últimos 90 días</b></div>`}
