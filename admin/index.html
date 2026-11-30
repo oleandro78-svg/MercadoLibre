@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611301513";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611301945";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9753,11 +9753,16 @@ async function simCalcular(todo) {
 }
 const pctTxt1 = (n) => n == null ? "—" : String(Math.round(n * 10) / 10).replace(".", ",") + " %";
 function simDerecha(r) {
-  const x = r.resultado, P = x.precio || 1;
+  // Todos los porcentajes son sobre el precio sin IVA (la misma base que el margen)
+  const x = r.resultado, P = x.neto || 1, ivaPct = x.neto ? (x.precio / x.neto - 1) * 100 : 0;
   const fila = (t, v, color, izq) => { const w = Math.min(100, Math.abs(v) / P * 100); return `<div class="sim-f"><span>${t}</span><div class="sim-b"><i style="left:${Math.max(0, izq - w).toFixed(2)}%;width:${w.toFixed(2)}%;background:${color}"></i></div><span class="n ${v < 0 ? "rt-neg" : ""}">${v < 0 ? "−" : ""}${pesos0(Math.abs(v))}</span><span class="p">${pctTxt1(Math.abs(v) / P * 100)}</span></div>`; };
-  const pasos = [["IVA de la venta", x.iva, "#9aa3b2"], [r.real.cargo_real ? `Cargo de MercadoLibre (${pctTxt1(r.real.cargos_pct)} cobrado)` : "Cargo de MercadoLibre (tarifa)", x.cargo, "#4f6bff"], ["Cupones de MercadoLibre", -(x.cupon ?? 0), "#5fb27a"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
+  const pasos = [[r.real.cargo_real ? "Cargo de MercadoLibre (lo cobrado)" : "Cargo de MercadoLibre (tarifa, sin ventas de este tipo)", x.cargo, "#4f6bff"], ["Cupones de MercadoLibre", -(x.cupon ?? 0), "#5fb27a"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
     ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones y cancelaciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
-  let izq = 100; const filas = [`<div class="sim-f"><span>Precio de venta</span><div class="sim-b"><i style="left:0;width:100%;background:var(--tinta)"></i></div><span class="n">${pesos0(x.precio)}</span><span class="p">100 %</span></div>`];
+  const barra = (w, c) => `<div class="sim-b"><i style="left:0;width:${Math.min(100, w).toFixed(2)}%;background:${c}"></i></div>`;
+  let izq = 100; const filas = [
+    `<div class="sim-f"><span>Precio de venta (con IVA)</span>${barra(100, "var(--tinta)")}<span class="n">${pesos0(x.precio)}</span><span class="p"></span></div>`,
+    `<div class="sim-f"><span>IVA de la venta (${pctTxt1(ivaPct)} del precio sin IVA)</span><div class="sim-b"><i style="left:${(100 - x.iva / x.precio * 100).toFixed(2)}%;width:${(x.iva / x.precio * 100).toFixed(2)}%;background:#9aa3b2"></i></div><span class="n rt-neg">−${pesos0(x.iva)}</span><span class="p">${pctTxt1(ivaPct)}</span></div>`,
+    `<div class="sim-f tot"><span>Precio sin IVA</span>${barra(100, "#3a4452")}<span class="n">${pesos0(x.neto)}</span><span class="p">100 %</span></div>`];
   for (const [t, v, c] of pasos) { filas.push(fila(t, -v, c, izq)); izq -= Math.abs(v) / P * 100; }
   const g = x.ganancia, dif = g - r.hoy.ganancia;
   const obj = r.elegido.margen_objetivo;
@@ -9773,7 +9778,7 @@ function simDerecha(r) {
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
     <div class="tabla-scroll"><table class="tabla sim-t"><tr><th>Precio</th><th>Cargo ML</th><th>Envío</th><th>Publicidad</th><th>Ganancia</th><th>Margen</th></tr>
       ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
-    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} La comisión la informa MercadoLibre para cada precio.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
 }
 function simRango(r) {
   const el = $("#simRango"); if (!el) return;
