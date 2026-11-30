@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611292328";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300135";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9620,7 +9620,7 @@ function pintarPrecios(r) {
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Qué cambió</th><th class="n">Margen 90 días</th><th class="n">Margen hoy</th><th class="n">Precio hoy</th><th class="n">Precio sugerido</th><th></th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="larga">${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>Ninguna publicación quedó debajo de ${pctV(r.objetivo)}</b>Se revisaron ${num(r.revisadas)} publicaciones con ventas en los últimos 90 días.</div>`}
-    <p class="mut peq" style="margin:10px 2px 0">La app no cambia precios en MercadoLibre: sugiere y te lleva al simulador. El precio sugerido es el que llega al margen buscado con la comisión que informa MercadoLibre.${r.sin_costo ? ` ${num(r.sin_costo)} ${r.sin_costo === 1 ? "publicación no se revisó porque no tiene" : "publicaciones no se revisaron porque no tienen"} cargado qué llevan o la compra de sus productos.` : ""} Cuando aparece una publicación nueva en esta lista, los administradores reciben una notificación (una vez por día).</p>`;
+    <p class="mut peq" style="margin:10px 2px 0">La app no cambia precios en MercadoLibre: sugiere y te lleva al simulador. El precio sugerido es el que llega al margen buscado moviendo solo el precio: la comisión de MercadoLibre y los impuestos se recalculan; publicidad, envío, devoluciones y costo quedan en los mismos pesos por venta.${r.sin_costo ? ` ${num(r.sin_costo)} ${r.sin_costo === 1 ? "publicación no se revisó porque no tiene" : "publicaciones no se revisaron porque no tienen"} cargado qué llevan o la compra de sus productos.` : ""} Cuando aparece una publicación nueva en esta lista, los administradores reciben una notificación (una vez por día).</p>`;
   gxFichas();
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
   $("#gxObj").onclick = async () => {
@@ -9721,7 +9721,7 @@ VISTAS.rent_simulador = async () => {
   S.sim ??= { modo: "precio" };
   const z = S.sim;
   if (!z.item_id) return simElegirPub();
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días.</p></div></div><div class="panel vacio">${buscandoTxt("Calculando")}</div>`;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días. Al cambiar el precio cambian solo el IVA, la comisión de MercadoLibre y los impuestos sobre la venta: lo demás queda en los mismos pesos por venta.</p></div></div><div class="panel vacio">${buscandoTxt("Calculando")}</div>`;
   await simCalcular(true);
 };
 async function simElegirPub() {
@@ -9780,7 +9780,6 @@ function simRango(r) {
 function simPintar() {
   const r = S.simR, z = S.sim;
   const env = Object.entries(r.real.envios);
-  const ads = r.real.publicidad_pct;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días.</p></div></div>
   <div class="sim"><div class="panel">
     <div class="sim-pub">${foto(r.pub.thumbnail)}<div style="flex:1;min-width:0"><b>${esc(r.pub.titulo)}</b><div class="mut peq">Precio actual ${pesos0(r.pub.precio_hoy)} · ${r.pub.tipo === "premium" ? "Premium" : "Clásica"}${r.real.envios[r.pub.logistica] ? ` · ${r.real.envios[r.pub.logistica].nombre}` : ""}</div></div><button class="btn lin chico" type="button" id="simOtra">Cambiar</button></div>
@@ -9797,7 +9796,7 @@ function simPintar() {
       <p class="mut peq" style="margin:6px 0 0">${z.logistica && r.real.envios[z.logistica] ? `${pesos0(r.real.envios[z.logistica].por_unidad)} por unidad, promedio real de ${num(r.real.envios[z.logistica].unidades)} ${r.real.envios[z.logistica].unidades === 1 ? "unidad" : "unidades"}${z.logistica === "self_service" ? " (incluye la mensajería de Flex)" : ""}.` : ""} Solo aparecen los tipos de envío con ventas de esta publicación en los últimos 90 días.</p>`
       : `<p class="mut peq" style="margin:0">Sin ventas en los últimos 90 días: no hay costo de envío real para usar.</p>`}
     <span class="sim-et">Publicidad</span>
-    <div class="sim-chips" data-g="publicidad"><button type="button" data-v="real" class="${!z.publicidad || z.publicidad === "real" ? "on" : ""}">La de siempre (${pctTxt1(ads)})</button><button type="button" data-v="sin" class="${z.publicidad === "sin" ? "on" : ""}">Sin publicidad</button><button type="button" data-v="otro" class="${z.publicidad === "otro" ? "on" : ""}">Otro %</button></div>
+    <div class="sim-chips" data-g="publicidad"><button type="button" data-v="real" class="${!z.publicidad || z.publicidad === "real" ? "on" : ""}">La de siempre (${pesos0(r.real.publicidad_unidad ?? 0)} por venta)</button><button type="button" data-v="sin" class="${z.publicidad === "sin" ? "on" : ""}">Sin publicidad</button><button type="button" data-v="otro" class="${z.publicidad === "otro" ? "on" : ""}">Otro %</button></div>
     ${z.publicidad === "otro" ? `<input id="simAds" inputmode="decimal" value="${esc(String(z.publicidad_pct ?? "").replace(".", ","))}" placeholder="% sobre el precio sin IVA" style="margin-top:8px">` : ""}
     <label class="sim-et" for="simCosto">Costo del producto</label>
     <select id="simCosto">
