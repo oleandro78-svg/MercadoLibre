@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611300253";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611300310";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9620,7 +9620,7 @@ function pintarPrecios(r) {
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Qué cambió</th><th class="n">Margen 90 días</th><th class="n">Margen hoy</th><th class="n">Precio hoy</th><th class="n">Precio sugerido</th><th></th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="larga">${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>Ninguna publicación quedó debajo de ${pctV(r.objetivo)}</b>Se revisaron ${num(r.revisadas)} publicaciones con ventas en los últimos 90 días.</div>`}
-    ${r.iibb_falta ? `<div class="rt-rev" style="margin:12px 0 0">El margen todavía no incluye Ingresos Brutos: cargá la alícuota en Configuración fiscal.</div>` : ""}
+    ${r.iibb_falta?.length ? `<div class="rt-rev" style="margin:12px 0 0">El margen todavía no incluye Ingresos Brutos: cargá la alícuota de ${r.iibb_falta.map(esc).join(", ")} en Configuración fiscal.</div>` : ""}
     <p class="mut peq" style="margin:10px 2px 0">La app no cambia precios en MercadoLibre: sugiere y te lleva al simulador. El precio sugerido es el que llega al margen buscado moviendo solo el precio: la comisión de MercadoLibre y los impuestos se recalculan; publicidad, envío, devoluciones y costo quedan en los mismos pesos por venta.${r.sin_costo ? ` ${num(r.sin_costo)} ${r.sin_costo === 1 ? "publicación no se revisó porque no tiene" : "publicaciones no se revisaron porque no tienen"} cargado qué llevan o la compra de sus productos.` : ""} Cuando aparece una publicación nueva en esta lista, los administradores reciben una notificación (una vez por día).</p>`;
   gxFichas();
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
@@ -9764,7 +9764,7 @@ function simDerecha(r) {
       <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
     <h3 style="font-size:15px;margin:0 0 10px">De dónde sale</h3>
     <div class="sim-cas">${filas.join("")}<div class="sim-f tot"><span>Ganancia</span><div class="sim-b"><i style="left:0;width:${Math.max(0, Math.min(100, g / P * 100)).toFixed(2)}%;background:var(--pino)"></i></div><span class="n ${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</span><span class="p">${pctTxt1(g / P * 100)}</span></div></div>
-    ${r.iibb_falta ? `<div class="rt-rev" style="margin:0 0 12px">El margen todavía no incluye Ingresos Brutos: cargá la alícuota en Configuración fiscal.</div>` : ""}<div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
+    ${r.iibb_falta ? `<div class="rt-rev" style="margin:0 0 12px">El margen todavía no incluye Ingresos Brutos: cargá la alícuota de ${esc(r.iibb_falta)} en Configuración fiscal.</div>` : ""}<div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
       <span style="white-space:nowrap">Margen buscado: <input id="simObj" inputmode="decimal" value="${esc(String(obj).replace(".", ","))}" style="width:60px;padding:2px 6px"> %</span></div>
     ${!r.costo_ok ? `<p class="estado e-mot" style="margin-top:12px">${r.costos.sin_composicion ? "La publicación no tiene cargado qué lleva: el costo del producto no está incluido." : "Algún producto de la publicación no tiene compras cargadas: el costo del producto no está incluido."} <button type="button" class="lnk" id="simIrComp">Cargar qué lleva</button></p>` : ""}
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
