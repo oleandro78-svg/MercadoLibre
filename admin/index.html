@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611300507";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202611301427";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9756,7 +9756,7 @@ function simDerecha(r) {
   const x = r.resultado, P = x.precio || 1;
   const fila = (t, v, color, izq) => { const w = Math.min(100, Math.abs(v) / P * 100); return `<div class="sim-f"><span>${t}</span><div class="sim-b"><i style="left:${Math.max(0, izq - w).toFixed(2)}%;width:${w.toFixed(2)}%;background:${color}"></i></div><span class="n ${v < 0 ? "rt-neg" : ""}">${v < 0 ? "−" : ""}${pesos0(Math.abs(v))}</span><span class="p">${pctTxt1(Math.abs(v) / P * 100)}</span></div>`; };
   const pasos = [["IVA de la venta", x.iva, "#9aa3b2"], ["Cargo de MercadoLibre", x.cargo, "#4f6bff"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
-    ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
+    ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones y cancelaciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
   let izq = 100; const filas = [`<div class="sim-f"><span>Precio de venta</span><div class="sim-b"><i style="left:0;width:100%;background:var(--tinta)"></i></div><span class="n">${pesos0(x.precio)}</span><span class="p">100 %</span></div>`];
   for (const [t, v, c] of pasos) { filas.push(fila(t, -v, c, izq)); izq -= Math.abs(v) / P * 100; }
   const g = x.ganancia, dif = g - r.hoy.ganancia;
