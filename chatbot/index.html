@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611301427";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611301513";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9755,7 +9755,7 @@ const pctTxt1 = (n) => n == null ? "—" : String(Math.round(n * 10) / 10).repla
 function simDerecha(r) {
   const x = r.resultado, P = x.precio || 1;
   const fila = (t, v, color, izq) => { const w = Math.min(100, Math.abs(v) / P * 100); return `<div class="sim-f"><span>${t}</span><div class="sim-b"><i style="left:${Math.max(0, izq - w).toFixed(2)}%;width:${w.toFixed(2)}%;background:${color}"></i></div><span class="n ${v < 0 ? "rt-neg" : ""}">${v < 0 ? "−" : ""}${pesos0(Math.abs(v))}</span><span class="p">${pctTxt1(Math.abs(v) / P * 100)}</span></div>`; };
-  const pasos = [["IVA de la venta", x.iva, "#9aa3b2"], ["Cargo de MercadoLibre", x.cargo, "#4f6bff"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
+  const pasos = [["IVA de la venta", x.iva, "#9aa3b2"], [r.real.cargo_real ? `Cargo de MercadoLibre (${pctTxt1(r.real.cargos_pct)} cobrado)` : "Cargo de MercadoLibre (tarifa)", x.cargo, "#4f6bff"], ["Cupones de MercadoLibre", -(x.cupon ?? 0), "#5fb27a"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
     ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones y cancelaciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
   let izq = 100; const filas = [`<div class="sim-f"><span>Precio de venta</span><div class="sim-b"><i style="left:0;width:100%;background:var(--tinta)"></i></div><span class="n">${pesos0(x.precio)}</span><span class="p">100 %</span></div>`];
   for (const [t, v, c] of pasos) { filas.push(fila(t, -v, c, izq)); izq -= Math.abs(v) / P * 100; }
@@ -9764,7 +9764,8 @@ function simDerecha(r) {
   return `<div class="sim-res"><div><span>Ganancia por venta</span><b class="${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</b></div>
       <div><span>Margen sobre el precio sin IVA</span><b class="${signo(g)}">${pctTxt1(x.margen)}</b></div>
       <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
-    <h3 style="font-size:15px;margin:0 0 10px">De dónde sale</h3>
+    <h3 style="font-size:15px;margin:0 0 4px">De dónde sale</h3>
+    <p class="mut peq" style="margin:0 0 10px">Con lo que efectivamente se cobró y se pagó en ${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"} de los últimos 90 días. <button type="button" class="btn lin chico" id="simXls">Bajar las ventas en Excel</button></p>
     <div class="sim-cas">${filas.join("")}<div class="sim-f tot"><span>Ganancia</span><div class="sim-b"><i style="left:0;width:${Math.max(0, Math.min(100, g / P * 100)).toFixed(2)}%;background:var(--pino)"></i></div><span class="n ${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</span><span class="p">${pctTxt1(g / P * 100)}</span></div></div>
     ${r.iibb_falta ? `<div class="rt-rev" style="margin:0 0 12px">El margen todavía no incluye Ingresos Brutos: cargá la alícuota de ${esc(r.iibb_falta)} en Configuración fiscal.</div>` : ""}<div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
       <span style="white-space:nowrap">Margen buscado: <input id="simObj" inputmode="decimal" value="${esc(String(obj).replace(".", ","))}" style="width:60px;padding:2px 6px"> %</span></div>
@@ -9829,6 +9830,25 @@ function enlazarSimDer() {
   let t;
   if ($("#simObj")) $("#simObj").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { S.sim.margen_objetivo = nAR(e.target.value); simCalcular(false); }, 500); };
   if ($("#simIrComp")) $("#simIrComp").onclick = () => { S.rentPubFil = S.sim.item_id; ir("rent_publicaciones"); };
+  if ($("#simXls")) $("#simXls").onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; const t0 = b.textContent; b.textContent = "Armando el Excel…";
+    try {
+      const [r, X] = await Promise.all([rApi("rent_simulador_ventas", { item_id: S.sim.item_id }), xlsxLib()]);
+      const fecha = (f) => new Date(f).toLocaleDateString("es-AR");
+      const filas = r.filas.map((x) => ({ "Fecha": fecha(x.fecha), "Venta": x.venta, "Paquete": x.paquete, "Estado": x.estado, "Motivo": x.motivo, "Tipo de envío": x.envio,
+        "Otros productos en la venta": x.otros_productos || "", "Unidades": x.unidades, "Precio unitario": x.precio_unitario, "Precio de la venta": x.precio_venta,
+        "Pagó el comprador": x.pago_comprador, "Cupón de MercadoLibre": x.cupon_ml, "Cargo por vender (Mercado Pago)": x.cargo_por_vender, "Financiación": x.financiacion,
+        "Envío (Mercado Pago)": x.envio_mp, "Impuestos (Mercado Pago)": x.impuestos, "Devoluciones y reintegros": x.devoluciones, "Neto recibido": x.neto_recibido,
+        "Cargo por vender (factura ML)": x.cargo_factura, "% factura ML": x.pct_factura, "Otros cargos de la factura ML": x.otros_cargos_factura }));
+      const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(filas), "Ventas");
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(r.publicidad.map((a) => ({ "Día": a.dia.split("-").reverse().join("/"), "Publicidad sin IVA": Number(a.costo) }))), "Publicidad por día");
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["Publicación", r.titulo], ["Código", r.item_id], ["Desde", fecha(r.desde)], [],
+        ["Montos con IVA, tal como figuran en Mercado Pago (cobros, cargos, envíos, impuestos, devoluciones) y en la factura de MercadoLibre. La publicidad, sin IVA, como la informa MercadoLibre."]]), "Datos");
+      X.writeFile(wb, `ventas ${r.item_id}.xlsx`);
+    } catch (err) { aviso(err.message || "No se pudo armar el Excel"); }
+    b.disabled = false; b.textContent = t0;
+  };
 }
 
 // ---------- Productos e insumos ----------
