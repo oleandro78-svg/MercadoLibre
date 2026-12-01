@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011741";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011748";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3344,23 +3344,9 @@ function nuevaAusencia(emp, r) {
 }
 
 // ================= PREGUNTAS =================
-// Cifras de los últimos 30 días (antes estaban en el Inicio): al pie de Preguntas
+// Al pie de Preguntas: el tiempo de respuesta que informa MercadoLibre (las cifras de 30 días se quitaron el 01/12)
 function resumenPreguntas() {
-  const st = Object.values(S.res?.stats ?? {});
-  if (!st.length) return "";
-  const sum = (f) => st.reduce((x, s) => x + (f(s) ?? 0), 0);
-  const resp = sum((s) => s.por_estado?.respondida), bot = sum((s) => s.tiempo_respuesta_bot?.cantidad), total = sum((s) => s.total_30d);
-  const conIA = st.filter((s) => s.por_pregunta?.muestras);
-  const costoProm = conIA.length ? conIA.reduce((x, s) => x + s.por_pregunta.costo_usd * s.por_pregunta.muestras, 0) / conIA.reduce((x, s) => x + s.por_pregunta.muestras, 0) : null;
-  const med = st.map((s) => s.tiempo_respuesta_bot?.mediana_seg).filter((x) => x != null).sort((a, b) => a - b);
-  return `<h2 style="margin:28px 0 12px">Últimos 30 días</h2>
-    <div class="medidas">
-      <div class="medida"><b>${num(total)}</b><span>preguntas recibidas</span></div>
-      <div class="medida"><b>${total ? Math.round(bot / total * 100) + "%" : "—"}</b><span>respondidas por el bot (${num(bot)} de ${num(resp)} respondidas)</span></div>
-      <div class="medida"><b>${dur(med.length ? med[Math.floor(med.length / 2)] : null)}</b><span>tiempo típico del bot</span></div>
-      ${dueno() ? `<div class="medida"><b>${usd(costoProm)}</b><span>costo de IA por pregunta</span></div>` : `<div class="medida"><b>${num(resp)}</b><span>preguntas respondidas</span></div>`}
-    </div>
-    ${(S.res?.cuentas ?? []).filter((c) => c.tiempo_ml).map(bloqueTiempoML).join("")}`;
+  return (S.res?.cuentas ?? []).filter((c) => c.tiempo_ml).map(bloqueTiempoML).join("");
 }
 VISTAS.preguntas = async () => {
   const f = S.filtros;
