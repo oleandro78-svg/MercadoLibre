@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011955";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612012002";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -10052,7 +10052,7 @@ function editarProducto(p, alGuardar, nombre = "") {
       <h3 style="font-size:15px;margin:14px 0 2px">Códigos del mismo producto</h3>
       <p class="mut peq" style="margin:0">${otros ? "El proveedor le puso un código distinto en cada importación. Para el stock y el costo se cuentan como un solo producto." : "Si el proveedor mandó este mismo producto con otro código, agregalo acá: el stock y el costo se cuentan juntos."}</p>
       ${otros ? `<div style="margin-top:8px">${r.grupo.map((x) => `<span class="rt-chip" title="${esc(x.nombre)}">${esc(x.codigo || x.nombre)}${x.principal ? "" : ` <button type="button" class="rt-chip-x" data-epsep="${x.id}" title="Separar este código" aria-label="Separar ${esc(x.codigo || x.nombre)}">×</button>`}</span>`).join("")}</div>` : ""}
-      <div class="fila" style="margin-top:8px"><select id="epIg" style="max-width:340px"><option value="">Agregar otro código del mismo producto…</option>${(S.rentProds ?? []).filter((x) => !(r.grupo ?? []).some((y) => String(y.id) === String(x.id)) && !x.principal).map((x) => `<option value="${x.id}">${esc((x.codigo ? x.codigo + " · " : "") + x.nombre)}</option>`).join("")}</select></div>
+      <div class="fila" style="margin-top:8px"><input id="epIg" list="epIgL" autocomplete="off" style="max-width:340px" placeholder="Agregar otro código: escribí el código o el nombre"><datalist id="epIgL">${(S.rentProds ?? []).filter((x) => !(r.grupo ?? []).some((y) => String(y.id) === String(x.id)) && !x.principal).map((x) => `<option value="${esc((x.codigo ? x.codigo + " · " : "") + x.nombre)}"></option>`).join("")}</datalist></div>
       ${f ? `<h3 style="font-size:15px;margin:16px 0 2px">Compras y stock (sale primero lo más viejo)</h3>
         <div class="tabla-scroll"><table class="tabla peq rt-reng" data-ord="prod_lotes"><tr><th>Compra</th><th>Código</th><th>Fecha</th><th class="n">Comprado</th><th class="n">Salió</th><th class="n">Queda</th><th class="n">Costo por unidad</th></tr>
         ${f.capas.map((x) => `<tr><td>${esc(x.compra ?? "")}</td><td><b>${esc(x.codigo ?? "")}</b></td><td>${new Date(x.fecha + "T12:00").toLocaleDateString("es-AR")}</td><td class="rt-num">${num(x.unidades)}</td><td class="rt-num">${num(x.salio)}</td><td class="rt-num">${num(x.queda)}</td><td class="rt-num">${pz(x.costo_unit)}</td></tr>`).join("")}
@@ -10076,7 +10076,8 @@ function editarProducto(p, alGuardar, nombre = "") {
       if (ok) { aviso("Precio corregido"); pintarCostos(); }
     });
     caja.querySelector("#epIg").onchange = async (e) => {
-      const o = (S.rentProds ?? []).find((x) => String(x.id) === e.target.value); if (!o) return;
+      const txt = e.target.value.trim();
+      const o = (S.rentProds ?? []).find((x) => !x.principal && !(r.grupo ?? []).some((y) => String(y.id) === String(x.id)) && (x.codigo ? x.codigo + " · " : "") + x.nombre === txt); if (!o) return;
       if (!confirm(`¿"${o.codigo || o.nombre}" es el mismo producto que "${p.codigo || p.nombre}"? Las publicaciones que llevaban los dos van a llevar uno solo, y se vuelve a leer el stock.`)) { e.target.value = ""; return; }
       e.target.disabled = true;
       if (await seguro(() => rApi("rent_producto_igual", { id: o.id, igual_a: r.principal_id }, 120_000))) { aviso("Listo: se cuentan como un solo producto"); await prodsRent(true); pintarCostos(); }
