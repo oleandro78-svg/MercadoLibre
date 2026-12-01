@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011800";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011932";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -10002,15 +10002,22 @@ VISTAS.rent_productos = async () => {
   const r = await seguro(() => rApi("rent_productos")); if (!r || S.tab !== "rent_productos") return;
   S.rentProds = r.productos;
   const fil = (S.rentProdFil ?? "").toLowerCase();
-  const xs = r.productos.filter((p) => !fil || `${p.nombre} ${p.codigo ?? ""}`.toLowerCase().includes(fil));
+  const pubF = S.rentProdPub ?? "todos";
+  const nCon = r.productos.filter((p) => p.publicaciones > 0).length;
+  const xs = r.productos.filter((p) => (!fil || `${p.nombre} ${p.codigo ?? ""}`.toLowerCase().includes(fil))
+    && (pubF === "todos" || (pubF === "con" ? p.publicaciones > 0 : !p.publicaciones)));
+  const vinoEn = (p) => p.vino_en ? `${TIPO_COMPRA[p.vino_en.tipo] ?? "Compra"} del ${new Date(p.vino_en.fecha + "T12:00").toLocaleDateString("es-AR")}${p.compras > 1 ? `<div class="mut peq">y ${num(p.compras - 1)} ${p.compras - 1 === 1 ? "compra más" : "compras más"}</div>` : ""}` : "—";
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Productos y stock</h1><p>Todo lo que se compra: mercadería, cajas, relleno, cinta. El costo sale de las compras cargadas: se vende primero lo más viejo, según el stock de MercadoLibre.</p></div>
       <div class="fila n" style="gap:8px"><button class="btn lin" id="rpStock" type="button">Actualizar stock de MercadoLibre</button><button class="btn pri" id="rpNuevo" type="button">Agregar producto o insumo</button></div></div>
     <div class="panel" style="padding:10px 14px"><input type="search" id="rpBus" placeholder="Buscar por nombre o código" value="${esc(S.rentProdFil ?? "")}" style="max-width:360px;margin-bottom:6px">
-    <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Se usa por</th><th>Costo por unidad</th><th>Recuperable</th><th>Compras</th><th></th></tr>
-    ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${num(p.compras)}</td>
+    <div class="seg" id="rpPub" role="tablist" style="margin:0 0 8px 10px;vertical-align:top">${[["todos", `Todos (${num(r.productos.length)})`], ["con", `En publicaciones (${num(nCon)})`], ["sin", `Sin publicación (${num(r.productos.length - nCon)})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pubF === k}" data-v="${k}" class="${pubF === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${pubF === "sin" ? `<p style="background:#fdf1dc;color:#6d4a10;border-radius:8px;padding:9px 12px;font-size:13.5px;margin:4px 0 10px">No están en ninguna publicación. Los que vinieron en una importación no se pueden borrar: los gastos de esa importación se reparten entre todos sus productos. Para que cuenten en las ventas, agregalos en «Qué lleva cada publicación».</p>` : ""}
+    <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Publicaciones</th><th>Se usa por</th><th>Costo por unidad</th><th>Recuperable</th><th>Vino en</th><th></th></tr>
+    ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:600">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
       <td><button class="btn chico lin" type="button" data-rpe="${p.id}">Editar o cambiar costo</button></td></tr>`).join("")}</table></div>
     ${xs.length ? "" : `<div class="vacio"><b>${r.productos.length ? "No hay coincidencias" : "Todavía no hay productos"}</b>${r.productos.length ? "" : "Agregalos acá o al cargar una compra."}</div>`}</div>`;
   $("#rpBus").oninput = () => { S.rentProdFil = $("#rpBus").value; clearTimeout(S.rpT); S.rpT = setTimeout(() => { VISTAS.rent_productos().then(() => { const b = $("#rpBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
+  $("#rpPub").querySelectorAll("button").forEach((b) => b.onclick = () => { S.rentProdPub = b.dataset.v; VISTAS.rent_productos(); });
   $("#rpNuevo").onclick = () => editarProducto(null, () => VISTAS.rent_productos());
   $("#rpStock").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Leyendo el stock…"; const x = await seguro(() => rApi("rent_stock_leer", {}, 120_000)); if (x) { aviso(`Stock leído: ${num(x.productos)} productos`); VISTAS.rent_productos(); } else { e.target.disabled = false; e.target.textContent = "Actualizar stock de MercadoLibre"; } };
   $("#main").querySelectorAll("[data-rpe]").forEach((b) => b.onclick = () => editarProducto(r.productos.find((p) => String(p.id) === b.dataset.rpe), () => VISTAS.rent_productos()));
