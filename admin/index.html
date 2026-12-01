@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011737";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011738";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5591,9 +5591,6 @@ async function cargarDinero(id) {
       ${(r.cobros ?? []).length ? opD(r.cobros.length > 1 ? "Cobros" : "Cobro", r.cobros.join(" · ")) : ""}
       ${(r.grupos ?? []).map(grupoD).join("")}${totalD(r.provisorio && r.estado === "a_liberar" ? "A cobrar" : "Total", r.cobrado)}</div>
     ${r.eventos.length ? `<div class="din-sec"><h4>Después de la venta <small>${r.eventos.length === 1 ? "1 movimiento" : r.eventos.length + " movimientos"}</small></h4>${r.eventos.map(ev).join("")}</div>` : ""}
-    ${r.publicidad ? `<div class="din-sec"><h4>Publicidad <small>estimado</small></h4>
-      <p class="mut peq">El ${esc(diaMes(r.publicidad.dia + "T12:00:00"))} esta publicación gastó ${pesosD(r.publicidad.costo * 1.21)} en publicidad (IVA incluido)${r.publicidad.ventas ? ` y vendió ${r.publicidad.ventas} ${r.publicidad.ventas === 1 ? "unidad" : "unidades"} por publicidad: <b>${pesosD(r.publicidad.promedio * 1.21)} por venta</b> en promedio, con IVA` : " y no vendió por publicidad ese día"}. MercadoLibre no informa qué venta vino por un anuncio, así que es un promedio del día, no el costo exacto de esta venta.</p>
-      ${r.publicidad.promedio ? `<div class="din-gt"><span>Te quedó descontando ese promedio</span><span class="din-m">${pesosD(r.quedo - r.publicidad.promedio * 1.21)}</span></div>` : ""}</div>` : ""}
     ${r.flex ? `<div class="din-sec" id="cFlx">${flexDinHTML(r)}</div>` : ""}
     ${cp ? `<details class="din-cp-b"><summary>Lo que pagó el comprador</summary>
       ${lin("Precio", pesosD(cp.precio))}
