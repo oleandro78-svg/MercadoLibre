@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612010235";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612010243";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7787,8 +7787,9 @@ function fullRetirosHTML(fr) {
   const cuando = fr.actualizado ? haceVivo(fr.actualizado) : "";
   const cab = `<p class="peq mut fr-cab">${fr.pendientes ? `Hay <b>${fr.pendientes} ${fr.pendientes === 1 ? "unidad" : "unidades"}</b> que no se pueden vender y todavía no pediste retirar.` : "No hay unidades para retirar que no hayas pedido."}${fr.pedidas ? ` De ${fr.pedidas === 1 ? "una unidad" : `${fr.pedidas} unidades`} ya pediste el retiro.` : ""}
     Es el stock de Full según MercadoLibre${S.frConsultando ? ` ${buscandoTxt("(consultando")})` : cuando ? ` (consultado ${cuando})` : ""}.</p>`;
-  if (!fr.publicaciones?.length) return cab;
-  return cab + fr.publicaciones.map((p) => `<div class="panel fr-pub" ${busAttr(p.titulo, p.variante, p.grupos?.map((g) => g.ordenes))}>
+  const err = fr.error ? `<p class="peq fr-amb"><b>No se pudo actualizar.</b> ${esc(fr.error)} Abajo está lo último consultado completo.</p>` : "";
+  if (!fr.publicaciones?.length) return err + cab;
+  return err + cab + fr.publicaciones.map((p) => `<div class="panel fr-pub" ${busAttr(p.titulo, p.variante, p.grupos?.map((g) => g.ordenes))}>
       <div class="fr-c">${foto(p.foto)}<div class="fr-t"><b>${esc(p.titulo)}</b>${p.variante ? `<span class="peq mut">${esc(p.variante)}</span>` : ""}</div><span class="fr-n">${p.cantidad} u.</span></div>
       <ul class="fr-g">${p.grupos.map((g) => `<li${g.proceso ? ' class="fr-proc"' : ""}><span>${g.pedido ? `<span class="chip c-cal">Ya pediste el retiro</span> ` : ""}${/^(retiro ya pedido|ya pediste el retiro)$/i.test(g.motivo) ? "" : esc(g.motivo)}</span><b>${g.cantidad}</b>${g.ordenes?.length ? `<span class="peq mut fr-o">Volvió de la venta ${g.ordenes.map((o) => `#${esc(o)}`).join(", ")}</span>` : ""}</li>`).join("")}</ul>
       ${p.ambiguo && p.vueltas?.length ? `<p class="peq mut fr-amb">Volvieron de las ventas ${p.vueltas.map((v) => `#${esc(v.orden)} (${esc(v.motivo.toLowerCase())})`).join(", ")}. MercadoLibre no informa cuáles de estas unidades van en el retiro que pediste.</p>` : ""}
