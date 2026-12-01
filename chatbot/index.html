@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011932";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011955";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2942,7 +2942,7 @@ function tarjetaDudas(p) {
   const faltan = a ? a.dudas.filter((x) => !x.en_publicacion) : [];
   return `<article class="dudas-p">
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
-      <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días${a ? ` · analizada ${hace(p.dudas_at)}` : ""}${p.permalink ? ` · <a href="${esc(p.permalink)}" target="_blank" rel="noopener">Ver publicación</a>` : ""}</div></div>
+      <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días${a ? ` · analizada ${hace(p.dudas_at)}` : ""}</div></div>
       <button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button></div>
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : "La publicación ya aclara las dudas que se repiten"}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
@@ -3393,7 +3393,7 @@ async function detalle(id) {
   const ctx = p.contexto ?? {};
   const refs = histPlano(ctx.historial).map((x, i) => ({ ...x, i })).filter((x) => x.respuesta);
   const v = cajon(`<div class="cajon-cab"><div>${chip(p.estado)}<h2 style="margin-top:8px">${esc(p.item_titulo ?? p.ml_item_id ?? "Pregunta")}</h2>
-      <p class="mut peq" style="margin:4px 0 0">${esc(cuentaNom(p.cuenta_id))}${p.fecha_pregunta ? ", " + fecha(p.fecha_pregunta) : ""}${p.item_permalink ? `. <a href="${esc(p.item_permalink)}" target="_blank" rel="noopener">Ver publicación</a>` : ""}</p></div>
+      <p class="mut peq" style="margin:4px 0 0">${esc(cuentaNom(p.cuenta_id))}${p.fecha_pregunta ? ", " + fecha(p.fecha_pregunta) : ""}</p></div>
       <button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <div class="conv" style="border:0;padding:0">${foto(p.item_thumbnail)}<div><div class="burbuja" style="margin-top:0">${esc(p.texto_pregunta)}</div>
       ${p.item_precio != null ? `<p class="peq mut" style="margin:8px 0 0">${esc(p.item_moneda)} ${Number(p.item_precio).toLocaleString("es-AR")}, stock ${p.item_stock ?? "—"}. ${esc(p.item_entrega ?? "")}</p>` : ""}</div></div>
@@ -3518,7 +3518,7 @@ VISTAS.probar = () => {
     const r = await seguro(() => api("probar", { cuenta_id: $("#pC").value, item_id: $("#pI").value, texto: $("#pT").value }));
     b.disabled = false; b.textContent = "Ver respuesta"; if (!r) return;
     const est = r.decision === "responder" ? "respondida" : r.decision === "revision" ? "pendiente_revision" : "ignorada";
-    $("#pR").innerHTML = `<div class="conv">${foto(r.foto)}<div><div class="cab"><b>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.publicacion)}</a>` : esc(r.publicacion)}</b></div>
+    $("#pR").innerHTML = `<div class="conv">${foto(r.foto)}<div><div class="cab"><b>${esc(r.publicacion)}</b></div>
       <div class="burbuja">${esc($("#pT").value)}</div></div>
       <div class="respuesta ${est === "respondida" ? "" : "duda"}"><div class="quien">${chip(est)}<span>${r.decision === "responder" ? "La publicaría sola en modo automático" : r.decision === "revision" ? "Te la dejaría para revisar" : "No la respondería"}</span></div>
       <div class="pre" style="margin-top:8px">${esc(r.respuesta || "(sin respuesta)")}</div><div class="motivo">${esc(r.motivo)}</div></div>
