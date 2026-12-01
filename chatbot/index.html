@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202611301945";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612010235";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1288,6 +1288,7 @@ h3 .te{font-size:13px;margin-left:4px}
 .ds-acc.pegada{border-radius:0 0 var(--r-m,12px) var(--r-m,12px);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
 .ds-acc>*{min-width:0}.ds-acc .btn{overflow:hidden;text-overflow:ellipsis}
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
+.fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -7345,6 +7346,7 @@ function estadoDev0(d) {
     if (rf?.estado === "reservado") return { t: `Retiro pedido el ${cuando}: sale del depósito de Full hacia vos (${mot})`, c: "c-cal", grupo: "concretadas" };
     if (rf?.estado === "en_deposito") return { t: `Quedó en tu stock de Full como no apta (${mot}): solicitá el retiro en Control de stock de Full`, c: "c-urg", grupo: "necesita" };
     if (fr?.ordenes?.[o] === "pedido") return { t: `Retiro pedido: sale del depósito de Full hacia vos (${mot})`, c: "c-cal", grupo: "concretadas" };
+    if (fr?.ordenes?.[o] === "incierto") return { t: `Pediste el retiro de parte de las unidades no aptas de este producto; MercadoLibre no informa si esta es una de ellas (${mot})`, c: "c-cal", grupo: "ml" };
     // Sin una salida registrada en el stock de Full no se da por enviada (la unidad puede no haber entrado nunca al stock)
     return { t: `En revisión dentro del depósito de Full (${mot}): todavía no se puede retirar. Cuando figure como no apta en Control de stock de Full, pedí el retiro`, c: "c-cal", grupo: "ml" };
   }
@@ -7355,6 +7357,7 @@ function estadoDev0(d) {
       // Lo que diga el reclamo no cambia al pedir o hacer el retiro: manda el stock real de Full
       const fr = S.fullRet, o = String(d.orden_id ?? "");
       if (fr?.ordenes?.[o] === "pedido") return { t: "Retiro pedido en MercadoLibre: falta que lo retires", c: "c-cal", grupo: "ml" };
+      if (fr?.ordenes?.[o] === "incierto") return { t: "Pediste el retiro de parte de las unidades de este producto; MercadoLibre no informa si esta es una de ellas", c: "c-cal", grupo: "ml" };
       if (fr && !fr.ordenes?.[o] && (fr.limpios ?? []).includes(d.item_id)) return { t: "Ya no queda en el depósito de Full", c: "c-ok", grupo: "cerradas" };
       return { t: `MercadoLibre te pide que solicites el retiro del producto`, c: "c-urg", grupo: "necesita" };
     }
@@ -7693,6 +7696,7 @@ VISTAS.devoluciones = async () => {
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Posventa</h1><p>Elegí un cliente.</p></div></div>`; return; }
   const per = perDevCerradas();
+  S.frEmp = emp;
   const [r, fr] = await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
   if (fr) S.fullRet = fr;
   const lista = r.devoluciones.map((d) => ({ ...d, est: estadoDev(d) })).filter((d) => !S.recMio || d.es_mia);
@@ -7759,6 +7763,24 @@ function enlazarPerDev() {
   const per = perDevCerradas();
   b.onclick = () => hojaPer({ lista: PER_DEV, actual: per.k, desde: per.desde, hasta: per.hasta, alElegir: (k, d, h) => { guardarPerDev(k === "fechas" ? { k, d, h } : { k }); VISTAS.devoluciones(); } });
 }
+// Nota del retiro: MercadoLibre no deja escribir una descripción al pedir el retiro, la nota queda en la app
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-frnota]"); if (!b) return;
+  const inv = b.dataset.frnota, p = (S.fullRet?.publicaciones ?? []).find((x) => x.inventory_id === inv);
+  const v = abrirHoja(`<div class="cajon-cab"><h2>Nota del retiro</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
+    <p class="mut peq" style="margin:0 0 8px">${esc(p?.titulo ?? "")}${p?.variante ? ` · ${esc(p.variante)}` : ""}. La ve todo el equipo en Retiros de Full.</p>
+    <textarea id="frNotaT" rows="4" maxlength="500" style="width:100%;box-sizing:border-box" placeholder="Ej.: es la unidad con señales de mal uso; revisarla cuando llegue">${esc(p?.nota?.nota ?? "")}</textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${p?.nota ? `<button type="button" class="btn lin" id="frNotaB">Borrar la nota</button>` : ""}<button type="button" class="btn pri" id="frNotaG">Guardar</button></div>`);
+  const guardar = async (texto) => {
+    try {
+      const r = await api("full_retiro_nota", { cliente_id: S.frEmp, inventory_id: inv, nota: texto });
+      if (p) p.nota = r.nota; v.click(); VISTAS.devoluciones();
+    } catch (err) { aviso(err.message || "No se pudo guardar la nota"); }
+  };
+  v.querySelector("#frNotaG").onclick = () => guardar(v.querySelector("#frNotaT").value);
+  if (v.querySelector("#frNotaB")) v.querySelector("#frNotaB").onclick = () => guardar("");
+  setTimeout(() => v.querySelector("#frNotaT")?.focus(), 50);
+});
 // Unidades para retirar de los depósitos de Full, por publicación y motivo (sale del stock real, no de los reclamos)
 function fullRetirosHTML(fr) {
   if (!fr) return `<div class="panel vacio"><b>Todavía no se pudo consultar el stock de Full</b>Probá de nuevo en unos minutos.</div>`;
@@ -7768,7 +7790,9 @@ function fullRetirosHTML(fr) {
   if (!fr.publicaciones?.length) return cab;
   return cab + fr.publicaciones.map((p) => `<div class="panel fr-pub" ${busAttr(p.titulo, p.variante, p.grupos?.map((g) => g.ordenes))}>
       <div class="fr-c">${foto(p.foto)}<div class="fr-t"><b>${esc(p.titulo)}</b>${p.variante ? `<span class="peq mut">${esc(p.variante)}</span>` : ""}</div><span class="fr-n">${p.cantidad} u.</span></div>
-      <ul class="fr-g">${p.grupos.map((g) => `<li${g.proceso ? ' class="fr-proc"' : ""}><span>${g.pedido ? `<span class="chip c-cal">Ya pediste el retiro</span> ` : ""}${/^(retiro ya pedido|ya pediste el retiro)$/i.test(g.motivo) ? "" : esc(g.motivo)}</span><b>${g.cantidad}</b>${g.ordenes?.length ? `<span class="peq mut fr-o">Volvió de la venta ${g.ordenes.map((o) => `#${esc(o)}`).join(", ")}</span>` : ""}</li>`).join("")}</ul></div>`).join("");
+      <ul class="fr-g">${p.grupos.map((g) => `<li${g.proceso ? ' class="fr-proc"' : ""}><span>${g.pedido ? `<span class="chip c-cal">Ya pediste el retiro</span> ` : ""}${/^(retiro ya pedido|ya pediste el retiro)$/i.test(g.motivo) ? "" : esc(g.motivo)}</span><b>${g.cantidad}</b>${g.ordenes?.length ? `<span class="peq mut fr-o">Volvió de la venta ${g.ordenes.map((o) => `#${esc(o)}`).join(", ")}</span>` : ""}</li>`).join("")}</ul>
+      ${p.ambiguo && p.vueltas?.length ? `<p class="peq mut fr-amb">Volvieron de las ventas ${p.vueltas.map((v) => `#${esc(v.orden)} (${esc(v.motivo.toLowerCase())})`).join(", ")}. MercadoLibre no informa cuáles de estas unidades van en el retiro que pediste.</p>` : ""}
+      <div class="fr-nota">${p.nota ? `<p><b>Nota del retiro:</b> ${esc(p.nota.nota)} <span class="peq mut">— ${esc(p.nota.autor_nombre ?? "")}${p.nota.updated_at ? `, ${new Date(p.nota.updated_at).toLocaleDateString("es-AR")}` : ""}</span></p>` : ""}<button type="button" class="btn lin chico" data-frnota="${esc(p.inventory_id)}">${p.nota ? "Cambiar la nota" : "Escribir una nota del retiro"}</button></div></div>`).join("");
 }
 
 // ---------- detalle de una devolución: cómo llegó ----------
