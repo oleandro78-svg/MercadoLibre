@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011435";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011716";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1211,6 +1211,7 @@ h3 .te{font-size:13px;margin-left:4px}
 .sim-modo{display:flex;background:var(--sup2);border-radius:10px;padding:3px;gap:3px}
 .sim-modo button{flex:1;border:0;background:none;padding:7px;border-radius:8px;font:inherit;font-weight:600;font-size:13.5px;color:var(--piz);cursor:pointer}
 .sim-modo button.on{background:var(--papel);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-aj{border-color:var(--miel,#c58a1a)}
 .sim-precio{font-size:30px;font-weight:700;letter-spacing:-.02em;border:2px solid var(--tinta);border-radius:12px;padding:6px 14px;width:100%;box-sizing:border-box}
 .sim-rango{width:100%;margin-top:10px;accent-color:var(--tinta)}
 .sim-rl{display:flex;justify-content:space-between;font-size:12px;color:var(--piz);margin-top:4px;gap:8px}
@@ -9805,9 +9806,55 @@ function simDerecha(r) {
       ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
     <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación ${simPeriodo(r)} (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación nunca se vendió: el envío es lo que cobra MercadoLibre hoy a ese precio y los impuestos, el porcentaje real de toda la cuenta en los últimos 90 días. Publicidad y devoluciones no tienen historia y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
 }
+// Historial de otra publicación y números por venta cambiados a mano (se guardan por publicación)
+const SIM_AJ = [["cargo_pct", "Cargo de MercadoLibre", "pct"], ["envio", "Envío", "pesos"], ["publicidad", "Publicidad", "pesos"], ["devoluciones", "Devoluciones y cancelaciones", "pesos"], ["impuestos_pct", "Impuestos", "pct"]];
+function simRefHtml(r) {
+  const ref = r.referencia, aj = r.ajustes ?? {}, v = r.valores_ref ?? {}, propias = r.periodo?.motivo !== "sin_ventas" || !!ref;
+  const cands = r.candidatas ?? [];
+  const opts = [`<option value="">${!ref && r.real.unidades ? "Sus propias ventas" : "Sin referencia (envío de MercadoLibre y % de impuestos de la cuenta)"}</option>`,
+    ...cands.map((c) => `<option value="${esc(c.item_id)}" ${ref?.item_id === c.item_id ? "selected" : ""}>${esc(c.titulo)} — ${num(c.unidades)} ${c.unidades === 1 ? "venta" : "ventas"} en 90 días</option>`)];
+  if (ref && !cands.some((c) => c.item_id === ref.item_id)) opts.push(`<option value="${esc(ref.item_id)}" selected>${esc(ref.titulo)}</option>`);
+  const fuente = ref ? `De ${esc(ref.titulo)}` : propias && r.real.unidades ? "De sus ventas" : "Sin historia";
+  const fmt = (k, x) => x == null ? "—" : k === "pct" ? pctTxt1(x) : pesos0(x);
+  const val = (k, x) => x == null ? "" : k === "pct" ? String(Math.round(x * 10) / 10).replace(".", ",") : num(Math.round(x));
+  const filas = SIM_AJ.map(([c, t, k]) => {
+    const cambiado = aj[c] != null;
+    return `<tr class="${cambiado ? "sim-aj-cam" : ""}"><td>${t}<br>${cambiado ? `<span class="chip c-mot">Cambiado a mano</span> <button type="button" class="lnk peq" data-ajvolver="${c}">Volver al de la referencia</button>` : `<span class="chip">${fuente}</span>`}
+      ${c === "envio" && r.envio_ml != null ? `<div class="mut peq" style="margin-top:4px">MercadoLibre cobra hoy ${pesos0(r.envio_ml)} por esta publicación a este precio. <button type="button" class="lnk peq" data-ajusar="${r.envio_ml}">Usar ${pesos0(r.envio_ml)}</button></div>` : ""}</td>
+      <td class="n">${fmt(k, v[c])}</td><td class="n"><input class="sim-aj" data-aj="${c}" data-k="${k}" inputmode="decimal" value="${esc(val(k, cambiado ? aj[c] : v[c]))}" aria-label="${t}"></td></tr>`;
+  }).join("");
+  return `<div class="panel" style="margin-top:12px">
+    <h3 style="font-size:15px;margin:0 0 6px">Historial que se usa</h3>
+    <p class="mut peq" style="margin:0 0 8px">${!propias ? "<b>Esta publicación no tiene ventas.</b> Podés usar los números de otra publicación parecida:" : "Podés usar los números de otra publicación parecida en lugar de los de esta:"}</p>
+    <select id="simRefSel">${opts.join("")}</select>
+    <p class="mut peq" style="margin:6px 0 14px">Se guarda para esta publicación. «Precios para revisar» también lo usa.</p>
+    <h3 style="font-size:15px;margin:0 0 4px">Números por venta</h3>
+    <p class="mut peq" style="margin:0 0 6px">Podés cambiar cualquiera para esta publicación.${r.ri ? " Montos sin IVA." : ""}</p>
+    <div class="tabla-scroll"><table class="tabla"><tr><th>Concepto</th><th class="n">${ref ? "De la referencia" : "De sus ventas"}</th><th class="n">Se usa</th></tr>${filas}
+      <tr><td>Costo del producto<br><span class="mut peq">De lo que lleva esta publicación (no de la referencia)</span></td><td class="n">—</td><td class="n">${pesos0(r.resultado.producto)}</td></tr></table></div>
+  </div>`;
+}
+function enlazarSimRef() {
+  const r = S.simR; if (!r || !$("#simRefSel")) return;
+  const guardar = async (ref, ajustes) => {
+    const ok = await seguro(() => rApi("rent_sim_ref_guardar", { item_id: S.sim.item_id, ref_item_id: ref || null, ajustes }));
+    if (ok) simCalcular(true);
+  };
+  const actuales = () => ({ ...(S.simR.ajustes ?? {}) });
+  $("#simRefSel").onchange = (e) => guardar(e.target.value, actuales());
+  $("#main").querySelectorAll("input.sim-aj").forEach((i) => i.onchange = () => {
+    const c = i.dataset.aj, raw = i.value.replace(/[^\d.,]/g, ""), x = raw === "" ? null : nAR(raw), base = S.simR.valores_ref?.[c];
+    const a = actuales();
+    if (x == null || (base != null && Math.abs(x - base) < (i.dataset.k === "pct" ? 0.05 : 0.5))) delete a[c]; else a[c] = x;
+    guardar(S.simR.referencia?.item_id, a);
+  });
+  $("#main").querySelectorAll("[data-ajvolver]").forEach((b) => b.onclick = () => { const a = actuales(); delete a[b.dataset.ajvolver]; guardar(S.simR.referencia?.item_id, a); });
+  $("#main").querySelectorAll("[data-ajusar]").forEach((b) => b.onclick = () => { const a = actuales(); a.envio = Number(b.dataset.ajusar); guardar(S.simR.referencia?.item_id, a); });
+}
 // Período de las ventas que usa el simulador
 function simPeriodo(r) {
   const p = r.periodo;
+  if (r.referencia && !r.referencia.sin_ventas) return `de «${r.referencia.titulo}», la publicación de referencia, ${p?.motivo === "ultima_venta" ? `del ${fechaLarga(p.desde)} al ${fechaLarga(p.hasta)}` : "de los últimos 90 días"}`;
   if (p?.motivo === "ultima_venta") return `del ${fechaLarga(p.desde)} al ${fechaLarga(p.hasta)} (no se vendió en los últimos 90 días: se usan los 90 días anteriores a su última venta)`;
   return "de los últimos 90 días";
 }
@@ -9845,8 +9892,10 @@ function simPintar() {
       <option value="otro" ${z.costo === "otro" ? "selected" : ""}>Otro importe</option></select>
     ${z.costo === "otro" ? `<input id="simCostoOtro" inputmode="decimal" value="${esc(z.costo_otro != null ? num(z.costo_otro) : "")}" placeholder="Costo del producto sin IVA" style="margin-top:8px">` : ""}
   </div>
-  <div class="panel" id="simDer">${simDerecha(r)}</div></div>`;
+  <div class="panel" id="simDer">${simDerecha(r)}</div></div>
+  ${simRefHtml(r)}`;
   simRango(r);
+  enlazarSimRef();
   let t;
   const luego = (f) => { clearTimeout(t); t = setTimeout(f, 450); };
   $("#simOtra").onclick = () => { S.sim = { modo: "precio" }; simElegirPub(); };
