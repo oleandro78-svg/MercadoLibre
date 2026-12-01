@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011719";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011737";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1212,6 +1212,16 @@ h3 .te{font-size:13px;margin-left:4px}
 .sim-modo button{flex:1;border:0;background:none;padding:7px;border-radius:8px;font:inherit;font-weight:600;font-size:13.5px;color:var(--piz);cursor:pointer}
 .sim-modo button.on{background:var(--papel);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-aj{border-color:var(--miel,#c58a1a)}
+.ini-g{font-size:13px;font-weight:700;color:var(--muted,#6b746f);margin:22px 0 8px}
+.ini-lista{background:var(--papel,#fff);border:1px solid var(--linea,#dfe3de);border-radius:14px;overflow:hidden}
+.ini-t{display:grid;grid-template-columns:6px 1fr auto;gap:12px;align-items:start;padding:12px 14px 12px 0;border-top:1px solid var(--linea,#dfe3de)}
+.ini-t:first-child{border-top:0}.ini-b{align-self:stretch;border-radius:0 4px 4px 0}
+.ini-t.u .ini-b{background:var(--ladrillo,#b2432f)}.ini-t.s .ini-b{background:var(--ambar,#a86a12)}.ini-t.m .ini-b{background:var(--pino,#2f6b4f)}
+.ini-por{font-size:13px;color:var(--muted,#6b746f);margin-top:2px}
+.ini-ch{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}
+.ini-ch.r{background:var(--ladrillo-2,#fbe9e5);color:var(--ladrillo,#b2432f)}.ini-ch.a{background:#fdf1dc;color:#a86a12}.ini-ch.v{background:var(--pino-2,#e6f0ea);color:var(--pino-t,#2f6b4f)}
+.ini-n{font-size:22px;font-weight:800;text-align:right;line-height:1}.ini-n small{display:block;font-size:11px;font-weight:600;color:var(--muted,#6b746f);margin-top:4px}
+.ini-det{margin:8px 0 0;padding-left:18px;font-size:13px}
 .sim-precio{font-size:30px;font-weight:700;letter-spacing:-.02em;border:2px solid var(--tinta);border-radius:12px;padding:6px 14px;width:100%;box-sizing:border-box}
 .sim-rango{width:100%;margin-top:10px;accent-color:var(--tinta)}
 .sim-rl{display:flex;justify-content:space-between;font-size:12px;color:var(--piz);margin-top:4px;gap:8px}
@@ -2060,12 +2070,17 @@ const foto = (u, cls = "foto") => u ? `<img class="${cls}" src="${esc(u)}" alt="
 // ================= HOY =================
 VISTAS.hoy = async () => {
   await recargar(); armarNav();
-  const [pend, borr] = await Promise.all([
+  // Lo pendiente del negocio (para el dueño de la app sin negocio elegido: solo las preguntas, como antes)
+  const emp = S.rol === "admin" && !S.soporte ? S.empSel || null : empRec();
+  const veDev = emp && modsActuales().has("devoluciones") && (!esOp() || vistasPermitidas().has("devoluciones"));
+  const [pend, borr, pd, dv] = await Promise.all([
     seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "pendiente_revision", limite: 30 })),
     seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "borrador", limite: 30 })),
+    emp ? api("pendientes", { cliente_id: emp }).catch(() => null) : null,
+    veDev ? api("devoluciones", { cliente_id: emp }).catch(() => null) : null,
   ]);
+  if (S.tab !== "hoy") return;
   const filas = [...(pend?.filas ?? []), ...(borr?.filas ?? [])].sort((a, b) => new Date(a.fecha_pregunta ?? a.created_at) - new Date(b.fecha_pregunta ?? b.created_at));
-  const n = filas.length;
   const st = Object.values(S.res.stats);
   const sum = (f) => st.reduce((x, s) => x + (f(s) ?? 0), 0);
   const resp = sum((s) => s.por_estado?.respondida), bot = sum((s) => s.tiempo_respuesta_bot?.cantidad), total = sum((s) => s.total_30d);
@@ -2073,15 +2088,22 @@ VISTAS.hoy = async () => {
   const costoProm = conIA.length ? conIA.reduce((x, s) => x + s.por_pregunta.costo_usd * s.por_pregunta.muestras, 0) / conIA.reduce((x, s) => x + s.por_pregunta.muestras, 0) : null;
   const med = st.map((s) => s.tiempo_respuesta_bot?.mediana_seg).filter((x) => x != null).sort((a, b) => a - b);
   const sinConectar = S.res.cuentas.filter((c) => !c.conectada);
-
+  const tareas = tareasInicio(pd, dv, filas);
+  const n = tareas.length;
   $("#main").innerHTML = `
     <div class="portada">
       <div class="contador ${n ? "" : "cero"}">${n}</div>
-      <div><h1>${n === 0 ? "Nada esperándote" : n === 1 ? "Una pregunta te necesita" : `${n} preguntas te necesitan`}</h1>
-      <p>${n ? "El bot no se animó a responderlas solo o están esperando tu aprobación. Revisá el borrador, corregilo si hace falta y publicalo." : "Todo lo que entró ya está respondido o en manos del bot."}</p></div>
+      <div><h1>${n === 0 ? "Nada esperándote" : n === 1 ? "Una cosa pendiente" : `${n} cosas pendientes`}</h1>
+      <p>${n ? "Ordenadas por importancia: primero lo que vence o afecta tu reputación." : "Todo lo que entró está respondido, despachado y revisado."}</p></div>
     </div>
-    ${sinConectar.length ? `<div class="panel" style="border-color:var(--ambar);margin-bottom:16px"><div class="fila"><div><b>${sinConectar.length === 1 ? "Una cuenta no está conectada" : sinConectar.length + " cuentas no están conectadas"}</b><div class="mut peq">${sinConectar.map((c) => esc(c.nombre)).join(", ")}. Mientras tanto no recibe preguntas.</div></div><div class="n"><button class="btn chico osc" id="irCuentas">Conectar</button></div></div></div>` : ""}
+    ${sinConectar.length ? `<div class="panel" style="border-color:var(--ambar);margin-bottom:16px"><div class="fila"><div><b>${sinConectar.length === 1 ? "Una cuenta no está conectada" : sinConectar.length + " cuentas no están conectadas"}</b><div class="muted">Hasta que la conectes no llegan sus preguntas.</div></div><button class="btn" id="irCuentas">Conectar</button></div></div>` : ""}
     ${cartelAvisos()}
+    ${[["u", "Urgente"], ["s", "Hoy o mañana"], ["m", "Para ganar más"]].map(([g, t]) => {
+      const xs = tareas.filter((x) => x.g === g);
+      return xs.length ? `<h2 class="ini-g">${t}</h2><div class="ini-lista">${xs.map(tareaHtml).join("")}</div>` : "";
+    }).join("")}
+    ${n ? `<p class="mut peq" style="margin:10px 2px 0">Primero lo que tiene hora de vencimiento o afecta la reputación; después lo que tiene plazo de uno o dos días; al final lo que ayuda a ganar más. Dentro de cada grupo, lo que vence antes va arriba. Lo que está al día no aparece.</p>` : ""}
+    ${filas.length ? `<h2 style="margin:28px 0 12px">Preguntas para responder</h2>` : ""}
     <div id="cola">${filas.map(tarjetaConv).join("")}</div>
     <h2 style="margin:34px 0 12px">Últimos 30 días</h2>
     <div class="medidas">
@@ -2093,7 +2115,54 @@ VISTAS.hoy = async () => {
     ${S.res.cuentas.filter((c) => c.tiempo_ml).map(bloqueTiempoML).join("")}`;
   enlazarCola($("#cola"));
   if ($("#irCuentas")) $("#irCuentas").onclick = () => ir("cuentas");
+  $("#main").querySelectorAll("[data-ini]").forEach((b) => b.onclick = () => {
+    const [v, sub] = b.dataset.ini.split(":");
+    if (v === "cola") { $("#cola")?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (v === "lista") { b.closest(".ini-t").querySelector(".ini-det")?.classList.toggle("oculto"); return; }
+    if (sub) S.pvTab = sub;
+    ir(v);
+  });
 };
+
+// Tareas pendientes del Inicio, con su grupo (u: urgente, s: hoy o mañana, m: para ganar más) y el vencimiento para ordenar
+const iniVe = (v) => !esOp() || vistasPermitidas().has(v);
+function tareasInicio(pd, dv, preguntas) {
+  const t = [], p = pd ?? {};
+  const plazoTxt = (f) => { const ms = new Date(f) - Date.now(); return ms < 0 ? `venció ${hace(f)}` : ms < 3600_000 ? `vence en ${Math.max(1, Math.round(ms / 60000))} min` : ms < 86400_000 ? `vence en ${Math.round(ms / 3600_000)} h` : `vence ${cuandoPlazo(f).toLowerCase()}`; };
+  if (p.despacho?.n && iniVe("despacho")) t.push({ g: "u", orden: p.despacho.hasta ?? "9", titulo: "Despachar ventas", por: "Si salen tarde, cuenta como demora en tu reputación.",
+    chips: p.despacho.por_logistica.map((x) => [`${x.nombre}: ${num(x.n)}${x.hasta ? ` · hasta ${cuandoPlazo(x.hasta).toLowerCase()}` : ""}`, "r"]), n: p.despacho.n, u: ["venta", "ventas"], boton: ["Ir a Despacho", "despacho"] });
+  if (p.reclamos?.n && iniVe("devoluciones")) t.push({ g: "u", orden: p.reclamos.vence ?? "9", titulo: p.reclamos.n === 1 ? "Reclamo esperando tu respuesta" : "Reclamos esperando tu respuesta", por: "MercadoLibre pide que respondas; si no, decide sin tu versión.",
+    chips: p.reclamos.vence ? [[`El primero ${plazoTxt(p.reclamos.vence)}`, "r"]] : [], n: p.reclamos.n, u: ["reclamo", "reclamos"], boton: ["Ver los reclamos", "devoluciones:reclamos"] });
+  const nPreg = p.preguntas?.n ?? preguntas.length;
+  if (nPreg) t.push({ g: "u", orden: p.preguntas?.desde ?? "9", titulo: "Preguntas sin responder", por: "El bot no se animó a responderlas solo. Cuanto antes, más ventas.",
+    chips: p.preguntas?.desde ? [[`La más vieja: ${hace(p.preguntas.desde)}`, "r"]] : [], n: nPreg, u: ["pregunta", "preguntas"], boton: ["Responder", "cola"] });
+  if (p.mensajes?.n && iniVe("mensajes")) t.push({ g: "s", orden: p.mensajes.desde ?? "9", titulo: "Mensajes de compradores sin responder", por: p.mensajes.urgentes ? `${num(p.mensajes.urgentes)} ${p.mensajes.urgentes === 1 ? "marcado como urgente" : "marcados como urgentes"}.` : "Compradores que escribieron después de la compra.",
+    chips: p.mensajes.desde ? [[`El más viejo: ${hace(p.mensajes.desde)}`, "a"]] : [], n: p.mensajes.n, u: ["mensaje", "mensajes"], boton: ["Ir a Mensajes", "mensajes"] });
+  if (dv?.devoluciones) {
+    // Las mismas que se ven en Para revisar, Te necesita y Para aprobar (las no aptas de Full van en su propia tarea)
+    const ds = dv.devoluciones.filter((d) => ["revisar", "necesita", "aprobar"].includes(estadoDev(d).grupo) && EX(d).triage?.destino !== "seller");
+    const desde = ds.map((d) => d.llegada_at ?? d.created_at).filter(Boolean).sort()[0];
+    if (ds.length) t.push({ g: "s", orden: desde ?? "9", titulo: "Devoluciones para revisar", por: "Avisá si llegaron bien o con un problema, o completá lo que falta.",
+      chips: desde ? [[`La más vieja: ${hace(desde)}`, "a"]] : [], n: ds.length, u: ["devolución", "devoluciones"], boton: ["Ir a Devoluciones", "devoluciones:devoluciones"] });
+  }
+  if (p.full?.sin_pedir && iniVe("devoluciones")) t.push({ g: "s", orden: "8", titulo: "Unidades no aptas en Full", por: "Mientras estén en el depósito, MercadoLibre cobra almacenamiento. Pedí el retiro.",
+    chips: [[`Sin pedir retiro: ${num(p.full.sin_pedir)}`, "a"]], n: p.full.sin_pedir, u: ["unidad", "unidades"], boton: ["Ir a Retiros de Full", "devoluciones:full"] });
+  if (p.precios?.n && iniVe("rent_precios")) t.push({ g: "m", orden: "1", titulo: "Publicaciones debajo del margen buscado", por: "Con el costo de la próxima unidad y lo que cobra MercadoLibre hoy.",
+    chips: [[`Margen buscado: ${String(p.precios.objetivo).replace(".", ",")} %`, "v"]], n: p.precios.n, u: ["publicación", "publicaciones"], boton: ["Ver precios para revisar", "rent_precios"] });
+  if (p.reposicion?.n && iniVe("rent_reposicion")) t.push({ g: "m", orden: "2", titulo: "Productos que hay que volver a pedir", por: `El stock no alcanza para lo que tarda una importación (${num(p.reposicion.demora)} días).`,
+    chips: p.reposicion.primero ? [[`${p.reposicion.primero.nombre}: ${p.reposicion.primero.alcanza ? `alcanza ${num(p.reposicion.primero.alcanza)} ${p.reposicion.primero.alcanza === 1 ? "día" : "días"}` : "sin stock"}`, "v"]] : [], n: p.reposicion.n, u: ["producto", "productos"], boton: ["Ver reposición", "rent_reposicion"] });
+  if (p.sin_promo?.n && iniVe("rent_simulador")) t.push({ g: "m", orden: "3", titulo: "Publicaciones activas sin promoción", por: "MercadoLibre ofrece campañas a las que podrían sumarse.",
+    chips: [], n: p.sin_promo.n, u: ["publicación", "publicaciones"], boton: ["Ver cuáles", "lista"], det: (p.sin_promo.items ?? []).map((x) => `${esc(x.titulo)} <span class="mut">${esc(x.item_id)}</span>`) });
+  const G = { u: 0, s: 1, m: 2 };
+  return t.sort((a, c) => G[a.g] - G[c.g] || String(a.orden).localeCompare(String(c.orden)));
+}
+function tareaHtml(x) {
+  return `<div class="ini-t ${x.g}"><i class="ini-b"></i><div style="min-width:0"><b>${esc(x.titulo)}</b><div class="ini-por">${esc(x.por)}</div>
+    ${x.chips.map(([c, k]) => `<span class="ini-ch ${k}">${esc(c)}</span>`).join("")}
+    <div><button type="button" class="btn chico" style="margin-top:8px" data-ini="${esc(x.boton[1])}">${esc(x.boton[0])}</button></div>
+    ${x.det ? `<ul class="ini-det oculto">${x.det.map((d) => `<li>${d}</li>`).join("")}</ul>` : ""}</div>
+    <div class="ini-n">${num(x.n)}<small>${x.n === 1 ? x.u[0] : x.u[1]}</small></div></div>`;
+}
 
 // Ayuda: signo de pregunta en un círculo; al tocarlo se abre una burbuja con la explicación y se cierra tocando en otro lado
 function ayuda(texto) { return `<span class="ayuda"><button type="button" aria-label="Ayuda" aria-expanded="false" data-ayuda="${esc(texto)}">?</button></span>`; }
