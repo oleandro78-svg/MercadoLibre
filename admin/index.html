@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011133";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011435";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9795,7 +9795,7 @@ function simDerecha(r) {
       <div><span>Margen sobre el precio sin IVA</span><b class="${signo(g)}">${pctTxt1(x.margen)}</b></div>
       <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
     <h3 style="font-size:15px;margin:0 0 4px">De dónde sale</h3>
-    <p class="mut peq" style="margin:0 0 10px">Con lo que efectivamente se cobró y se pagó en ${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"} de los últimos 90 días. <button type="button" class="btn lin chico" id="simXls">Bajar las ventas en Excel</button></p>
+    <p class="mut peq" style="margin:0 0 10px">Con lo que efectivamente se cobró y se pagó en ${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"} ${simPeriodo(r)}. <button type="button" class="btn lin chico" id="simXls">Bajar las ventas en Excel</button></p>
     <div class="sim-cas">${filas.join("")}<div class="sim-f tot"><span>Ganancia</span><div class="sim-b"><i style="left:0;width:${Math.max(0, Math.min(100, g / P * 100)).toFixed(2)}%;background:var(--pino)"></i></div><span class="n ${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</span><span class="p">${pctTxt1(g / P * 100)}</span></div></div>
     ${r.iibb_falta ? `<div class="rt-rev" style="margin:0 0 12px">El margen todavía no incluye Ingresos Brutos: cargá la alícuota de ${esc(r.iibb_falta)} en Configuración fiscal.</div>` : ""}<div class="sim-nota">${r.precio_objetivo ? `Para ganar <b>${pctTxt1(obj)}</b> habría que vender a <b>${pesos0(r.precio_objetivo)}</b>. ` : `Con estos costos no se llega a ${pctTxt1(obj)} de margen. `}${r.minimo ? `Para no perder plata, el precio mínimo es <b>${pesos0(r.minimo)}</b>.` : ""}
       <span style="white-space:nowrap">Margen buscado: <input id="simObj" inputmode="decimal" value="${esc(String(obj).replace(".", ","))}" style="width:60px;padding:2px 6px"> %</span></div>
@@ -9803,7 +9803,13 @@ function simDerecha(r) {
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
     <div class="tabla-scroll"><table class="tabla sim-t"><tr><th>Precio</th><th>Cargo ML</th><th>Envío</th><th>Publicidad</th><th>Ganancia</th><th>Margen</th></tr>
       ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
-    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación en los últimos 90 días (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación no tuvo ventas en los últimos 90 días: envío, publicidad, impuestos y devoluciones no tienen datos y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación ${simPeriodo(r)} (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación nunca se vendió: el envío es lo que cobra MercadoLibre hoy a ese precio y los impuestos, el porcentaje real de toda la cuenta en los últimos 90 días. Publicidad y devoluciones no tienen historia y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+}
+// Período de las ventas que usa el simulador
+function simPeriodo(r) {
+  const p = r.periodo;
+  if (p?.motivo === "ultima_venta") return `del ${fechaLarga(p.desde)} al ${fechaLarga(p.hasta)} (no se vendió en los últimos 90 días: se usan los 90 días anteriores a su última venta)`;
+  return "de los últimos 90 días";
 }
 function simRango(r) {
   const el = $("#simRango"); if (!el) return;
@@ -9863,7 +9869,7 @@ function enlazarSimDer() {
   if ($("#simXls")) $("#simXls").onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; const t0 = b.textContent; b.textContent = "Armando el Excel…";
     try {
-      const [r, X] = await Promise.all([rApi("rent_simulador_ventas", { item_id: S.sim.item_id }), xlsxLib()]);
+      const [r, X] = await Promise.all([rApi("rent_simulador_ventas", { item_id: S.sim.item_id, desde: S.simR?.periodo?.desde, hasta: S.simR?.periodo?.hasta }), xlsxLib()]);
       const fecha = (f) => new Date(f).toLocaleDateString("es-AR");
       const filas = r.filas.map((x) => ({ "Fecha": fecha(x.fecha), "Venta": x.venta, "Paquete": x.paquete, "Estado": x.estado, "Motivo": x.motivo, "Tipo de envío": x.envio,
         "Otros productos en la venta": x.otros_productos || "", "Unidades": x.unidades, "Precio unitario": x.precio_unitario, "Precio de la venta": x.precio_venta,
