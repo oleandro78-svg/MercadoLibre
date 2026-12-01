@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612012002";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612012042";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -6448,8 +6448,8 @@ VISTAS.material = async () => {
   const pintar = () => {
     const t = ($("#mpBus").value ?? "").toLowerCase();
     const fil = pubs.filter((p) => (!t || p.titulo.toLowerCase().includes(t) || p.id.toLowerCase().includes(t)) && (S.matFil !== "rev" || sugeridos.get(p.id)?.length));
-    $("#mpLista").innerHTML = fil.slice(0, 200).map((p) => `<button type="button" class="dpub" data-p="${esc(p.id)}">
-        <span class="dpub-c">${foto(p.thumbnail)}<b>${esc(p.titulo)}</b></span><span class="dchs">${chipsDe(p)}</span></button>`).join("")
+    $("#mpLista").innerHTML = fil.slice(0, 500).map((p) => `<button type="button" class="dpub" data-p="${esc(p.id)}">
+        <span class="dpub-c">${foto(p.thumbnail)}<b>${esc(p.titulo)}${p.estado === "paused" ? ` <span class="peq mut" style="font-weight:400">· Pausada</span>` : p.estado === "closed" ? ` <span class="peq mut" style="font-weight:400">· Finalizada</span>` : ""}</b></span><span class="dchs">${chipsDe(p)}</span></button>`).join("")
       || `<div class="panel vacio"><b>No hay productos con ese nombre</b>Probá con otra palabra.</div>`;
   };
   $("#mpBus").oninput = pintar;
