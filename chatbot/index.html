@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011716";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612011719";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9759,7 +9759,7 @@ async function simElegirPub() {
   const pintar = () => {
     const q = sinTildes(($("#simBus")?.value ?? "").toLowerCase());
     const xs = r.publicaciones.filter((p) => !q || sinTildes(`${p.titulo} ${p.item_id}`.toLowerCase()).includes(q)).slice(0, 60);
-    $("#simLista").innerHTML = xs.map((p) => `<button type="button" data-sim="${esc(p.item_id)}">${foto(p.thumbnail)}<span><b>${esc(p.titulo)}</b><span class="mut peq" style="display:block">${num(p.unidades)} ${p.unidades === 1 ? "unidad vendida" : "unidades vendidas"} en 90 días${p.margen != null ? ` · margen ${String(p.margen).replace(".", ",")} %` : ""}</span></span></button>`).join("") || `<p class="mut">No hay publicaciones con ventas en los últimos 90 días que coincidan.</p>`;
+    $("#simLista").innerHTML = xs.map((p) => `<button type="button" data-sim="${esc(p.item_id)}">${foto(p.thumbnail)}<span><b>${esc(p.titulo)}</b><span class="mut peq" style="display:block">${p.unidades ? `${num(p.unidades)} ${p.unidades === 1 ? "unidad vendida" : "unidades vendidas"} en 90 días` : "Sin ventas en 90 días"}${p.margen != null ? ` · margen ${String(p.margen).replace(".", ",")} %` : ""}</span></span></button>`).join("") || `<p class="mut">No hay publicaciones que coincidan.</p>`;
   };
   pintar();
   $("#simBus").oninput = pintar;
