@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011748";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612011800";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1299,11 +1299,12 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .ds-acc.pegada{border-radius:0 0 var(--r-m,12px) var(--r-m,12px);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
 .ds-acc>*{min-width:0}.ds-acc .btn{overflow:hidden;text-overflow:ellipsis}
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
+body.verificando #ingreso{visibility:hidden}
 .fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
-<body>
+<body class="verificando">
 
 <!-- ============ INGRESO ============ -->
 <section class="ingreso" id="ingreso">
@@ -1779,7 +1780,13 @@ function cartelAvisos() {
 document.addEventListener("click", (e) => { if (e.target.closest("[data-activar-avisos]")) { const c = e.target.closest(".panel"); activarAvisos().then(() => { if (Notification.permission !== "default") c?.remove(); }); } });
 
 // Si ya había una sesión abierta en este navegador, entra directo
-sb.auth.getSession().then(({ data }) => { if (data?.session) entrarUsuario().catch(() => sb.auth.signOut()); });
+// Mientras se verifica no se muestra la pantalla de ingreso (si no, aparece un instante en cada recarga)
+const finVerif = () => document.body.classList.remove("verificando");
+sb.auth.getSession().then(({ data }) => {
+  if (!data?.session) return finVerif();
+  entrarUsuario().catch(() => sb.auth.signOut()).finally(finVerif);
+}).catch(finVerif);
+setTimeout(finVerif, 8000); // por las dudas: nunca dejar la pantalla en blanco
 
 async function recargar() {
   if (esOp() || S.rol === "operador") {
@@ -2096,7 +2103,6 @@ VISTAS.hoy = async () => {
       const xs = tareas.filter((x) => x.g === g);
       return xs.length ? `<h2 class="ini-g">${t}</h2><div class="ini-lista">${xs.map(tareaHtml).join("")}</div>` : "";
     }).join("")}
-    ${n ? `<p class="mut peq" style="margin:10px 2px 0">Primero lo que tiene hora de vencimiento o afecta la reputación; después lo que tiene plazo de uno o dos días; al final lo que ayuda a ganar más. Dentro de cada grupo, lo que vence antes va arriba. Lo que está al día no aparece.</p>` : ""}
     `;
   if ($("#irCuentas")) $("#irCuentas").onclick = () => ir("cuentas");
   $("#main").querySelectorAll("[data-ini]").forEach((b) => b.onclick = () => {
