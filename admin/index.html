@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021357";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021412";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9999,7 +9999,7 @@ function opUmbral(u) {
     : `<span class="rt-pos">Bien ubicada: arriba del umbral ganás más que justo por debajo.</span>`;
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">${U ? `Desde ${pz0(U)} el envío lo pagás vos y deja de cobrarse el costo fijo por unidad.` : "No se pudo verificar el umbral con MercadoLibre."} Hay una franja de precios arriba del umbral en la que ganás menos que justo por debajo. Esto muestra dónde conviene estar.</p>
     ${xs.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th class="n">Precio hoy</th><th class="n">Ganancia hoy</th><th class="n">A ${pz0(xs[0].precio_debajo)}</th><th class="n">Precio con envío gratis que deja lo mismo</th><th>Qué pasa</th></tr>
-      ${xs.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail, (OP_LOG[x.logistica] ?? "") + (x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`))}</td>
+      ${xs.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail, [x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ") + (x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`))}</td>
         <td class="n" data-et="Precio hoy">${pz0(x.precio_hoy)}</td><td class="n" data-et="Ganancia hoy">${pz0(x.ganancia_hoy)}</td>
         <td class="n${x.ganancia_debajo > x.ganancia_hoy ? " rt-pos" : ""}" data-et="A ${pz0(x.precio_debajo)}">${pz0(x.ganancia_debajo)}</td>
         <td class="n" data-et="Precio con envío gratis que deja lo mismo">${x.equivalente ? pz0(x.equivalente) : "—"}</td><td class="larga">${que(x)}</td></tr>`).join("")}</table></div></div>`
