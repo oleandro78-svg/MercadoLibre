@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021920";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021923";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5189,7 +5189,6 @@ async function abrirConv(id) {
   const fallo = (m) => { const c = $("#mChat"); if (c) { c.innerHTML = `<div class="panel vacio" style="margin:18px"><b>No se pudo abrir la venta</b><p class="mut">${esc(m)}</p><button class="btn pri" type="button" id="mReint">Reintentar</button></div>`; $("#mReint").onclick = () => abrirConv(id); } };
   if (!d) { fallo(err?.message ?? "No respondió el servidor."); return; }
   S.msjConv = d;
-  if (d.conversacion?.canal === "tn") { try { pintarPedidoTN(d); } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); } return; }
   try { pintarChat(d); pintarVenta(d); } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); return; }
   const h = $(`#mHilos .hilo[data-c="${id}"] .punto`); if (h) h.remove();
 }
@@ -5197,38 +5196,29 @@ async function abrirConv(id) {
 // El contacto y la dirección del cliente se leen al momento y no se guardan.
 const TN_PAGO = { paid: "Pagado", pending: "Pago pendiente", authorized: "Pago autorizado", partially_paid: "Pagado en parte", refunded: "Reintegrado", partially_refunded: "Reintegrado en parte", voided: "Pago anulado", abandoned: "Abandonado" };
 const TN_ENVIO = { unpacked: "Sin empaquetar", packed: "Empaquetado", ready_for_pickup: "Listo para retirar", dispatched: "Enviado", delivered: "Entregado", cancelled: "Cancelado", unfulfilled: "Sin despachar" };
-function pintarPedidoTN(d) {
-  const c = d.conversacion, tn = c.extra?.tn ?? {}, ev = c.envio?.tn ?? {}, items = c.extra?.items ?? [];
-  const caja = $("#mChat"); if (!caja) return;
+function tnBloqueVenta(c) {
+  const tn = c.extra?.tn ?? {}, ev = c.envio?.tn ?? {}, items = c.extra?.items ?? [];
   const pago = TN_PAGO[tn.pago] ?? tn.pago ?? "";
-  const envio = c.estado_orden === "cancelled" ? "Cancelado" : TN_ENVIO[String(ev.estado ?? "").toLowerCase()] ?? "";
-  const dato = (k, v) => v ? `<div class="fila" style="justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)"><span class="mut">${k}</span><span style="text-align:right">${v}</span></div>` : "";
-  caja.innerHTML = `<div class="m-chat-cab" style="padding:14px 16px;border-bottom:1px solid var(--linea)">${anchoMovil() ? `<button class="btn lin chico m-volver" type="button" aria-label="Volver a la lista" style="margin-bottom:8px">${ICONO_M.atras}</button>` : ""}
-      <div><span class="can tn">TN · ${esc(c.cuenta_nombre?.replace(/ · Tiendanube$/, "") ?? (S.msjLista?.canales ?? []).find((x) => x.id === c.cuenta_id)?.nombre ?? "Tiendanube")}</span><b>Pedido #${esc(String(tn.numero ?? ""))}</b> <span class="mut peq">· ${esc(fecha(c.fecha_venta))}</span></div>
-      <div style="margin-top:4px">${pago ? `<span class="chip ${tn.pago === "paid" ? "c-ok" : "c-cal"}">${esc(pago)}${tn.medio ? ` · ${esc(tn.medio)}` : ""}${tn.cuotas > 1 ? `, ${num(tn.cuotas)} cuotas` : ""}</span>` : ""} ${envio ? `<span class="chip">${esc(envio)}</span>` : ""}</div></div>
-    <div style="padding:14px 16px;overflow:auto">
-      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Productos</h3>
-        ${items.map((it) => `<div class="fila" style="gap:10px;align-items:center;padding:6px 0">${foto(it.foto, "foto mini")}<div style="flex:1;min-width:0"><b>${esc(it.titulo ?? "")}</b><div class="mut peq">${[it.variante, it.sku ? `SKU ${it.sku}` : ""].filter(Boolean).map(esc).join(" · ")}</div></div><span>${num(it.cantidad)} × ${pz0(it.precio)}</span></div>`).join("")}
-        ${dato("Descuento" + (tn.cupon ? ` (cupón ${esc(tn.cupon)})` : ""), tn.descuento ? `−${pz0(tn.descuento)}` : "")}
-        ${dato("<b style=\"color:var(--tinta)\">Total</b>", `<b>${pz0(c.total)}</b>`)}</div>
-      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Envío</h3>
-        ${dato("Forma", esc([ev.forma, ev.tipo === "pickup" ? "retiro" : ""].filter(Boolean).join(" · ")))}
-        ${dato("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}
-        ${dato("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
-        ${dato("Local", ev.local ? esc(ev.local) : "")}</div>
-      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Cliente</h3>
-        <div id="tnCli"><p class="mut peq" style="margin:0">${esc(c.comprador_nombre ?? "")}</p><button class="btn lin chico" type="button" id="tnCliVer" style="margin-top:8px">Ver contacto y dirección</button></div></div>
-      <p class="mut peq">El estado del pedido se cambia en Tiendanube y acá se actualiza solo.</p>
-    </div>`;
-  $("#mVen").innerHTML = "";
-  const v = caja.querySelector(".m-volver"); if (v) v.onclick = volverLista;
-  caja.querySelector("#tnCliVer").onclick = async (e) => {
-    e.target.disabled = true;
+  const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
+  return `<h3>Pedido #${esc(String(tn.numero ?? ""))}</h3>
+    ${dv("Pago", esc([pago, tn.medio, tn.cuotas > 1 ? `${num(tn.cuotas)} cuotas` : ""].filter(Boolean).join(" · ")))}
+    ${items.length > 1 ? items.map((it) => dv(esc(`${num(it.cantidad)} × ${it.titulo ?? ""}`), pz0(it.precio))).join("") : ""}
+    ${dv("Descuento" + (tn.cupon ? ` (cupón ${esc(tn.cupon)})` : ""), tn.descuento ? `−${pz0(tn.descuento)}` : "")}
+    ${dv("Forma de envío", esc(ev.forma ?? ""))}${dv("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}${dv("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
+    <h3>Cliente</h3><div id="tnCli"><button class="btn lin chico" type="button" id="tnCliVer">Ver contacto y dirección</button></div>`;
+}
+// El contacto y la dirección se leen de Tiendanube al tocar el botón y no se guardan
+function tnBloqueEventos(c) {
+  const b = $("#tnCliVer"); if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true;
     const r = await seguro(() => api("venta_tn_contacto", { id: c.id }));
-    if (!r) { e.target.disabled = false; return; }
-    const copiar = (t) => t ? ` <button class="btn lin chico" type="button" data-cp="${esc(t)}">Copiar</button>` : "";
-    caja.querySelector("#tnCli").innerHTML = `${dato("Nombre", esc(r.nombre ?? ""))}${dato("Email", r.email ? esc(r.email) + copiar(r.email) : "")}${dato("Teléfono", r.telefono ? esc(r.telefono) + copiar(r.telefono) : "")}${dato("Dirección", r.direccion ? esc(r.direccion) : "")}${r.nota ? dato("Nota del cliente", esc(r.nota)) : ""}`;
-    caja.querySelectorAll("[data-cp]").forEach((b) => b.onclick = () => copiarTexto(b.dataset.cp, null));
+    if (!r) { b.disabled = false; return; }
+    const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
+    const cp = (t) => ` <button class="btn lin chico" type="button" data-cp="${esc(t)}">Copiar</button>`;
+    const caja = $("#tnCli"); if (!caja) return;
+    caja.innerHTML = `${dv("Nombre", esc(r.nombre ?? ""))}${dv("Email", r.email ? esc(r.email) + cp(r.email) : "")}${dv("Teléfono", r.telefono ? esc(r.telefono) + cp(r.telefono) : "")}${dv("Dirección", r.direccion ? esc(r.direccion) : "")}${dv("Nota del cliente", r.nota ? esc(r.nota) : "")}`;
+    caja.querySelectorAll("[data-cp]").forEach((x) => x.onclick = () => { copiarTexto(x.dataset.cp, null); aviso("Copiado"); });
   };
 }
 // Llegó un mensaje en la conversación abierta: se agrega sin borrar lo que la persona está escribiendo
@@ -5510,6 +5500,7 @@ function conX(html, convId) {
 
 function pintarChat(d) {
   const c = d.conversacion, movil = anchoMovil();
+  const tn = c.canal === "tn"; // Tiendanube: mismo formato, sin lo que Tiendanube no tiene (chat, factura de MercadoLibre, dinero, entrega)
   // En el celular el panel de la venta vive dentro de la solapa "Historial": antes de redibujar el chat vuelve a su lugar
   rescatarVen();
   let estado;
@@ -5532,12 +5523,12 @@ function pintarChat(d) {
         <button type="button" class="acc-i acc-fav ${c.favorita ? "on" : ""}" data-fav="${c.id}" aria-pressed="${!!c.favorita}" aria-label="${c.favorita ? "Quitar de favoritas" : "Marcar como favorita"}" title="${c.favorita ? "Quitar de favoritas" : "Marcar como favorita"}">${ICO_ACC.fav}<span>Favorita</span></button>
         </div></div>
     <div class="pestanas c-tabs" role="tablist" aria-label="Vista de la venta">
-      <button type="button" role="tab" data-ct="chat">Chat<span class="largo"> con el comprador</span></button>
+      ${tn ? "" : `<button type="button" role="tab" data-ct="chat">Chat<span class="largo"> con el comprador</span></button>`}
       ${conRec ? `<button type="button" role="tab" data-ct="reclamo">Reclamo${c.mediacion?.tenes_que_responder ? `<span class="tab-pt" title="El reclamo te necesita" aria-label="El reclamo te necesita"></span>` : ""}</button>` : ""}
       <button type="button" role="tab" data-ct="notas">Notas<span class="largo"> internas</span><span class="tab-n" id="cNotN" ${c.con_notas ? "" : "hidden"}></span></button>
-      <button type="button" role="tab" data-ct="factura">Factura</button>
-      ${verDinero(c) ? `<button type="button" role="tab" data-ct="dinero">Dinero</button>` : ""}
-      ${c.envio_id || c.estado_orden !== "cancelled" ? `<button type="button" role="tab" data-ct="entrega">Entrega</button>` : ""}
+      ${tn ? "" : `<button type="button" role="tab" data-ct="factura">Factura</button>`}
+      ${verDinero(c) && !tn ? `<button type="button" role="tab" data-ct="dinero">Dinero</button>` : ""}
+      ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<button type="button" role="tab" data-ct="entrega">Entrega</button>` : ""}
       <button type="button" role="tab" data-ct="venta" class="solo-movil">Historial</button></div>
     <div class="c-pane" id="cpChat">
     ${conX(estado, c.id)}${med || urg ? `<div class="chat-alertas" title="Tocá para ver el aviso completo">${conX(med, c.id)}${conX(urg, c.id)}</div>` : ""}${conX(avisos, c.id)}
@@ -5549,8 +5540,8 @@ function pintarChat(d) {
     ${conRec ? `<div class="c-pane" id="cpRec" hidden><div class="rec-cuerpo" id="cRec"><p class="mut">Cargando el reclamo…</p></div></div>` : ""}
     <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot"><p class="mut">Cargando las notas…</p></div></div>
     <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac"><p class="mut">Cargando…</p></div></div>
-    ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
-    ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
+    ${verDinero(c) && !tn ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
+    ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
   const bur = $("#mBur"); bur.scrollTop = bur.scrollHeight;
@@ -5590,12 +5581,13 @@ function pintarChat(d) {
     if (!/^image\/|pdf|text\/plain/.test(r.tipo)) a.download = r.nombre;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
-  if (c.conv_estado === "active") redactarLibre(d);
+  if (tn) $("#mRed")?.remove();
+  else if (c.conv_estado === "active") redactarLibre(d);
   else if (c.con_motivo) redactarMotivo(d);
   else $("#mRed").remove();
   $("#mChat").querySelectorAll("[data-ct]").forEach((b) => b.onclick = () => pestConv(b.dataset.ct));
   S.convTab = S.convTab ?? {};
-  const t0 = S.convTab[c.id] ?? (c.mediacion ? "reclamo" : "chat");
+  const t0 = S.convTab[c.id] ?? (c.mediacion ? "reclamo" : tn ? "notas" : "chat");
   pestConv(t0 === "reclamo" && !conRec ? "chat" : t0);
   panelNotas($("#cNot"), "venta", c.id, (n) => { const e = $("#cNotN"); if (e) { e.hidden = !n; e.textContent = n; } });
 }
@@ -5606,6 +5598,7 @@ function pestConv(t) {
   if (t === "entrega" && !$("#cpEnt")) t = "chat";
   if (t === "dinero" && !$("#cpDin")) t = "chat";
   if (t === "venta" && !anchoMovil()) t = "chat";
+  if (t === "chat" && c.canal === "tn") t = "notas"; // los pedidos de Tiendanube no tienen chat
   S.convTab = S.convTab ?? {}; S.convTab[c.id] = t;
   $("#mChat").querySelectorAll("[data-ct]").forEach((b) => { const on = b.dataset.ct === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
   $("#cpChat").hidden = t !== "chat"; if ($("#cpRec")) $("#cpRec").hidden = t !== "reclamo"; $("#cpNot").hidden = t !== "notas"; if ($("#cpVen")) $("#cpVen").hidden = t !== "venta"; $("#cpFac").hidden = t !== "factura"; if ($("#cpEnt")) $("#cpEnt").hidden = t !== "entrega"; if ($("#cpDin")) $("#cpDin").hidden = t !== "dinero";
@@ -6378,12 +6371,13 @@ function pintarHistPropia(p) {
 function pintarVenta(d) {
   const c = d.conversacion, env = c.envio ?? {};
   const paso = (si, t, f) => `<div class="${si ? "si" : ""}"><b>${t}</b>${f ? `<span class="mut"> · ${fecha(f)}</span>` : ""}</div>`;
-  const pz = plazoDev(c);
+  const pz = c.canal === "tn" ? null : plazoDev(c); // el plazo de devolución es de MercadoLibre
   $("#mVen").innerHTML = `
     ${pz ? `<div class="dev-glob ${pz.c}"><b>${pz.t}</b><span>${pz.s}</span></div>` : ""}
     ${Number(c.devuelto) > 0 ? `<div class="dv"><span>Devuelto al comprador</span><span style="color:var(--ladrillo)">${plata(c.devuelto, c.moneda)}</span></div>` : ""}
     ${c.estado_orden && c.estado_orden !== "paid" ? `<div class="dv"><span>Estado</span><span${c.estado_orden === "cancelled" ? ' style="color:var(--ladrillo);font-weight:600"' : ""}>${esc(ORDEN_E[c.estado_orden] ?? c.estado_orden)}</span></div>` : ""}
-    <h3 id="mLineaT">${c.envio_id || c.estado_orden === "cancelled" ? `Envío ${tipoEnvio(c) || "—"}` : "Entrega acordada con el comprador"}</h3>
+    ${c.canal === "tn" ? tnBloqueVenta(c) : ""}
+    <h3 id="mLineaT">${c.canal === "tn" ? (c.envio_logistica === "tn_retiro" ? "Retiro en el local" : "Envío propio") : c.envio_id || c.estado_orden === "cancelled" ? `Envío ${tipoEnvio(c) || "—"}` : "Entrega acordada con el comprador"}</h3>
     ${c.envio_id ? `<div class="linea-t" id="mLinea">${paso(true, "Venta", c.fecha_venta)}${paso(!!env.despachado, "Despachado", env.despachado)}${paso(!!(env.entregado || c.envio_entregado_at), c.envio_estado === "not_delivered" ? "No entregado" : "Recibido por el comprador", env.entregado || c.envio_entregado_at)}</div>
       ${env.estimada && !env.entregado ? `<p class="peq mut" id="mEst" style="margin:0">Llegada estimada: ${fechaCorta(env.estimada)}</p>` : ""}
       ${env.seguimiento ? `<p class="peq mut" style="margin:4px 0 0">Seguimiento: ${esc(env.seguimiento)}</p>` : ""}` : c.estado_orden === "cancelled" ? `<p class="peq mut">Sin envío de MercadoLibre.</p>` : `<div id="mProp"><p class="peq mut" style="margin:0">Entrega acordada con el comprador.</p></div>`}
@@ -6398,6 +6392,7 @@ function pintarVenta(d) {
     })()}
     ${d.material?.length ? `<h3>Documentación de la publicación</h3>${d.material.map((m) => `<div class="peq" style="display:flex;gap:6px;align-items:center;margin-bottom:6px">${m.tipo === "enlace" ? ICONO_M.link : ICONO_M.clip}<span>${esc(m.titulo)}</span></div>`).join("")}` : ""}`;
   $("#mVen").querySelectorAll("[data-ver-rec]").forEach((b) => b.onclick = () => { pestConv("reclamo"); if (anchoMovil()) $("#mChat").scrollIntoView({ block: "start" }); });
+  if (c.canal === "tn") tnBloqueEventos(c);
   if (c.mediacion || c.reclamo_ids?.length) historiaVenta(c);
   else if (modsActuales().has("despacho")) lineaCircuito(c);
   if ($("#mProp")) { if (S.entrega?.id === c.id && S.entrega.e?.propia && Date.now() - (S.entrega.at ?? 0) < 60000) pintarHistPropia(S.entrega.e.propia); else cargarEntrega(c); }
