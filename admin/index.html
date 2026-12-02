@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612022052";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612022307";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -740,6 +740,8 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .m-chat .estado>span{flex:1;min-width:0}.aviso-x{all:unset;cursor:pointer;flex:none;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:6px;display:grid;place-items:center;font-size:20px;line-height:1;color:inherit;opacity:.7}.aviso-x:hover,.aviso-x:focus-visible{opacity:1;background:rgba(0,0,0,.06)}.aviso-x:focus-visible{outline:2px solid var(--cielo)}
 .m-chat .estado svg{flex:none;margin-top:2px}
 .pago-mal{display:block;width:fit-content;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-top:6px;background:var(--ladrillo-2);color:var(--ladrillo)}
+.flx-ed{margin-top:10px;max-width:360px}.flx-ed[hidden],#cFlxA[hidden]{display:none}.flx-ed input{width:100%;box-sizing:border-box;font-size:16px}
+.flx-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dev-glob{display:grid;gap:2px;padding:10px 14px;border-radius:14px;margin:0 0 6px;background:var(--sup2);font-size:14px}.dev-glob span{font-size:13px;opacity:.85}.dev-glob.amb{background:var(--ambar-2);color:var(--ambar-t)}.dev-glob.ok{background:var(--pino-2);color:var(--pino-t)}.dev-glob.mal{background:var(--ladrillo-2);color:var(--ladrillo)}
 .e-ok{background:var(--pino-2);color:var(--pino-t)}.chip-cal{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.chip-cal::before{display:none}.c-cal{background:var(--cielo-2);color:var(--cielo)}.ya-compro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.ya-compro a.chip{text-decoration:none}.ya-compro a.chip::before{display:none}.m-comp:empty{display:none}.m-comp{padding:0 14px 10px}.m-comp .estado{margin:10px 0 0}.m-comp .comp-form{margin:10px 0 0}.comp-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.comp-form .campo{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:8px;flex:1}.comp-form input,.comp-form select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--sup);color:var(--tinta)}.e-mot{background:var(--ambar-2);color:var(--ambar-t)}.e-blo{background:var(--ladrillo-2);color:var(--ladrillo)}
 /* Chat con los colores de WhatsApp (claro y oscuro) */
@@ -9951,9 +9953,11 @@ function flexDinHTML(r) {
       ${x.ventas_del_envio > 1 ? `<p class="mut peq" style="margin:2px 0 0">Es por el envío completo: se reparte entre las ${x.ventas_del_envio} ventas que viajaron juntas (${pesosD(parte)} a esta).</p>` : ""}
       ${r.quedo != null ? `<div class="din-gt"><span>Te quedó descontando la mensajería</span><span class="din-m">${pesosD(r.quedo - parte)}</span></div>` : ""}`
     : `<p class="mut peq" style="margin:2px 0 0">Todavía no tiene cargado lo que cobró la mensajería.</p>`}
-    <div class="fila" style="gap:8px;margin-top:8px;align-items:flex-end" id="cFlxEd" hidden>
-      <div><label class="et" for="cFlxV">Lo que cobró la mensajería por este envío (pesos)</label><input id="cFlxV" inputmode="decimal" value="${x.importe > 0 ? nTxt(x.importe) : ""}" placeholder="vacío: sin costo"></div>
-      <button class="btn pri chico" type="button" id="cFlxG">Guardar</button><button class="btn lin chico" type="button" id="cFlxC">Cancelar</button></div>
+    <div class="flx-ed" id="cFlxEd" hidden>
+      <label class="et" for="cFlxV">Lo que cobró la mensajería por este envío, en pesos</label>
+      <input id="cFlxV" inputmode="decimal" autocomplete="off" value="${x.importe > 0 ? nTxt(x.importe) : ""}" placeholder="Ej.: 4500">
+      <p class="peq mut" style="margin:4px 0 0">Si la dejás vacía, queda sin costo.</p>
+      <div class="flx-bt"><button class="btn pri chico" type="button" id="cFlxG">Guardar</button><button class="btn lin chico" type="button" id="cFlxC">Cancelar</button></div></div>
     <button class="btn lin chico" type="button" id="cFlxA" style="margin-top:8px">${x.importe > 0 ? "Corregir costo" : "Cargar costo"}</button>`;
 }
 function enlazarFlexDin(caja, r) {
