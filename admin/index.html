@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612020257";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612020309";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1829,15 +1829,15 @@ const seccionDe = (t) => t === "bandeja" ? "preguntas" : Object.keys(SUBTABS).fi
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
 const esOp = () => S.rolReal === "operador";
 const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === "preguntas" ? ["bandeja", t] : [k, t]);
-const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
+const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", msj_dinero: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
   merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
-  numeros: ["numeros"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "oportunidades"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
+  numeros: ["numeros"], oportunidades: ["oportunidades"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
   conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
 const VISTAS_ELEV = new Set(["hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
-const OPC_ELEV = ["hoy", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
+const OPC_ELEV = ["hoy", "oportunidades", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
   const raw = new Set(es.flatMap((e) => e.rol === "admin" ? [] : (e.permisos ?? [])));
@@ -2845,10 +2845,10 @@ VISTAS.permisos = async () => {
     return `<div class="pz-f ${sub ? "sub" : ""}"><span>${sub ? esc(titulo) : `<b>${esc(titulo)}</b>`}</span><button type="button" class="pz-alc ${p ? "on" : ""}" data-alc-sec="${k}" ${dis ? "disabled" : ""}>${esc(permAlcTxt(p))}</button></div>`; };
   const grupo = (t, filas, nota = "") => filas.trim() ? `<div class="pz-g"><h3>${t}${nota ? `<span class="pz-aviso">${nota}</span>` : ""}</h3>${filas}</div>` : "";
   const hay = (m) => mods.has(m);
-  const izq = grupo("Para empezar", fila("hoy", "Inicio"))
+  const izq = grupo("Para empezar", fila("hoy", "Inicio") + fila("oportunidades", "Oportunidades", "Muestra montos de dinero. Puede corregir las medidas de la caja de una publicación"))
     + grupo("Día a día",
       (hay("preguntas") ? fila("preguntas", "Preguntas") + fila("preg_publicar", "Publicar respuestas sin aprobación", "Apagado: sus respuestas esperan que las apruebe un administrador", true) + alc("dudas", "Dudas frecuentes", true) + alc("probar", "Probar el bot", true) : "")
-      + (hay("mensajes") ? fila("mensajes", "Ventas") + fila("msj_enviar", "Enviar mensajes sin aprobación", "Apagado: sus mensajes al comprador quedan como borrador para que los envíe un administrador", true) : "")
+      + (hay("mensajes") ? fila("mensajes", "Ventas") + fila("msj_enviar", "Enviar mensajes sin aprobación", "Apagado: sus mensajes al comprador quedan como borrador para que los envíe un administrador", true) + fila("msj_dinero", "Dinero de cada venta", "Muestra lo cobrado, los cargos y el costo de cada venta", true) : "")
       + (hay("despacho") ? fila("despacho", "Despacho") + fila("desp_operar", "Imprimir etiquetas y marcar despachado", "Apagado: solo puede ver", true) : "")
       + (hay("devoluciones") ? fila("posventa", "Posventa") + fila("pv_reclamos", "Reclamos", "", true) + fila("pv_devoluciones", "Devoluciones", "", true) + fila("pv_dev_aprob", "Enviar revisiones de devoluciones sin aprobación", "", true) + fila("pv_retiros", "Retiros de Full", "", true) : ""));
   const der = grupo("Números", fila("numeros", "Mis números", "Solo lo suyo") + fila("rentabilidad", "Rentabilidad") + fila("mercaderia", "Mercadería")
@@ -5536,7 +5536,7 @@ function pestConv(t) {
   if (t === "entrega" && $("#mEnt") && !$("#mEnt").dataset.listo) { $("#mEnt").dataset.listo = "1"; if (S.entrega?.id === c.id && S.entrega.e && Date.now() - (S.entrega.at ?? 0) < 60000) pintarEntrega(S.entrega.e, c); else cargarEntrega(c); }
 }
 // ---------- Solapa "Dinero": lo que le quedó al negocio de la venta, con lo que pasó después (solo administradores) ----------
-const verDinero = (c) => dueno() || S.rol === "cliente" || clienteYo(c?.cliente_id)?.rol === "admin";
+const verDinero = (c) => dueno() || S.rol === "cliente" || clienteYo(c?.cliente_id)?.rol === "admin" || (esOp() && opsOp().has("msj_dinero"));
 const pesosD = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(Number(n)).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Se trae una vez por venta y queda guardado: no se vuelve a pedir al cambiar de pestaña ni se refresca solo
 function datosDinero(id) {
