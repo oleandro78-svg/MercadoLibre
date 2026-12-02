@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021425";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021707";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1822,7 +1822,7 @@ const SUBTABS = {
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
-  cuentas: [["config", "Mi negocio"], ["cuentas", "Cuentas de MercadoLibre"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"], ["uso", "Plan y uso"]],
+  cuentas: [["config", "Mi negocio"], ["cuentas", "Cuentas de MercadoLibre"], ["tiendanube", "Tiendanube"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"], ["uso", "Plan y uso"]],
 };
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
@@ -1834,9 +1834,9 @@ const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensaje
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
   numeros: ["numeros"], oportunidades: ["oportunidades"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
-  conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
+  conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas", "tiendanube"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
-const VISTAS_ELEV = new Set(["hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
+const VISTAS_ELEV = new Set(["tiendanube", "hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
 const OPC_ELEV = ["hoy", "oportunidades", "op_recuperar", "op_envio", "op_umbral", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
@@ -9088,6 +9088,38 @@ VISTAS.listas = async () => {
 };
 // Correo Argentino: lo habilita el dueño de la app (ajuste por cliente); el administrador del negocio lo configura
 const correoHab = () => (S.res?.cuentas ?? []).some((c) => c.cotizar_correo_ar === true);
+// Mi negocio › Tiendanube: conectar la tienda (solo lectura). La autorización se hace en la página de Tiendanube y vuelve sola acá.
+VISTAS.tiendanube = async () => {
+  const emp = empRec();
+  const d = await seguro(() => api("tn_estado", { cliente_id: emp }));
+  if (!d || S.tab !== "tiendanube") return;
+  const cab = `<div class="cabecera"><div><h1>Tiendanube</h1><p>Conectá tu tienda para ver sus pedidos junto con los de MercadoLibre.</p></div></div>`;
+  if (!d.conectada) {
+    $("#main").innerHTML = cab + `<div class="panel"><h3 style="margin-top:0">Tu tienda no está conectada</h3>
+      <p class="mut" style="margin:0">Mostrador solo lee: no cambia productos, precios ni stock de tu tienda. Va a poder ver:</p>
+      <ul class="peq" style="margin:8px 0 0;padding-left:18px"><li>Pedidos y su estado de pago y de envío</li><li>Clientes de cada pedido</li><li>Productos y variantes, para asociarlos por SKU</li><li>Envíos y seguimiento</li></ul>
+      <p class="mut peq" style="margin:10px 0 0">Al tocar el botón se abre Tiendanube para que autorices el acceso con la cuenta de tu tienda, y después volvés solo a Mostrador.</p>
+      <div style="margin-top:12px"><button class="btn osc" type="button" id="tnCon">Conectar Tiendanube</button></div></div>`;
+    $("#tnCon").onclick = async (e) => { e.target.disabled = true; const r = await seguro(() => api("tn_conectar", { cliente_id: emp })); if (!r?.url) { e.target.disabled = false; return; } location.href = r.url; };
+    return;
+  }
+  const avisos = d.avisos_total ? (d.avisos_ok === d.avisos_total ? "Activos" : `${num(d.avisos_ok)} de ${num(d.avisos_total)} activos`) : "Sin registrar";
+  $("#main").innerHTML = cab + `<div class="panel">
+      <div class="fila" style="justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">${esc(d.nombre ?? `Tienda ${d.store_id}`)}</h3><span class="chip c-ok">Conectada</span></div>
+      <div class="dl" style="margin-top:10px">
+        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Desde</span><span>${d.conectada_at ? esc(fechaCorta(d.conectada_at)) : "—"}</span></div>
+        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Avisos de pedidos de Tiendanube</span><span>${avisos} · ${num(d.notificaciones)} recibidos</span></div>
+        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Último aviso recibido</span><span>${d.ultima ? hace(d.ultima) : "Todavía ninguno"}</span></div>
+      </div>
+      <p class="mut peq" style="margin:10px 0 0">Los pedidos van a aparecer en Ventas, Despacho e Inicio en el próximo paso de la integración.</p>
+      <div style="margin-top:12px"><button class="btn lin" type="button" id="tnDes">Desconectar</button></div></div>`;
+  $("#tnDes").onclick = (e) => {
+    const v = cajon(`<div class="cajon-cab"><h2>Desconectar Tiendanube</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+      <p>Mostrador deja de leer los pedidos de ${esc(d.nombre ?? "tu tienda")}. La tienda no cambia. Para volver a conectarla hay que autorizarla de nuevo.</p>
+      <div class="fila" style="margin-top:12px"><button class="btn pel" type="button" id="tnDesOk">Desconectar</button></div>`);
+    v.querySelector("#tnDesOk").onclick = async (ev) => { ev.target.disabled = true; if (await seguro(() => api("tn_desconectar", { cliente_id: emp }))) { v.remove(); aviso("Tiendanube desconectada"); VISTAS.tiendanube(); } else ev.target.disabled = false; };
+  };
+};
 VISTAS.correo = async () => {
   const emp = empRec();
   const d = await seguro(() => api("correo_ver", { cliente_id: emp }));
