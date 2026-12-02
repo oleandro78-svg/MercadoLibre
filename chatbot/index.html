@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021332";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021357";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1829,14 +1829,15 @@ const seccionDe = (t) => t === "bandeja" ? "preguntas" : Object.keys(SUBTABS).fi
 const esOp = () => S.rolReal === "operador";
 const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === "preguntas" ? ["bandeja", t] : [k, t]);
 const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", msj_dinero: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
-  merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia" };
+  merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia",
+  op_recuperar: "oportunidades", op_envio: "oportunidades", op_umbral: "oportunidades" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
   numeros: ["numeros"], oportunidades: ["oportunidades"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
   conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
 const VISTAS_ELEV = new Set(["hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
-const OPC_ELEV = ["hoy", "oportunidades", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
+const OPC_ELEV = ["hoy", "oportunidades", "op_recuperar", "op_envio", "op_umbral", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
   const raw = new Set(es.flatMap((e) => e.rol === "admin" ? [] : (e.permisos ?? [])));
@@ -2856,7 +2857,10 @@ VISTAS.permisos = async () => {
     return `<div class="pz-f ${sub ? "sub" : ""}"><span>${sub ? esc(titulo) : `<b>${esc(titulo)}</b>`}</span><button type="button" class="pz-alc ${p ? "on" : ""}" data-alc-sec="${k}" ${dis ? "disabled" : ""}>${esc(permAlcTxt(p))}</button></div>`; };
   const grupo = (t, filas, nota = "") => filas.trim() ? `<div class="pz-g"><h3>${t}${nota ? `<span class="pz-aviso">${nota}</span>` : ""}</h3>${filas}</div>` : "";
   const hay = (m) => mods.has(m);
-  const izq = grupo("Para empezar", fila("hoy", "Inicio") + fila("oportunidades", "Oportunidades", "Muestra montos de dinero. Puede corregir las medidas de la caja de una publicación"))
+  const izq = grupo("Para empezar", fila("hoy", "Inicio") + fila("oportunidades", "Oportunidades", "Plata que se puede recuperar o dejar de perder")
+      + fila("op_recuperar", "Dinero a recuperar", "Devoluciones para reclamar y seguimiento de los reclamos", true)
+      + fila("op_envio", "Envío cobrado de más", "Medidas de las publicaciones; incluye corregirlas", true)
+      + fila("op_umbral", "Umbral de envío gratis", "Muestra ganancias por venta", true))
     + grupo("Día a día",
       (hay("preguntas") ? fila("preguntas", "Preguntas") + fila("preg_publicar", "Publicar respuestas sin aprobación", "Apagado: sus respuestas esperan que las apruebe un administrador", true) + alc("dudas", "Dudas frecuentes", true) + alc("probar", "Probar el bot", true) : "")
       + (hay("mensajes") ? fila("mensajes", "Ventas") + fila("msj_enviar", "Enviar mensajes sin aprobación", "Apagado: sus mensajes al comprador quedan como borrador para que los envíe un administrador", true) + fila("msj_dinero", "Dinero de cada venta", "Muestra lo cobrado, los cargos y el costo de cada venta", true) : "")
@@ -9743,7 +9747,11 @@ VISTAS.oportunidades = async (recalcular) => {
   S.opDatos = r;
   const rec = r.recuperar ?? [], env = r.envio ?? [], um = r.umbral?.items ?? [];
   const nUm = um.filter((x) => x.estado !== "bien").length;
-  const tabs = [["recuperar", "Dinero a recuperar", rec.length], ["envio", "Envío cobrado de más", env.length], ["umbral", "Umbral de envío gratis", nUm]];
+  // Solo las solapas que la persona tiene habilitadas (el servidor no manda las otras)
+  const sol = r.solapas ?? ["recuperar", "envio", "umbral"];
+  const tabs = [["recuperar", "Dinero a recuperar", rec.length], ["envio", "Envío cobrado de más", env.length], ["umbral", "Umbral de envío gratis", nUm]].filter(([k]) => sol.includes(k));
+  if (!sol.includes(S.opTab)) S.opTab = sol[0];
+  if (!tabs.length) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1></div></div><div class="panel vacio"><b>No tenés habilitada ninguna solapa</b>Pedíselas al administrador del negocio (Equipo → Permisos).</div>`; return; }
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1><p>Plata que se puede recuperar o dejar de perder, con números reales de tus ventas. Nada se hace solo: cada caso trae lo necesario para que decidas.</p></div>
       <div><button class="btn lin" type="button" id="opRe" ${r.calculando ? "disabled" : ""}>${r.calculando ? "Calculando…" : "Volver a calcular"}</button></div></div>
     ${r.at ? `<p class="mut peq" style="margin:-6px 0 12px">Calculado ${hace(r.at)}.${r.calculando ? " Se está volviendo a calcular: tarda unos minutos." : ""}</p>` : ""}
@@ -9761,7 +9769,7 @@ function opRecuperar(rec, recl = []) {
   const T = { disputa: "Devolución revisada en contra", perdida: "Devolución que no te llegó" };
   const dm = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" }) : "";
   const activos = recl.filter((x) => x.estado === "esperando" || x.estado === "responder").sort((a, b) => Number(b.estado === "responder") - Number(a.estado === "responder"));
-  const otros = recl.filter((x) => !activos.includes(x));
+  const cerrados = recl.filter((x) => ["recuperado", "rechazado", "descartado"].includes(x.estado)).sort((a, b) => String(b.marcado_at ?? b.recuperado_at ?? b.reclamado_at).localeCompare(String(a.marcado_at ?? a.recuperado_at ?? a.reclamado_at)));
   const chipRec = (x) => x.estado === "responder" ? `<span class="ch-op a">MercadoLibre espera tu respuesta</span>`
     : x.estado === "recuperado" ? `<span class="ch-op v">Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago</span>`
     : x.estado === "rechazado" ? `<span class="ch-op r">${x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador"}</span>`
@@ -9771,26 +9779,42 @@ function opRecuperar(rec, recl = []) {
       <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
       ${ultRec(x)}<div>${chipRec(x)}</div>
       ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
-        ? `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ${x.estado === "responder" ? "osc" : "lin"} chico" type="button" data-rconv="${i}">${x.estado === "responder" ? "Responder a MercadoLibre" : "Ver la conversación"}</button>${x.estado === "responder" ? `<button class="btn lin chico" type="button" data-rconv="${i}">Ver la conversación</button>` : ""}</div>`
-        : `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn lin chico" type="button" data-rrec="${i}">Preparar un recordatorio</button><button class="btn lin chico" type="button" data-rresp="${i}">Ya me respondieron</button></div><div data-rrecc="${i}"></div>
+        ? `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ${x.estado === "responder" ? "osc" : "lin"} chico" type="button" data-rconv="${i}">${x.estado === "responder" ? "Responder a MercadoLibre" : "Ver la conversación"}</button>${x.estado === "responder" ? `<button class="btn lin chico" type="button" data-rconv="${i}">Ver la conversación</button>` : ""}<button class="btn lin chico" type="button" data-rest="${i}">Cambiar estado</button></div>`
+        : `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn lin chico" type="button" data-rrec="${i}">Preparar un recordatorio</button><button class="btn lin chico" type="button" data-rresp="${i}">Ya me respondieron</button><button class="btn lin chico" type="button" data-rest="${i}">Cambiar estado</button></div><div data-rrecc="${i}"></div>
           <p class="mut peq" style="margin:8px 0 0">Este reclamo está en Ayuda y MercadoLibre no deja leerlo por la API. La app vigila si entra el crédito con el número de la venta; si te contestan, anotalo con «Ya me respondieron».</p>`) : ""}</div>
       <div class="op-m">${pz0(x.estado === "recuperado" ? x.recuperado : x.monto)}<small>${x.estado === "recuperado" ? "recuperado" : x.tipo === "disputa" ? "en juego" : "a recuperar"}</small></div></div>`;
-  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre le devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
-    ${rec.length ? `<div class="panel op-panel"><div class="op-tot"><div><b>${pz0(total)}</b><span>en ${num(rec.length)} ${rec.length === 1 ? "caso" : "casos"}</span></div></div>
+  const fil = S.recFiltro ?? "para";
+  const anio = String(new Date().getFullYear());
+  const totRecl = activos.reduce((s, x) => s + (Number(x.monto) || 0), 0);
+  const totRecu = cerrados.filter((x) => x.estado === "recuperado" && String(x.recuperado_at ?? "").startsWith(anio)).reduce((s, x) => s + (Number(x.recuperado) || 0), 0);
+  const barra = `<div class="m-fil" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
+    <div class="op-tot" style="border:0;padding:0 2px 12px"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
+  const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
+  const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
+      <div><span class="ch-op ${x.estado === "recuperado" ? "v" : x.estado === "rechazado" ? "r" : "g"}">${cerrTxt(x)}</span></div>
+      ${x.sin_credito ? `<div class="mut peq" style="margin-top:4px">La app no encontró el crédito en Mercado Pago con el número de la venta.</div>` : ""}
+      ${x.nota ? `<div class="mut peq" style="margin-top:4px">«${esc(x.nota)}»</div>` : ""}
+      ${x.manual || x.estado !== "recuperado" ? `<div style="margin-top:8px"><button class="btn lin chico" type="button" data-reab="${i}">Volver a Para reclamar</button></div>` : ""}</div>
+      <div class="op-m">${pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto)}<small>${x.estado === "recuperado" ? "recuperado" : "sin recuperar"}</small></div></div>`; };
+  const PARA = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre le devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
+    ${rec.length ? `<div class="panel op-panel">
       ${rec.map((c, i) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
         <div class="mut peq">Venta #${esc(c.venta || c.orden_id || "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
         <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Se reclama desde la app</span>` : ""}</div>
-        <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">${c.tipo === "disputa" ? `<button class="btn osc chico" type="button" data-oprep="${i}">Reportar el problema</button>` : `<button class="btn osc chico" type="button" data-opprep="${i}">Preparar el reclamo</button>`}<button class="btn lin chico" type="button" data-opdev="${c.claim_id}">Abrir la devolución</button></div>
+        <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">${c.tipo === "disputa" ? `<button class="btn osc chico" type="button" data-oprep="${i}">Reportar el problema</button>` : `<button class="btn osc chico" type="button" data-opprep="${i}">Preparar el reclamo</button>`}<button class="btn lin chico" type="button" data-opdev="${c.claim_id}">Abrir la devolución</button><button class="btn lin chico" type="button" data-oest="${i}">Cambiar estado</button></div>
         ${c.tipo === "disputa" ? `<p class="mut peq" style="margin:8px 0 0">«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p>` : `<div data-opprepc="${i}"></div>`}</div>
         <div class="op-m">${c.monto != null ? pz0(c.monto) : "—"}<small>${c.monto_tipo === "en_juego" ? "en juego" : "a recuperar"}</small></div></div>`).join("")}</div>`
       : `<div class="panel vacio"><b>No hay casos nuevos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
-    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
-    <h2 style="margin:26px 0 4px">Reclamados</h2>
-    <p class="mut" style="margin:0 0 10px;max-width:72ch">La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p>
-    ${recl.length ? `<div class="panel op-panel">${[...activos, ...otros].map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
-      : `<div class="panel vacio"><b>Todavía no hay reclamos en seguimiento</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
+    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>`;
+  const RECL = `    <p class="mut" style="margin:0 0 10px;max-width:72ch">La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p>
+    ${activos.length ? `<div class="panel op-panel">${activos.map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
+      : `<div class="panel vacio"><b>No hay reclamos esperando respuesta</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
+  const CERR = cerrados.length ? `<div class="panel op-panel">${cerrados.map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
+  $("#opCuerpo").innerHTML = barra + (fil === "reclamados" ? RECL : fil === "cerrados" ? CERR : PARA);
+  $("#recFil").onclick = (e) => { const t = e.target.closest("[data-rf]"); if (!t) return; S.recFiltro = t.dataset.rf; opRecuperar(rec, recl); };
   const cuerpo = $("#opCuerpo");
   cuerpo.querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
   cuerpo.querySelectorAll("[data-oprep]").forEach((b) => b.onclick = () => {
@@ -9846,6 +9870,33 @@ function opRecuperar(rec, recl = []) {
     };
   });
   cuerpo.querySelectorAll("[data-rconv]").forEach((b) => b.onclick = () => opConversacion(recl[Number(b.dataset.rconv)]));
+  // Cambiar estado: desde Para reclamar (con los datos del cálculo) o desde Reclamados
+  const guardarEstado = async (claim_id, que, nota, boton) => {
+    boton.disabled = true;
+    const y = await seguro(() => rApi("rent_recupero_marcar", { claim_id, que, nota }));
+    if (!y) { boton.disabled = false; return false; }
+    S.opDatos.reclamados = y.reclamados;
+    S.opDatos.recuperar = (S.opDatos.recuperar ?? []).filter((c) => !y.reclamados.some((z) => String(z.claim_id) === String(c.claim_id)));
+    opRecuperar(S.opDatos.recuperar, y.reclamados);
+    return true;
+  };
+  const cambiarEstado = (claim_id, titulo, opciones) => {
+    let que = "";
+    const v = cajon(`<div class="cajon-cab"><h2>Cambiar estado</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+      <p class="mut">${esc(titulo ?? "")}</p>
+      <div class="rec-motivos" role="radiogroup">${opciones.map(([k, t, d]) => `<button type="button" role="radio" aria-checked="false" class="opt" data-q="${k}"><b>${t}</b><small class="mut" style="display:block;font-weight:400">${d}</small></button>`).join("")}</div>
+      <label class="et" for="ceNota" style="margin-top:12px">Nota (opcional)</label><textarea id="ceNota" rows="3" maxlength="500" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)"></textarea>
+      <p class="mut peq">Queda registrado quién lo marcó y cuándo. Se puede deshacer desde Cerrados.</p>
+      <div class="fila" style="margin-top:12px"><button class="btn osc" type="button" id="ceOk" disabled>Guardar</button></div>`);
+    v.querySelector(".rec-motivos").onclick = (e) => { const o = e.target.closest("[data-q]"); if (!o) return; que = o.dataset.q; v.querySelectorAll("[data-q]").forEach((y) => { y.classList.toggle("on", y === o); y.setAttribute("aria-checked", y === o); }); v.querySelector("#ceOk").disabled = false; };
+    v.querySelector("#ceOk").onclick = async (e) => { if (await guardarEstado(claim_id, que, v.querySelector("#ceNota").value, e.target)) { v.remove(); aviso("Estado cambiado"); } };
+  };
+  const OP_PAGADO = ["pagado", "Ya me lo pagaron", "Pasa a Cerrados como recuperado"], OP_NO = ["no_reclamable", "No se puede reclamar", "MercadoLibre lo rechazó o ya venció. Pasa a Cerrados"], OP_DESC = ["descartado", "No lo voy a reclamar", "Pasa a Cerrados sin reclamar"];
+  cuerpo.querySelectorAll("[data-oest]").forEach((b) => b.onclick = () => { const c = rec[Number(b.dataset.oest)];
+    cambiarEstado(c.claim_id, c.titulo, [["reclamado", "Ya lo reclamé", c.tipo === "perdida" ? "Pasa a Reclamados y la app vigila si entra la plata" : "Pasa a Reclamados y la app sigue el reclamo en MercadoLibre"], OP_PAGADO, OP_NO, OP_DESC]); });
+  cuerpo.querySelectorAll("[data-rest]").forEach((b) => b.onclick = () => { const x = recl[Number(b.dataset.rest)]; cambiarEstado(x.claim_id, x.titulo, [OP_PAGADO, OP_NO, OP_DESC]); });
+  cuerpo.querySelectorAll("[data-reab]").forEach((b) => b.onclick = async () => { const x = recl[Number(b.dataset.reab)];
+    if (await guardarEstado(x.claim_id, "reabrir", "", b)) { aviso("Volvió a Para reclamar"); VISTAS.oportunidades(); } });
   cuerpo.querySelectorAll("[data-rcaso]").forEach((b) => b.onclick = () => {
     const i = b.dataset.rcaso, x = recl[Number(i)], caja = cuerpo.querySelector(`[data-rcasoc="${i}"]`);
     if (caja.innerHTML) { caja.innerHTML = ""; return; }
