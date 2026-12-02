@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612020309";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612020400";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -406,7 +406,7 @@ input[type=file]{max-width:100%}
 .barras .b i{display:block;min-height:2px}
 .ejes{display:flex;justify-content:space-between;font-size:12.5px;color:var(--piz);margin-top:6px}
 .rt-nota{background:var(--ambar-2,#FDF1D9);color:var(--ambar-t,#6B4A05);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.op-panel{overflow:hidden}.op-tot{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--linea)}.op-tot b{font-size:20px;display:block}.op-tot span{font-size:12.5px;color:var(--piz)}.op-caso{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--linea)}.op-caso:first-of-type{border-top:0}.op-t{font-weight:600}.op-m{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}.op-m small{display:block;font-weight:500;font-size:12px;color:var(--piz)}.ch-op{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}.ch-op.r{background:#fbe9e5;color:#b2432f}.ch-op.v{background:#e6f0ea;color:#2f6b4f}.ch-op.g{background:#eef0ed;color:#55605a}.op-med{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.op-med{grid-template-columns:1fr 1fr}}
+.op-panel{overflow:hidden}.op-tot{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--linea)}.op-tot b{font-size:20px;display:block}.op-tot span{font-size:12.5px;color:var(--piz)}.op-caso{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--linea)}.op-caso:first-of-type{border-top:0}.op-t{font-weight:600}.op-m{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}.op-m small{display:block;font-weight:500;font-size:12px;color:var(--piz)}.ch-op{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}.ch-op.r{background:#fbe9e5;color:#b2432f}.ch-op.v{background:#e6f0ea;color:#2f6b4f}.ch-op.g{background:#eef0ed;color:#55605a}.ch-op.a{background:#fdf1dc;color:#a86a12}.op-med{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.op-med{grid-template-columns:1fr 1fr}}
 .rt-neg{color:var(--ladrillo)}.rt-pos{color:var(--pino-t)}.rt-falta{color:var(--ambar-t,#6B4A05);font-weight:600}
 .rt-tabla{min-width:1180px;font-variant-numeric:tabular-nums}.rt-tabla td,.rt-tabla th{text-align:right;white-space:nowrap;vertical-align:middle}.rt-tabla td:first-child,.rt-tabla th:first-child{text-align:left;white-space:normal;min-width:260px}
 th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.ord-fl{font-size:11px;white-space:nowrap}.ord-fl.ord-inac{opacity:.45}.ord-movil{display:none}
@@ -7872,6 +7872,8 @@ async function detalleDevolucion0(id) {
   const d = r.devolucion, rv = r.revision, yo = r.yo;
   const enviada = rv?.estado === "enviada";
   const st = { resultado: rv?.resultado ?? null, motivo: rv?.motivo ?? null, descripcion: rv?.descripcion ?? "", fotos: [...(rv?.fotos ?? [])] };
+  // Desde Oportunidades → «Reportar el problema»: la revisión llega con el texto empezado (el motivo lo elige la persona)
+  if (S.devPre?.id === id) { if (!rv) { st.resultado = "falla"; st.descripcion = S.devPre.descripcion; } S.devPre = null; }
   const motivoTxt = (k) => r.motivos.find((m) => m.id === k)?.texto ?? k;
   const tip = r.tipicos ?? {};
   const chips = [...(tip.historial ?? []).map((t) => ({ t, de: "ya pasó" })), ...(tip.ia ?? []).map((t) => ({ t, de: "" }))];
@@ -9739,25 +9741,141 @@ VISTAS.oportunidades = async (recalcular) => {
   $("#opRe").onclick = () => VISTAS.oportunidades(true);
   $("#opTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S.opTab = b.dataset.t; VISTAS.oportunidades(); };
   if (!r.at) { $("#opCuerpo").innerHTML = `<div class="panel vacio"><b>Calculando por primera vez</b>Tarda unos minutos. Volvé a entrar en un rato.</div>`; if (r.calculando) setTimeout(() => S.tab === "oportunidades" && VISTAS.oportunidades(), 30_000); return; }
-  if (S.opTab === "recuperar") opRecuperar(rec); else if (S.opTab === "envio") opEnvio(env); else opUmbral(r.umbral);
+  if (S.opTab === "recuperar") opRecuperar(rec, r.reclamados ?? []); else if (S.opTab === "envio") opEnvio(env); else opUmbral(r.umbral);
 };
-function opRecuperar(rec) {
+function opRecuperar(rec, recl = []) {
   const total = rec.reduce((s, c) => s + (Number(c.monto) || 0), 0);
-  const plazo = (c) => c.vence ? `<span class="ch-op r">${new Date(c.vence) - Date.now() < 86400_000 ? "Vence " + cuandoPlazo(c.vence).toLowerCase() : "Vence " + cuandoPlazo(c.vence).toLowerCase()} · plazo de MercadoLibre para este caso</span>`
+  const plazo = (c) => c.vence ? `<span class="ch-op r">Vence ${cuandoPlazo(c.vence).toLowerCase()} · plazo de MercadoLibre para este caso</span>`
     : `<span class="ch-op g">MercadoLibre no informa plazo: conviene reclamarlo ya</span>`;
   const T = { disputa: "Devolución revisada en contra", perdida: "Devolución que no te llegó" };
-  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre te devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
+  const dm = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" }) : "";
+  const activos = recl.filter((x) => x.estado === "esperando" || x.estado === "responder").sort((a, b) => Number(b.estado === "responder") - Number(a.estado === "responder"));
+  const otros = recl.filter((x) => !activos.includes(x));
+  const chipRec = (x) => x.estado === "responder" ? `<span class="ch-op a">MercadoLibre espera tu respuesta</span>`
+    : x.estado === "recuperado" ? `<span class="ch-op v">Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago</span>`
+    : x.estado === "rechazado" ? `<span class="ch-op r">${x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador"}</span>`
+    : `<span class="ch-op g">${x.habiles_sin_novedad ? `Sin novedades hace ${num(x.habiles_sin_novedad)} ${x.habiles_sin_novedad === 1 ? "día hábil" : "días hábiles"}` : "Esperando respuesta de MercadoLibre"}</span>${x.via === "ayuda" ? `<span class="ch-op g">Todavía no entró la plata en Mercado Pago</span>` : ""}`;
+  const ultRec = (x) => !x.ult_msj?.texto ? "" : `<div class="peq" style="margin-top:6px"><b>${x.ult_msj.de === "mediator" ? "MercadoLibre" : "Anotado"}, ${dm(x.ult_msj.at)}:</b> ${x.ult_msj.de === "mediator" ? `«${esc(x.ult_msj.texto.slice(0, 300))}${x.ult_msj.texto.length > 300 ? "…" : ""}»` : esc(x.ult_msj.texto)}</div>`;
+  const filaRec = (x, i) => `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}</div>
+      ${ultRec(x)}<div>${chipRec(x)}</div>
+      ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
+        ? `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ${x.estado === "responder" ? "osc" : "lin"} chico" type="button" data-rconv="${i}">${x.estado === "responder" ? "Responder a MercadoLibre" : "Ver la conversación"}</button>${x.estado === "responder" ? `<button class="btn lin chico" type="button" data-rconv="${i}">Ver la conversación</button>` : ""}</div>`
+        : `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn lin chico" type="button" data-rrec="${i}">Preparar un recordatorio</button><button class="btn lin chico" type="button" data-rresp="${i}">Ya me respondieron</button></div><div data-rrecc="${i}"></div>
+          <p class="mut peq" style="margin:8px 0 0">Este reclamo está en Ayuda y MercadoLibre no deja leerlo por la API. La app vigila si entra el crédito con el número de la venta; si te contestan, anotalo con «Ya me respondieron».</p>`) : ""}</div>
+      <div class="op-m">${pz0(x.estado === "recuperado" ? x.recuperado : x.monto)}<small>${x.estado === "recuperado" ? "recuperado" : x.tipo === "disputa" ? "en juego" : "a recuperar"}</small></div></div>`;
+  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre le devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
     ${rec.length ? `<div class="panel op-panel"><div class="op-tot"><div><b>${pz0(total)}</b><span>en ${num(rec.length)} ${rec.length === 1 ? "caso" : "casos"}</span></div></div>
-      ${rec.map((c) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}${c.texto ? "" : ""}</div>
-        <div class="mut peq">Venta #${esc(c.orden_id ?? "—")} · ${esc(c.titulo ?? "")}</div>
+      ${rec.map((c, i) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
+        <div class="mut peq">Venta #${esc(c.venta || c.orden_id || "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
-        <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Podés reportar un problema</span>` : ""}</div>
-        <button class="btn lin chico" type="button" data-opdev="${c.claim_id}" style="margin-top:8px">Abrir la devolución</button></div>
+        <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Se reclama desde la app</span>` : ""}</div>
+        <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">${c.tipo === "disputa" ? `<button class="btn osc chico" type="button" data-oprep="${i}">Reportar el problema</button>` : `<button class="btn osc chico" type="button" data-opprep="${i}">Preparar el reclamo</button>`}<button class="btn lin chico" type="button" data-opdev="${c.claim_id}">Abrir la devolución</button></div>
+        ${c.tipo === "disputa" ? `<p class="mut peq" style="margin:8px 0 0">«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p>` : `<div data-opprepc="${i}"></div>`}</div>
         <div class="op-m">${c.monto != null ? pz0(c.monto) : "—"}<small>${c.monto_tipo === "en_juego" ? "en juego" : "a recuperar"}</small></div></div>`).join("")}</div>`
-      : `<div class="panel vacio"><b>No hay casos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
-    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). MercadoLibre no permite reclamar esto por la API: en cada devolución está la opción de reportar el problema con fotos. Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago.</p>`;
-  $("#opCuerpo").querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
+      : `<div class="panel vacio"><b>No hay casos nuevos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
+    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
+    <h2 style="margin:26px 0 4px">Reclamados</h2>
+    <p class="mut" style="margin:0 0 10px;max-width:72ch">La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p>
+    ${recl.length ? `<div class="panel op-panel">${[...activos, ...otros].map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
+      : `<div class="panel vacio"><b>Todavía no hay reclamos en seguimiento</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
+  const cuerpo = $("#opCuerpo");
+  cuerpo.querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
+  cuerpo.querySelectorAll("[data-oprep]").forEach((b) => b.onclick = () => {
+    const c = rec[Number(b.dataset.oprep)];
+    S.devPre = { id: Number(c.claim_id), descripcion: `Pido que revisen la devolución de la venta #${c.venta || c.orden_id}.${c.texto ? ` MercadoLibre la calificó así: «${c.texto}».` : ""} ` };
+    S.devId = Number(c.claim_id); S.pvTab = "devoluciones"; ir("devoluciones");
+  });
+  cuerpo.querySelectorAll("[data-opprep]").forEach((b) => b.onclick = () => {
+    const i = b.dataset.opprep, c = rec[Number(i)], caja = cuerpo.querySelector(`[data-opprepc="${i}"]`);
+    if (caja.innerHTML) { caja.innerHTML = ""; return; }
+    caja.innerHTML = `<div style="margin-top:12px;border-top:1px dashed var(--linea);padding-top:12px"><div class="peq mut" style="margin-bottom:6px">Texto armado con los datos de MercadoLibre y Mercado Pago. Podés cambiarlo antes de copiarlo.</div>
+      <textarea rows="12" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">${esc(c.texto_reclamo ?? "")}</textarea>
+      <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
+      <ul class="mut peq" style="margin:8px 0 0;padding-left:18px"><li>Pegalo en Ayuda de MercadoLibre, en esta venta, como problema con la devolución.</li><li>Cuando lo presentes, tocá «Ya lo reclamé» para que el caso pase a «Reclamados» y la app vigile si llega la plata.</li></ul>
+      <div style="margin-top:8px"><button class="btn lin chico" type="button" data-yarec>Ya lo reclamé</button></div></div>`;
+    const ta = caja.querySelector("textarea");
+    caja.querySelector("[data-copiar]").onclick = () => copiarTexto(ta.value, caja.querySelector("[data-ok]"));
+    caja.querySelector("[data-yarec]").onclick = async (e) => {
+      e.target.disabled = true;
+      const x = await seguro(() => rApi("rent_recupero_marcar", { claim_id: c.claim_id, que: "reclamado", texto: ta.value }));
+      if (!x) { e.target.disabled = false; return; }
+      aviso("Pasó a Reclamados: la app vigila si entra la plata");
+      S.opDatos.recuperar = (S.opDatos.recuperar ?? []).filter((y) => String(y.claim_id) !== String(c.claim_id)); S.opDatos.reclamados = x.reclamados;
+      opRecuperar(S.opDatos.recuperar, x.reclamados);
+    };
+  });
+  cuerpo.querySelectorAll("[data-rrec]").forEach((b) => b.onclick = () => {
+    const i = b.dataset.rrec, x = recl[Number(i)], caja = cuerpo.querySelector(`[data-rrecc="${i}"]`);
+    if (caja.innerHTML) { caja.innerHTML = ""; return; }
+    caja.innerHTML = `<div style="margin-top:10px"><textarea rows="9" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">${esc(x.texto_recordatorio ?? "")}</textarea>
+      <div class="fila" style="gap:8px;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
+      <p class="mut peq" style="margin:6px 0 0">Pegalo como respuesta en el mismo caso de Ayuda de MercadoLibre.</p></div>`;
+    caja.querySelector("[data-copiar]").onclick = () => copiarTexto(caja.querySelector("textarea").value, caja.querySelector("[data-ok]"));
+  });
+  cuerpo.querySelectorAll("[data-rresp]").forEach((b) => b.onclick = () => {
+    const x = recl[Number(b.dataset.rresp)];
+    let r = "";
+    const v = cajon(`<div class="cajon-cab"><h2>¿Qué te respondió MercadoLibre?</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+      <p class="mut">${esc(x.titulo ?? "")} · venta #${esc(x.venta ?? "")}</p>
+      <div class="rec-motivos" role="radiogroup">${[["reintegran", "Me lo van a reintegrar"], ["revisando", "Siguen revisando"], ["rechazado", "Me lo rechazaron"]].map(([k, t]) => `<button type="button" role="radio" aria-checked="false" class="opt" data-r="${k}">${t}</button>`).join("")}</div>
+      <label class="et" for="rrNota" style="margin-top:12px">Nota (opcional)</label><textarea id="rrNota" rows="3" maxlength="500" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)"></textarea>
+      <p class="mut peq">Si te lo van a reintegrar o siguen revisando, la app sigue vigilando Mercado Pago. Si lo rechazaron, el caso se cierra.</p>
+      <div class="fila" style="margin-top:12px"><button class="btn osc" type="button" id="rrOk" disabled>Guardar</button></div>`);
+    v.querySelector(".rec-motivos").onclick = (e) => { const o = e.target.closest("[data-r]"); if (!o) return; r = o.dataset.r; v.querySelectorAll("[data-r]").forEach((y) => { y.classList.toggle("on", y === o); y.setAttribute("aria-checked", y === o); }); v.querySelector("#rrOk").disabled = false; };
+    v.querySelector("#rrOk").onclick = async (e) => {
+      e.target.disabled = true;
+      const y = await seguro(() => rApi("rent_recupero_marcar", { claim_id: x.claim_id, que: "respondido", respuesta: r, nota: v.querySelector("#rrNota").value }));
+      if (!y) { e.target.disabled = false; return; }
+      v.remove(); aviso("Anotado"); S.opDatos.reclamados = y.reclamados; opRecuperar(S.opDatos.recuperar ?? [], y.reclamados);
+    };
+  });
+  cuerpo.querySelectorAll("[data-rconv]").forEach((b) => b.onclick = () => opConversacion(recl[Number(b.dataset.rconv)]));
+}
+function copiarTexto(t, ok) {
+  const listo = () => { if (ok) { ok.textContent = "✓ Copiado"; setTimeout(() => { ok.textContent = ""; }, 3000); } };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(listo, () => aviso("No se pudo copiar: seleccioná el texto y copialo"));
+  else aviso("No se pudo copiar: seleccioná el texto y copialo");
+}
+// Conversación del reclamo con MercadoLibre (solo los reportados desde la app: los de Ayuda no se leen por la API)
+async function opConversacion(x) {
+  const v = cajon(`<div class="cajon-cab"><h2>Reclamo · ${esc((x.titulo ?? "").slice(0, 50))}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div id="rcvC"><p class="mut">${buscandoTxt("Leyendo el reclamo en MercadoLibre")}</p></div>`);
+  const r = await seguro(() => rApi("rent_recupero_conversacion", { claim_id: x.claim_id }, 30_000));
+  if (!r) { v.remove(); return; }
+  const archivos = [];
+  const pintar = () => {
+    v.querySelector("#rcvC").innerHTML = `<p class="mut peq" style="margin:0 0 10px">Venta #${esc(r.venta ?? "")} · reclamo ${esc(String(x.claim_id))}</p>
+      <div style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto">${r.msjs.length ? r.msjs.map((m) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px;${m.de === "respondent" ? "background:var(--sup)" : ""}">
+        <div class="peq"><b>${esc(m.de_txt)}</b> <span class="mut">a ${esc(m.para_txt.toLowerCase() === "vos" ? "vos" : m.para_txt)} · ${fecha(m.at)}</span></div>
+        <div class="pre" style="margin-top:4px">${esc(m.texto)}</div>${m.adjuntos?.length ? `<div class="mut peq" style="margin-top:4px">Adjuntos: ${m.adjuntos.map(esc).join(" · ")}</div>` : ""}</div>`).join("") : `<p class="mut">Todavía no hay mensajes en el reclamo.</p>`}</div>
+      ${r.responder ? `<h3 class="rec-h3" style="margin-top:14px">Responder a MercadoLibre</h3>
+        <textarea id="rcvT" rows="5" maxlength="2000" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)" placeholder="Escribí la respuesta"></textarea>
+        <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label class="btn lin chico" style="cursor:pointer">Agregar fotos o PDF<input id="rcvF" type="file" accept="image/jpeg,image/png,application/pdf" multiple hidden></label><span class="mut peq" id="rcvL">${archivos.length ? archivos.map((a) => esc(a.nombre)).join(" · ") : "JPG, PNG o PDF de hasta 5 MB"}</span></div>
+        <p class="mut peq" style="margin:8px 0 0">El mensaje le llega al mediador de MercadoLibre dentro del reclamo. Una vez enviado no se puede cambiar.</p>
+        <div class="fila" style="margin-top:10px"><button class="btn osc" type="button" id="rcvOk">Enviar a MercadoLibre</button></div>`
+        : `<p class="mut peq" style="margin:12px 0 0">${r.cerrado ? "El reclamo está cerrado." : "Por ahora MercadoLibre no habilita responderle en este reclamo. Cuando te pida algo, te llega una notificación y lo respondés desde acá."}</p>`}`;
+    if (!r.responder) return;
+    v.querySelector("#rcvF").onchange = async (e) => {
+      for (const f of [...e.target.files]) {
+        if (!["image/jpeg", "image/png", "application/pdf"].includes(f.type)) { aviso("MercadoLibre acepta JPG, PNG o PDF"); continue; }
+        if (f.size > 5 * 1024 * 1024) { aviso(`${f.name} pesa más de 5 MB`); continue; }
+        if (archivos.length >= 5) { aviso("Hasta 5 archivos por mensaje"); break; }
+        const datos = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.readAsDataURL(f); });
+        archivos.push({ nombre: f.name, tipo: f.type, datos });
+      }
+      const t = v.querySelector("#rcvT").value; pintar(); v.querySelector("#rcvT").value = t;
+    };
+    v.querySelector("#rcvOk").onclick = async (e) => {
+      const texto = v.querySelector("#rcvT").value.trim();
+      if (!texto) return aviso("Escribí la respuesta");
+      e.target.disabled = true; e.target.textContent = "Enviando…";
+      const y = await seguro(() => rApi("rent_recupero_responder", { claim_id: x.claim_id, texto, archivos }, 60_000));
+      if (!y) { e.target.disabled = false; e.target.textContent = "Probar de nuevo"; return; }
+      v.remove(); aviso("Mensaje enviado a MercadoLibre"); VISTAS.oportunidades();
+    };
+  };
+  pintar();
 }
 function opEnvio(env) {
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Publicaciones que pagan un envío más caro por las medidas o el peso de la caja que tienen cargadas. Con lo cobrado de verdad en tus ventas y la tarifa oficial de MercadoLibre para cada caja.</p>
