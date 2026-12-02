@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021923";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021954";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -739,6 +739,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .m-chat .estado{margin:12px 22px 0;border-radius:var(--r-m);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .m-chat .estado>span{flex:1;min-width:0}.aviso-x{all:unset;cursor:pointer;flex:none;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:6px;display:grid;place-items:center;font-size:20px;line-height:1;color:inherit;opacity:.7}.aviso-x:hover,.aviso-x:focus-visible{opacity:1;background:rgba(0,0,0,.06)}.aviso-x:focus-visible{outline:2px solid var(--cielo)}
 .m-chat .estado svg{flex:none;margin-top:2px}
+.pago-mal{display:block;width:fit-content;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-top:6px;background:var(--ladrillo-2);color:var(--ladrillo)}
 .dev-glob{display:grid;gap:2px;padding:10px 14px;border-radius:14px;margin:0 0 6px;background:var(--sup2);font-size:14px}.dev-glob span{font-size:13px;opacity:.85}.dev-glob.amb{background:var(--ambar-2);color:var(--ambar-t)}.dev-glob.ok{background:var(--pino-2);color:var(--pino-t)}.dev-glob.mal{background:var(--ladrillo-2);color:var(--ladrillo)}
 .e-ok{background:var(--pino-2);color:var(--pino-t)}.chip-cal{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.chip-cal::before{display:none}.c-cal{background:var(--cielo-2);color:var(--cielo)}.ya-compro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.ya-compro a.chip{text-decoration:none}.ya-compro a.chip::before{display:none}.m-comp:empty{display:none}.m-comp{padding:0 14px 10px}.m-comp .estado{margin:10px 0 0}.m-comp .comp-form{margin:10px 0 0}.comp-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.comp-form .campo{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:8px;flex:1}.comp-form input,.comp-form select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--sup);color:var(--tinta)}.e-mot{background:var(--ambar-2);color:var(--ambar-t)}.e-blo{background:var(--ladrillo-2);color:var(--ladrillo)}
 /* Chat con los colores de WhatsApp (claro y oscuro) */
@@ -2583,8 +2584,8 @@ VISTAS.misnotif = async () => {
     const x = [];
     if (ve("preguntas", ["preguntas"])) x.push(`<section class="panel nf-mod"><h2>Preguntas</h2>${tog("pregunta", "Preguntas para responder")}</section>`);
     const conVentas = ve("mensajes", ["mensajes"]);
-    if (conVentas) x.push(`<section class="panel nf-mod"><h2>Ventas</h2>${tog("venta_mensaje", "Mensajes del comprador")}${tog("venta_nueva", "Venta nueva")}${tog("venta_cancelada", "Venta cancelada")}</section>`);
-    if (ve("despacho", ["despacho"])) x.push(`<section class="panel nf-mod"><h2>Despacho</h2>${tog("despacho", "Ventas para despachar", "Cada venta Flex, Turbo o de colecta, o el resumen del día")}${tog("despacho_etiqueta", "Falta imprimir la etiqueta", "Antes del horario límite de MercadoLibre, si la etiqueta no se imprimió")}${!conVentas && mods.has("mensajes") ? tog("venta_cancelada", "Venta cancelada") : ""}</section>`);
+    if (conVentas) x.push(`<section class="panel nf-mod"><h2>Ventas</h2>${tog("venta_mensaje", "Mensajes del comprador")}${tog("venta_nueva", "Venta nueva")}${tog("venta_cancelada", "Venta cancelada")}${tog("pago_problema", "Problema con un pago", "Contracargo, reclamo o devolución de un pago que estaba acreditado")}</section>`);
+    if (ve("despacho", ["despacho"])) x.push(`<section class="panel nf-mod"><h2>Despacho</h2>${tog("despacho", "Ventas para despachar", "Cada venta Flex, Turbo o de colecta, o el resumen del día")}${tog("despacho_etiqueta", "Falta imprimir la etiqueta", "Antes del horario límite de MercadoLibre, si la etiqueta no se imprimió")}${!conVentas && mods.has("mensajes") ? tog("venta_cancelada", "Venta cancelada") + tog("pago_problema", "Problema con un pago", "Contracargo, reclamo o devolución de un pago que estaba acreditado") : ""}</section>`);
     if (ve(["mensajes", "devoluciones"], ["mensajes", "pv_reclamos"])) x.push(`<section class="panel nf-mod"><h2>Reclamos</h2>${tog("venta_reclamo", "Reclamo o mediación")}</section>`);
     if (ve("devoluciones", ["pv_devoluciones"])) x.push(`<section class="panel nf-mod"><h2>Devoluciones</h2>${tog("devolucion", "Devoluciones para revisar")}${r.admin ? tog("devolucion_aprobar", "Revisiones para aprobar") : ""}</section>`);
     if (ve("devoluciones", ["pv_retiros"])) x.push(`<section class="panel nf-mod"><h2>Retiros Full</h2>${tog("retiro_full", "Devoluciones no aptas en el depósito de Full")}</section>`);
@@ -5196,12 +5197,30 @@ async function abrirConv(id) {
 // El contacto y la dirección del cliente se leen al momento y no se guardan.
 const TN_PAGO = { paid: "Pagado", pending: "Pago pendiente", authorized: "Pago autorizado", partially_paid: "Pagado en parte", refunded: "Reintegrado", partially_refunded: "Reintegrado en parte", voided: "Pago anulado", abandoned: "Abandonado" };
 const TN_ENVIO = { unpacked: "Sin empaquetar", packed: "Empaquetado", ready_for_pickup: "Listo para retirar", dispatched: "Enviado", delivered: "Entregado", cancelled: "Cancelado", unfulfilled: "Sin despachar" };
+// Pago que estaba acreditado y cambió (contracargo, reclamo, devolución, anulación)
+const PAGO_PROB = { contracargo: "Contracargo", reclamo: "Reclamo del comprador", devuelto: "Pago devuelto", devuelto_parcial: "Devolución parcial", anulado: "Pago anulado" };
+function pagoProblemaHTML(c) {
+  const pp = c.pago_problema; if (!pp) return "";
+  const medio = pp.fuente === "mp" ? "Mercado Pago" : "Tiendanube";
+  const dia = pp.desde ? diaMes(new Date(pp.desde)) : "";
+  const monto = Number(pp.monto) ? pz0(pp.monto) : "";
+  const T = {
+    contracargo: `${dia ? `El ${dia} el` : "El"} comprador desconoció el pago ante su banco. Mercado Pago retiene ${monto || "el dinero"} hasta que se resuelva.`,
+    reclamo: `${dia ? `El ${dia} el` : "El"} comprador abrió un reclamo en Mercado Pago${monto ? ` por ${monto}` : ""}. El dinero queda retenido hasta que se resuelva.`,
+    devuelto: `${medio} informa el pago como devuelto${monto ? ` (${monto})` : ""}${dia ? ` desde el ${dia}` : ""}.`,
+    devuelto_parcial: `${medio} informa que se devolvió parte del pago${monto ? ` (${monto})` : ""}${dia ? ` el ${dia}` : ""}.`,
+    anulado: `${medio} informa el pago como anulado${dia ? ` desde el ${dia}` : ""}.`,
+  };
+  const sinDesp = !["shipped", "delivered"].includes(c.envio_estado) && c.estado_orden !== "cancelled";
+  return `<div class="dev-glob mal"><b>${esc(PAGO_PROB[pp.tipo] ?? "Problema con el pago")}${pp.fuente === "mp" ? " en Mercado Pago" : ""}</b><span>${esc(T[pp.tipo] ?? T.devuelto)}${sinDesp ? " Conviene no despacharlo hasta entonces." : ""}</span></div>`;
+}
 function tnBloqueVenta(c) {
   const tn = c.extra?.tn ?? {}, ev = c.envio?.tn ?? {}, items = c.extra?.items ?? [];
   const pago = TN_PAGO[tn.pago] ?? tn.pago ?? "";
   const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
   return `<h3>Pedido #${esc(String(tn.numero ?? ""))}</h3>
     ${dv("Pago", esc([pago, tn.medio, tn.cuotas > 1 ? `${num(tn.cuotas)} cuotas` : ""].filter(Boolean).join(" · ")))}
+    ${c.pago_problema?.fuente === "mp" ? dv("Estado en Mercado Pago", `<span style="color:var(--ladrillo);font-weight:600">${esc(PAGO_PROB[c.pago_problema.tipo] ?? "")}${c.pago_problema.desde ? ` desde el ${esc(diaMes(new Date(c.pago_problema.desde)))}` : ""}</span>`) : ""}
     ${items.length > 1 ? items.map((it) => dv(esc(`${num(it.cantidad)} × ${it.titulo ?? ""}`), pz0(it.precio))).join("") : ""}
     ${dv("Descuento" + (tn.cupon ? ` (cupón ${esc(tn.cupon)})` : ""), tn.descuento ? `−${pz0(tn.descuento)}` : "")}
     ${dv("Forma de envío", esc(ev.forma ?? ""))}${dv("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}${dv("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
@@ -6373,6 +6392,7 @@ function pintarVenta(d) {
   const paso = (si, t, f) => `<div class="${si ? "si" : ""}"><b>${t}</b>${f ? `<span class="mut"> · ${fecha(f)}</span>` : ""}</div>`;
   const pz = c.canal === "tn" ? null : plazoDev(c); // el plazo de devolución es de MercadoLibre
   $("#mVen").innerHTML = `
+    ${pagoProblemaHTML(c)}
     ${pz ? `<div class="dev-glob ${pz.c}"><b>${pz.t}</b><span>${pz.s}</span></div>` : ""}
     ${Number(c.devuelto) > 0 ? `<div class="dv"><span>Devuelto al comprador</span><span style="color:var(--ladrillo)">${plata(c.devuelto, c.moneda)}</span></div>` : ""}
     ${c.estado_orden && c.estado_orden !== "paid" ? `<div class="dv"><span>Estado</span><span${c.estado_orden === "cancelled" ? ' style="color:var(--ladrillo);font-weight:600"' : ""}>${esc(ORDEN_E[c.estado_orden] ?? c.estado_orden)}</span></div>` : ""}
@@ -8978,7 +8998,8 @@ VISTAS.despacho = async (op = {}) => {
       // La casilla va encima de la foto (en el celular no le quita ancho al texto)
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
-      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${sel.has(c.id) ? "checked" : ""}></span>${conCirc ? fila.slice(0, -7) + pasosHTML(c, ci) + "</span>" : fila}</label>`;
+      const mal = c.pago_problema ? `<span class="pago-mal">Pago con problema</span>` : "";
+      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
     }).join("") : S.busMod.despacho ? "" : `<div class="vacio"><p>No hay envíos con estos filtros.</p></div>`;
     if ($("#dsFp")) {
       const FALTA = { armado: "Falta armar", verificacion: "Falta verificar", foto: "Falta foto", entrega: "Falta entregar" };
@@ -9098,9 +9119,25 @@ VISTAS.despacho = async (op = {}) => {
     const imp = imps.find((i) => i.id === impId);
     if (imps.length && !imp) return aviso("Elegí en qué impresora imprimís");
     const lista = visibles().filter((c) => sel.has(c.id)); // en el orden de la lista (las de retiro llevan etiqueta propia)
+    const malPago = lista.filter((c) => c.pago_problema);
+    if (malPago.length && !(await confirmarPagoMal(malPago))) return;
     await flujoImpresion(emp, lista, imp, () => { sel.clear(); pintar(); setTimeout(() => { if (S.tab === "despacho") VISTAS.despacho({ rapido: true }); }, 3000); });
   };
 };
+// Antes de imprimir la etiqueta de una venta con el pago en problema, se pregunta
+function confirmarPagoMal(l) {
+  return new Promise((res) => {
+    const nom = (c) => c.extra?.tn?.numero ? `pedido #${c.extra.tn.numero}` : `venta de ${c.comprador_nombre || c.comprador_nick || "—"}`;
+    const que = (c) => ({ contracargo: "tiene un contracargo", reclamo: "tiene un reclamo en Mercado Pago", devuelto: "figura como devuelto", devuelto_parcial: "tiene una devolución parcial", anulado: "figura como anulado" })[c.pago_problema.tipo] ?? "tiene un problema";
+    const txt = l.length === 1 ? `El pago del ${nom(l[0])} ${que(l[0])}. ¿Imprimir igual?` : `${l.length} ventas tienen el pago con problema: ${l.map(nom).join(", ")}. ¿Imprimir igual?`;
+    const h = abrirHoja(`<div class="cajon-cab"><h2>Pago con problema</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+      <p style="margin:0 0 14px">${esc(txt)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-si>Imprimir igual</button><button class="btn lin" type="button" data-no>No imprimir</button></div>`);
+    let hecho = false; const fin = (v) => { if (hecho) return; hecho = true; h.remove(); res(v); };
+    h.querySelector("[data-si]").onclick = () => fin(true);
+    h.querySelector("[data-no]").onclick = () => fin(false);
+    new MutationObserver((_, o) => { if (!h.isConnected) { o.disconnect(); fin(false); } }).observe(document.body, { childList: true });
+  });
+}
 // Mientras Despacho está abierto, cada 6 segundos se pregunta si cambió algo (otra persona imprimió, MercadoLibre
 // marcó la etiqueta como impresa, entró una venta nueva) y la lista se actualiza sola, sin perder filtros ni selección.
 function vigilarDespacho(emp) {
