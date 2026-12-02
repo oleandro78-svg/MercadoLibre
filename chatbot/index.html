@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021707";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021803";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9093,32 +9093,33 @@ VISTAS.tiendanube = async () => {
   const emp = empRec();
   const d = await seguro(() => api("tn_estado", { cliente_id: emp }));
   if (!d || S.tab !== "tiendanube") return;
-  const cab = `<div class="cabecera"><div><h1>Tiendanube</h1><p>Conectá tu tienda para ver sus pedidos junto con los de MercadoLibre.</p></div></div>`;
-  if (!d.conectada) {
-    $("#main").innerHTML = cab + `<div class="panel"><h3 style="margin-top:0">Tu tienda no está conectada</h3>
+  const ts = d.tiendas ?? [];
+  const cab = `<div class="cabecera"><div><h1>Tiendanube</h1><p>Conectá tus tiendas para ver sus pedidos junto con los de MercadoLibre.</p></div></div>`;
+  const conectar = async (e) => { e.target.disabled = true; const r = await seguro(() => api("tn_conectar", { cliente_id: emp })); if (!r?.url) { e.target.disabled = false; return; } location.href = r.url; };
+  if (!ts.length) {
+    $("#main").innerHTML = cab + `<div class="panel"><h3 style="margin-top:0">No hay tiendas conectadas</h3>
       <p class="mut" style="margin:0">Mostrador solo lee: no cambia productos, precios ni stock de tu tienda. Va a poder ver:</p>
       <ul class="peq" style="margin:8px 0 0;padding-left:18px"><li>Pedidos y su estado de pago y de envío</li><li>Clientes de cada pedido</li><li>Productos y variantes, para asociarlos por SKU</li><li>Envíos y seguimiento</li></ul>
       <p class="mut peq" style="margin:10px 0 0">Al tocar el botón se abre Tiendanube para que autorices el acceso con la cuenta de tu tienda, y después volvés solo a Mostrador.</p>
       <div style="margin-top:12px"><button class="btn osc" type="button" id="tnCon">Conectar Tiendanube</button></div></div>`;
-    $("#tnCon").onclick = async (e) => { e.target.disabled = true; const r = await seguro(() => api("tn_conectar", { cliente_id: emp })); if (!r?.url) { e.target.disabled = false; return; } location.href = r.url; };
+    $("#tnCon").onclick = conectar;
     return;
   }
-  const avisos = d.avisos_total ? (d.avisos_ok === d.avisos_total ? "Activos" : `${num(d.avisos_ok)} de ${num(d.avisos_total)} activos`) : "Sin registrar";
-  $("#main").innerHTML = cab + `<div class="panel">
-      <div class="fila" style="justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">${esc(d.nombre ?? `Tienda ${d.store_id}`)}</h3><span class="chip c-ok">Conectada</span></div>
-      <div class="dl" style="margin-top:10px">
-        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Desde</span><span>${d.conectada_at ? esc(fechaCorta(d.conectada_at)) : "—"}</span></div>
-        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Avisos de pedidos de Tiendanube</span><span>${avisos} · ${num(d.notificaciones)} recibidos</span></div>
-        <div class="fila" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--linea)"><span class="mut">Último aviso recibido</span><span>${d.ultima ? hace(d.ultima) : "Todavía ninguno"}</span></div>
-      </div>
-      <p class="mut peq" style="margin:10px 0 0">Los pedidos van a aparecer en Ventas, Despacho e Inicio en el próximo paso de la integración.</p>
-      <div style="margin-top:12px"><button class="btn lin" type="button" id="tnDes">Desconectar</button></div></div>`;
-  $("#tnDes").onclick = (e) => {
-    const v = cajon(`<div class="cajon-cab"><h2>Desconectar Tiendanube</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
-      <p>Mostrador deja de leer los pedidos de ${esc(d.nombre ?? "tu tienda")}. La tienda no cambia. Para volver a conectarla hay que autorizarla de nuevo.</p>
+  const avisos = (t) => t.avisos_total ? (t.avisos_ok === t.avisos_total ? "avisos de pedidos activos" : `${num(t.avisos_ok)} de ${num(t.avisos_total)} avisos activos`) : "sin avisos de pedidos";
+  $("#main").innerHTML = cab + `<div class="panel" style="padding:0">${ts.map((t, i) => `<div style="padding:12px 16px;${i ? "border-top:1px solid var(--linea)" : ""}">
+      <div class="fila" style="justify-content:space-between;align-items:center;gap:10px"><b>${esc(t.nombre ?? `Tienda ${t.store_id}`)}</b><span class="chip c-ok">Conectada</span></div>
+      <div class="mut peq">${t.conectada_at ? `Desde el ${esc(fechaCorta(t.conectada_at))} · ` : ""}${avisos(t)} · ${t.ultima ? `último ${hace(t.ultima)}` : "todavía no llegó ninguno"}</div>
+      <div style="margin-top:8px"><button class="btn lin chico" type="button" data-tndes="${i}">Desconectar</button></div></div>`).join("")}</div>
+    <div style="margin-top:12px"><button class="btn osc" type="button" id="tnCon">Conectar otra tienda</button></div>
+    <p class="mut peq" style="margin:8px 2px 0">Para conectar otra tienda, antes entrá a Tiendanube con la cuenta de esa tienda: la autorización se aplica a la tienda en la que estás adentro. Los pedidos van a aparecer en Ventas, Despacho e Inicio en el próximo paso de la integración.</p>`;
+  $("#tnCon").onclick = conectar;
+  $("#main").querySelectorAll("[data-tndes]").forEach((b) => b.onclick = () => {
+    const t = ts[Number(b.dataset.tndes)];
+    const v = cajon(`<div class="cajon-cab"><h2>Desconectar ${esc(t.nombre ?? "la tienda")}</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+      <p>Mostrador deja de leer los pedidos de ${esc(t.nombre ?? "esta tienda")}. La tienda no cambia. Para volver a conectarla hay que autorizarla de nuevo.</p>
       <div class="fila" style="margin-top:12px"><button class="btn pel" type="button" id="tnDesOk">Desconectar</button></div>`);
-    v.querySelector("#tnDesOk").onclick = async (ev) => { ev.target.disabled = true; if (await seguro(() => api("tn_desconectar", { cliente_id: emp }))) { v.remove(); aviso("Tiendanube desconectada"); VISTAS.tiendanube(); } else ev.target.disabled = false; };
-  };
+    v.querySelector("#tnDesOk").onclick = async (ev) => { ev.target.disabled = true; if (await seguro(() => api("tn_desconectar", { cliente_id: emp, store_id: t.store_id }))) { v.remove(); aviso("Tienda desconectada"); VISTAS.tiendanube(); } else ev.target.disabled = false; };
+  });
 };
 VISTAS.correo = async () => {
   const emp = empRec();
