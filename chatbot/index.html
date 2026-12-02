@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612020400";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021248";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9757,7 +9757,7 @@ function opRecuperar(rec, recl = []) {
     : `<span class="ch-op g">${x.habiles_sin_novedad ? `Sin novedades hace ${num(x.habiles_sin_novedad)} ${x.habiles_sin_novedad === 1 ? "día hábil" : "días hábiles"}` : "Esperando respuesta de MercadoLibre"}</span>${x.via === "ayuda" ? `<span class="ch-op g">Todavía no entró la plata en Mercado Pago</span>` : ""}`;
   const ultRec = (x) => !x.ult_msj?.texto ? "" : `<div class="peq" style="margin-top:6px"><b>${x.ult_msj.de === "mediator" ? "MercadoLibre" : "Anotado"}, ${dm(x.ult_msj.at)}:</b> ${x.ult_msj.de === "mediator" ? `«${esc(x.ult_msj.texto.slice(0, 300))}${x.ult_msj.texto.length > 300 ? "…" : ""}»` : esc(x.ult_msj.texto)}</div>`;
   const filaRec = (x, i) => `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
-      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}</div>
+      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
       ${ultRec(x)}<div>${chipRec(x)}</div>
       ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
         ? `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ${x.estado === "responder" ? "osc" : "lin"} chico" type="button" data-rconv="${i}">${x.estado === "responder" ? "Responder a MercadoLibre" : "Ver la conversación"}</button>${x.estado === "responder" ? `<button class="btn lin chico" type="button" data-rconv="${i}">Ver la conversación</button>` : ""}</div>`
@@ -9794,12 +9794,15 @@ function opRecuperar(rec, recl = []) {
       <textarea rows="12" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">${esc(c.texto_reclamo ?? "")}</textarea>
       <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
       <ul class="mut peq" style="margin:8px 0 0;padding-left:18px"><li>Pegalo en Ayuda de MercadoLibre, en esta venta, como problema con la devolución.</li><li>Cuando lo presentes, tocá «Ya lo reclamé» para que el caso pase a «Reclamados» y la app vigile si llega la plata.</li></ul>
+      <label class="et" for="opCaso${i}" style="margin-top:12px">Número de caso que te dio MercadoLibre (opcional)</label>
+      <input id="opCaso${i}" data-caso maxlength="60" autocomplete="off" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">
+      <p class="mut peq" style="margin:6px 0 0">Se guarda con el caso y va en el recordatorio. La app no puede leer el caso en MercadoLibre: sigue vigilando si entra la plata.</p>
       <div style="margin-top:8px"><button class="btn lin chico" type="button" data-yarec>Ya lo reclamé</button></div></div>`;
     const ta = caja.querySelector("textarea");
     caja.querySelector("[data-copiar]").onclick = () => copiarTexto(ta.value, caja.querySelector("[data-ok]"));
     caja.querySelector("[data-yarec]").onclick = async (e) => {
       e.target.disabled = true;
-      const x = await seguro(() => rApi("rent_recupero_marcar", { claim_id: c.claim_id, que: "reclamado", texto: ta.value }));
+      const x = await seguro(() => rApi("rent_recupero_marcar", { claim_id: c.claim_id, que: "reclamado", texto: ta.value, caso: caja.querySelector("[data-caso]").value }));
       if (!x) { e.target.disabled = false; return; }
       aviso("Pasó a Reclamados: la app vigila si entra la plata");
       S.opDatos.recuperar = (S.opDatos.recuperar ?? []).filter((y) => String(y.claim_id) !== String(c.claim_id)); S.opDatos.reclamados = x.reclamados;
@@ -9832,6 +9835,18 @@ function opRecuperar(rec, recl = []) {
     };
   });
   cuerpo.querySelectorAll("[data-rconv]").forEach((b) => b.onclick = () => opConversacion(recl[Number(b.dataset.rconv)]));
+  cuerpo.querySelectorAll("[data-rcaso]").forEach((b) => b.onclick = () => {
+    const i = b.dataset.rcaso, x = recl[Number(i)], caja = cuerpo.querySelector(`[data-rcasoc="${i}"]`);
+    if (caja.innerHTML) { caja.innerHTML = ""; return; }
+    caja.innerHTML = `<div class="fila" style="gap:8px;margin-top:8px;align-items:center"><input maxlength="60" autocomplete="off" aria-label="Número de caso de Ayuda" value="${esc(x.caso ?? "")}" style="flex:1;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)"><button class="btn osc chico" type="button">Guardar</button></div>`;
+    const inp = caja.querySelector("input"); inp.focus();
+    caja.querySelector("button").onclick = async (e) => {
+      e.target.disabled = true;
+      const y = await seguro(() => rApi("rent_recupero_marcar", { claim_id: x.claim_id, que: "caso", caso: inp.value }));
+      if (!y) { e.target.disabled = false; return; }
+      aviso("Número de caso guardado"); S.opDatos.reclamados = y.reclamados; opRecuperar(S.opDatos.recuperar ?? [], y.reclamados);
+    };
+  });
 }
 function copiarTexto(t, ok) {
   const listo = () => { if (ok) { ok.textContent = "✓ Copiado"; setTimeout(() => { ok.textContent = ""; }, 3000); } };
