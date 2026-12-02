@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612020213";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612020257";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -406,6 +406,7 @@ input[type=file]{max-width:100%}
 .barras .b i{display:block;min-height:2px}
 .ejes{display:flex;justify-content:space-between;font-size:12.5px;color:var(--piz);margin-top:6px}
 .rt-nota{background:var(--ambar-2,#FDF1D9);color:var(--ambar-t,#6B4A05);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.op-panel{overflow:hidden}.op-tot{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--linea)}.op-tot b{font-size:20px;display:block}.op-tot span{font-size:12.5px;color:var(--piz)}.op-caso{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--linea)}.op-caso:first-of-type{border-top:0}.op-t{font-weight:600}.op-m{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}.op-m small{display:block;font-weight:500;font-size:12px;color:var(--piz)}.ch-op{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}.ch-op.r{background:#fbe9e5;color:#b2432f}.ch-op.v{background:#e6f0ea;color:#2f6b4f}.ch-op.g{background:#eef0ed;color:#55605a}.op-med{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.op-med{grid-template-columns:1fr 1fr}}
 .rt-neg{color:var(--ladrillo)}.rt-pos{color:var(--pino-t)}.rt-falta{color:var(--ambar-t,#6B4A05);font-weight:600}
 .rt-tabla{min-width:1180px;font-variant-numeric:tabular-nums}.rt-tabla td,.rt-tabla th{text-align:right;white-space:nowrap;vertical-align:middle}.rt-tabla td:first-child,.rt-tabla th:first-child{text-align:left;white-space:normal;min-width:260px}
 th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.ord-fl{font-size:11px;white-space:nowrap}.ord-fl.ord-inac{opacity:.45}.ord-movil{display:none}
@@ -1812,7 +1813,7 @@ async function recargar() {
 }
 // Menú del administrador del cliente, agrupado; las pantallas de cada sección van en solapas arriba del título
 // y, en la sección abierta, también debajo de ella en el menú. ["#", título] es el título de un grupo.
-const TABS = [["#", "Para empezar"], ["hoy", "Inicio"],
+const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oportunidades"],
   ["#", "Día a día"], ["preguntas", "Preguntas", 0, "preguntas"], ["mensajes", "Ventas", 0, "mensajes"], ["despacho", "Despacho", 0, "despacho"], ["devoluciones", "Posventa", 0, "devoluciones"],
   ["#", "Números"], ["numeros", "Mis números", 0, null, "op"], ["rentabilidad", "Rentabilidad"], ["rent_compras", "Mercadería"],
   ["#", "Equipo"], ["equipo", "Equipo"],
@@ -1831,11 +1832,11 @@ const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === 
 const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
   merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
-  numeros: ["numeros"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
+  numeros: ["numeros"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "oportunidades"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
   conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
-const VISTAS_ELEV = new Set(["hoy", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
+const VISTAS_ELEV = new Set(["hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
 const OPC_ELEV = ["hoy", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
@@ -9715,6 +9716,100 @@ function pintarPrecios(r) {
     v.querySelector("#gxMG").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Calculando…"; const x = await seguro(() => rApi("rent_margen_objetivo", { margen: nAR(v.querySelector("#gxM").value) }, 180_000)); if (!x) { e.target.disabled = false; e.target.textContent = "Guardar"; return; } v.remove(); pintarPrecios(x); };
   };
   $("#main").querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => { S.sim = { modo: "precio", item_id: b.dataset.sim }; ir("rent_simulador"); });
+}
+
+// ================= OPORTUNIDADES =================
+// Plata para recuperar o dejar de perder (rentabilidad.ts, acción rent_oportunidades). Nada se hace solo.
+const OP_LOG = { fulfillment: "Full", cross_docking: "Colecta", xd_drop_off: "Punto de despacho", self_service: "Flex", drop_off: "Correo" };
+const cajaV = (c) => c ? `${num(c.alto)} × ${num(c.ancho)} × ${num(c.largo)} cm · ${(c.peso / 1000).toLocaleString("es-AR", { maximumFractionDigits: 2 })} kg` : "—";
+VISTAS.oportunidades = async (recalcular) => {
+  if (sinEmpRent("Oportunidades")) return;
+  if (!S.opTab) S.opTab = "recuperar";
+  if (!$("#opCuerpo")) cargandoGx("Oportunidades", "Revisando devoluciones, envíos y precios con los datos de MercadoLibre y Mercado Pago.");
+  const r = await seguro(() => rApi("rent_oportunidades", { recalcular: recalcular === true }, 60_000)); if (!r || S.tab !== "oportunidades") return;
+  S.opDatos = r;
+  const rec = r.recuperar ?? [], env = r.envio ?? [], um = r.umbral?.items ?? [];
+  const nUm = um.filter((x) => x.estado !== "bien").length;
+  const tabs = [["recuperar", "Dinero a recuperar", rec.length], ["envio", "Envío cobrado de más", env.length], ["umbral", "Umbral de envío gratis", nUm]];
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1><p>Plata que se puede recuperar o dejar de perder, con números reales de tus ventas. Nada se hace solo: cada caso trae lo necesario para que decidas.</p></div>
+      <div><button class="btn lin" type="button" id="opRe" ${r.calculando ? "disabled" : ""}>${r.calculando ? "Calculando…" : "Volver a calcular"}</button></div></div>
+    ${r.at ? `<p class="mut peq" style="margin:-6px 0 12px">Calculado ${hace(r.at)}.${r.calculando ? " Se está volviendo a calcular: tarda unos minutos." : ""}</p>` : ""}
+    <div class="m-fil" id="opTabs" role="tablist" style="margin:0 0 14px">${tabs.map(([k, t, n]) => `<button type="button" role="tab" data-t="${k}" class="${S.opTab === k ? "on" : ""}" aria-selected="${S.opTab === k}">${t}${r.at ? ` · ${num(n)}` : ""}</button>`).join("")}</div>
+    <div id="opCuerpo"></div>`;
+  $("#opRe").onclick = () => VISTAS.oportunidades(true);
+  $("#opTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S.opTab = b.dataset.t; VISTAS.oportunidades(); };
+  if (!r.at) { $("#opCuerpo").innerHTML = `<div class="panel vacio"><b>Calculando por primera vez</b>Tarda unos minutos. Volvé a entrar en un rato.</div>`; if (r.calculando) setTimeout(() => S.tab === "oportunidades" && VISTAS.oportunidades(), 30_000); return; }
+  if (S.opTab === "recuperar") opRecuperar(rec); else if (S.opTab === "envio") opEnvio(env); else opUmbral(r.umbral);
+};
+function opRecuperar(rec) {
+  const total = rec.reduce((s, c) => s + (Number(c.monto) || 0), 0);
+  const plazo = (c) => c.vence ? `<span class="ch-op r">${new Date(c.vence) - Date.now() < 86400_000 ? "Vence " + cuandoPlazo(c.vence).toLowerCase() : "Vence " + cuandoPlazo(c.vence).toLowerCase()} · plazo de MercadoLibre para este caso</span>`
+    : `<span class="ch-op g">MercadoLibre no informa plazo: conviene reclamarlo ya</span>`;
+  const T = { disputa: "Devolución revisada en contra", perdida: "Devolución que no te llegó" };
+  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre te devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
+    ${rec.length ? `<div class="panel op-panel"><div class="op-tot"><div><b>${pz0(total)}</b><span>en ${num(rec.length)} ${rec.length === 1 ? "caso" : "casos"}</span></div></div>
+      ${rec.map((c) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}${c.texto ? "" : ""}</div>
+        <div class="mut peq">Venta #${esc(c.orden_id ?? "—")} · ${esc(c.titulo ?? "")}</div>
+        ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
+        ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
+        <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Podés reportar un problema</span>` : ""}</div>
+        <button class="btn lin chico" type="button" data-opdev="${c.claim_id}" style="margin-top:8px">Abrir la devolución</button></div>
+        <div class="op-m">${c.monto != null ? pz0(c.monto) : "—"}<small>${c.monto_tipo === "en_juego" ? "en juego" : "a recuperar"}</small></div></div>`).join("")}</div>`
+      : `<div class="panel vacio"><b>No hay casos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
+    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). MercadoLibre no permite reclamar esto por la API: en cada devolución está la opción de reportar el problema con fotos. Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago.</p>`;
+  $("#opCuerpo").querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
+}
+function opEnvio(env) {
+  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Publicaciones que pagan un envío más caro por las medidas o el peso de la caja que tienen cargadas. Con lo cobrado de verdad en tus ventas y la tarifa oficial de MercadoLibre para cada caja.</p>
+    ${env.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th>Caja declarada</th><th>Por qué llama la atención</th><th class="n">Envío por venta</th><th class="n">Con la otra caja</th><th></th></tr>
+      ${env.map((x, i) => `<tr><td>${pubCel(x.titulo, x.thumbnail, OP_LOG[x.logistica] ?? "")}</td>
+        <td>${cajaV(x.caja)}<div class="mut peq">MercadoLibre la cobra como ${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg</div></td>
+        <td class="larga">${x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${new Date(x.desde).toLocaleDateString("es-AR")} se despachaba con ${cajaV(x.caja_alt)}.`}</td>
+        <td class="n" data-et="Envío por venta"><span class="rt-neg">${pz0(x.cobrado_prom ?? x.costo_actual)}</span><div class="mut peq">${x.ventas ? `promedio de ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"}` : "tarifa de hoy"}</div></td>
+        <td class="n" data-et="Con la otra caja"><span class="rt-pos">${pz0(x.costo_alt)}</span><div class="mut peq">${pz0(x.ahorro)} menos por venta</div></td>
+        <td><button class="btn lin chico" type="button" data-opmed="${i}">Corregir medidas</button></td></tr>`).join("")}</table></div></div>`
+      : `<div class="panel vacio"><b>No encontramos envíos cobrados de más</b>Se compararon las cajas de cada publicación con las de otras publicaciones del mismo producto y con las de sus ventas anteriores.</div>`}
+    <p class="mut peq" style="margin:8px 2px 0">MercadoLibre cobra por el peso o por el tamaño de la caja (largo × ancho × alto ÷ 4.000), lo que sea mayor. Solo se compara con cajas de un producto que pesa casi lo mismo. Las publicaciones en Full no aparecen: ahí MercadoLibre cobra con las medidas que toma en su depósito. Revisá si la caja que declaraste es la que usás: «Corregir medidas» te muestra el envío que quedaría y solo cambia la publicación cuando lo confirmás.</p>`;
+  $("#opCuerpo").querySelectorAll("[data-opmed]").forEach((b) => b.onclick = () => opMedidas(env[Number(b.dataset.opmed)]));
+}
+function opMedidas(x) {
+  const c = x.caja_alt ?? x.caja;
+  const v = cajon(`<div class="cajon-cab"><h2>Corregir medidas</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+    <p class="mut">${esc(x.titulo)}</p>
+    <p class="peq">Hoy: ${cajaV(x.caja)}</p>
+    <div class="op-med">${[["alto", "Alto (cm)"], ["ancho", "Ancho (cm)"], ["largo", "Largo (cm)"], ["peso", "Peso (g)"]].map(([k, t]) => `<label class="et">${t}<input inputmode="numeric" data-mk="${k}" value="${Math.round(c[k])}"></label>`).join("")}</div>
+    <div id="opMedRes" class="peq" style="margin:10px 0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" type="button" id="opMedVer">Ver el envío con estas medidas</button><button class="btn osc" type="button" id="opMedOk" disabled>Cambiar la publicación</button></div>`);
+  const caja = () => Object.fromEntries([...v.querySelectorAll("[data-mk]")].map((i) => [i.dataset.mk, Number(String(i.value).replace(/\D/g, ""))]));
+  v.querySelectorAll("[data-mk]").forEach((i) => i.oninput = () => { $("#opMedOk").disabled = true; $("#opMedRes").innerHTML = ""; });
+  $("#opMedVer").onclick = async (e) => {
+    e.target.disabled = true;
+    const r = await seguro(() => rApi("rent_medidas_previa", { item_id: x.item_id, caja: caja() }, 40_000)); e.target.disabled = false; if (!r) return;
+    $("#opMedRes").innerHTML = `Envío que cobra MercadoLibre a este precio: hoy <b>${pz0(r.costo_actual)}</b>, con estas medidas <b>${pz0(r.costo_nuevo)}</b> (se cobraría como ${(r.peso_nuevo / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg).`;
+    $("#opMedOk").disabled = false;
+  };
+  $("#opMedOk").onclick = async (e) => {
+    if (!confirm("Se van a cambiar las medidas de la caja en la publicación de MercadoLibre. ¿Seguir?")) return;
+    e.target.disabled = true; e.target.textContent = "Cambiando…";
+    const r = await seguro(() => rApi("rent_medidas_aplicar", { item_id: x.item_id, caja: caja() }, 40_000));
+    if (!r) { e.target.disabled = false; e.target.textContent = "Cambiar la publicación"; return; }
+    v.remove(); aviso("Listo: MercadoLibre tiene las medidas nuevas"); VISTAS.oportunidades(true);
+  };
+}
+function opUmbral(u) {
+  const xs = u?.items ?? [];
+  const U = u?.valor;
+  const que = (x) => x.estado === "franja" ? `Estás en la franja que deja menos: bajando a ${pz0(x.precio_debajo)} ganás ${pz0(x.ganancia_debajo - x.ganancia_hoy)} más por venta, pero el comprador pasa a pagar el envío.`
+    : x.estado === "debajo" ? (x.equivalente ? `Para ofrecer envío gratis sin ganar menos, el precio tiene que ser al menos ${pz0(x.equivalente)}.` : "Con envío gratis no llega a ganar lo mismo que justo por debajo.")
+    : `<span class="rt-pos">Bien ubicada: arriba del umbral ganás más que justo por debajo.</span>`;
+  $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">${U ? `Desde ${pz0(U)} el envío lo pagás vos y deja de cobrarse el costo fijo por unidad.` : "No se pudo verificar el umbral con MercadoLibre."} Hay una franja de precios arriba del umbral en la que ganás menos que justo por debajo. Esto muestra dónde conviene estar.</p>
+    ${xs.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th class="n">Precio hoy</th><th class="n">Ganancia hoy</th><th class="n">A ${pz0(xs[0].precio_debajo)}</th><th class="n">Precio con envío gratis que deja lo mismo</th><th>Qué pasa</th></tr>
+      ${xs.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail, (OP_LOG[x.logistica] ?? "") + (x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`))}</td>
+        <td class="n" data-et="Precio hoy">${pz0(x.precio_hoy)}</td><td class="n" data-et="Ganancia hoy">${pz0(x.ganancia_hoy)}</td>
+        <td class="n${x.ganancia_debajo > x.ganancia_hoy ? " rt-pos" : ""}" data-et="A ${pz0(x.precio_debajo)}">${pz0(x.ganancia_debajo)}</td>
+        <td class="n" data-et="Precio con envío gratis que deja lo mismo">${x.equivalente ? pz0(x.equivalente) : "—"}</td><td class="larga">${que(x)}</td></tr>`).join("")}</table></div></div>`
+      : `<div class="panel vacio"><b>No hay publicaciones cerca del umbral</b></div>`}
+    <p class="mut peq" style="margin:8px 2px 0">Por debajo del umbral el envío lo paga el comprador, y eso puede bajar las ventas: la app muestra cuánto deja cada precio, la decisión es tuya. Cálculo con los mismos números del Simulador de precio; el envío es el que cobra MercadoLibre a cada precio y el umbral se verifica con MercadoLibre en cada cálculo.</p>`;
 }
 
 // 2. Publicidad
