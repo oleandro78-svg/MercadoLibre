@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021803";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612021907";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1067,6 +1067,7 @@ h3 .te{font-size:13px;margin-left:4px}
 .fx-g select{width:100%}
 .fx-pie{display:flex;gap:10px;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}.fx-pie .btn{flex:1;justify-content:center}
 .hilo .h-venta{grid-column:2/-1;font-size:12.5px;color:var(--piz)}
+.can{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px;white-space:nowrap}.can.ml{background:#fff1b8;color:#6b5400}.can.tn{background:#dce8ff;color:#1f4aa8}
 .hilo .h-marca{grid-column:2/-1;font-size:12.5px;font-weight:600;color:var(--ambar-t);background:var(--ambar-2);border-radius:8px;padding:4px 8px;margin:2px 0}
 .hilo .h-venta .cancel{color:var(--ladrillo)}
 .c-esp{background:var(--cielo-2);color:var(--cielo)}.pend-fila{flex-basis:100%;margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}.tot-res{font-size:14px;color:var(--piz);white-space:nowrap}.tot-res b{color:var(--tinta)}#mFil .pend-bt{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--ambar-2);color:var(--ambar-t)}#mFil .pend-bt::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}#mFil .pend-bt span{font-weight:400}#mFil .pend-bt:focus-visible{outline:2px solid var(--ambar-t)}.c-esp.c-esp-tarde{background:var(--ambar-2);color:var(--ambar-t)}
@@ -4854,11 +4855,21 @@ function etqEditor(mod, emp, filas, alGuardar) {
 }
 
 const ICONO_ETQ = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>`;
+// Marca de canal de cada venta: «ML» o «TN», con el nombre de la cuenta si el negocio tiene más de una de ese canal.
+// Solo se muestra si el negocio vende por más de una cuenta o tienda.
+function chipCanal(c) {
+  const cs = S.msjLista?.canales ?? [];
+  if (cs.length < 2) return "";
+  const canal = c.canal === "tn" ? "tn" : "ml";
+  const delCanal = cs.filter((x) => x.canal === canal);
+  const nom = delCanal.length > 1 ? cs.find((x) => x.id === c.cuenta_id)?.nombre : null;
+  return `<span class="can ${canal}">${canal === "tn" ? "TN" : "ML"}${nom ? ` · ${esc(nom)}` : ""}</span>`;
+}
 function hiloHTML(c) {
   const p = etqPartes("ventas", c, etqConfig("ventas", empMsj()));
   return `<div class="hilo-w"><button type="button" class="hilo ${p.img ? "" : "sf"} ${c.id === S.msjId ? "on" : ""} ${c.pendiente ? "esp" : ""}" data-c="${c.id}">
       ${p.img || "<span></span>"}
-      <span class="h-nom"><b>${p.r1}</b>${p.f.r1 ?? ""}${c.sin_leer ? `<span class="punto" title="Sin leer"></span>` : ""}</span><span class="hora">${p.esq}${p.f.esq ?? ""}</span>
+      <span class="h-nom">${chipCanal(c)}<b>${p.r1}</b>${p.f.r1 ?? ""}${c.sin_leer ? `<span class="punto" title="Sin leer"></span>` : ""}</span><span class="hora">${p.esq}${p.f.esq ?? ""}</span>
       ${etqDer(p.r2, p.d2, "h-l", p.f.r2 ?? "", p.f.d2 ?? "")}${c.marca ? `<span class="h-marca">${esc(c.marca)}</span>` : ""}
       ${etqDer(p.r3, p.d3, "h-l", p.f.r3 ?? "", p.f.d3 ?? "")}${etqDer(p.r4, p.d4, "h-l", p.f.r4 ?? "", p.f.d4 ?? "")}
       ${p.mar ? `<span class="tags">${p.mar}</span>` : ""}</button></div>`;
@@ -4929,6 +4940,8 @@ function filtrosActivos() {
   const f = S.msjFx ?? {}, out = [];
   for (const [k, , ops] of FX) if (FX_MULTI.has(k) ? fxLista(f[k]).length : f[k]) out.push([k, FX_MULTI.has(k) ? fxLista(f[k]).map((v) => ops.find((o) => o[0] === v)?.[1] ?? v).join(", ") : ops.find((o) => o[0] === String(f[k]))?.[1] ?? f[k]]);
   for (const [k, t] of FX_SI) if (f[k]) out.push([k, t]);
+  if (f.canal) out.push(["canal", f.canal === "tn" ? "Tiendanube" : "MercadoLibre"]);
+  if (fxLista(f.cuentas).length) { const cs = S.msjLista?.canales ?? []; out.push(["cuentas", fxLista(f.cuentas).map((id) => { const x = cs.find((y) => y.id === id); return x ? `${x.canal === "tn" ? "TN" : "ML"} · ${x.nombre}` : "Cuenta"; }).join(", ")]); }
   const pe = prodsElegidos(f);
   if (pe.length) out.push(["producto", pe.length === 1 ? (S.msjProductos ?? []).find((p) => p.id === pe[0])?.titulo?.slice(0, 40) ?? "Producto" : `${pe.length} productos`]);
   return out;
@@ -4948,6 +4961,10 @@ function hojaFiltros(emp) {
   const h = abrirHoja(`<div class="cajon-cab"><h2>Filtrar</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
     <div class="fx-cuerpo">
       <fieldset class="fx-g"><legend>Mostrar</legend><div class="fx-ops">${rapidos.map(([k, t, n]) => `<label><input type="radio" name="fxq" value="${k}" ${(S.msjFil ?? "todas") === k ? "checked" : ""}><span>${t}${n ? ` · ${n}` : ""}</span></label>`).join("")}</div></fieldset>
+      ${(() => { const cs = S.msjLista?.canales ?? []; if (cs.length < 2) return ""; const hayTn = cs.some((x) => x.canal === "tn"), hayMl = cs.some((x) => x.canal === "ml");
+        const cuentasF = fxLista(f.cuentas);
+        return `${hayTn && hayMl ? `<fieldset class="fx-g"><legend>Canal</legend><div class="fx-ops">${[["", "Todos los canales"], ["ml", "MercadoLibre"], ["tn", "Tiendanube"]].map(([v, t]) => `<label><input type="radio" name="fx_canal" value="${v}" ${String(f.canal ?? "") === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>` : ""}
+        <fieldset class="fx-g"><legend>Cuenta</legend><div class="fx-ops"><label><input type="checkbox" name="fx_cuentas" value="" ${!cuentasF.length ? "checked" : ""}><span>Todas</span></label>${cs.map((x) => `<label><input type="checkbox" name="fx_cuentas" value="${esc(x.id)}" ${cuentasF.includes(x.id) ? "checked" : ""}><span>${x.canal === "tn" ? "TN" : "ML"} · ${esc(x.nombre)}</span></label>`).join("")}</div></fieldset>`; })()}
       ${FX.filter(([k]) => k !== "dias").slice(0, 5).map(grupo).join("")}
       <fieldset class="fx-g"><legend>Más</legend><div class="fx-ops">${FX_SI.map(([k, t, ayuda]) => `<label title="${esc(ayuda ?? "")}"><input type="checkbox" name="fxs_${k}" ${f[k] ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>
       <fieldset class="fx-g"><legend>Producto</legend>
@@ -4968,7 +4985,7 @@ function hojaFiltros(emp) {
   };
   ponerT();
   // Varias opciones: "Todas" se apaga al elegir alguna; sin ninguna elegida vuelve "Todas"
-  for (const k of FX_MULTI) h.querySelectorAll(`input[name="fx_${k}"]`).forEach((i) => i.onchange = () => {
+  for (const k of [...FX_MULTI, "cuentas"]) h.querySelectorAll(`input[name="fx_${k}"]`).forEach((i) => i.onchange = () => {
     const todas = h.querySelector(`input[name="fx_${k}"][value=""]`), resto = [...h.querySelectorAll(`input[name="fx_${k}"]:not([value=""])`)];
     if (i === todas) { if (todas.checked) resto.forEach((x) => x.checked = false); else todas.checked = true; }
     else todas.checked = !resto.some((x) => x.checked);
@@ -4985,6 +5002,8 @@ function hojaFiltros(emp) {
       const v = h.querySelector(`input[name="fx_${k}"]:checked`)?.value; if (v) n[k] = v;
     }
     for (const [k] of FX_SI) if (h.querySelector(`input[name="fxs_${k}"]`)?.checked) n[k] = true;
+    const canal = h.querySelector('input[name="fx_canal"]:checked')?.value; if (canal) n.canal = canal;
+    const ctas = [...h.querySelectorAll('input[name="fx_cuentas"]:checked')].map((i) => i.value).filter(Boolean); if (ctas.length) n.cuentas = ctas;
     if (n.canceladas && n.sin_canceladas) delete n.sin_canceladas;
     if (elegidos.length) n.producto = [...elegidos];
     Object.assign(n, periodoDe(S.msjFx));
@@ -5163,8 +5182,47 @@ async function abrirConv(id) {
   const fallo = (m) => { const c = $("#mChat"); if (c) { c.innerHTML = `<div class="panel vacio" style="margin:18px"><b>No se pudo abrir la venta</b><p class="mut">${esc(m)}</p><button class="btn pri" type="button" id="mReint">Reintentar</button></div>`; $("#mReint").onclick = () => abrirConv(id); } };
   if (!d) { fallo(err?.message ?? "No respondió el servidor."); return; }
   S.msjConv = d;
+  if (d.conversacion?.canal === "tn") { try { pintarPedidoTN(d); } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); } return; }
   try { pintarChat(d); pintarVenta(d); } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); return; }
   const h = $(`#mHilos .hilo[data-c="${id}"] .punto`); if (h) h.remove();
+}
+// Pedido de Tiendanube: mismo lugar que una venta, sin chat ni reclamos (Tiendanube no los tiene).
+// El contacto y la dirección del cliente se leen al momento y no se guardan.
+const TN_PAGO = { paid: "Pagado", pending: "Pago pendiente", authorized: "Pago autorizado", partially_paid: "Pagado en parte", refunded: "Reintegrado", partially_refunded: "Reintegrado en parte", voided: "Pago anulado", abandoned: "Abandonado" };
+const TN_ENVIO = { unpacked: "Sin empaquetar", packed: "Empaquetado", ready_for_pickup: "Listo para retirar", dispatched: "Enviado", delivered: "Entregado", cancelled: "Cancelado", unfulfilled: "Sin despachar" };
+function pintarPedidoTN(d) {
+  const c = d.conversacion, tn = c.extra?.tn ?? {}, ev = c.envio?.tn ?? {}, items = c.extra?.items ?? [];
+  const caja = $("#mChat"); if (!caja) return;
+  const pago = TN_PAGO[tn.pago] ?? tn.pago ?? "";
+  const envio = c.estado_orden === "cancelled" ? "Cancelado" : TN_ENVIO[String(ev.estado ?? "").toLowerCase()] ?? "";
+  const dato = (k, v) => v ? `<div class="fila" style="justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linea)"><span class="mut">${k}</span><span style="text-align:right">${v}</span></div>` : "";
+  caja.innerHTML = `<div class="m-chat-cab" style="padding:14px 16px;border-bottom:1px solid var(--linea)">${anchoMovil() ? `<button class="btn lin chico m-volver" type="button" aria-label="Volver a la lista" style="margin-bottom:8px">${ICONO_M.atras}</button>` : ""}
+      <div><span class="can tn">TN · ${esc(c.cuenta_nombre?.replace(/ · Tiendanube$/, "") ?? (S.msjLista?.canales ?? []).find((x) => x.id === c.cuenta_id)?.nombre ?? "Tiendanube")}</span><b>Pedido #${esc(String(tn.numero ?? ""))}</b> <span class="mut peq">· ${esc(fecha(c.fecha_venta))}</span></div>
+      <div style="margin-top:4px">${pago ? `<span class="chip ${tn.pago === "paid" ? "c-ok" : "c-cal"}">${esc(pago)}${tn.medio ? ` · ${esc(tn.medio)}` : ""}${tn.cuotas > 1 ? `, ${num(tn.cuotas)} cuotas` : ""}</span>` : ""} ${envio ? `<span class="chip">${esc(envio)}</span>` : ""}</div></div>
+    <div style="padding:14px 16px;overflow:auto">
+      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Productos</h3>
+        ${items.map((it) => `<div class="fila" style="gap:10px;align-items:center;padding:6px 0">${foto(it.foto, "foto mini")}<div style="flex:1;min-width:0"><b>${esc(it.titulo ?? "")}</b><div class="mut peq">${[it.variante, it.sku ? `SKU ${it.sku}` : ""].filter(Boolean).map(esc).join(" · ")}</div></div><span>${num(it.cantidad)} × ${pz0(it.precio)}</span></div>`).join("")}
+        ${dato("Descuento" + (tn.cupon ? ` (cupón ${esc(tn.cupon)})` : ""), tn.descuento ? `−${pz0(tn.descuento)}` : "")}
+        ${dato("<b style=\"color:var(--tinta)\">Total</b>", `<b>${pz0(c.total)}</b>`)}</div>
+      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Envío</h3>
+        ${dato("Forma", esc([ev.forma, ev.tipo === "pickup" ? "retiro" : ""].filter(Boolean).join(" · ")))}
+        ${dato("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}
+        ${dato("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
+        ${dato("Local", ev.local ? esc(ev.local) : "")}</div>
+      <div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Cliente</h3>
+        <div id="tnCli"><p class="mut peq" style="margin:0">${esc(c.comprador_nombre ?? "")}</p><button class="btn lin chico" type="button" id="tnCliVer" style="margin-top:8px">Ver contacto y dirección</button></div></div>
+      <p class="mut peq">El estado del pedido se cambia en Tiendanube y acá se actualiza solo.</p>
+    </div>`;
+  $("#mVen").innerHTML = "";
+  const v = caja.querySelector(".m-volver"); if (v) v.onclick = volverLista;
+  caja.querySelector("#tnCliVer").onclick = async (e) => {
+    e.target.disabled = true;
+    const r = await seguro(() => api("venta_tn_contacto", { id: c.id }));
+    if (!r) { e.target.disabled = false; return; }
+    const copiar = (t) => t ? ` <button class="btn lin chico" type="button" data-cp="${esc(t)}">Copiar</button>` : "";
+    caja.querySelector("#tnCli").innerHTML = `${dato("Nombre", esc(r.nombre ?? ""))}${dato("Email", r.email ? esc(r.email) + copiar(r.email) : "")}${dato("Teléfono", r.telefono ? esc(r.telefono) + copiar(r.telefono) : "")}${dato("Dirección", r.direccion ? esc(r.direccion) : "")}${r.nota ? dato("Nota del cliente", esc(r.nota)) : ""}`;
+    caja.querySelectorAll("[data-cp]").forEach((b) => b.onclick = () => copiarTexto(b.dataset.cp, null));
+  };
 }
 // Llegó un mensaje en la conversación abierta: se agrega sin borrar lo que la persona está escribiendo
 async function refrescarConv(id) {
