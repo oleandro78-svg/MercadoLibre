@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612022010";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612022052";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4339,7 +4339,7 @@ VISTAS.no_incluido = () => {
 
 // ================= MENSAJES (posventa) =================
 const LIM_MSJ = 350;
-const LOGISTICA = { tn_envio: "Envío propio", tn_retiro: "Retiro en el local", fulfillment: "Full", self_service: "Flex", turbo: "Turbo", cross_docking: "Colecta", drop_off: "Correo", xd_drop_off: "Agencia", default: "Acordar con el comprador", custom: "Envío propio", not_specified: "Sin envío", retiro: "Retiro en el local" };
+const LOGISTICA = { tn_envio: "Envío propio", tn_retiro: "Retiro en el local", tn_correo: "Correo (Tiendanube)", fulfillment: "Full", self_service: "Flex", turbo: "Turbo", cross_docking: "Colecta", drop_off: "Correo", xd_drop_off: "Agencia", default: "Acordar con el comprador", custom: "Envío propio", not_specified: "Sin envío", retiro: "Retiro en el local" };
 // Tipo de envío como lo marca MercadoLibre: Full va en verde, en mayúsculas cursivas y con el rayo
 const RAYO = `<svg viewBox="0 0 12 16" width="9" height="12" aria-hidden="true"><path d="M7.5 0 0 9h4.5L3.5 16 12 6.5H7.2z" fill="currentColor"/></svg>`;
 function tipoEnvio(c) {
@@ -4866,7 +4866,7 @@ const ICONO_ETQ = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 // Marca de canal de cada venta: «ML» o «TN», con el nombre de la cuenta si el negocio tiene más de una de ese canal.
 // Solo se muestra si el negocio vende por más de una cuenta o tienda.
 function chipCanal(c) {
-  const cs = S.msjLista?.canales ?? [];
+  const cs = (S.tab === "despacho" ? S.dsCanales : S.msjLista?.canales) ?? [];
   if (cs.length && cs.length < 2) return "";
   const canal = c.canal === "tn" || / · Tiendanube$/.test(c.cuenta_nombre ?? "") ? "tn" : "ml";
   const delCanal = cs.filter((x) => x.canal === canal);
@@ -8246,7 +8246,7 @@ function dibujarProducto(pg, v, fuentes, x0 = 0, y0 = 0, esc = 1) {
   if (pie) pg.drawText(txtPdf(pie), { x: x0 + mx, y: y0 + 16 * esc, size: 9 * esc, font: reg, color: gris });
 }
 // Arma el PDF de etiquetas para la impresora: 10x15 (térmica) u hojas A4 con 3 etiquetas (común)
-async function armarEtiquetasPdf(archivos, formato, op, datos) {
+async function armarEtiquetasPdf(archivos, formato, op, datos, extra = null) {
   const { PDFDocument, StandardFonts } = await pdfLib();
   const salida = await PDFDocument.create(), control = await PDFDocument.create();
   const fuentes = { reg: await salida.embedFont(StandardFonts.Helvetica), neg: await salida.embedFont(StandardFonts.HelveticaBold) };
@@ -8254,7 +8254,11 @@ async function armarEtiquetasPdf(archivos, formato, op, datos) {
   const piezas = []; // en orden: { tipo: "pagina", doc, i, recorte } | { tipo: "producto", venta } | { tipo: "hoja", doc, i }
   const controles = [];
   let conTroquel = 0, hojasA4 = 0;
-  for (const a of archivos) {
+  // Con «extra»: por cuenta, con la hoja de separación y las etiquetas propias (Tiendanube, retiro) de cada una
+  const partes = extra?.partes ?? [{ archivos, props: [] }];
+  for (const x of partes) {
+  if (extra?.separar) piezas.push({ tipo: "separador", g: x.g });
+  for (const a of x.archivos) {
     const { doc, paginas } = await separarPdf(b64aBytes(a.base64));
     const etqs = paginas.filter((p) => p.tipo === "etiqueta");
     const mapa = etqs.length === (a.conv_ids ?? []).length; // una página por envío, en el mismo orden
@@ -8267,6 +8271,8 @@ async function armarEtiquetasPdf(archivos, formato, op, datos) {
     for (const p of paginas.filter((p) => p.tipo === "hoja_etiquetas")) { hojasA4++; piezas.push({ tipo: "hoja", doc, i: p.i }); }
     for (const p of paginas.filter((p) => p.tipo === "control")) controles.push({ doc, i: p.i });
   }
+  for (const v of x.props ?? []) { piezas.push({ tipo: "propia", venta: v }); if (op.producto && extra?.porId?.get(v.id)) piezas.push({ tipo: "producto", venta: extra.porId.get(v.id) }); }
+  }
   const recorte = (pagina) => ({ left: 0, bottom: 0, right: pagina.getSize().width, top: ETQ_H });
   if (formato === "pdf") {
     // Hoja A4 apaisada con 3 lugares, como MercadoLibre
@@ -8275,7 +8281,9 @@ async function armarEtiquetasPdf(archivos, formato, op, datos) {
     const nuevoLugar = () => { if (lugar >= 3) { hoja = salida.addPage([AW, AH]); lugar = 0; } return lugar++; };
     for (const p of piezas) {
       if (p.tipo === "hoja") { const [cp] = await salida.copyPages(p.doc, [p.i]); salida.addPage(cp); lugar = 3; continue; }
+      if (p.tipo === "separador") lugar = 3; // cada cuenta empieza en una hoja nueva
       const k = nuevoLugar();
+      if (p.tipo === "separador" || p.tipo === "propia") { const esc = Math.min(lugarW / ETQ_W, (AH - 2 * m) / ETQ_H); (p.tipo === "separador" ? dibujarSeparador : dibujarPropia)(hoja, p.tipo === "separador" ? p.g : p.venta, fuentes, m + k * lugarW, AH - m - ETQ_H * esc, esc); continue; }
       if (p.tipo === "producto") { const esc = Math.min(lugarW / ETQ_W, (AH - 2 * m) / ETQ_H); dibujarProducto(hoja, p.venta, fuentes, m + k * lugarW, AH - m - ETQ_H * esc, esc); continue; }
       const orig = p.doc.getPage(p.i);
       const emb = await salida.embedPage(orig, p.recorte ? recorte(orig) : undefined);
@@ -8285,6 +8293,8 @@ async function armarEtiquetasPdf(archivos, formato, op, datos) {
   } else {
     for (const p of piezas) {
       if (p.tipo === "producto") { dibujarProducto(salida.addPage([ETQ_W, ETQ_H]), p.venta, fuentes); continue; }
+      if (p.tipo === "separador") { dibujarSeparador(salida.addPage([ETQ_W, ETQ_H]), p.g, fuentes); continue; }
+      if (p.tipo === "propia") { dibujarPropia(salida.addPage([ETQ_W, ETQ_H]), p.venta, fuentes); continue; }
       const [cp] = await salida.copyPages(p.doc, [p.i]);
       if (p.recorte) { cp.setMediaBox(0, 0, cp.getSize().width, ETQ_H); cp.setCropBox(0, 0, cp.getSize().width, ETQ_H); }
       salida.addPage(cp);
@@ -8305,7 +8315,72 @@ function code128(txt) {
   const chk = cods.reduce((a, c, i) => a + c * (i || 1), 0) % 103;
   return [...cods, chk, 106].map((c) => C128[c]).join("").split("").map(Number); // anchos: barra, espacio, barra…
 }
-const ventaRetiro = (c) => ({ pack_id: c.pack_id ?? c.orden_ids?.[0] ?? String(c.id), comprador: c.comprador_nombre ?? "", fecha: c.fecha_venta, items: [{ cantidad: Number(c.cantidad) || 1, titulo: c.item_titulo ?? "Producto", variacion: c.item_variacion ?? null, sku: c.item_sku ?? null }] });
+const ventaRetiro = (c) => ({ id: c.id, pack_id: c.pack_id ?? c.orden_ids?.[0] ?? String(c.id), comprador: c.comprador_nombre ?? "", fecha: c.fecha_venta, items: [{ cantidad: Number(c.cantidad) || 1, titulo: c.item_titulo ?? "Producto", variacion: c.item_variacion ?? null, sku: c.item_sku ?? null }] });
+// Pedidos de Tiendanube: etiqueta propia de la app (envío propio o retiro), con la dirección leída en el momento
+const esTNc = (c) => c.canal === "tn" || String(c.pack_id ?? "").startsWith("tn-");
+const propiaEtq = (c) => !c.envio_id || (esTNc(c) && c.envio_logistica !== "tn_correo");
+function ventaTN(c, d) {
+  const cta = (S.dsCanales ?? []).find((x) => x.id === c.cuenta_id);
+  const unaTienda = (S.dsCanales ?? []).filter((x) => x.canal === "tn").length < 2;
+  return { id: c.id, tn: true, retiro: c.envio_logistica === "tn_retiro", pack_id: c.pack_id, codigo: `TN${String(c.pack_id).replace("tn-", "")}`, numero: d?.numero ?? c.extra?.tn?.numero ?? "",
+    tienda: unaTienda ? "Tiendanube" : `Tiendanube · ${cta?.nombre ?? ""}`, forma: d?.forma ?? c.envio?.tn?.forma ?? "", local: d?.local ?? c.envio?.tn?.local ?? "",
+    llega: d?.llega_hasta ?? c.envio?.tn?.hasta ?? null, comprador: d?.destino?.recibe || d?.comprador || c.comprador_nombre || "", destino: d?.destino ?? null, telefono: d?.telefono ?? null,
+    items: (d?.items?.length ? d.items : [{ cantidad: Number(c.cantidad) || 1, titulo: c.item_titulo ?? "Producto", variacion: c.item_variacion ?? null, sku: c.item_sku ?? null }]) };
+}
+const dibujarPropia = (pg, v, f, x0, y0, e) => (v.tn ? dibujarTN : dibujarRetiro)(pg, v, f, x0, y0, e);
+function dibujarTN(pg, v, fuentes, x0 = 0, y0 = 0, esc = 1) {
+  const { reg, neg } = fuentes, { rgb } = window.PDFLib, negro = rgb(0, 0, 0), gris = rgb(0.3, 0.3, 0.3);
+  const W = ETQ_W * esc, mx = 16 * esc, ancho = W - 2 * mx; let y = y0 + ETQ_H * esc - 28 * esc;
+  pg.drawRectangle({ x: x0 + 6 * esc, y: y0 + 6 * esc, width: W - 12 * esc, height: ETQ_H * esc - 12 * esc, borderColor: negro, borderWidth: 1.5 * esc });
+  const linea = (t, f, tam, color = negro, max = 3) => {
+    let l = ""; const out = [];
+    for (const p of txtPdf(t).split(/\s+/)) { const pr = l ? `${l} ${p}` : p; if (f.widthOfTextAtSize(pr, tam * esc) > ancho && l) { out.push(l); l = p; } else l = pr; }
+    if (l) out.push(l);
+    for (const s of out.slice(0, max)) { if (y < y0 + 130 * esc) return; pg.drawText(s, { x: x0 + mx, y, size: tam * esc, font: f, color }); y -= tam * esc * 1.25; }
+  };
+  const raya = () => { y += 4 * esc; pg.drawLine({ start: { x: x0 + mx, y }, end: { x: x0 + W - mx, y }, thickness: 1 * esc, color: negro }); y -= 14 * esc; };
+  const llega = v.llega ? `llega hasta el ${new Date(Date.parse(v.llega) - 60000).toLocaleDateString("es-AR", { day: "numeric", month: "short" })}` : "";
+  linea(v.retiro ? "RETIRO EN EL LOCAL" : "ENVÍO PROPIO", neg, 17); linea([v.retiro ? v.local : v.forma, v.retiro ? "" : llega].filter(Boolean).join(" - "), reg, 10, gris);
+  y -= 2 * esc; linea(`${v.tienda} - Pedido #${v.numero}`, neg, 11); raya();
+  linea(v.retiro ? "Retira" : "Recibe", reg, 8.5, gris, 1); linea(v.comprador, neg, 12, negro, 2);
+  if (!v.retiro && v.destino) {
+    linea("Dirección", reg, 8.5, gris, 1); linea(v.destino.direccion, neg, 11.5, negro, 2);
+    linea([v.destino.barrio, v.destino.ciudad].filter(Boolean).join(", ") + (v.destino.cp ? ` (${v.destino.cp})` : ""), neg, 11.5, negro, 2);
+    if (v.destino.referencia) linea(`Nota: ${v.destino.referencia}`, reg, 9, gris, 2);
+  }
+  if (!v.retiro && v.telefono) { linea("Teléfono", reg, 8.5, gris, 1); linea(v.telefono, neg, 11.5, negro, 1); }
+  raya();
+  for (const it of v.items) { linea(`${it.cantidad} x ${it.titulo}`, neg, 12, negro, 2); if (it.variacion) linea(it.variacion, reg, 9.5, negro, 1); if (it.sku) linea(`SKU: ${it.sku}`, reg, 9.5, negro, 1); }
+  const barras = code128(v.codigo), mod = Math.min(1.5 * esc, (ancho - 10 * esc) / barras.reduce((a, b) => a + b, 0)), alto = 60 * esc;
+  let x = x0 + (W - mod * barras.reduce((a, b) => a + b, 0)) / 2;
+  barras.forEach((w, i) => { if (i % 2 === 0) pg.drawRectangle({ x, y: y0 + 38 * esc, width: w * mod, height: alto, color: negro }); x += w * mod; });
+  const num = txtPdf(v.codigo); pg.drawText(num, { x: x0 + (W - reg.widthOfTextAtSize(num, 10 * esc)) / 2, y: y0 + 22 * esc, size: 10 * esc, font: reg, color: negro });
+}
+function zplTN(v) {
+  let y = 40;
+  const campo = (t, alto, lineas = 1) => { const s = `^FO40,${y}^A0N,${alto},${alto}^FB730,${lineas},4,L^FD${zplTxt(t)}^FS`; y += Math.round(alto * 1.15) * lineas + 6; return s; };
+  const llega = v.llega ? `llega hasta el ${new Date(Date.parse(v.llega) - 60000).toLocaleDateString("es-AR", { day: "numeric", month: "short" })}` : "";
+  const p = ["^XA", "^CI28", "^PW812", "^LL1218", "^FO20,20^GB772,1178,3^FS", campo(v.retiro ? "RETIRO EN EL LOCAL" : "ENVÍO PROPIO", 50), campo([v.retiro ? v.local : v.forma, v.retiro ? "" : llega].filter(Boolean).join(" - "), 28), campo(`${v.tienda} - Pedido #${v.numero}`, 32)];
+  y += 6; p.push(`^FO40,${y}^GB730,3,3^FS`); y += 16;
+  p.push(campo(v.retiro ? "Retira" : "Recibe", 24), campo(v.comprador, 36, 2));
+  if (!v.retiro && v.destino) { p.push(campo("Dirección", 24), campo(v.destino.direccion, 34, 2), campo([v.destino.barrio, v.destino.ciudad].filter(Boolean).join(", ") + (v.destino.cp ? ` (${v.destino.cp})` : ""), 34, 2)); if (v.destino.referencia) p.push(campo(`Nota: ${v.destino.referencia}`, 26, 2)); }
+  if (!v.retiro && v.telefono) p.push(campo("Teléfono", 24), campo(v.telefono, 34));
+  y += 6; p.push(`^FO40,${y}^GB730,3,3^FS`); y += 16;
+  for (const it of v.items) { if (y > 860) break; p.push(campo(`${it.cantidad} x ${it.titulo}`, 36, 2)); if (it.variacion) p.push(campo(it.variacion, 28)); if (it.sku) p.push(campo(`SKU: ${it.sku}`, 28)); }
+  p.push(`^FO80,960^BY3^BCN,160,Y,N,N^FD${zplTxt(v.codigo)}^FS`, "^XZ");
+  return p.join("\n");
+}
+// Hoja con el nombre de la cuenta, antes de sus etiquetas (impresión «todo junto, ordenado por cuenta»)
+function dibujarSeparador(pg, g, fuentes, x0 = 0, y0 = 0, esc = 1) {
+  const { reg, neg } = fuentes, { rgb } = window.PDFLib, negro = rgb(0, 0, 0);
+  const W = ETQ_W * esc, H = ETQ_H * esc;
+  pg.drawRectangle({ x: x0 + 6 * esc, y: y0 + 6 * esc, width: W - 12 * esc, height: H - 12 * esc, borderColor: negro, borderWidth: 3 * esc });
+  const t = txtPdf(g.nombre); let tam = 26; while (tam > 12 && neg.widthOfTextAtSize(t, tam * esc) > W - 36 * esc) tam -= 1;
+  pg.drawText(t, { x: x0 + (W - neg.widthOfTextAtSize(t, tam * esc)) / 2, y: y0 + H / 2 + 6 * esc, size: tam * esc, font: neg, color: negro });
+  const n = `${g.n} ${g.n === 1 ? "etiqueta" : "etiquetas"}`;
+  pg.drawText(n, { x: x0 + (W - reg.widthOfTextAtSize(n, 14 * esc)) / 2, y: y0 + H / 2 - 22 * esc, size: 14 * esc, font: reg, color: negro });
+}
+const zplSeparador = (g) => ["^XA", "^CI28", "^PW812", "^LL1218", "^FO20,20^GB772,1178,8^FS", `^FO40,520^A0N,72,72^FB730,2,8,C^FD${zplTxt(g.nombre)}^FS`, `^FO40,720^A0N,40,40^FB730,1,0,C^FD${g.n} ${g.n === 1 ? "etiqueta" : "etiquetas"}^FS`, "^XZ"].join("\n");
 function dibujarRetiro(pg, v, fuentes, x0 = 0, y0 = 0, esc = 1) {
   const { reg, neg } = fuentes, { rgb } = window.PDFLib, negro = rgb(0, 0, 0), gris = rgb(0.35, 0.35, 0.35);
   const W = ETQ_W * esc, mx = 16 * esc, ancho = W - 2 * mx; let y = y0 + ETQ_H * esc - 26 * esc;
@@ -8391,7 +8466,7 @@ function abrirDoc(titulo, cuerpo, css = "") {
 const nomEmpDoc = () => { try { return empNom(empRec()) ?? ""; } catch { return ""; } };
 const cabDoc = (t, extra) => `<h1>${esc(t)}</h1><div class="m">${esc(nomEmpDoc())} · ${esc(extra)} · ${new Date().toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })}</div>`;
 // Lista de armado: todo lo que hay que sacar del depósito, agrupado por producto y variante
-function htmlArmado(ventas) {
+function htmlArmado(ventas, titulo = "Lista de armado") {
   const g = new Map();
   for (const v of ventas) for (const it of v.items) {
     const k = `${it.titulo}|${it.variacion ?? ""}|${it.sku ?? ""}`;
@@ -8400,7 +8475,8 @@ function htmlArmado(ventas) {
   const filas = [...g.values()].sort((a, b) => String(a.titulo).localeCompare(String(b.titulo)) || String(a.variacion ?? "").localeCompare(String(b.variacion ?? "")));
   const tu = filas.reduce((n, x) => n + x.u, 0);
   const carritos = ventas.filter((v) => v.items.length > 1 || v.items.some((i) => (i.cantidad || 1) > 1));
-  return `${cabDoc("Lista de armado", `${ventas.length} ${ventas.length === 1 ? "paquete" : "paquetes"}, ${tu} ${tu === 1 ? "unidad" : "unidades"}`)}
+  if (!ventas.length) return "";
+  return `${cabDoc(titulo, `${ventas.length} ${ventas.length === 1 ? "paquete" : "paquetes"}, ${tu} ${tu === 1 ? "unidad" : "unidades"}`)}
     <table><thead><tr><th class="ck"></th><th class="f"></th><th>Producto</th><th>SKU</th><th class="n">Unidades</th><th class="n">Paquetes</th></tr></thead><tbody>
     ${filas.map((x) => `<tr><td class="ck"><span></span></td><td class="f">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : ""}</td><td><b>${esc(x.titulo)}</b>${x.variacion ? `<div class="m">${esc(x.variacion)}</div>` : ""}</td><td>${esc(x.sku ?? "")}</td><td class="n"><b>${x.u}</b></td><td class="n">${x.envios.size}</td></tr>`).join("")}
     </tbody></table>
@@ -8409,7 +8485,7 @@ function htmlArmado(ventas) {
 }
 // Hoja de ruta: los envíos Flex y Turbo ordenados por código postal y barrio, con lugar para la firma
 function htmlRuta(ventas) {
-  const r = ventas.filter((v) => ["self_service", "turbo"].includes(v.logistica) && v.destino)
+  const r = ventas.filter((v) => ["self_service", "turbo", "tn_envio"].includes(v.logistica) && v.destino)
     .sort((a, b) => String(a.destino.cp ?? "").localeCompare(String(b.destino.cp ?? "")) || String(a.destino.barrio ?? "").localeCompare(String(b.destino.barrio ?? "")));
   if (!r.length) return "";
   return `${cabDoc("Hoja de ruta", `${r.length} ${r.length === 1 ? "entrega" : "entregas"} Flex y Turbo, por zona`)}
@@ -8468,103 +8544,125 @@ async function flujoImpresion(emp, lista, imp, alTerminar) {
     if (!r) return;
     if (r === "nuevas") lista = lista.filter((c) => !impresa(c));
   }
-  // Retiro en el local: no tiene etiqueta de MercadoLibre; la app imprime una propia con código de barras
-  const retiros = lista.filter((c) => !c.envio_id); lista = lista.filter((c) => c.envio_id);
-  const salidaRetiros = async () => {
-    if (!retiros.length) return null;
-    const vs = retiros.map(ventaRetiro), fmt = imp?.formato ?? "pdf", d = `${vs.length === 1 ? "1 etiqueta" : `${vs.length} etiquetas`} con código de barras, para pegar en el paquete`;
-    if (!(await seguro(() => api("despacho_retiro_impresa", { cliente_id: emp, ids: retiros.map((c) => c.id), impresora_id: imp?.id ?? null })))) return null;
-    if (fmt === "zpl") {
-      const zpl = vs.map(zplRetiro).join("\n");
-      return { t: "Etiquetas de retiro en el local", d, fn: async () => {
-        const res = await zebraImprimir(zpl, imp?.nombre);
-        if (res === "ok") return aviso(`Etiquetas enviadas a ${imp.nombre}`);
-        bajarArchivo("retiros-zebra.txt", new Blob([zpl], { type: "text/plain" })); aviso("La impresora Zebra no respondió: bajamos el archivo para imprimirlo a mano");
-      } };
-    }
-    return { t: "Etiquetas de retiro en el local", d, pdf: await pdfRetiros(vs, fmt) };
-  };
-  if (!lista.length) {
-    const sr = await salidaRetiros(); alTerminar?.();
-    if (sr) mostrarSalidas([sr]);
-    return;
-  }
+  // Etiquetas propias de la app: retiro en el local de MercadoLibre y todos los pedidos de Tiendanube (no tienen etiqueta de correo)
+  const propias = lista.filter(propiaEtq), deML = lista.filter((c) => !propiaEtq(c) && !esTNc(c));
+  const tnCorreo = lista.filter((c) => esTNc(c) && c.envio_logistica === "tn_correo");
+  if (tnCorreo.length) aviso(tnCorreo.length === 1 ? "Un pedido de Tiendanube va por correo: su etiqueta se imprime en Tiendanube" : `${tnCorreo.length} pedidos de Tiendanube van por correo: sus etiquetas se imprimen en Tiendanube`);
+  // Varias cuentas: todo junto ordenado por cuenta (con una hoja con el nombre antes de cada una) o una tanda por cuenta
+  const ordenCtas = (S.dsCanales ?? []).map((x) => x.id);
+  const grupos = [...new Set(lista.map((c) => c.cuenta_id))].sort((a, b) => ordenCtas.indexOf(a) - ordenCtas.indexOf(b))
+    .map((id) => { const x = (S.dsCanales ?? []).find((k) => k.id === id); return { id, nombre: x ? `${x.canal === "tn" ? "TN" : "ML"} · ${x.nombre}` : "Cuenta", n: lista.filter((c) => c.cuenta_id === id).length }; });
+  const varias = grupos.length > 1;
+  let modoCtas = "junto"; try { modoCtas = localStorage.getItem("mostrador_imp_cuentas") === "tanda" ? "tanda" : "junto"; } catch {}
   const formato = imp?.formato ?? "pdf", base = { ...OPC_IMP_DEF, ...(imp?.opciones ?? {}) };
   // Si el circuito arma con el troquel, se deja; si arma con la lista, se marca la lista de armado
   const ciA = circActivo(S.dsCirc) && S.dsCirc.armado.modo !== "apagado" ? S.dsCirc.armado.con : null;
   if (ciA === "troquel" || ciA === "ambas") base.troquel = "dejar";
   if (ciA === "lista" || ciA === "ambas") base.armado = true;
-  const conRuta = lista.filter((c) => ["self_service", "turbo"].includes(c.envio_logistica)).length;
+  const conRuta = lista.filter((c) => ["self_service", "turbo", "tn_envio"].includes(c.envio_logistica)).length;
+  const conML = deML.length > 0;
   const op = await new Promise((fin) => {
     const h = abrirHoja(`<div class="cajon-cab"><h2>Qué imprimir</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
       <p class="peq mut" style="margin:0 0 10px">${lista.length === 1 ? "1 envío" : `${lista.length} envíos`} en ${esc(imp?.nombre ?? "PDF")} (${esc(FORMATO_IMP[formato] ?? formato)}). Lo que marques acá vale solo para esta vez.</p>
       <div class="fx-cuerpo">
+        ${varias ? `<fieldset class="fx-g"><legend>${grupos.length} cuentas: ${esc(grupos.map((g) => `${g.nombre} (${g.n})`).join(", "))}</legend><div class="fx-ops">
+          <label><input type="radio" name="ctas" value="junto" ${modoCtas === "junto" ? "checked" : ""}><span>Todo junto, ordenado por cuenta. Antes de cada cuenta sale una hoja con su nombre</span></label>
+          <label><input type="radio" name="ctas" value="tanda" ${modoCtas === "tanda" ? "checked" : ""}><span>Una tanda por cuenta. Imprimís una cuenta y después la siguiente</span></label>
+        </div><p class="peq mut" style="margin:6px 0 0">Queda guardado para la próxima vez.</p></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Con las etiquetas</legend><div class="fx-ops">
-          <label><input type="checkbox" checked disabled><span>Etiquetas de envío de MercadoLibre</span></label>
+          ${conML ? `<label><input type="checkbox" checked disabled><span>Etiquetas de envío de MercadoLibre</span></label>` : ""}
+          ${propias.length ? `<label><input type="checkbox" checked disabled><span>Etiquetas de Mostrador (${propias.length}): ${esc([propias.some((c) => esTNc(c)) ? "pedidos de Tiendanube" : "", propias.some((c) => !esTNc(c)) ? "retiro en el local" : ""].filter(Boolean).join(" y "))}</span></label>` : ""}
           <label><input type="checkbox" name="producto" ${base.producto ? "checked" : ""}><span>Etiqueta con los datos del producto (producto, variante, SKU y cantidad)</span></label>
-          ${formato !== "zpl" ? `<label><input type="checkbox" name="troquel" ${base.troquel === "quitar" ? "checked" : ""}><span>Quitar el troquel si MercadoLibre lo manda</span></label>` : ""}
-          ${ciA === "troquel" || ciA === "ambas" ? `<p class="peq mut" style="margin:4px 0 0">El circuito arma con el troquel. Si MercadoLibre no lo manda (la cuenta lo tiene desactivado), sale la etiqueta con los datos del producto en su lugar.</p>` : ""}
+          ${conML && formato !== "zpl" ? `<label><input type="checkbox" name="troquel" ${base.troquel === "quitar" ? "checked" : ""}><span>Quitar el troquel si MercadoLibre lo manda</span></label>` : ""}
+          ${conML && (ciA === "troquel" || ciA === "ambas") ? `<p class="peq mut" style="margin:4px 0 0">El circuito arma con el troquel. Si MercadoLibre no lo manda (la cuenta lo tiene desactivado), sale la etiqueta con los datos del producto en su lugar.</p>` : ""}
         </div></fieldset>
-        <fieldset class="fx-g"><legend>Hoja de control de MercadoLibre</legend><div class="fx-ops">${Object.entries(CONTROL_IMP).map(([k, t]) => `<label><input type="radio" name="control" value="${k}" ${base.control === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
-          <p class="peq mut" style="margin:6px 0 0">Sale solo si la cuenta la tiene activada en MercadoLibre.</p></fieldset>
+        ${conML ? `<fieldset class="fx-g"><legend>Hoja de control de MercadoLibre</legend><div class="fx-ops">${Object.entries(CONTROL_IMP).map(([k, t]) => `<label><input type="radio" name="control" value="${k}" ${base.control === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+          <p class="peq mut" style="margin:6px 0 0">Sale solo si la cuenta la tiene activada en MercadoLibre.</p></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Para el equipo, en hoja A4</legend><div class="fx-ops">
-          <label><input type="checkbox" name="armado" ${base.armado ? "checked" : ""}><span>Lista de armado, agrupada por producto</span></label>
-          <label><input type="checkbox" name="ruta" ${base.ruta && conRuta ? "checked" : ""} ${conRuta ? "" : "disabled"}><span>Hoja de ruta por zona${conRuta ? ` (${conRuta} Flex y Turbo)` : ": no hay envíos Flex ni Turbo"}</span></label>
+          <label><input type="checkbox" name="armado" ${base.armado ? "checked" : ""}><span>Lista de armado, agrupada por producto${varias ? " (una por cuenta)" : ""}</span></label>
+          <label><input type="checkbox" name="ruta" ${base.ruta && conRuta ? "checked" : ""} ${conRuta ? "" : "disabled"}><span>Hoja de ruta por zona${conRuta ? ` (${conRuta} Flex, Turbo y envío propio)` : ": no hay envíos Flex, Turbo ni envío propio"}</span></label>
           <label><input type="checkbox" name="nota" ${base.nota ? "checked" : ""}><span>Notas para el comprador, para poner en la caja</span></label>
         </div></fieldset>
       </div>
       <div class="fx-pie"><button class="btn pri" type="button" id="opImp">Preparar</button></div>`);
     h.querySelector("#opImp").onclick = () => {
       const v = (n) => !!h.querySelector(`input[name="${n}"]`)?.checked;
-      fin({ producto: v("producto"), troquel: formato === "zpl" ? "dejar" : v("troquel") ? "quitar" : "dejar", control: h.querySelector('input[name="control"]:checked')?.value ?? "aparte", armado: v("armado"), ruta: v("ruta"), nota: v("nota") });
+      const ctas = h.querySelector('input[name="ctas"]:checked')?.value ?? modoCtas;
+      try { if (varias) localStorage.setItem("mostrador_imp_cuentas", ctas); } catch {}
+      fin({ producto: v("producto"), troquel: formato === "zpl" ? "dejar" : v("troquel") ? "quitar" : "dejar", control: h.querySelector('input[name="control"]:checked')?.value ?? "aparte", armado: v("armado"), ruta: v("ruta"), nota: v("nota"), ctas });
       h.remove();
     };
     new MutationObserver(() => { if (!h.isConnected) fin(null); }).observe(document.body, { childList: true });
   });
   if (!op) return;
-  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Preparando…</b></p><p class="peq" style="margin:0" id="espT">Pidiendo las etiquetas a MercadoLibre</p></div>`);
-  const ids = lista.map((c) => c.id);
-  const troquelCir = (ciA === "troquel" || ciA === "ambas") && op.troquel === "dejar";
-  const necesitaDatos = op.producto || op.armado || op.ruta || op.nota || troquelCir;
-  const [r, dd] = await Promise.all([
-    seguro(() => api("despacho_etiquetas", { cliente_id: emp, ids, formato: formato === "zpl" ? "zpl" : "pdf", impresora_id: imp?.id ?? null })),
+  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Preparando…</b></p><p class="peq" style="margin:0" id="espT">${conML ? "Pidiendo las etiquetas a MercadoLibre" : "Armando las etiquetas"}</p></div>`);
+  const ids = lista.map((c) => c.id), idsML = deML.map((c) => c.id);
+  const troquelCir = conML && (ciA === "troquel" || ciA === "ambas") && op.troquel === "dejar";
+  const tnSel = propias.filter(esTNc);
+  const necesitaDatos = op.producto || op.armado || op.ruta || op.nota || troquelCir || tnSel.length > 0;
+  const [r, dd, okProp] = await Promise.all([
+    conML ? seguro(() => api("despacho_etiquetas", { cliente_id: emp, ids: idsML, formato: formato === "zpl" ? "zpl" : "pdf", impresora_id: imp?.id ?? null })) : Promise.resolve({ archivos: [], errores: [] }),
     necesitaDatos ? seguro(() => api("despacho_datos", { cliente_id: emp, ids })) : Promise.resolve({ ventas: [] }),
+    propias.length ? seguro(() => api("despacho_retiro_impresa", { cliente_id: emp, ids: propias.map((c) => c.id), impresora_id: imp?.id ?? null })) : Promise.resolve(true),
   ]);
   alTerminar?.();
-  if (!r) { espera.remove(); return; }
+  if (!r || !dd || !okProp) { espera.remove(); return; }
   for (const e of r.errores ?? []) aviso(e);
   const ventas = dd?.ventas ?? [];
+  const porId = new Map(ventas.map((v) => [v.id, v]));
+  const vPropia = (c) => esTNc(c) ? ventaTN(c, porId.get(c.id)) : ventaRetiro(c);
   const salidas = [];
   try {
     if (espera.querySelector("#espT")) espera.querySelector("#espT").textContent = "Acomodando las etiquetas";
-    if (r.archivos?.length) {
+    const ctaDe = new Map(lista.map((c) => [c.id, c.cuenta_id]));
+    // Etiquetas de un conjunto de cuentas, en el orden de las cuentas, con o sin hoja de separación
+    const etiquetasDe = async (gs, separar) => {
+      const partes = gs.map((g) => ({ g, archivos: (r.archivos ?? []).filter((a) => ctaDe.get((a.conv_ids ?? [])[0]) === g.id), props: propias.filter((c) => c.cuenta_id === g.id).map(vPropia) }))
+        .filter((x) => x.archivos.length || x.props.length);
+      if (!partes.length) return null;
       if (formato === "zpl") {
-        const zpl = armarZpl(r.archivos, op, ventas);
-        salidas.push({ t: `Etiquetas en ${imp?.nombre ?? "la Zebra"}`, d: `${ids.length === 1 ? "1 etiqueta" : `${ids.length} etiquetas`}${op.producto ? " y las de producto" : ""}`, fn: async () => {
-          const res = await zebraImprimir(zpl, imp?.nombre);
+        let zpl = "";
+        for (const x of partes) {
+          if (separar) zpl += (zpl ? "\n" : "") + zplSeparador(x.g);
+          if (x.archivos.length) zpl += (zpl ? "\n" : "") + armarZpl(x.archivos, op, ventas);
+          if (x.props.length) zpl += (zpl ? "\n" : "") + x.props.map((v) => v.tn ? zplTN(v) : zplRetiro(v)).join("\n");
+          if (op.producto && x.props.length) zpl += "\n" + propias.filter((c) => c.cuenta_id === x.g.id).map((c) => porId.get(c.id)).filter(Boolean).map(zplProducto).join("\n");
+        }
+        return { zpl, archivos: partes.flatMap((x) => x.archivos) };
+      }
+      let a = await armarEtiquetasPdf(partes.flatMap((x) => x.archivos), formato, op, ventas, { partes, separar, porId });
+      if (troquelCir && !a.conTroquel && !op.producto && partes.some((x) => x.archivos.length)) { op.producto = true; a = await armarEtiquetasPdf(partes.flatMap((x) => x.archivos), formato, op, ventas, { partes, separar, porId }); aviso("MercadoLibre no mandó el troquel: va la etiqueta con los datos del producto en su lugar"); }
+      return a;
+    };
+    const tandas = varias && op.ctas === "tanda" ? grupos.map((g) => [g]) : [grupos];
+    for (const gs of tandas) {
+      const sufijo = tandas.length > 1 ? ` · ${gs[0].nombre}` : "";
+      const n = gs.reduce((k, g) => k + g.n, 0);
+      const a = await etiquetasDe(gs, varias && tandas.length === 1);
+      if (!a) continue;
+      if (formato === "zpl") {
+        salidas.push({ t: `Etiquetas${sufijo}`, d: `${n === 1 ? "1 etiqueta" : `${n} etiquetas`} en ${imp?.nombre ?? "la Zebra"}${op.producto ? ", con las de producto" : ""}${varias && tandas.length === 1 ? ", con la hoja de cada cuenta" : ""}`, fn: async () => {
+          const res = await zebraImprimir(a.zpl, imp?.nombre);
           if (res === "ok") return aviso(`Etiquetas enviadas a ${imp.nombre}`);
-          bajarArchivo("etiquetas-zebra.txt", new Blob([zpl], { type: "text/plain" }));
+          bajarArchivo("etiquetas-zebra.txt", new Blob([a.zpl], { type: "text/plain" }));
           aviso(res === "sin_programa" ? "No encontramos el programa de Zebra (Browser Print) en esta computadora: bajamos el archivo para imprimirlo a mano" : "La impresora Zebra no respondió: bajamos el archivo para imprimirlo a mano");
         } });
-        if (op.control !== "no") { const c = await unirControlesZpl(r.archivos); if (c) salidas.push({ t: "Hoja de control", d: "En una impresora común, hoja A4", pdf: c }); }
+        if (op.control !== "no" && a.archivos.length) { const c = await unirControlesZpl(a.archivos); if (c) salidas.push({ t: `Hoja de control${sufijo}`, d: "En una impresora común, hoja A4", pdf: c }); }
       } else {
-        let a = await armarEtiquetasPdf(r.archivos, formato, op, ventas);
-        // Sin troquel de MercadoLibre, la etiqueta de producto hace de troquel
-        if (troquelCir && !a.conTroquel && !op.producto) { op.producto = true; a = await armarEtiquetasPdf(r.archivos, formato, op, ventas); aviso("MercadoLibre no mandó el troquel: va la etiqueta con los datos del producto en su lugar"); }
-        salidas.push({ t: "Etiquetas", d: `${formato === "pdf" ? "Hojas A4 con 3 etiquetas" : "Una etiqueta de 10x15 por hoja"}${op.producto ? ", con la de producto" : ""}${a.conTroquel && op.troquel === "quitar" ? ", sin troquel" : ""}${a.controles && op.control === "con_etiquetas" ? ", con la hoja de control al final" : ""}`, pdf: a.etiquetas });
-        if (a.control) salidas.push({ t: "Hoja de control", d: "En una impresora común, hoja A4", pdf: a.control });
+        salidas.push({ t: `Etiquetas${sufijo}`, d: `${n === 1 ? "1 etiqueta" : `${n} etiquetas`}: ${formato === "pdf" ? "hojas A4 con 3" : "una de 10x15 por hoja"}${op.producto ? ", con la de producto" : ""}${varias && tandas.length === 1 ? ", con la hoja de cada cuenta" : ""}${a.conTroquel && op.troquel === "quitar" ? ", sin troquel" : ""}${a.controles && op.control === "con_etiquetas" ? ", con la hoja de control al final" : ""}`, pdf: a.etiquetas });
+        if (a.control) salidas.push({ t: `Hoja de control${sufijo}`, d: "En una impresora común, hoja A4", pdf: a.control });
         if (a.hojasA4 && formato === "pdf10") aviso("La cuenta tiene configurado en MercadoLibre el formato A4: para la térmica conviene configurar PDF 10x15 en Preferencias de venta");
       }
     }
     if (op.armado || op.ruta) {
-      const cuerpo = [op.armado ? htmlArmado(ventas) : "", op.ruta ? htmlRuta(ventas) : ""].filter(Boolean).map((x, i) => i ? `<div class="salto">${x}</div>` : x).join("");
+      const armado = !op.armado ? "" : varias ? grupos.map((g) => htmlArmado(ventas.filter((v) => ctaDe.get(v.id) === g.id), `Lista de armado · ${g.nombre}`)).filter(Boolean).map((x, i) => i ? `<div class="salto">${x}</div>` : x).join("") : htmlArmado(ventas);
+      const cuerpo = [armado, op.ruta ? htmlRuta(ventas) : ""].filter(Boolean).map((x, i) => i ? `<div class="salto">${x}</div>` : x).join("");
       if (cuerpo) salidas.push({ t: [op.armado && "Lista de armado", op.ruta && htmlRuta(ventas) && "hoja de ruta"].filter(Boolean).join(" y "), d: "En una impresora común, hoja A4", html: ["Armado y ruta", cuerpo] });
     }
     if (op.nota && ventas.length) salidas.push({ t: "Notas para el comprador", d: `${ventas.length === 1 ? "1 nota" : `${ventas.length} notas`}, 4 por hoja A4 (para cortar)`, html: ["Notas para el comprador", await htmlNotas(ventas, dd?.nota), CSS_NOTAS] });
-    const sr = await salidaRetiros(); if (sr) salidas.push(sr);
   } catch (e) { espera.remove(); aviso(e?.message || "No se pudieron preparar las etiquetas"); return; }
   espera.remove();
-  if (!salidas.length) return aviso("MercadoLibre no entregó etiquetas para imprimir");
+  if (!salidas.length) return aviso("No hay etiquetas para imprimir");
   mostrarSalidas(salidas);
 }
 function mostrarSalidas(salidas) {
@@ -8983,6 +9081,11 @@ VISTAS.despacho = async (op = {}) => {
   const ci = S.dsCirc = d.circuito ?? null, conCirc = circActivo(ci);
   for (const id of [...sel]) if (!env.some((c) => c.id === id)) sel.delete(id);
   const F = S.dsF ??= { plazo: "hoy", tipos: [], etiqueta: "todas", productos: [], mio: null, orden: "plazo" };
+  F.cuentas ??= [];
+  S.dsCanales = d.canales ?? [];
+  const ctasHay = S.dsCanales.filter((x) => env.some((c) => c.cuenta_id === x.id));
+  F.cuentas = F.cuentas.filter((k) => ctasHay.some((x) => x.id === k));
+  const nomCta = (x) => `${x.canal === "tn" ? "TN" : "ML"} · ${x.nombre}`;
   if (F.mio === null) F.mio = !!d.con_asignaciones && S.rol === "operador";
   if (!d.con_asignaciones) F.mio = false;
   const adminEmp = S.rol !== "operador";
@@ -8995,6 +9098,7 @@ VISTAS.despacho = async (op = {}) => {
   const busDs = (c) => busTxt(c.comprador_nombre, c.comprador_nick, c.item_titulo, c.item_variacion, c.item_sku, c.pack_id, c.orden_ids, c.envio_id);
   const pasa = (c, sin = "") => S.busMod.despacho ? coincideBus(S.busMod.despacho, busDs(c)) : (sin === "plazo" || F.plazo === "todos" || grupoDespacho(c) === F.plazo)
     && (sin === "tipos" || !F.tipos.length || F.tipos.includes(c.envio_logistica))
+    && (sin === "cuentas" || !F.cuentas.length || F.cuentas.includes(c.cuenta_id))
     && (sin === "etiqueta" || F.etiqueta === "todas" || (F.etiqueta === "impresas") === impresa(c))
     && (sin === "producto" || !F.productos.length || F.productos.includes(tit(c)))
     && (!F.mio || c.para_mi)
@@ -9013,7 +9117,9 @@ VISTAS.despacho = async (op = {}) => {
       // La casilla va encima de la foto (en el celular no le quita ancho al texto)
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
-      const mal = c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "";
+      const mal = (c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "")
+        + (c.canal === "tn" && c.envio_logistica === "tn_correo" ? `<span class="peq mut">La etiqueta del correo se imprime en Tiendanube</span>` : "")
+        + (c.canal === "tn" && c.envio_logistica !== "tn_correo" && !c.pago_problema && !tnConEntrega(c) ? `<span><button type="button" class="btn lin chico ds-tn" data-tnd="${c.id}">${c.envio_logistica === "tn_retiro" ? "Entregado al cliente" : "Marcar despachado"}</button></span>` : "");
       return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${c.pago_problema ? 'disabled title="No se puede imprimir: el pago tiene un problema"' : sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
     }).join("") : S.busMod.despacho ? "" : `<div class="vacio"><p>No hay envíos con estos filtros.</p></div>`;
     if ($("#dsFp")) {
@@ -9029,7 +9135,7 @@ VISTAS.despacho = async (op = {}) => {
     const PL = { hoy: "Para hoy", proximos: "Próximos días", todos: "Todos los plazos" };
     $("#dsPlT").textContent = PL[F.plazo];
     $("#dsPlM").querySelectorAll("[data-pl]").forEach((b) => { b.setAttribute("aria-checked", String(F.plazo === b.dataset.pl)); b.querySelector(".n").textContent = env.filter((c) => pasa(c, "plazo") && (b.dataset.pl === "todos" || grupoDespacho(c) === b.dataset.pl)).length; });
-    const elegidos = [...(F.mio ? [["mio", "Para mí"]] : []), ...F.tipos.map((k) => [`ti:${k}`, LOGISTICA[k] ?? k]),
+    const elegidos = [...(F.mio ? [["mio", "Para mí"]] : []), ...F.cuentas.map((k) => [`cu:${k}`, nomCta(S.dsCanales.find((x) => x.id === k) ?? { nombre: "Cuenta" })]), ...F.tipos.map((k) => [`ti:${k}`, LOGISTICA[k] ?? k]),
       ...(F.etiqueta !== "todas" ? [["et", F.etiqueta === "impresas" ? "Impresas" : "Sin imprimir"]] : []),
       ...F.productos.map((p) => [`pr:${p}`, p.length > 40 ? p.slice(0, 38) + "…" : p]),
       ];
@@ -9071,16 +9177,18 @@ VISTAS.despacho = async (op = {}) => {
     const q = e.target.closest("[data-qd]"); if (!q) return;
     const k = q.dataset.qd;
     if (k === "mio") F.mio = false; else if (k === "et") F.etiqueta = "todas";
+    else if (k.startsWith("cu:")) F.cuentas = F.cuentas.filter((x) => x !== k.slice(3));
     else if (k.startsWith("ti:")) F.tipos = F.tipos.filter((x) => x !== k.slice(3)); else if (k.startsWith("pr:")) F.productos = F.productos.filter((x) => x !== k.slice(3));
     pintar();
   };
   // Hoja "Filtrar": se arma sobre una copia y se aplica al tocar Aplicar
   function hojaDespacho() {
-    const G = { ...F, tipos: [...F.tipos], productos: [...F.productos] };
+    const G = { ...F, tipos: [...F.tipos], productos: [...F.productos], cuentas: [...F.cuentas] };
     const cuenta = (fn, sin) => { const F0 = { ...F }; Object.assign(F, G); const n = env.filter((c) => pasa(c, sin) && fn(c)).length; Object.assign(F, F0); return n; };
     const h = abrirHoja(`<div class="cajon-cab"><h2>Filtrar</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
       <div class="fx-cuerpo">
         ${d.con_asignaciones ? `<fieldset class="fx-g"><legend>Mostrar</legend><div class="fx-ops"><label><input type="radio" name="dmio" value="" ${!G.mio ? "checked" : ""}><span>Todos</span></label><label><input type="radio" name="dmio" value="1" ${G.mio ? "checked" : ""}><span>Para mí</span></label></div></fieldset>` : ""}
+        ${ctasHay.length > 1 ? `<fieldset class="fx-g"><legend>Cuenta</legend><div class="fx-ops">${ctasHay.map((x) => `<label><input type="checkbox" name="dcu" value="${esc(x.id)}" ${G.cuentas.includes(x.id) ? "checked" : ""}><span>${esc(nomCta(x))} · ${cuenta((c) => c.cuenta_id === x.id, "cuentas")}</span></label>`).join("")}</div></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Tipo de envío</legend><div class="fx-ops">${tiposHay.map((k) => `<label><input type="checkbox" name="dti" value="${esc(k)}" ${G.tipos.includes(k) ? "checked" : ""}><span>${esc(LOGISTICA[k] ?? k)} · ${cuenta((c) => c.envio_logistica === k, "tipos")}</span></label>`).join("")}</div></fieldset>
         <fieldset class="fx-g"><legend>Etiqueta</legend><div class="fx-ops">${[["todas", "Todas"], ["sin", "Sin imprimir"], ["impresas", "Impresas"]].map(([k, t]) => `<label><input type="radio" name="det" value="${k}" ${G.etiqueta === k ? "checked" : ""}><span>${t}${k === "todas" ? "" : ` · ${cuenta((c) => (k === "impresas") === impresa(c), "etiqueta")}`}</span></label>`).join("")}</div></fieldset>
         <fieldset class="fx-g"><legend>Producto</legend><input type="search" id="dpQ" placeholder="Buscar producto" aria-label="Buscar producto" style="width:100%;margin-bottom:6px"><div class="ds-prodl" id="dpL"></div></fieldset>
@@ -9097,14 +9205,20 @@ VISTAS.despacho = async (op = {}) => {
     listar();
     h.querySelector("#dpQ").oninput = listar;
     h.querySelector("#dpL").onchange = (e) => { const i = e.target.closest("[data-pp]"); if (i) G.productos = i.checked ? [...G.productos, i.dataset.pp] : G.productos.filter((x) => x !== i.dataset.pp); };
-    h.querySelector("#dLimpiar").onclick = () => { h.remove(); Object.assign(F, { tipos: [], etiqueta: "todas", productos: [], mio: false }); pintar(); };
+    h.querySelector("#dLimpiar").onclick = () => { h.remove(); Object.assign(F, { tipos: [], cuentas: [], etiqueta: "todas", productos: [], mio: false }); pintar(); };
     h.querySelector("#dAplicar").onclick = () => {
       G.mio = !!h.querySelector('input[name="dmio"]:checked')?.value;
       G.tipos = [...h.querySelectorAll('input[name="dti"]:checked')].map((x) => x.value);
+      G.cuentas = [...h.querySelectorAll('input[name="dcu"]:checked')].map((x) => x.value);
       G.etiqueta = h.querySelector('input[name="det"]:checked')?.value ?? "todas";
       h.remove(); Object.assign(F, G); pintar();
     };
   }
+  $("#dsLista").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tnd]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const c = env.find((x) => x.id === Number(b.dataset.tnd)); if (c) tnDespachar(emp, c);
+  }, true);
   $("#dsLista").onclick = (e) => {
     const b = e.target.closest("[data-paso]"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -9139,6 +9253,31 @@ VISTAS.despacho = async (op = {}) => {
     await flujoImpresion(emp, lista, imp, () => { sel.clear(); pintar(); setTimeout(() => { if (S.tab === "despacho") VISTAS.despacho({ rapido: true }); }, 3000); });
   };
 };
+// Tiendanube: si el circuito tiene el paso «Entrega» para ese tipo de envío, se marca ahí (o escaneando la etiqueta)
+function tnConEntrega(c) {
+  const ci = S.dsCirc; if (!circActivo(ci) || ci.entrega.modo === "apagado") return false;
+  return ci.entrega.envios.includes(c.envio_logistica === "tn_retiro" ? "retiro" : "flex");
+}
+// «Marcar despachado» / «Entregado al cliente»: cambia el pedido en Tiendanube (no se puede deshacer)
+function tnDespachar(emp, c) {
+  const retiro = c.envio_logistica === "tn_retiro", accion = retiro ? "Entregado al cliente" : "Marcar despachado";
+  const items = (c.extra?.items?.length ? c.extra.items : [{ cantidad: c.cantidad, titulo: c.item_titulo, variante: c.item_variacion }]);
+  const h = abrirHoja(`<div class="cajon-cab"><h2>${retiro ? "¿Se lo entregaste al cliente?" : "¿Lo despachaste?"}</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
+    <div class="dv"><span>Pedido</span><span>#${esc(String(c.extra?.tn?.numero ?? ""))}${chipCanal(c) ? " " + chipCanal(c) : ""}</span></div>
+    <div class="dv"><span>${retiro ? "Retira" : "Para"}</span><span><b>${esc(c.comprador_nombre || "Sin nombre")}</b></span></div>
+    <div class="dv"><span>Productos</span><span>${items.map((it) => `<div><b>${num(Number(it.cantidad) || 1)} ×</b> ${esc(it.titulo ?? "Producto")}${it.variante ? ` <span class="mut">(${esc(it.variante)})</span>` : ""}</div>`).join("")}</span></div>
+    <div class="dv"><span>Envío</span><span>${esc(LOGISTICA[c.envio_logistica] ?? "")}${c.envio?.tn?.forma && !retiro ? ` · ${esc(c.envio.tn.forma)}` : ""}</span></div>
+    <p style="margin:12px 0 6px">${retiro ? "Se marca como entregado en Tiendanube y sale de la lista de Despacho." : "Se marca como enviado en Tiendanube y sale de la lista de Despacho."}</p>
+    <p class="peq mut" style="margin:0 0 14px">Revisá que sea el paquete correcto: no se puede deshacer, porque Tiendanube no deja volver atrás un pedido ${retiro ? "entregado" : "enviado"}.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-ok>Sí, ${retiro ? "se lo entregué" : "lo despaché"}</button><button class="btn lin" type="button" data-cerrar>Cancelar</button></div>`);
+  h.querySelector("[data-ok]").onclick = async (e) => {
+    e.target.disabled = true;
+    const r = await seguro(() => api("despacho_tn_despachar", { cliente_id: emp, conversacion_id: c.id }));
+    if (!r) { e.target.disabled = false; return; }
+    h.remove(); aviso(retiro ? "Marcado como entregado en Tiendanube" : "Marcado como despachado en Tiendanube");
+    if (S.tab === "despacho") VISTAS.despacho({ rapido: true });
+  };
+}
 // Mientras Despacho está abierto, cada 6 segundos se pregunta si cambió algo (otra persona imprimió, MercadoLibre
 // marcó la etiqueta como impresa, entró una venta nueva) y la lista se actualiza sola, sin perder filtros ni selección.
 function vigilarDespacho(emp) {
