@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021954";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612022005";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -8440,6 +8440,7 @@ const CSS_NOTAS = `body{margin:0}.hoja{display:grid;grid-template-columns:1fr 1f
 
 // Imprimir: aviso de reimpresión → qué imprimir (con las opciones de la impresora) → se prepara todo → un botón por impresora
 async function flujoImpresion(emp, lista, imp, alTerminar) {
+  if (lista.some((c) => c.pago_problema)) return aviso("Hay ventas con el pago con problema: no se pueden imprimir");
   const ya = lista.filter(impresa);
   if (ya.length) {
     const r = await new Promise((fin) => {
@@ -8989,7 +8990,7 @@ VISTAS.despacho = async (op = {}) => {
   const visibles = () => ordenarDespacho(env.filter((c) => pasa(c)), F.orden);
   const pintar = () => {
     const vis = visibles();
-    for (const id of [...sel]) if (!vis.some((c) => c.id === id)) sel.delete(id);
+    for (const id of [...sel]) if (!vis.some((c) => c.id === id && !c.pago_problema)) sel.delete(id);
     let previo = null;
     $("#dsLista").innerHTML = vis.length ? vis.map((c) => {
       const e = ETIQ_ESTADO[c.envio_subestado], q = quienImprimio(c);
@@ -8998,8 +8999,8 @@ VISTAS.despacho = async (op = {}) => {
       // La casilla va encima de la foto (en el celular no le quita ancho al texto)
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
-      const mal = c.pago_problema ? `<span class="pago-mal">Pago con problema</span>` : "";
-      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
+      const mal = c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "";
+      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${c.pago_problema ? 'disabled title="No se puede imprimir: el pago tiene un problema"' : sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
     }).join("") : S.busMod.despacho ? "" : `<div class="vacio"><p>No hay envíos con estos filtros.</p></div>`;
     if ($("#dsFp")) {
       const FALTA = { armado: "Falta armar", verificacion: "Falta verificar", foto: "Falta foto", entrega: "Falta entregar" };
@@ -9007,8 +9008,9 @@ VISTAS.despacho = async (op = {}) => {
     }
     $("#dsN").textContent = sel.size ? `Imprimir ${sel.size === 1 ? "1 etiqueta" : `${sel.size} etiquetas`}` : "Imprimir etiquetas";
     $("#dsImp").disabled = !sel.size;
-    $("#dsTodas").textContent = vis.length && vis.every((c) => sel.has(c.id)) ? "Quitar selección" : `Elegir todas (${vis.length})`;
-    $("#dsTodas").disabled = !vis.length;
+    const elegibles = vis.filter((c) => !c.pago_problema);
+    $("#dsTodas").textContent = elegibles.length && elegibles.every((c) => sel.has(c.id)) ? "Quitar selección" : `Elegir todas (${elegibles.length})`;
+    $("#dsTodas").disabled = !elegibles.length;
     // barra: período, cantidad de filtros y globitos con × solo de lo elegido
     const PL = { hoy: "Para hoy", proximos: "Próximos días", todos: "Todos los plazos" };
     $("#dsPlT").textContent = PL[F.plazo];
@@ -9098,7 +9100,7 @@ VISTAS.despacho = async (op = {}) => {
   if ($("#dsArm")) $("#dsArm").onclick = () => sesionPasos(emp, "armado", env);
   if ($("#dsEnt")) $("#dsEnt").onclick = () => sesionPasos(emp, "entrega", env);
   $("#dsLista").onchange = (e) => { const i = e.target.closest("[data-id]"); if (!i) return; const id = Number(i.dataset.id); i.checked ? sel.add(id) : sel.delete(id); pintar(); };
-  $("#dsTodas").onclick = () => { const vis = visibles(); const todas = vis.every((c) => sel.has(c.id)); vis.forEach((c) => todas ? sel.delete(c.id) : sel.add(c.id)); pintar(); };
+  $("#dsTodas").onclick = () => { const vis = visibles().filter((c) => !c.pago_problema); const todas = vis.every((c) => sel.has(c.id)); vis.forEach((c) => todas ? sel.delete(c.id) : sel.add(c.id)); pintar(); };
   if (!window.DS_ESCUCHA) { window.DS_ESCUCHA = true; document.addEventListener("click", (e) => { if (!e.target.closest(".mas-caja")) document.querySelectorAll(".mas-menu").forEach((m) => m.classList.add("oculto")); }); }
   const rm = $("#dsResM"), rb = $("#dsRes");
   rb.onclick = (e) => { e.stopPropagation(); const ab = rm.classList.contains("oculto"); rm.classList.toggle("oculto", !ab); rb.setAttribute("aria-expanded", String(ab)); };
@@ -9119,25 +9121,10 @@ VISTAS.despacho = async (op = {}) => {
     const imp = imps.find((i) => i.id === impId);
     if (imps.length && !imp) return aviso("Elegí en qué impresora imprimís");
     const lista = visibles().filter((c) => sel.has(c.id)); // en el orden de la lista (las de retiro llevan etiqueta propia)
-    const malPago = lista.filter((c) => c.pago_problema);
-    if (malPago.length && !(await confirmarPagoMal(malPago))) return;
+    if (lista.some((c) => c.pago_problema)) return aviso("Hay ventas con el pago con problema: no se pueden imprimir");
     await flujoImpresion(emp, lista, imp, () => { sel.clear(); pintar(); setTimeout(() => { if (S.tab === "despacho") VISTAS.despacho({ rapido: true }); }, 3000); });
   };
 };
-// Antes de imprimir la etiqueta de una venta con el pago en problema, se pregunta
-function confirmarPagoMal(l) {
-  return new Promise((res) => {
-    const nom = (c) => c.extra?.tn?.numero ? `pedido #${c.extra.tn.numero}` : `venta de ${c.comprador_nombre || c.comprador_nick || "—"}`;
-    const que = (c) => ({ contracargo: "tiene un contracargo", reclamo: "tiene un reclamo en Mercado Pago", devuelto: "figura como devuelto", devuelto_parcial: "tiene una devolución parcial", anulado: "figura como anulado" })[c.pago_problema.tipo] ?? "tiene un problema";
-    const txt = l.length === 1 ? `El pago del ${nom(l[0])} ${que(l[0])}. ¿Imprimir igual?` : `${l.length} ventas tienen el pago con problema: ${l.map(nom).join(", ")}. ¿Imprimir igual?`;
-    const h = abrirHoja(`<div class="cajon-cab"><h2>Pago con problema</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
-      <p style="margin:0 0 14px">${esc(txt)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-si>Imprimir igual</button><button class="btn lin" type="button" data-no>No imprimir</button></div>`);
-    let hecho = false; const fin = (v) => { if (hecho) return; hecho = true; h.remove(); res(v); };
-    h.querySelector("[data-si]").onclick = () => fin(true);
-    h.querySelector("[data-no]").onclick = () => fin(false);
-    new MutationObserver((_, o) => { if (!h.isConnected) { o.disconnect(); fin(false); } }).observe(document.body, { childList: true });
-  });
-}
 // Mientras Despacho está abierto, cada 6 segundos se pregunta si cambió algo (otra persona imprimió, MercadoLibre
 // marcó la etiqueta como impresa, entró una venta nueva) y la lista se actualiza sola, sin perder filtros ni selección.
 function vigilarDespacho(emp) {
