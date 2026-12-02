@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021327";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612021332";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1767,9 +1767,8 @@ async function pintarAvisosBtn() {
   b.classList.remove("oculto");
   const s = await suscripcionActual().catch(() => null);
   const activos = !!s && Notification.permission === "granted";
-  // Con las notificaciones activas no se muestra en el menú: qué llega lo configura el administrador (Equipo → Notificaciones)
-  if (activos) { b.classList.add("oculto"); return; }
-  b.textContent = "Activar notificaciones";
+  // Siempre en el menú: con las notificaciones activas lleva a elegir qué te llega
+  b.textContent = activos ? "Mis notificaciones" : "Activar notificaciones";
   b.classList.toggle("pri", !activos); b.classList.toggle("lin", activos);
   b.onclick = () => { $("#riel").classList.remove("abierto"); ir("misnotif"); };
 }
@@ -2580,8 +2579,9 @@ VISTAS.misnotif = async () => {
   const seccionesTipos = () => {
     const x = [];
     if (ve("preguntas", ["preguntas"])) x.push(`<section class="panel nf-mod"><h2>Preguntas</h2>${tog("pregunta", "Preguntas para responder")}</section>`);
-    if (ve("mensajes", ["mensajes"])) x.push(`<section class="panel nf-mod"><h2>Ventas</h2>${tog("venta_mensaje", "Mensajes del comprador")}${tog("venta_nueva", "Venta nueva")}</section>`);
-    if (ve("despacho", ["despacho"])) x.push(`<section class="panel nf-mod"><h2>Despacho</h2>${tog("despacho", "Ventas para despachar y recordatorios")}</section>`);
+    const conVentas = ve("mensajes", ["mensajes"]);
+    if (conVentas) x.push(`<section class="panel nf-mod"><h2>Ventas</h2>${tog("venta_mensaje", "Mensajes del comprador")}${tog("venta_nueva", "Venta nueva")}${tog("venta_cancelada", "Venta cancelada")}</section>`);
+    if (ve("despacho", ["despacho"])) x.push(`<section class="panel nf-mod"><h2>Despacho</h2>${tog("despacho", "Ventas para despachar y recordatorios")}${!conVentas && mods.has("mensajes") ? tog("venta_cancelada", "Venta cancelada") : ""}</section>`);
     if (ve(["mensajes", "devoluciones"], ["mensajes", "pv_reclamos"])) x.push(`<section class="panel nf-mod"><h2>Reclamos</h2>${tog("venta_reclamo", "Reclamo o mediación")}</section>`);
     if (ve("devoluciones", ["pv_devoluciones"])) x.push(`<section class="panel nf-mod"><h2>Devoluciones</h2>${tog("devolucion", "Devoluciones para revisar")}${r.admin ? tog("devolucion_aprobar", "Revisiones para aprobar") : ""}</section>`);
     if (ve("devoluciones", ["pv_retiros"])) x.push(`<section class="panel nf-mod"><h2>Retiros Full</h2>${tog("retiro_full", "Devoluciones no aptas en el depósito de Full")}</section>`);
