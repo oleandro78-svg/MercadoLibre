@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612030254";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612031306";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -10698,7 +10698,7 @@ VISTAS.rent_publicaciones = async () => {
     <div class="panel" style="padding:10px 14px"><div class="fila" style="align-items:center;margin-bottom:6px"><input type="search" id="rcBus" placeholder="Buscar por título, código o SKU" value="${esc(S.rentPubFil ?? "")}" style="max-width:360px">
       <label class="n peq" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rcFalta" ${soloFalta ? "checked" : ""}> Solo las que faltan</label></div>
     <div class="tabla-scroll"><table class="tabla apilable" data-ord="publicaciones"><tr><th>Publicación y variante</th><th>Vendidas (último año)</th><th>Lleva</th><th>Costo por venta</th><th></th></tr>
-    ${xs.slice(0, 300).map((x) => { const c = costoDe(x.componentes); const k = r.publicaciones.indexOf(x); return `<tr><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${x.atributos ? ` · ${esc(x.atributos)}` : ""}${x.sku ? ` · SKU ${esc(x.sku)}` : ""}</div></div></div></td>
+    ${xs.slice(0, 300).map((x) => { const c = costoDe(x.componentes); const k = r.publicaciones.indexOf(x); return `<tr><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${x.atributos ? ` · ${esc(x.atributos)}` : ""}${x.sku ? ` · SKU ${esc(x.sku)}` : ""}${x.estado === "paused" ? " · Pausada" : x.estado === "closed" ? " · Finalizada" : ""}${!x.unidades ? " · Sin ventas en el último año" : ""}</div></div></div></td>
       <td>${num(x.unidades)}</td><td>${x.componentes.length ? x.componentes.map((cp) => `${nTxt(cp.cantidad)} × ${esc(prod.get(Number(cp.producto_id))?.nombre ?? "?")}`).join("<br>") : `<span class="rt-falta">falta cargar</span>`}</td>
       <td>${x.componentes.length ? (c == null ? `<span class="rt-falta">falta la compra</span>` : pz(c)) : "—"}</td><td><button class="btn chico lin" type="button" data-rce="${k}">Editar</button></td></tr>`; }).join("")}</table></div>
     ${xs.length > 300 ? `<p class="mut peq">Se muestran 300 de ${num(xs.length)}. Buscá para ver las demás.</p>` : ""}${xs.length ? "" : `<div class="vacio"><b>No hay publicaciones para mostrar</b>Aparecen a medida que se trae el historial de ventas.</div>`}</div>`;
