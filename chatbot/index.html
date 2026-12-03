@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612030205";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612030254";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -742,6 +742,8 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .pago-mal{display:block;width:fit-content;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-top:6px;background:var(--ladrillo-2);color:var(--ladrillo)}
 .flx-ed{margin-top:10px;max-width:360px}.flx-ed[hidden],#cFlxA[hidden]{display:none}.flx-ed input{width:100%;box-sizing:border-box;font-size:16px}
 .flx-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tn-pasos{display:grid;gap:8px}.tn-paso{position:relative;padding-left:20px}.tn-paso::before{content:"";position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--pino)}
+.tn-paso.falta::before{background:var(--linea)}.tn-paso.falta b{color:var(--mut);font-weight:600}.tn-paso small{display:block;color:var(--mut);font-size:12.5px}
 .dev-glob{display:grid;gap:2px;padding:10px 14px;border-radius:14px;margin:0 0 6px;background:var(--sup2);font-size:14px}.dev-glob span{font-size:13px;opacity:.85}.dev-glob.amb{background:var(--ambar-2);color:var(--ambar-t)}.dev-glob.ok{background:var(--pino-2);color:var(--pino-t)}.dev-glob.mal{background:var(--ladrillo-2);color:var(--ladrillo)}
 .e-ok{background:var(--pino-2);color:var(--pino-t)}.chip-cal{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.chip-cal::before{display:none}.c-cal{background:var(--cielo-2);color:var(--cielo)}.ya-compro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.ya-compro a.chip{text-decoration:none}.ya-compro a.chip::before{display:none}.m-comp:empty{display:none}.m-comp{padding:0 14px 10px}.m-comp .estado{margin:10px 0 0}.m-comp .comp-form{margin:10px 0 0}.comp-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.comp-form .campo{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:8px;flex:1}.comp-form input,.comp-form select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--sup);color:var(--tinta)}.e-mot{background:var(--ambar-2);color:var(--ambar-t)}.e-blo{background:var(--ladrillo-2);color:var(--ladrillo)}
 /* Chat con los colores de WhatsApp (claro y oscuro) */
@@ -5546,7 +5548,7 @@ function pintarChat(d) {
       <button type="button" role="tab" data-ct="notas">Notas<span class="largo"> internas</span><span class="tab-n" id="cNotN" ${c.con_notas ? "" : "hidden"}></span></button>
       ${tn ? "" : `<button type="button" role="tab" data-ct="factura">Factura</button>`}
       ${verDinero(c) ? `<button type="button" role="tab" data-ct="dinero">Dinero</button>` : ""}
-      ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<button type="button" role="tab" data-ct="entrega">Entrega</button>` : ""}
+      ${c.envio_id || c.estado_orden !== "cancelled" ? `<button type="button" role="tab" data-ct="entrega">Entrega</button>` : ""}
       <button type="button" role="tab" data-ct="venta" class="solo-movil">Historial</button></div>
     <div class="c-pane" id="cpChat">
     ${conX(estado, c.id)}${med || urg ? `<div class="chat-alertas" title="Tocá para ver el aviso completo">${conX(med, c.id)}${conX(urg, c.id)}</div>` : ""}${conX(avisos, c.id)}
@@ -5559,7 +5561,7 @@ function pintarChat(d) {
     <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot"><p class="mut">Cargando las notas…</p></div></div>
     <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac"><p class="mut">Cargando…</p></div></div>
     ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
-    ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
+    ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
   const bur = $("#mBur"); bur.scrollTop = bur.scrollHeight;
@@ -6244,6 +6246,7 @@ function enlazarEntrega(caja) {
   caja.querySelector("[data-et-desp]")?.addEventListener("click", () => ir("despacho"));
 }
 async function cargarEntrega(c) {
+  if (c.canal === "tn") return tnEntrega(c);
   let e = null; try { e = await api("venta_entrega", { id: c.id }); } catch { /* se muestra el aviso */ }
   if (S.msjConv?.conversacion?.id !== c.id) return;
   S.entrega = { id: c.id, e, at: Date.now() };
@@ -6251,6 +6254,33 @@ async function cargarEntrega(c) {
   if (e?.tipo_envio === "acordar") pintarHistPropia(e.propia);
 }
 
+// Entrega de un pedido de Tiendanube: dónde va, hasta cuándo y cómo va (la dirección se lee en el momento)
+async function tnEntrega(c) {
+  const caja = $("#mEnt"); if (!caja) return;
+  let e = null, err = "";
+  try { e = await api("venta_tn_entrega", { id: c.id }); } catch (x) { err = x.message; }
+  if (S.msjConv?.conversacion?.id !== c.id || !caja.isConnected) return;
+  if (!e) { caja.dataset.listo = ""; caja.innerHTML = `<p class="mut">No se pudo traer la entrega: ${esc(err)}</p><button class="btn lin chico" type="button" id="tnEntOtra">Probar de nuevo</button>`; $("#tnEntOtra").onclick = () => { caja.dataset.listo = "1"; tnEntrega(c); }; return; }
+  const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
+  const cp = (t) => ` <button class="btn lin chico" type="button" data-cp="${esc(t)}">Copiar</button>`;
+  const hora = (at) => { const d = new Date(at); return `${diaMes(d)}, ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`; };
+  const retiro = e.tipo === "tn_retiro";
+  caja.innerHTML = `<div class="tn-ent">
+    ${dv("Forma", esc([LOGISTICA[e.tipo], e.forma].filter(Boolean).join(" · ")))}
+    ${retiro ? "" : dv("Llega hasta", e.llega_hasta ? esc(fechaCorta(new Date(Date.parse(e.llega_hasta) - 60_000))) : "")}
+    ${dv(retiro ? "Retira" : "Para", e.para ? `<b>${esc(e.para)}</b>` : "")}
+    ${dv("Dirección", e.direccion ? `${esc(e.direccion)}${e.zona ? `<br>${esc(e.zona)}` : ""}` : "")}
+    ${dv(retiro ? "Retira en" : "Sucursal", e.retiro_en ? `${esc(e.retiro_en)}${e.retiro_dir ? `<br><span class="mut">${esc(e.retiro_dir)}</span>` : ""}` : "")}
+    ${dv("Teléfono", e.telefono ? esc(e.telefono) + cp(e.telefono) : "")}
+    ${dv("Seguimiento", e.seguimiento ? `<b>${esc(e.seguimiento)}</b>${cp(e.seguimiento)}` : "")}
+    <h4 style="margin:14px 0 6px">Cómo va</h4>
+    <div class="tn-pasos">${e.pasos.map((p) => `<div class="tn-paso ${p.falta ? "falta" : ""}"><b>${esc(p.t)}</b><small>${p.falta ? "falta" : esc([hora(p.at), p.quien ? (p.quien.startsWith("lo ") ? p.quien : `por ${p.quien}`) : "", p.lugar].filter(Boolean).join(" · "))}</small>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</div>`).join("")}</div>
+    ${e.puede_despachar && !tnConEntrega(c) ? `<div style="margin-top:12px"><button class="btn pri chico" type="button" id="tnEntDesp">${retiro ? "Entregado al cliente" : "Marcar despachado"}</button></div>` : ""}
+    ${e.tipo === "tn_correo" ? `<p class="peq mut" style="margin:10px 0 0">El correo informa cada movimiento y la app lo muestra al momento.</p>` : ""}
+    <p class="peq mut" style="margin:10px 0 0">La dirección y el teléfono se leen de Tiendanube al abrir la solapa; no quedan guardados.</p></div>`;
+  caja.querySelectorAll("[data-cp]").forEach((x) => x.onclick = () => { copiarTexto(x.dataset.cp, null); aviso("Copiado"); });
+  const b = $("#tnEntDesp"); if (b) b.onclick = () => tnDespachar(empRec() ?? c.cliente_id, c);
+}
 // ---------- Entrega acordada con el comprador ----------
 const ENT_PASOS = [["a_coordinar", "A coordinar"], ["coordinado", "Coordinado"], ["preparado", "Preparado"], ["despachado", "Despachado"], ["entregado", "Entregado"]];
 const ENT_MODOS = [["retiro", "Retira en el local"], ["propio", "Moto o flete propio"], ["expreso", "Expreso o transporte"], ["correo", "Correo"], ["otro", "Otro"]];
@@ -9275,6 +9305,7 @@ function tnDespachar(emp, c) {
     if (!r) { e.target.disabled = false; return; }
     h.remove(); aviso(retiro ? "Marcado como entregado en Tiendanube" : "Marcado como despachado en Tiendanube");
     if (S.tab === "despacho") VISTAS.despacho({ rapido: true });
+    else if (S.msjConv?.conversacion?.id === c.id) { const m = $("#mEnt"); if (m) { m.dataset.listo = "1"; tnEntrega({ ...c, envio_estado: "shipped" }); } }
   };
 }
 // Mientras Despacho está abierto, cada 6 segundos se pregunta si cambió algo (otra persona imprimió, MercadoLibre
