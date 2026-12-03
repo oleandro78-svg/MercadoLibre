@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612031306";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612031845";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -8353,7 +8353,7 @@ function ventaTN(c, d) {
   const unaTienda = (S.dsCanales ?? []).filter((x) => x.canal === "tn").length < 2;
   return { id: c.id, tn: true, retiro: c.envio_logistica === "tn_retiro", pack_id: c.pack_id, codigo: `TN${String(c.pack_id).replace("tn-", "")}`, numero: d?.numero ?? c.extra?.tn?.numero ?? "",
     tienda: unaTienda ? "Tiendanube" : `Tiendanube · ${cta?.nombre ?? ""}`, forma: d?.forma ?? c.envio?.tn?.forma ?? "", local: d?.local ?? c.envio?.tn?.local ?? "",
-    llega: d?.llega_hasta ?? c.envio?.tn?.hasta ?? null, comprador: d?.destino?.recibe || d?.comprador || c.comprador_nombre || "", destino: d?.destino ?? null, telefono: d?.telefono ?? null,
+    llega: d?.llega_hasta ?? c.envio?.tn?.hasta ?? null, comprador: d?.destino?.recibe || d?.comprador || c.comprador_nombre || "", destino: d?.destino ?? null, telefono: d?.telefono ?? null, nota: d?.nota ?? null,
     items: (d?.items?.length ? d.items : [{ cantidad: Number(c.cantidad) || 1, titulo: c.item_titulo ?? "Producto", variacion: c.item_variacion ?? null, sku: c.item_sku ?? null }]) };
 }
 const dibujarPropia = (pg, v, f, x0, y0, e) => (v.tn ? dibujarTN : dibujarRetiro)(pg, v, f, x0, y0, e);
@@ -8375,9 +8375,10 @@ function dibujarTN(pg, v, fuentes, x0 = 0, y0 = 0, esc = 1) {
   if (!v.retiro && v.destino) {
     linea("Dirección", reg, 8.5, gris, 1); linea(v.destino.direccion, neg, 11.5, negro, 2);
     linea([v.destino.barrio, v.destino.ciudad].filter(Boolean).join(", ") + (v.destino.cp ? ` (${v.destino.cp})` : ""), neg, 11.5, negro, 2);
-    if (v.destino.referencia) linea(`Nota: ${v.destino.referencia}`, reg, 9, gris, 2);
+    if (v.destino.referencia) linea(v.destino.referencia, reg, 9, gris, 2);
   }
   if (!v.retiro && v.telefono) { linea("Teléfono", reg, 8.5, gris, 1); linea(v.telefono, neg, 11.5, negro, 1); }
+  if (v.nota) { raya(); linea("Nota del comprador", reg, 8.5, gris, 1); linea(v.nota, neg, 11, negro, 4); }
   raya();
   for (const it of v.items) { linea(`${it.cantidad} x ${it.titulo}`, neg, 12, negro, 2); if (it.variacion) linea(it.variacion, reg, 9.5, negro, 1); if (it.sku) linea(`SKU: ${it.sku}`, reg, 9.5, negro, 1); }
   const barras = code128(v.codigo), mod = Math.min(1.5 * esc, (ancho - 10 * esc) / barras.reduce((a, b) => a + b, 0)), alto = 60 * esc;
@@ -8392,8 +8393,9 @@ function zplTN(v) {
   const p = ["^XA", "^CI28", "^PW812", "^LL1218", "^FO20,20^GB772,1178,3^FS", campo(v.retiro ? "RETIRO EN EL LOCAL" : "ENVÍO PROPIO", 50), campo([v.retiro ? v.local : v.forma, v.retiro ? "" : llega].filter(Boolean).join(" - "), 28), campo(`${v.tienda} - Pedido #${v.numero}`, 32)];
   y += 6; p.push(`^FO40,${y}^GB730,3,3^FS`); y += 16;
   p.push(campo(v.retiro ? "Retira" : "Recibe", 24), campo(v.comprador, 36, 2));
-  if (!v.retiro && v.destino) { p.push(campo("Dirección", 24), campo(v.destino.direccion, 34, 2), campo([v.destino.barrio, v.destino.ciudad].filter(Boolean).join(", ") + (v.destino.cp ? ` (${v.destino.cp})` : ""), 34, 2)); if (v.destino.referencia) p.push(campo(`Nota: ${v.destino.referencia}`, 26, 2)); }
+  if (!v.retiro && v.destino) { p.push(campo("Dirección", 24), campo(v.destino.direccion, 34, 2), campo([v.destino.barrio, v.destino.ciudad].filter(Boolean).join(", ") + (v.destino.cp ? ` (${v.destino.cp})` : ""), 34, 2)); if (v.destino.referencia) p.push(campo(v.destino.referencia, 26, 2)); }
   if (!v.retiro && v.telefono) p.push(campo("Teléfono", 24), campo(v.telefono, 34));
+  if (v.nota) { y += 6; p.push(`^FO40,${y}^GB730,3,3^FS`); y += 16; p.push(campo("Nota del comprador", 24), campo(v.nota, 32, 4)); }
   y += 6; p.push(`^FO40,${y}^GB730,3,3^FS`); y += 16;
   for (const it of v.items) { if (y > 860) break; p.push(campo(`${it.cantidad} x ${it.titulo}`, 36, 2)); if (it.variacion) p.push(campo(it.variacion, 28)); if (it.sku) p.push(campo(`SKU: ${it.sku}`, 28)); }
   p.push(`^FO80,960^BY3^BCN,160,Y,N,N^FD${zplTxt(v.codigo)}^FS`, "^XZ");
