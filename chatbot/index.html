@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612030159";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612030205";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5221,10 +5221,7 @@ function tnBloqueVenta(c) {
   const pago = TN_PAGO[tn.pago] ?? tn.pago ?? "";
   const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
   return `<h3>Pedido #${esc(String(tn.numero ?? ""))}</h3>
-    ${dv("Pago", esc([pago, tn.medio, tn.cuotas > 1 ? `${num(tn.cuotas)} cuotas` : ""].filter(Boolean).join(" · ")))}
-    ${c.pago_problema?.fuente === "mp" ? dv("Estado en Mercado Pago", `<span style="color:var(--ladrillo);font-weight:600">${esc(PAGO_PROB[c.pago_problema.tipo] ?? "")}${c.pago_problema.desde ? ` desde el ${esc(diaMes(new Date(c.pago_problema.desde)))}` : ""}</span>`) : ""}
-    ${items.length > 1 ? items.map((it) => dv(esc(`${num(it.cantidad)} × ${it.titulo ?? ""}`), pz0(it.precio))).join("") : ""}
-    ${dv("Descuento" + (tn.cupon ? ` (cupón ${esc(tn.cupon)})` : ""), tn.descuento ? `−${pz0(tn.descuento)}` : "")}
+    ${items.length > 1 ? items.map((it) => dv("Producto", esc(`${num(it.cantidad)} × ${it.titulo ?? ""}`))).join("") : ""}
     ${dv("Forma de envío", esc(ev.forma ?? ""))}${dv("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}${dv("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
     <h3>Cliente</h3><div id="tnCli"><button class="btn lin chico" type="button" id="tnCliVer">Ver contacto y dirección</button></div>`;
 }
@@ -5548,7 +5545,7 @@ function pintarChat(d) {
       ${conRec ? `<button type="button" role="tab" data-ct="reclamo">Reclamo${c.mediacion?.tenes_que_responder ? `<span class="tab-pt" title="El reclamo te necesita" aria-label="El reclamo te necesita"></span>` : ""}</button>` : ""}
       <button type="button" role="tab" data-ct="notas">Notas<span class="largo"> internas</span><span class="tab-n" id="cNotN" ${c.con_notas ? "" : "hidden"}></span></button>
       ${tn ? "" : `<button type="button" role="tab" data-ct="factura">Factura</button>`}
-      ${verDinero(c) && !tn ? `<button type="button" role="tab" data-ct="dinero">Dinero</button>` : ""}
+      ${verDinero(c) ? `<button type="button" role="tab" data-ct="dinero">Dinero</button>` : ""}
       ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<button type="button" role="tab" data-ct="entrega">Entrega</button>` : ""}
       <button type="button" role="tab" data-ct="venta" class="solo-movil">Historial</button></div>
     <div class="c-pane" id="cpChat">
@@ -5561,7 +5558,7 @@ function pintarChat(d) {
     ${conRec ? `<div class="c-pane" id="cpRec" hidden><div class="rec-cuerpo" id="cRec"><p class="mut">Cargando el reclamo…</p></div></div>` : ""}
     <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot"><p class="mut">Cargando las notas…</p></div></div>
     <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac"><p class="mut">Cargando…</p></div></div>
-    ${verDinero(c) && !tn ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
+    ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
     ${!tn && (c.envio_id || c.estado_orden !== "cancelled") ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
@@ -5638,8 +5635,8 @@ function datosDinero(id) {
   return S.dinDatos[id] ??= api("venta_dinero", { conversacion_id: id }).catch((e) => { delete S.dinDatos[id]; throw e; });
 }
 const opD = (texto, id) => `<div class="din-op">${esc(texto)} ${String(id).split(" · ").map((x) => `<code>#${esc(x)}</code><button type="button" class="din-cp" data-cp="${esc(x)}">Copiar</button>`).join(" ")}</div>`;
-const grupoD = (g) => `<div class="din-g"><div class="din-gh"><span>${esc(g.titulo)}</span><span class="din-m ${g.monto < 0 ? "neg" : g.monto > 0 && g.titulo !== "Precio del producto" ? "pos" : ""}">${g.titulo === "Precio del producto" ? pesosD(g.monto) : (g.monto > 0 ? "+" : "") + pesosD(g.monto)}</span></div>
-  ${(g.sub ?? []).map((x) => `<div class="din-sl"><span>${esc(x.etiqueta)}</span><span class="din-m">${pesosD(x.monto)}</span></div>`).join("")}${g.op ? opD(g.op.texto, g.op.id) : ""}</div>`;
+const grupoD = (g) => `<div class="din-g"><div class="din-gh"><span>${esc(g.titulo)}</span>${g.sin_dato ? `<span class="din-m mut">sin dato</span>` : `<span class="din-m ${g.monto < 0 ? "neg" : g.monto > 0 && g.titulo !== "Precio del producto" ? "pos" : ""}">${g.titulo === "Precio del producto" ? pesosD(g.monto) : (g.monto > 0 ? "+" : "") + pesosD(g.monto)}</span>`}</div>
+  ${(g.sub ?? []).map((x) => `<div class="din-sl"><span>${esc(x.etiqueta)}</span><span class="din-m">${pesosD(x.monto)}</span></div>`).join("")}${g.nota ? `<p class="peq mut" style="margin:4px 0 0">${esc(g.nota)}</p>` : ""}${g.op ? opD(g.op.texto, g.op.id) : ""}</div>`;
 const totalD = (t, m) => `<div class="din-gt"><span>${esc(t)}</span><span class="din-m">${pesosD(m)}</span></div>`;
 async function cargarDinero(id) {
   const caja = $("#cDin"); if (!caja) return;
@@ -5648,12 +5645,12 @@ async function cargarDinero(id) {
   const r = await datosDinero(id).catch((e) => ({ error: e.message }));
   if (S.msjConv?.conversacion?.id !== id || !caja.isConnected) return;
   if (r.error) { caja.dataset.listo = ""; caja.innerHTML = `<p class="mut">No se pudo traer el dinero de la venta: ${esc(r.error)}</p><button class="btn lin chico" type="button" id="cDinOtra">Probar de nuevo</button>`; $("#cDinOtra").onclick = () => cargarDinero(id); return; }
-  if (r.sin_datos) { caja.innerHTML = `<p class="mut">${r.estado_pago ? `El pago está "${esc(r.estado_pago)}": todavía no hay dinero de esta venta.` : "Mercado Pago todavía no tiene movimientos de esta venta."}</p>`; return; }
-  const pct = r.precio ? Math.round((r.quedo / r.precio) * 1000) / 10 : null;
+  if (r.sin_datos) { caja.innerHTML = `<p class="mut">${r.motivo ? esc(r.motivo) : r.estado_pago ? `El pago está "${esc(r.estado_pago)}": todavía no hay dinero de esta venta.` : "Mercado Pago todavía no tiene movimientos de esta venta."}</p>`; return; }
+  const pct = r.precio && !r.sin_comision ? Math.round((r.quedo / r.precio) * 1000) / 10 : null;
   const b = r.barra ?? {}; const tot = r.precio || 1;
   const seg = (v, cl) => v > 0 ? `<i class="${cl}" style="width:${Math.min(100, (v / tot) * 100).toFixed(2)}%"></i>` : "";
   const barraOk = r.quedo >= 0 && b.ml >= 0 && b.envio >= 0 && b.otros >= -0.01;
-  const estado = r.estado === "mediacion" ? "Cobro en mediación: retenido hasta que se resuelva el reclamo" : r.estado === "liberado" ? `Disponible en Mercado Pago desde el ${diaMes(r.liberado_at)}` : r.estado === "a_liberar" ? `A liberar${r.libera_at ? ` el ${diaMes(r.libera_at)}` : ""}` : "Disponible en Mercado Pago";
+  const estado = r.estado_txt ? r.estado_txt : r.estado === "mediacion" ? "Cobro en mediación: retenido hasta que se resuelva el reclamo" : r.estado === "liberado" ? `Disponible en Mercado Pago desde el ${diaMes(r.liberado_at)}` : r.estado === "a_liberar" ? `A liberar${r.libera_at ? ` el ${diaMes(r.libera_at)}` : ""}` : "Disponible en Mercado Pago";
   const reclamoTxt = (rc) => rc ? `reclamo n.º ${esc(rc.id)}${rc.problema ? ` · ${esc(rc.problema)}` : ""}${rc.titulo ? ` · ${esc(rc.titulo)}` : ""}` : "";
   const ev = (e) => `<div class="din-ev ${e.aparte ? "aparte" : ""}">
     <div class="din-t"><b>${esc(e.titulo)}</b><span class="din-m ${e.neto < 0 ? "neg" : "pos"}">${e.neto > 0 ? "+" : ""}${pesosD(e.neto)}</span></div>
@@ -5665,7 +5662,7 @@ async function cargarDinero(id) {
   const cp = r.comprador;
   const lin = (et, m, d) => `<div class="din-l"><span>${esc(et)}</span><span class="din-m">${m}</span>${d ? `<span class="din-d">${esc(d)}</span>` : ""}</div>`;
   caja.innerHTML = `<div class="din-res">
-      <div class="mut peq">${r.provisorio && r.estado === "a_liberar" ? "Te va a quedar de esta venta" : "Te quedó de esta venta"}</div>
+      <div class="mut peq">${r.sin_comision ? "Cobrado, antes de la comisión del medio de pago" : r.provisorio && r.estado === "a_liberar" ? "Te va a quedar de esta venta" : "Te quedó de esta venta"}</div>
       <div class="din-gran">${pesosD(r.quedo)}</div>
       ${pct !== null ? `<div class="mut peq">${String(pct).replace(".", ",")}% de los ${pesosD(r.precio)} del precio</div>` : ""}
       ${barraOk ? `<div class="din-barra" aria-hidden="true">${seg(r.quedo, "b-q")}${seg(b.ml, "b-ml")}${seg(b.envio, "b-env")}${seg(b.otros, "b-ot")}</div>
@@ -5678,7 +5675,7 @@ async function cargarDinero(id) {
     </div>
     <div class="din-sec"><h4>Cuando se vendió <small>${esc(diaMes(r.vendido_at))}</small></h4>
       ${(r.cobros ?? []).length ? opD(r.cobros.length > 1 ? "Cobros" : "Cobro", r.cobros.join(" · ")) : ""}
-      ${(r.grupos ?? []).map(grupoD).join("")}${totalD(r.provisorio && r.estado === "a_liberar" ? "A cobrar" : "Total", r.cobrado)}</div>
+      ${(r.grupos ?? []).map(grupoD).join("")}${totalD(r.sin_comision ? "Total antes de la comisión" : r.provisorio && r.estado === "a_liberar" ? "A cobrar" : "Total", r.cobrado)}</div>
     ${r.eventos.length ? `<div class="din-sec"><h4>Después de la venta <small>${r.eventos.length === 1 ? "1 movimiento" : r.eventos.length + " movimientos"}</small></h4>${r.eventos.map(ev).join("")}</div>` : ""}
     ${r.flex ? `<div class="din-sec" id="cFlx">${flexDinHTML(r)}</div>` : ""}
     ${cp ? `<details class="din-cp-b"><summary>Lo que pagó el comprador</summary>
@@ -9948,7 +9945,7 @@ function bajarCsv(nombre, filas) {
 // Costo de la mensajería Flex de una venta, en la pestaña de dinero: se ve y se corrige a mano
 function flexDinHTML(r) {
   const x = r.flex, parte = x.importe / (x.ventas_del_envio || 1);
-  return `<h4>Mensajería Flex <small>no pasa por Mercado Pago</small></h4>
+  return `<h4>${x.logistica === "tn_envio" ? "Mensajería del envío propio <small>no pasa por el medio de pago</small>" : "Mensajería Flex <small>no pasa por Mercado Pago</small>"}</h4>
     ${x.importe > 0 ? `<div class="din-gt"><span>Lo que cobró la mensajería</span><span class="din-m">${pesosD(x.importe)}</span></div>
       ${x.ventas_del_envio > 1 ? `<p class="mut peq" style="margin:2px 0 0">Es por el envío completo: se reparte entre las ${x.ventas_del_envio} ventas que viajaron juntas (${pesosD(parte)} a esta).</p>` : ""}
       ${r.quedo != null ? `<div class="din-gt"><span>Te quedó descontando la mensajería</span><span class="din-m">${pesosD(r.quedo - parte)}</span></div>` : ""}`
