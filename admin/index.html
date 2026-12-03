@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612022307";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612030159";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -8547,9 +8547,8 @@ async function flujoImpresion(emp, lista, imp, alTerminar) {
     if (r === "nuevas") lista = lista.filter((c) => !impresa(c));
   }
   // Etiquetas propias de la app: retiro en el local de MercadoLibre y todos los pedidos de Tiendanube (no tienen etiqueta de correo)
-  const propias = lista.filter(propiaEtq), deML = lista.filter((c) => !propiaEtq(c) && !esTNc(c));
-  const tnCorreo = lista.filter((c) => esTNc(c) && c.envio_logistica === "tn_correo");
-  if (tnCorreo.length) aviso(tnCorreo.length === 1 ? "Un pedido de Tiendanube va por correo: su etiqueta se imprime en Tiendanube" : `${tnCorreo.length} pedidos de Tiendanube van por correo: sus etiquetas se imprimen en Tiendanube`);
+  // Las del correo (MercadoLibre y Envío Nube de Tiendanube) se piden al servidor; las propias las arma la app
+  const propias = lista.filter(propiaEtq), deML = lista.filter((c) => !propiaEtq(c));
   // Varias cuentas: todo junto ordenado por cuenta (con una hoja con el nombre antes de cada una) o una tanda por cuenta
   const ordenCtas = (S.dsCanales ?? []).map((x) => x.id);
   const grupos = [...new Set(lista.map((c) => c.cuenta_id))].sort((a, b) => ordenCtas.indexOf(a) - ordenCtas.indexOf(b))
@@ -8562,7 +8561,7 @@ async function flujoImpresion(emp, lista, imp, alTerminar) {
   if (ciA === "troquel" || ciA === "ambas") base.troquel = "dejar";
   if (ciA === "lista" || ciA === "ambas") base.armado = true;
   const conRuta = lista.filter((c) => ["self_service", "turbo", "tn_envio"].includes(c.envio_logistica)).length;
-  const conML = deML.length > 0;
+  const conML = deML.length > 0, mlReal = deML.some((c) => !esTNc(c));
   const op = await new Promise((fin) => {
     const h = abrirHoja(`<div class="cajon-cab"><h2>Qué imprimir</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
       <p class="peq mut" style="margin:0 0 10px">${lista.length === 1 ? "1 envío" : `${lista.length} envíos`} en ${esc(imp?.nombre ?? "PDF")} (${esc(FORMATO_IMP[formato] ?? formato)}). Lo que marques acá vale solo para esta vez.</p>
@@ -8572,13 +8571,14 @@ async function flujoImpresion(emp, lista, imp, alTerminar) {
           <label><input type="radio" name="ctas" value="tanda" ${modoCtas === "tanda" ? "checked" : ""}><span>Una tanda por cuenta. Imprimís una cuenta y después la siguiente</span></label>
         </div><p class="peq mut" style="margin:6px 0 0">Queda guardado para la próxima vez.</p></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Con las etiquetas</legend><div class="fx-ops">
-          ${conML ? `<label><input type="checkbox" checked disabled><span>Etiquetas de envío de MercadoLibre</span></label>` : ""}
+          ${deML.some((c) => !esTNc(c)) ? `<label><input type="checkbox" checked disabled><span>Etiquetas de envío de MercadoLibre</span></label>` : ""}
+          ${deML.some(esTNc) ? `<label><input type="checkbox" checked disabled><span>Etiquetas del correo de los pedidos de Tiendanube (${deML.filter(esTNc).length}), las que ya generó el correo en Tiendanube</span></label>` : ""}
           ${propias.length ? `<label><input type="checkbox" checked disabled><span>Etiquetas de Mostrador (${propias.length}): ${esc([propias.some((c) => esTNc(c)) ? "pedidos de Tiendanube" : "", propias.some((c) => !esTNc(c)) ? "retiro en el local" : ""].filter(Boolean).join(" y "))}</span></label>` : ""}
           <label><input type="checkbox" name="producto" ${base.producto ? "checked" : ""}><span>Etiqueta con los datos del producto (producto, variante, SKU y cantidad)</span></label>
-          ${conML && formato !== "zpl" ? `<label><input type="checkbox" name="troquel" ${base.troquel === "quitar" ? "checked" : ""}><span>Quitar el troquel si MercadoLibre lo manda</span></label>` : ""}
-          ${conML && (ciA === "troquel" || ciA === "ambas") ? `<p class="peq mut" style="margin:4px 0 0">El circuito arma con el troquel. Si MercadoLibre no lo manda (la cuenta lo tiene desactivado), sale la etiqueta con los datos del producto en su lugar.</p>` : ""}
+          ${mlReal && formato !== "zpl" ? `<label><input type="checkbox" name="troquel" ${base.troquel === "quitar" ? "checked" : ""}><span>Quitar el troquel si MercadoLibre lo manda</span></label>` : ""}
+          ${mlReal && (ciA === "troquel" || ciA === "ambas") ? `<p class="peq mut" style="margin:4px 0 0">El circuito arma con el troquel. Si MercadoLibre no lo manda (la cuenta lo tiene desactivado), sale la etiqueta con los datos del producto en su lugar.</p>` : ""}
         </div></fieldset>
-        ${conML ? `<fieldset class="fx-g"><legend>Hoja de control de MercadoLibre</legend><div class="fx-ops">${Object.entries(CONTROL_IMP).map(([k, t]) => `<label><input type="radio" name="control" value="${k}" ${base.control === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
+        ${mlReal ? `<fieldset class="fx-g"><legend>Hoja de control de MercadoLibre</legend><div class="fx-ops">${Object.entries(CONTROL_IMP).map(([k, t]) => `<label><input type="radio" name="control" value="${k}" ${base.control === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>
           <p class="peq mut" style="margin:6px 0 0">Sale solo si la cuenta la tiene activada en MercadoLibre.</p></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Para el equipo, en hoja A4</legend><div class="fx-ops">
           <label><input type="checkbox" name="armado" ${base.armado ? "checked" : ""}><span>Lista de armado, agrupada por producto${varias ? " (una por cuenta)" : ""}</span></label>
@@ -8597,9 +8597,9 @@ async function flujoImpresion(emp, lista, imp, alTerminar) {
     new MutationObserver(() => { if (!h.isConnected) fin(null); }).observe(document.body, { childList: true });
   });
   if (!op) return;
-  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Preparando…</b></p><p class="peq" style="margin:0" id="espT">${conML ? "Pidiendo las etiquetas a MercadoLibre" : "Armando las etiquetas"}</p></div>`);
+  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Preparando…</b></p><p class="peq" style="margin:0" id="espT">${deML.some((c) => !esTNc(c)) ? "Pidiendo las etiquetas a MercadoLibre" : conML ? "Pidiendo las etiquetas al correo" : "Armando las etiquetas"}</p></div>`);
   const ids = lista.map((c) => c.id), idsML = deML.map((c) => c.id);
-  const troquelCir = conML && (ciA === "troquel" || ciA === "ambas") && op.troquel === "dejar";
+  const troquelCir = mlReal && (ciA === "troquel" || ciA === "ambas") && op.troquel === "dejar";
   const tnSel = propias.filter(esTNc);
   const necesitaDatos = op.producto || op.armado || op.ruta || op.nota || troquelCir || tnSel.length > 0;
   const [r, dd, okProp] = await Promise.all([
@@ -9120,7 +9120,7 @@ VISTAS.despacho = async (op = {}) => {
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
       const mal = (c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "")
-        + (c.canal === "tn" && c.envio_logistica === "tn_correo" ? `<span class="peq mut">La etiqueta del correo se imprime en Tiendanube</span>` : "")
+        + (c.canal === "tn" && c.envio_logistica === "tn_correo" ? `<span class="peq mut">Envío Nube: la etiqueta se genera en Tiendanube</span>` : "")
         + (c.canal === "tn" && c.envio_logistica !== "tn_correo" && !c.pago_problema && !tnConEntrega(c) ? `<span><button type="button" class="btn lin chico ds-tn" data-tnd="${c.id}">${c.envio_logistica === "tn_retiro" ? "Entregado al cliente" : "Marcar despachado"}</button></span>` : "");
       return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${c.pago_problema ? 'disabled title="No se puede imprimir: el pago tiene un problema"' : sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
     }).join("") : S.busMod.despacho ? "" : `<div class="vacio"><p>No hay envíos con estos filtros.</p></div>`;
