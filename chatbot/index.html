@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041840";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041856";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4249,21 +4249,24 @@ VISTAS.fact_config = async () => {
 };
 
 // ================= CLIENTES Y SERVICIOS (dueño de la app) =================
+// Cliente = quien contrata (tabla grupos) y agrupa empresas (tabla clientes, una por CUIT). Los servicios son por empresa.
 const EST_EMP = { configuracion: ["En configuración", "c-mot"], prueba: ["En prueba", "c-esp"], activa: ["Activo", "c-ok"], suspendida: ["Suspendido", "c-urg"], baja: ["De baja", ""] };
+const EST_EMPRESA = { configuracion: ["En configuración", "c-mot"], prueba: ["En prueba", "c-esp"], activa: ["Activa", "c-ok"], suspendida: ["Suspendida", "c-urg"], baja: ["De baja", ""] };
 const EST_SERV = { activo: ["Activo", "c-ok"], pendiente_requisito: ["Pendiente de requisito", "c-mot"], suspendido: ["Suspendido", "c-urg"], baja: ["De baja", ""] };
 const chipEst = (m, k) => { const [t, c] = m[k] ?? [k, ""]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const cuitTxt = (c) => { const s = String(c ?? ""); return s.length === 11 ? `${s.slice(0, 2)}-${s.slice(2, 10)}-${s.slice(10)}` : s; };
 const haceTxt = (f) => { if (!f) return "—"; const m = Math.round((Date.now() - Date.parse(f)) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 const NOM_SERV = (cat, k) => cat.find((c) => c.codigo === k)?.nombre ?? k;
+const idCli = (g) => g.id ?? `e:${g.empresa_suelta}`;
 VISTAS.clientes = async () => {
   const [d, c] = await Promise.all([seguro(() => api("emp_lista")), seguro(() => api("cat_lista"))]);
   if (!d || !c || S.tab !== "clientes") return;
   S.empF ??= { q: "", est: "", serv: "", plan: "", ord: "recientes", pag: 0 };
   const F = S.empF, cat = c.catalogo, T = d.totales;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Clientes</h1><p>Cada cliente contrata los servicios que quiere y puede tener varias empresas conectadas. Buscá, filtrá y entrá a su ficha.</p></div><button class="btn osc" id="eW">Dar de alta un cliente</button></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Clientes</h1><p>Cada cliente puede tener varias empresas. Los servicios se contratan por empresa. Buscá, filtrá y entrá a su ficha.</p></div><button class="btn osc" id="eW">Dar de alta un cliente</button></div>
     <div class="grilla" style="margin-bottom:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${[[T.activas, "clientes activos"], [T.prueba, "en prueba"], [T.suspendidas, "suspendidos"], [T.altas_mes, "altas este mes"]].map(([n, t]) => `<div class="panel" style="padding:14px 16px"><div style="font-size:24px;font-weight:700">${n}</div><div class="peq mut">${t}</div></div>`).join("")}</div>
     <div class="panel filtros" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-      <div style="flex:1 1 240px"><label class="et" for="efQ">Buscar</label><input id="efQ" type="search" placeholder="Nombre, empresa, CUIT, email o identificador" value="${esc(F.q)}"></div>
+      <div style="flex:1 1 240px"><label class="et" for="efQ">Buscar</label><input id="efQ" type="search" placeholder="Cliente, empresa, CUIT, email o identificador" value="${esc(F.q)}"></div>
       <div><label class="et" for="efE">Estado</label><select id="efE"><option value="">Todos</option>${Object.entries(EST_EMP).map(([k, [t]]) => `<option value="${k}" ${F.est === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       <div><label class="et" for="efS">Con el servicio</label><select id="efS"><option value="">Cualquiera</option>${cat.map((x) => `<option value="${x.codigo}" ${F.serv === x.codigo ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select></div>
       <div><label class="et" for="efP">Plan</label><select id="efP"><option value="">Cualquiera</option><option value="-" ${F.plan === "-" ? "selected" : ""}>A medida</option>${c.planes.map((p) => `<option value="${p.id}" ${F.plan === p.id ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select></div>
@@ -4271,17 +4274,17 @@ VISTAS.clientes = async () => {
     <div class="panel" style="padding:6px 0;overflow-x:auto" id="eTab"></div>`;
   const pinta = () => {
     const q = F.q.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-    let l = d.empresas.filter((e) => (!q || [e.nombre, e.slug, e.contacto_email, ...(e.empresas ?? [])].some((x) => String(x ?? "").toLowerCase().includes(q)) || (qd.length >= 3 && String(e.cuit ?? "").includes(qd)))
-      && (!F.est || e.estado_comercial === F.est) && (!F.serv || e.servicios.some((s) => s.servicio === F.serv)) && (!F.plan || (F.plan === "-" ? !e.plan_comercial_id : e.plan_comercial_id === F.plan)));
+    let l = d.clientes.filter((g) => (!q || [g.nombre, g.contacto_email, ...g.empresas.flatMap((e) => [e.nombre, e.slug, e.contacto_email, ...(e.empresas ?? [])])].some((x) => String(x ?? "").toLowerCase().includes(q)) || (qd.length >= 3 && g.empresas.some((e) => String(e.cuit ?? "").includes(qd))))
+      && (!F.est || g.estado_comercial === F.est) && (!F.serv || g.empresas.some((e) => e.servicios.some((s) => s.servicio === F.serv))) && (!F.plan || (F.plan === "-" ? !g.plan_comercial_id : g.plan_comercial_id === F.plan)));
     l.sort(F.ord === "nombre" ? (a, b) => a.nombre.localeCompare(b.nombre, "es") : F.ord === "uso" ? (a, b) => String(b.ultimo_uso ?? "").localeCompare(String(a.ultimo_uso ?? "")) : (a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     const POR = 25, pags = Math.max(1, Math.ceil(l.length / POR)); F.pag = Math.min(F.pag, pags - 1);
     const vis = l.slice(F.pag * POR, F.pag * POR + POR);
-    $("#eTab").innerHTML = `<table class="tabla apilable" style="min-width:820px"><tr><th style="width:28px"><input type="checkbox" id="eTodas" aria-label="Elegir todos"></th><th>Cliente</th><th>Servicios contratados</th><th>Plan</th><th>Usuarios</th><th>Estado</th><th>Último uso</th><th></th></tr>
-      ${vis.map((e) => { const act = e.servicios.filter((s) => s.estado !== "baja"); return `<tr data-id="${e.id}"><td><input type="checkbox" class="eSel" value="${e.id}" aria-label="Elegir ${esc(e.nombre)}"></td>
-        <td><b>${esc(e.nombre)}</b><div class="peq mut">${e.empresas?.length ? `${e.empresas.length === 1 ? "Empresa" : `${e.empresas.length} empresas`}: ${e.empresas.map(esc).join(", ")}` : e.cuit ? esc(cuitTxt(e.cuit)) : esc(e.slug)}</div></td>
-        <td><div style="display:flex;flex-wrap:wrap;gap:4px">${act.slice(0, 4).map((s) => `<span class="chip ${s.estado === "activo" ? "c-ok" : s.estado === "suspendido" ? "c-urg" : "c-mot"}" title="${esc(EST_SERV[s.estado]?.[0] ?? "")}">${esc(NOM_SERV(cat, s.servicio))}</span>`).join("")}${act.length > 4 ? `<span class="chip">+${act.length - 4}</span>` : ""}${act.length ? "" : `<span class="peq mut">Ninguno</span>`}</div></td>
-        <td>${esc(e.plan_nombre ?? "A medida")}</td><td>${e.usuarios}</td><td>${chipEst(EST_EMP, e.estado_comercial)}</td><td class="mut">${haceTxt(e.ultimo_uso)}</td>
-        <td><button class="btn lin chico" data-abrir="${e.id}">Abrir</button></td></tr>`; }).join("") || `<tr><td colspan="8" class="mut">No hay clientes con esos filtros.</td></tr>`}</table>
+    $("#eTab").innerHTML = `<table class="tabla apilable" style="min-width:820px"><tr><th style="width:28px"><input type="checkbox" id="eTodas" aria-label="Elegir todos"></th><th>Cliente</th><th>Empresas y servicios</th><th>Plan</th><th>Usuarios</th><th>Estado</th><th>Último uso</th><th></th></tr>
+      ${vis.map((g) => `<tr><td>${g.id ? `<input type="checkbox" class="eSel" value="${g.id}" aria-label="Elegir ${esc(g.nombre)}">` : ""}</td>
+        <td><b>${esc(g.nombre)}</b><div class="peq mut">${g.empresas.length === 1 ? "1 empresa" : `${g.empresas.length} empresas`}</div></td>
+        <td>${g.empresas.map((e) => { const act = e.servicios.filter((s) => s.estado !== "baja"); return `<div style="padding:2px 0"><span class="peq" style="font-weight:600">${esc(e.nombre)}</span>${e.activa === false ? ` <span class="chip c-urg">Suspendida</span>` : ""}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${act.slice(0, 4).map((s) => `<span class="chip ${s.estado === "activo" ? "c-ok" : s.estado === "suspendido" ? "c-urg" : "c-mot"}" title="${esc(EST_SERV[s.estado]?.[0] ?? "")}">${esc(NOM_SERV(cat, s.servicio))}</span>`).join("")}${act.length > 4 ? `<span class="chip">+${act.length - 4}</span>` : ""}${act.length ? "" : `<span class="peq mut">Sin servicios</span>`}</div></div>`; }).join("")}</td>
+        <td>${esc(g.plan_nombre ?? "A medida")}</td><td>${g.usuarios}</td><td>${chipEst(EST_EMP, g.estado_comercial)}</td><td class="mut">${haceTxt(g.ultimo_uso)}</td>
+        <td><button class="btn lin chico" data-abrir="${idCli(g)}">Abrir</button></td></tr>`).join("") || `<tr><td colspan="8" class="mut">No hay clientes con esos filtros.</td></tr>`}</table>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 14px" class="peq mut">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Con los elegidos: <button class="btn lin chico" data-lote="servicio">Agregar un servicio</button><button class="btn lin chico" data-lote="plan">Cambiar de plan</button><button class="btn lin chico" data-lote="suspender">Suspender</button></div>
         <div style="display:flex;gap:8px;align-items:center">${l.length ? `${F.pag * POR + 1}–${Math.min(l.length, F.pag * POR + POR)} de ${l.length}` : "0"} <button class="btn lin chico" data-pag="-1" ${F.pag ? "" : "disabled"}>Anterior</button><button class="btn lin chico" data-pag="1" ${F.pag < pags - 1 ? "" : "disabled"}>Siguiente</button></div></div>`;
@@ -4290,29 +4293,29 @@ VISTAS.clientes = async () => {
   pinta();
   const filtro = (id, k) => { $(id).oninput = (ev) => { F[k] = ev.target.value; F.pag = 0; pinta(); }; };
   filtro("#efQ", "q"); filtro("#efE", "est"); filtro("#efS", "serv"); filtro("#efP", "plan"); filtro("#efO", "ord");
-  $("#eW").onclick = () => altaGuiada();
+  $("#eW").onclick = () => { S.altaGrupo = null; altaGuiada(); };
   $("#eTab").onclick = async (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.abrir) { S.empFicha = b.dataset.abrir; S.empSol = "servicios"; ir("empresa"); return; }
+    if (b.dataset.abrir) { S.empFicha = b.dataset.abrir; S.empSol = "empresas"; ir("empresa"); return; }
     if (b.dataset.pag) { F.pag += Number(b.dataset.pag); pinta(); return; }
     if (b.dataset.lote) {
       const ids = [...document.querySelectorAll(".eSel:checked")].map((x) => x.value);
       if (!ids.length) { aviso("Elegí al menos un cliente"); return; }
-      loteEmpresas(b.dataset.lote, ids, d.empresas, c);
+      loteEmpresas(b.dataset.lote, ids, d.clientes, c);
     }
   };
 };
-function loteEmpresas(que, ids, emps, c) {
-  const noms = ids.map((id) => emps.find((e) => e.id === id)?.nombre).filter(Boolean);
+function loteEmpresas(que, ids, clis, c) {
+  const noms = ids.map((id) => clis.find((e) => e.id === id)?.nombre).filter(Boolean);
   const tit = { servicio: "Agregar un servicio", plan: "Cambiar de plan", suspender: "Suspender clientes" }[que];
   const v = cajon(`<div class="cajon-cab"><h2>${tit}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <p class="peq">${noms.length === 1 ? "Cliente" : `${noms.length} clientes`}: ${noms.map(esc).join(", ")}</p>
     ${que === "servicio" ? `<label class="et" for="lS">Servicio</label><select id="lS">${c.catalogo.filter((x) => x.estado !== "retirado").map((x) => `<option value="${x.codigo}">${esc(x.nombre)}</option>`).join("")}</select>
       <label class="et" for="lD">Rige desde</label><input id="lD" type="date" value="${new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10)}">
-      <p class="peq mut">Usa el precio del catálogo. Si a un cliente le falta el requisito (por ejemplo, la cuenta de MercadoLibre conectada), queda «pendiente de requisito» y se activa sola cuando lo cumple.</p>` : ""}
+      <p class="peq mut">Usa el precio del catálogo. Solo para clientes con una sola empresa; a los que tienen varias se les da de alta en cada empresa, desde su ficha. Si falta el requisito, queda «pendiente de requisito» y se activa solo cuando se cumple.</p>` : ""}
     ${que === "plan" ? `<label class="et" for="lP">Plan</label><select id="lP"><option value="">A medida</option>${c.planes.filter((p) => p.activo).map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("")}</select>
-      <label class="check"><input type="checkbox" id="lA" checked> Dar de alta los servicios del plan que les falten</label><p class="peq mut">No se da de baja ningún servicio que ya tengan.</p>` : ""}
-    ${que === "suspender" ? `<p>El bot deja de procesar sus cuentas y el cliente no puede usar la app hasta que lo reactives.</p>` : ""}
+      <label class="check"><input type="checkbox" id="lA" checked> Dar de alta los servicios del plan que les falten (clientes con una sola empresa)</label><p class="peq mut">No se da de baja ningún servicio que ya tengan.</p>` : ""}
+    ${que === "suspender" ? `<p>El bot deja de procesar las cuentas de todas sus empresas y no pueden usar la app hasta que los reactives.</p>` : ""}
     <button class="btn ${que === "suspender" ? "osc" : "pri"}" style="margin-top:14px" id="lG">${que === "suspender" ? "Suspender" : "Aplicar"}</button><div id="lR" class="peq" style="margin-top:10px"></div>`, true);
   $("#lG", v).onclick = async () => {
     const b = { ids, que };
@@ -4322,78 +4325,104 @@ function loteEmpresas(que, ids, emps, c) {
     const r = await seguro(() => api("emp_lote", b)); $("#lG", v).disabled = false; if (!r) return;
     const mal = r.resultados.filter((x) => x.error);
     if (!mal.length) { aviso("Listo"); v.remove(); VISTAS.clientes(); return; }
-    $("#lR", v).innerHTML = mal.map((x) => `<div><b>${esc(emps.find((e) => e.id === x.id)?.nombre ?? "")}</b>: ${esc(x.error)}</div>`).join("");
+    $("#lR", v).innerHTML = mal.map((x) => `<div><b>${esc(clis.find((e) => e.id === x.id)?.nombre ?? "")}</b>: ${esc(x.error)}</div>`).join("");
   };
 }
 VISTAS.empresa = async () => {
   const id = S.empFicha; if (!id) { ir("clientes"); return; }
-  const d = await seguro(() => api("emp_ficha", { cliente_id: id })); if (!d || S.tab !== "empresa") return;
-  const e = d.empresa, cat = d.catalogo, sol = S.empSol ?? "servicios";
-  const plan = d.planes.find((p) => p.id === e.plan_comercial_id);
-  const SOL = [["resumen", "Resumen"], ["servicios", "Servicios"], ["usuarios", "Usuarios"], ["cuentas", "Empresas y cuentas"], ["historial", "Historial"]];
+  if (String(id).startsWith("e:")) { const r = await seguro(() => api("emp_ficha", { cliente_id: id.slice(2) })); if (!r) return; aviso("Esta empresa no tiene cliente asignado"); return; }
+  const d = await seguro(() => api("grp_ficha", { grupo_id: id })); if (!d || S.tab !== "empresa") return;
+  const g = d.cliente, cat = d.catalogo, sol = S.empSol ?? "empresas", E = d.empresas;
+  const plan = d.planes.find((p) => p.id === g.plan_comercial_id);
+  const SOL = [["empresas", `Empresas (${E.length})`], ["resumen", "Datos del cliente"], ["usuarios", "Usuarios"], ["cuentas", "Cuentas conectadas"], ["historial", "Historial"]];
   const precio = (n) => n == null ? "sin precio" : plata(n) + " por mes";
-  const accHist = { alta: "Alta de", suspender: "Suspensión de", reactivar: "Reactivación de", baja: "Baja de", requisito_cumplido: "Requisito cumplido:", empresa: "Cambio de datos del cliente" };
-  const lineaHist = (h) => `<div style="padding:8px 0;border-top:1px solid var(--linea)"><div>${esc(accHist[h.accion] ?? h.accion)} ${h.servicio ? `<b>${esc(NOM_SERV(cat, h.servicio))}</b>` : ""}${h.accion === "empresa" ? `<span class="peq mut"> · ${Object.keys(h.detalle ?? {}).map((k) => ({ estado_comercial: "estado", plan_comercial_id: "plan", prueba_hasta: "fin de la prueba", cuit: "CUIT" })[k] ?? k).join(", ")}</span>` : ""}${h.detalle?.nota ? `<div class="peq mut">${esc(h.detalle.nota)}</div>` : ""}</div><div class="peq mut">${fechaHora(h.at)}${h.usuario ? ` · ${esc(h.usuario)}` : h.accion === "requisito_cumplido" ? " · automático" : ""}</div></div>`;
+  const accHist = { alta: "Alta de", suspender: "Suspensión de", reactivar: "Reactivación de", baja: "Baja de", requisito_cumplido: "Requisito cumplido:", empresa: "Cambio de datos de la empresa", cliente: "Cambio de datos del cliente" };
+  const CAMPOS = { estado_comercial: "estado", plan_comercial_id: "plan", prueba_hasta: "fin de la prueba", cuit: "CUIT", nombre: "nombre" };
+  const lineaHist = (h, empNom) => `<div style="padding:8px 0;border-top:1px solid var(--linea)"><div>${esc(accHist[h.accion] ?? h.accion)} ${h.servicio ? `<b>${esc(NOM_SERV(cat, h.servicio))}</b>` : ""}${empNom ? `<span class="peq mut"> · ${esc(empNom)}</span>` : ""}${["empresa", "cliente"].includes(h.accion) ? `<span class="peq mut"> · ${Object.keys(h.detalle ?? {}).map((k) => CAMPOS[k] ?? k).join(", ")}</span>` : ""}${h.detalle?.nota ? `<div class="peq mut">${esc(h.detalle.nota)}</div>` : ""}</div><div class="peq mut">${fechaHora(h.at)}${h.usuario ? ` · ${esc(h.usuario)}` : h.accion === "requisito_cumplido" ? " · automático" : ""}</div></div>`;
+  const todoHist = [...d.historial_cliente.map((h) => [h, ""]), ...E.flatMap((x) => x.historial.map((h) => [h, x.empresa.nombre]))].sort((a, b) => String(b[0].at).localeCompare(String(a[0].at)));
   let cuerpo = "";
-  if (sol === "servicios") {
-    const vivos = d.servicios.filter((s) => s.estado !== "baja"), grupos = [...new Set(cat.map((c) => c.grupo))];
-    const fila = (s) => { const c = cat.find((x) => x.codigo === s.servicio) ?? { nombre: s.servicio };
-      return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--linea)">
-        <div style="flex:1 1 240px"><div style="font-weight:600">${esc(c.nombre)}</div><div class="peq ${s.estado === "pendiente_requisito" ? "" : "mut"}" style="${s.estado === "pendiente_requisito" ? "color:var(--ambar-t)" : ""}">${s.estado === "pendiente_requisito" ? (s.falta ? `Falta: ${esc(s.falta)}` : `Falta el requisito: ${esc(cat.find((x) => x.codigo === s.servicio)?.requisito ?? "—")}. Se marca a mano cuando esté listo.`) : `Desde ${fechaAR(s.desde)} · ${precio(s.precio_mensual ?? c.precio_mensual)}${s.precio_mensual != null ? " (precio propio)" : ""}${s.prueba_hasta ? ` · prueba hasta el ${fechaAR(s.prueba_hasta)}` : ""}`}</div>${s.nota ? `<div class="peq mut">${esc(s.nota)}</div>` : ""}</div>
+  if (sol === "empresas") {
+    const fila = (eid, s) => { const c = cat.find((x) => x.codigo === s.servicio) ?? { nombre: s.servicio };
+      return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)">
+        <div style="flex:1 1 240px"><div style="font-weight:600">${esc(c.nombre)}</div><div class="peq ${s.estado === "pendiente_requisito" ? "" : "mut"}" style="${s.estado === "pendiente_requisito" ? "color:var(--ambar-t)" : ""}">${s.estado === "pendiente_requisito" ? (s.falta ? `Falta: ${esc(s.falta)}` : `Falta el requisito: ${esc(c.requisito ?? "—")}. Se marca a mano cuando esté listo.`) : `Desde ${fechaAR(s.desde)} · ${precio(s.precio_mensual ?? c.precio_mensual)}${s.precio_mensual != null ? " (precio propio)" : ""}${s.prueba_hasta ? ` · prueba hasta el ${fechaAR(s.prueba_hasta)}` : ""}`}</div>${s.nota ? `<div class="peq mut">${esc(s.nota)}</div>` : ""}</div>
         ${chipEst(EST_SERV, s.estado)}
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${s.estado === "activo" ? `<button class="btn lin chico" data-sv="${s.servicio}" data-que="suspender">Suspender</button>` : `<button class="btn lin chico" data-sv="${s.servicio}" data-que="reactivar">${s.estado === "pendiente_requisito" ? (s.falta ? "Revisar de nuevo" : "Marcar requisito cumplido") : "Reactivar"}</button>`}<button class="btn lin chico" style="color:var(--ladrillo)" data-sv="${s.servicio}" data-que="baja">Dar de baja</button></div></div>`; };
-    const libres = cat.filter((c) => c.estado !== "retirado" && !vivos.some((s) => s.servicio === c.codigo));
-    cuerpo = `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><section style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px">
-      <div class="peq mut">Plan: <b style="color:var(--tinta)">${esc(plan?.nombre ?? "A medida")}</b>${plan ? ` · ${plata(plan.precio_mensual)} por mes` : " · los servicios se eligen uno por uno"}</div>
-      ${grupos.filter((g) => vivos.some((s) => cat.find((c) => c.codigo === s.servicio)?.grupo === g)).map((g) => `<div class="panel" style="padding:0"><h3 style="margin:0;padding:12px 16px;font-size:13px" class="mut">${esc(g)}</h3>${vivos.filter((s) => cat.find((c) => c.codigo === s.servicio)?.grupo === g).map(fila).join("")}</div>`).join("") || `<div class="panel mut">Todavía no tiene servicios.</div>`}
-      ${libres.length ? `<div class="panel" style="padding:0"><h3 style="margin:0;padding:12px 16px;font-size:13px" class="mut">No contratados</h3><div class="grilla g2" style="gap:0">${libres.map((c) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--linea)"><div><div style="font-weight:600">${esc(c.nombre)}</div><div class="peq mut">${c.requisito ? `Necesita: ${esc(c.requisito)}` : "Sin requisito"}${c.estado === "construccion" ? " · en construcción" : ""}</div></div><button class="btn lin chico" data-alta="${c.codigo}">Dar de alta</button></div>`).join("")}</div></div>` : ""}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${s.estado === "activo" ? `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="suspender">Suspender</button>` : `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="reactivar">${s.estado === "pendiente_requisito" ? (s.falta ? "Revisar de nuevo" : "Marcar requisito cumplido") : "Reactivar"}</button>`}<button class="btn lin chico" style="color:var(--ladrillo)" data-emp="${eid}" data-sv="${s.servicio}" data-que="baja">Dar de baja</button></div></div>`; };
+    cuerpo = `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div class="peq mut">Plan del cliente: <b style="color:var(--tinta)">${esc(plan?.nombre ?? "A medida")}</b>${plan ? ` · ${plata(plan.precio_mensual)} por mes` : " · los servicios se eligen uno por uno en cada empresa"}</div>
+      ${E.map((x) => { const e = x.empresa, vivos = x.servicios.filter((s) => s.estado !== "baja"), libres = cat.filter((c) => c.estado !== "retirado" && !vivos.some((s) => s.servicio === c.codigo));
+        return `<div class="panel" style="padding:0">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px">
+            <div><b style="font-size:16px">${esc(e.nombre)}</b> ${e.activa === false ? chipEst(EST_EMPRESA, "suspendida") : chipEst(EST_EMPRESA, e.estado_comercial)}<div class="peq mut">${e.cuit ? `CUIT ${esc(cuitTxt(e.cuit))}` : "Sin CUIT cargado"} · identificador ${esc(e.slug)} · desde el ${fechaLarga(e.created_at)}</div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn lin chico" data-sop="${e.id}" data-nom="${esc(e.nombre)}">Entrar como esta empresa</button><button class="btn lin chico" data-edemp="${e.id}">Datos de la empresa</button></div></div>
+          ${vivos.map((s) => fila(e.id, s)).join("") || `<div class="peq mut" style="padding:10px 16px;border-top:1px solid var(--linea)">Todavía no tiene servicios.</div>`}
+          ${libres.length ? `<details style="border-top:1px solid var(--linea);padding:10px 16px"><summary style="cursor:pointer;font-weight:600">Dar de alta otro servicio (${libres.length})</summary><div class="grilla g2" style="gap:0;margin-top:6px">${libres.map((c) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0"><div><div style="font-weight:600">${esc(c.nombre)}</div><div class="peq mut">${c.requisito ? `Necesita: ${esc(c.requisito)}` : "Sin requisito"}${c.estado === "construccion" ? " · en construcción" : ""}</div></div><button class="btn lin chico" data-emp="${e.id}" data-alta="${c.codigo}">Dar de alta</button></div>`).join("")}</div></details>` : ""}
+        </div>`; }).join("")}
+      <button class="btn lin" id="eNuevaEmp" style="align-self:flex-start">Agregar una empresa a este cliente</button>
       </section><aside style="flex:1 1 300px;max-width:400px;display:flex;flex-direction:column;gap:12px"><div id="eAlta"></div>
-      <div class="panel"><h3 style="margin:0 0 4px">Últimos cambios</h3>${d.historial.slice(0, 6).map(lineaHist).join("") || `<p class="peq mut">Sin cambios registrados.</p>`}${d.historial.length > 6 ? `<button class="enlace peq" data-sol="historial" style="margin-top:8px">Ver todo el historial</button>` : ""}</div></aside></div>`;
+      <div class="panel"><h3 style="margin:0 0 4px">Últimos cambios</h3>${todoHist.slice(0, 6).map(([h, n]) => lineaHist(h, n)).join("") || `<p class="peq mut">Sin cambios registrados.</p>`}${todoHist.length > 6 ? `<button class="enlace peq" data-sol="historial" style="margin-top:8px">Ver todo el historial</button>` : ""}</div></aside></div>`;
   } else if (sol === "resumen") {
-    cuerpo = `<div class="panel" style="max-width:640px"><div class="fila"><div><label class="et" for="rEs">Estado del cliente</label><select id="rEs">${Object.entries(EST_EMP).map(([k, [t]]) => `<option value="${k}" ${e.estado_comercial === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-        <div><label class="et" for="rPh">Prueba hasta</label><input id="rPh" type="date" value="${esc(e.prueba_hasta ?? "")}"></div></div>
-      <div class="fila"><div><label class="et" for="rCu">CUIT</label><input id="rCu" inputmode="numeric" value="${esc(cuitTxt(e.cuit))}"></div><div><label class="et" for="rMa">Email de contacto</label><input id="rMa" value="${esc(e.contacto_email ?? "")}"></div></div>
-      <label class="et" for="rPl">Plan</label><select id="rPl"><option value="">A medida</option>${d.planes.filter((p) => p.activo || p.id === e.plan_comercial_id).map((p) => `<option value="${p.id}" ${p.id === e.plan_comercial_id ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>
-      <label class="check"><input type="checkbox" id="rAp"> Al cambiar de plan, dar de alta los servicios del plan que falten</label>
-      <label class="et" for="rNo">Notas internas</label><textarea id="rNo" style="min-height:70px">${esc(e.notas ?? "")}</textarea>
-      <p class="peq mut">Suspendida o de baja: el bot deja de procesar sus cuentas. El identificador para entrar es <b>${esc(e.slug)}</b>.</p>
+    cuerpo = `<div class="panel" style="max-width:640px"><label class="et" for="rNom">Nombre del cliente</label><input id="rNom" value="${esc(g.nombre)}">
+      <div class="fila"><div><label class="et" for="rEs">Estado del cliente</label><select id="rEs">${Object.entries(EST_EMP).map(([k, [t]]) => `<option value="${k}" ${g.estado_comercial === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div><label class="et" for="rPh">Prueba hasta</label><input id="rPh" type="date" value="${esc(g.prueba_hasta ?? "")}"></div></div>
+      <label class="et" for="rMa">Email de contacto</label><input id="rMa" value="${esc(g.contacto_email ?? "")}">
+      <label class="et" for="rPl">Plan</label><select id="rPl"><option value="">A medida</option>${d.planes.filter((p) => p.activo || p.id === g.plan_comercial_id).map((p) => `<option value="${p.id}" ${p.id === g.plan_comercial_id ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>
+      ${E.length === 1 ? `<label class="check"><input type="checkbox" id="rAp"> Al cambiar de plan, dar de alta los servicios del plan que falten</label>` : `<p class="peq mut">Con varias empresas, los servicios del plan se dan de alta en cada empresa.</p>`}
+      <label class="et" for="rNo">Notas internas</label><textarea id="rNo" style="min-height:70px">${esc(g.notas ?? "")}</textarea>
+      <p class="peq mut">Suspendido o de baja: el bot deja de procesar las cuentas de todas sus empresas. Al reactivarlo, vuelven las empresas que estaban activas.</p>
       <button class="btn pri" id="rG">Guardar</button></div>`;
   } else if (sol === "usuarios") {
     const ROL = { admin: "Administrador", operador: "Operador" };
-    cuerpo = `<div class="panel" style="padding:6px 0;overflow-x:auto"><table class="tabla apilable"><tr><th>Persona</th><th>Rol</th><th>Estado</th><th>Desde</th></tr>${d.usuarios.map((u) => `<tr><td><b>${esc(u.nombre || u.email)}</b><div class="peq mut">${esc(u.email)}</div></td><td>${esc(ROL[u.rol] ?? u.rol)}</td><td>${esc(u.estado ?? "")}</td><td class="mut">${u.alta ? fechaLarga(u.alta) : ""}</td></tr>`).join("") || `<tr><td colspan="4" class="mut">No tiene usuarios.</td></tr>`}</table></div>
-      <p class="peq mut">Para sumar o cambiar personas, entrá como este cliente (Equipo → Personas).</p>`;
+    const us = E.flatMap((x) => x.usuarios.map((u) => ({ ...u, emp: x.empresa.nombre })));
+    cuerpo = `<div class="panel" style="padding:6px 0;overflow-x:auto"><table class="tabla apilable"><tr><th>Persona</th><th>Empresa</th><th>Rol</th><th>Estado</th><th>Desde</th></tr>${us.map((u) => `<tr><td><b>${esc(u.nombre || u.email)}</b><div class="peq mut">${esc(u.email)}</div></td><td>${esc(u.emp)}</td><td>${esc(ROL[u.rol] ?? u.rol)}</td><td>${esc(u.estado ?? "")}</td><td class="mut">${u.alta ? fechaLarga(u.alta) : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">No tiene usuarios.</td></tr>`}</table></div>
+      <p class="peq mut">Para sumar o cambiar personas, entrá como la empresa (Equipo → Personas).</p>`;
   } else if (sol === "cuentas") {
-    cuerpo = `<div class="panel" style="padding:6px 0;overflow-x:auto"><table class="tabla apilable"><tr><th>Empresa y cuenta</th><th>Canal</th><th>Estado</th></tr>${d.cuentas.map((c) => `<tr><td><b>${esc(c.nombre)}</b><div class="peq mut">${esc(c.razon_social ?? "")}</div></td><td>${c.canal === "tn" ? "Tiendanube" : "MercadoLibre"}</td><td>${!c.activa ? `<span class="chip">Pausada</span>` : c.conectada ? `<span class="chip c-ok">Conectada</span>` : `<span class="chip c-mot">Sin conectar</span>`}</td></tr>`).join("")}
-      <tr><td><b>MiCorreo</b></td><td>Correo Argentino</td><td>${!d.correo ? `<span class="chip">Sin cargar</span>` : d.correo.validado ? `<span class="chip c-ok">Validada</span>` : `<span class="chip c-mot">Sin validar${d.correo.ambiente === "test" ? " (prueba)" : ""}</span>`}</td></tr></table></div>`;
+    cuerpo = `<div class="panel" style="padding:6px 0;overflow-x:auto"><table class="tabla apilable"><tr><th>Cuenta</th><th>Empresa</th><th>Canal</th><th>Estado</th></tr>${E.flatMap((x) => [...x.cuentas.map((c) => `<tr><td><b>${esc(c.nombre)}</b><div class="peq mut">${esc(c.razon_social ?? "")}</div></td><td>${esc(x.empresa.nombre)}</td><td>${c.canal === "tn" ? "Tiendanube" : "MercadoLibre"}</td><td>${!c.activa ? `<span class="chip">Pausada</span>` : c.conectada ? `<span class="chip c-ok">Conectada</span>` : `<span class="chip c-mot">Sin conectar</span>`}</td></tr>`),
+      x.correo ? `<tr><td><b>MiCorreo</b></td><td>${esc(x.empresa.nombre)}</td><td>Correo Argentino</td><td>${x.correo.validado ? `<span class="chip c-ok">Validada</span>` : `<span class="chip c-mot">Sin validar${x.correo.ambiente === "test" ? " (prueba)" : ""}</span>`}</td></tr>` : ""]).join("") || `<tr><td colspan="4" class="mut">No tiene cuentas conectadas.</td></tr>`}</table></div>`;
   } else {
-    cuerpo = `<div class="panel" style="max-width:720px">${d.historial.map(lineaHist).join("") || `<p class="mut">Sin cambios registrados.</p>`}</div>`;
+    cuerpo = `<div class="panel" style="max-width:720px">${todoHist.map(([h, n]) => lineaHist(h, n)).join("") || `<p class="mut">Sin cambios registrados.</p>`}</div>`;
   }
   $("#main").innerHTML = `<button class="enlace peq" id="eVol" style="margin-bottom:8px">← Clientes</button>
-    <div class="cabecera"><div><h1>${esc(e.nombre)} ${chipEst(EST_EMP, e.estado_comercial)}</h1><p>${e.cuit ? `CUIT ${esc(cuitTxt(e.cuit))} · ` : ""}identificador ${esc(e.slug)} · cliente desde el ${fechaLarga(e.created_at)}</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" id="eSop">Entrar como este cliente</button>${["suspendida", "baja"].includes(e.estado_comercial) ? `<button class="btn lin" id="eRea">Reactivar cliente</button>` : `<button class="btn lin" style="color:var(--ladrillo)" id="eSus">Suspender cliente</button>`}</div></div>
+    <div class="cabecera"><div><h1>${esc(g.nombre)} ${chipEst(EST_EMP, g.estado_comercial)}</h1><p>${E.length === 1 ? "1 empresa" : `${E.length} empresas`} · cliente desde el ${fechaLarga(g.created_at)}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${["suspendida", "baja"].includes(g.estado_comercial) ? `<button class="btn lin" id="eRea">Reactivar cliente</button>` : `<button class="btn lin" style="color:var(--ladrillo)" id="eSus">Suspender cliente</button>`}</div></div>
     <nav class="pestanas" aria-label="Partes de la ficha">${SOL.map(([k, t]) => `<button type="button" data-sol="${k}" class="${k === sol ? "on" : ""}">${t}</button>`).join("")}</nav><div id="eCu">${cuerpo}</div>`;
   $("#eVol").onclick = () => ir("clientes");
-  $("#eSop").onclick = () => entrarSoporte(e.id, e.nombre);
-  const estado = async (est, txt) => { if (!confirm(txt)) return; if (await seguro(() => api("emp_guardar", { id, campos: { estado_comercial: est } }))) { aviso("Listo"); VISTAS.empresa(); } };
-  if ($("#eSus")) $("#eSus").onclick = () => estado("suspendida", `¿Suspender ${e.nombre}? El bot deja de procesar sus cuentas y no puede usar la app hasta que lo reactives.`);
-  if ($("#eRea")) $("#eRea").onclick = () => estado("activa", `¿Reactivar ${e.nombre}?`);
+  const estado = async (est, txt) => { if (!confirm(txt)) return; if (await seguro(() => api("grp_guardar", { id, campos: { estado_comercial: est } }))) { aviso("Listo"); VISTAS.empresa(); } };
+  if ($("#eSus")) $("#eSus").onclick = () => estado("suspendida", `¿Suspender ${g.nombre}? El bot deja de procesar las cuentas de sus ${E.length === 1 ? "empresa" : `${E.length} empresas`} y no pueden usar la app hasta que lo reactives.`);
+  if ($("#eRea")) $("#eRea").onclick = () => estado("activa", `¿Reactivar ${g.nombre}?`);
+  if ($("#eNuevaEmp")) $("#eNuevaEmp").onclick = () => { S.altaGrupo = id; altaGuiada(); };
   if ($("#rG")) $("#rG").onclick = async () => {
-    const campos = { estado_comercial: $("#rEs").value, prueba_hasta: $("#rPh").value || null, cuit: $("#rCu").value, contacto_email: $("#rMa").value, plan_comercial_id: $("#rPl").value || null, notas: $("#rNo").value };
-    if (["suspendida", "baja"].includes(campos.estado_comercial) && campos.estado_comercial !== e.estado_comercial && !confirm(`Con «${EST_EMP[campos.estado_comercial][0]}» el bot deja de procesar sus cuentas. ¿Guardar?`)) return;
-    if (await seguro(() => api("emp_guardar", { id, campos, aplicar_plan: $("#rAp").checked }))) { aviso("Cliente guardado"); VISTAS.empresa(); }
+    const campos = { nombre: $("#rNom").value, estado_comercial: $("#rEs").value, prueba_hasta: $("#rPh").value || null, contacto_email: $("#rMa").value, plan_comercial_id: $("#rPl").value || null, notas: $("#rNo").value };
+    if (["suspendida", "baja"].includes(campos.estado_comercial) && campos.estado_comercial !== g.estado_comercial && !confirm(`Con «${EST_EMP[campos.estado_comercial][0]}» el bot deja de procesar las cuentas de todas sus empresas. ¿Guardar?`)) return;
+    if (await seguro(() => api("grp_guardar", { id, campos, aplicar_plan: !!$("#rAp")?.checked }))) { aviso("Cliente guardado"); VISTAS.empresa(); }
   };
   $("#main").onclick = async (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.sol) { S.empSol = b.dataset.sol; VISTAS.empresa(); return; }
+    if (b.dataset.sop) { entrarSoporte(b.dataset.sop, b.dataset.nom); return; }
+    if (b.dataset.edemp) {
+      const e = E.find((x) => x.empresa.id === b.dataset.edemp).empresa;
+      const v = cajon(`<div class="cajon-cab"><h2>${esc(e.nombre)}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
+        <div class="fila"><div><label class="et" for="dCu">CUIT</label><input id="dCu" inputmode="numeric" value="${esc(cuitTxt(e.cuit))}"></div><div><label class="et" for="dMa">Email de contacto</label><input id="dMa" value="${esc(e.contacto_email ?? "")}"></div></div>
+        <label class="et" for="dEs">Estado de la empresa</label><select id="dEs">${Object.entries(EST_EMPRESA).map(([k, [t]]) => `<option value="${k}" ${e.estado_comercial === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <label class="et" for="dNo">Notas internas</label><textarea id="dNo" style="min-height:60px">${esc(e.notas ?? "")}</textarea>
+        <p class="peq mut">Suspendida o de baja: el bot deja de procesar las cuentas de esta empresa. Las otras empresas del cliente siguen igual.</p>
+        <button class="btn pri" style="margin-top:12px" id="dG">Guardar</button>`, true);
+      $("#dG", v).onclick = async () => {
+        const campos = { cuit: $("#dCu", v).value, contacto_email: $("#dMa", v).value, estado_comercial: $("#dEs", v).value, notas: $("#dNo", v).value };
+        if (["suspendida", "baja"].includes(campos.estado_comercial) && campos.estado_comercial !== e.estado_comercial && !confirm(`¿Dejar ${e.nombre} como «${EST_EMPRESA[campos.estado_comercial][0]}»? El bot deja de procesar sus cuentas.`)) return;
+        if (await seguro(() => api("emp_guardar", { id: e.id, campos }))) { aviso("Empresa guardada"); v.remove(); VISTAS.empresa(); }
+      };
+      return;
+    }
     if (b.dataset.que) {
-      const nom = NOM_SERV(cat, b.dataset.sv), q = b.dataset.que;
-      if (q !== "reactivar" && !confirm(q === "baja" ? `¿Dar de baja ${nom}? El cliente deja de usarlo hoy. Queda en el historial y se puede volver a dar de alta.` : `¿Suspender ${nom}? El cliente no lo puede usar hasta que lo reactives.`)) return;
-      if (await seguro(() => api("emp_servicio", { cliente_id: id, servicio: b.dataset.sv, que: q }))) { aviso("Listo"); VISTAS.empresa(); }
+      const nom = NOM_SERV(cat, b.dataset.sv), q = b.dataset.que, en = E.find((x) => x.empresa.id === b.dataset.emp)?.empresa.nombre ?? "";
+      if (q !== "reactivar" && !confirm(q === "baja" ? `¿Dar de baja ${nom} en ${en}? Deja de usarlo hoy. Queda en el historial y se puede volver a dar de alta.` : `¿Suspender ${nom} en ${en}? No lo puede usar hasta que lo reactives.`)) return;
+      if (await seguro(() => api("emp_servicio", { cliente_id: b.dataset.emp, servicio: b.dataset.sv, que: q }))) { aviso("Listo"); VISTAS.empresa(); }
       return;
     }
     if (b.dataset.alta) {
-      const c = cat.find((x) => x.codigo === b.dataset.alta);
-      $("#eAlta").innerHTML = `<div class="panel"><h3 style="margin:0 0 6px">Dar de alta: ${esc(c.nombre)}</h3>
+      const c = cat.find((x) => x.codigo === b.dataset.alta), eid = b.dataset.emp, en = E.find((x) => x.empresa.id === eid)?.empresa.nombre ?? "";
+      $("#eAlta").innerHTML = `<div class="panel"><h3 style="margin:0 0 2px">Dar de alta: ${esc(c.nombre)}</h3><p class="peq mut" style="margin:0 0 6px">En ${esc(en)}</p>
         <label class="et" for="aD">Rige desde</label><input id="aD" type="date" value="${new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10)}">
         <label class="et" for="aP">Precio mensual</label><input id="aP" inputmode="decimal" placeholder="${c.precio_mensual != null ? "Del catálogo: " + plata(c.precio_mensual) : "Sin precio en el catálogo"}">
         <label class="et" for="aT">Días de prueba</label><input id="aT" type="number" min="0" value="0">
@@ -4401,8 +4430,8 @@ VISTAS.empresa = async () => {
         ${c.requisito ? `<p class="peq" style="background:var(--ambar-2);color:var(--ambar-t);border-radius:8px;padding:8px 10px">Si todavía no cumple el requisito (${esc(c.requisito)}), queda «pendiente de requisito» y se activa solo cuando lo cumple.</p>` : ""}
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn lin" id="aC">Cancelar</button><button class="btn pri" id="aG">Dar de alta</button></div></div>`;
       $("#aC").onclick = () => { $("#eAlta").innerHTML = ""; };
-      $("#aG").onclick = async () => { if (await seguro(() => api("emp_servicio", { cliente_id: id, servicio: c.codigo, que: "alta", desde: $("#aD").value, precio_mensual: $("#aP").value, prueba_dias: $("#aT").value, nota: $("#aN").value }))) { aviso(`${c.nombre}: dado de alta`); VISTAS.empresa(); } };
-      $("#aD").focus();
+      $("#aG").onclick = async () => { if (await seguro(() => api("emp_servicio", { cliente_id: eid, servicio: c.codigo, que: "alta", desde: $("#aD").value, precio_mensual: $("#aP").value, prueba_dias: $("#aT").value, nota: $("#aN").value }))) { aviso(`${c.nombre}: dado de alta en ${en}`); VISTAS.empresa(); } };
+      $("#eAlta").scrollIntoView({ block: "nearest" }); $("#aD").focus();
     }
   };
 };
@@ -4499,16 +4528,16 @@ PROHIBIDO
 - Dar teléfonos, emails, redes o links fuera de MercadoLibre.`;
 function altaGuiada() {
   const st = { paso: 1, emp: null, cta: null };
-  const v = cajon(`<div class="cajon-cab"><div><h2>Dar de alta un cliente</h2><p class="mut peq" style="margin:4px 0 0" id="wP"></p></div><button class="btn lin chico" data-cerrar>Cerrar</button></div><div class="pasos" id="wBar"></div><div id="wB"></div>`);
+  const v = cajon(`<div class="cajon-cab"><div><h2>${S.altaGrupo ? "Agregar una empresa al cliente" : "Dar de alta un cliente"}</h2><p class="mut peq" style="margin:4px 0 0" id="wP"></p></div><button class="btn lin chico" data-cerrar>Cerrar</button></div><div class="pasos" id="wBar"></div><div id="wB"></div>`);
   const pasos = ["Datos del cliente", "Primera cuenta", "Conectar con MercadoLibre", "Base de conocimiento", "Probar", "Elegir cómo arranca"];
   const pinta = (html) => { $("#wP", v).textContent = `Paso ${st.paso} de ${pasos.length}: ${pasos[st.paso - 1]}`; $("#wBar", v).innerHTML = pasos.map((_, i) => `<i class="${i < st.paso ? "hecho" : ""}"></i>`).join(""); $("#wB", v).innerHTML = html; };
-  const p1 = () => { pinta(`<label class="et" for="w1n">Nombre del cliente</label><input id="w1n"><label class="et" for="w1s">Identificador interno (sin espacios)</label><input id="w1s" placeholder="ej.: mitienda">
+  const p1 = () => { pinta(`<label class="et" for="w1n">${S.altaGrupo ? "Nombre de la empresa (razón social)" : "Nombre del cliente"}</label><input id="w1n"><label class="et" for="w1s">Identificador interno (sin espacios)</label><input id="w1s" placeholder="ej.: mitienda">
       <div class="fila"><div><label class="et" for="w1e">Email de contacto</label><input id="w1e"></div><div><label class="et" for="w1p">Plan</label><input id="w1p"></div></div>
       <div class="fila"><div><label class="et" for="w1an">Nombre de quien la administra</label><input id="w1an" autocomplete="off"></div><div><label class="et" for="w1ae">Su email (con eso entra al panel)</label><input id="w1ae" type="email" autocomplete="off"></div></div>
       <p class="mut peq">Se le crea un usuario propio como administrador del cliente. No hay claves compartidas: cada persona entra con su email y su clave.</p>
       <button class="btn pri" style="margin-top:16px" id="w1g">Crear cliente y seguir</button>`);
     $("#w1g", v).onclick = async () => {
-      const x = await seguro(() => api("cliente_guardar", { campos: { nombre: $("#w1n", v).value, slug: $("#w1s", v).value, contacto_email: $("#w1e", v).value || null, plan: $("#w1p", v).value || null, activa: true } })); if (!x) return;
+      const x = await seguro(() => api("cliente_guardar", { grupo_id: S.altaGrupo || null, campos: { nombre: $("#w1n", v).value, slug: $("#w1s", v).value, contacto_email: $("#w1e", v).value || null, plan: $("#w1p", v).value || null, activa: true } })); if (!x) return;
       st.emp = x.id;
       const ae = $("#w1ae", v).value.trim(), an = $("#w1an", v).value.trim();
       if (ae) { const r = await seguro(() => api("miembro_invitar", { cliente_id: st.emp, email: ae, nombre: an, rol: "admin", puede_publicar: true })); if (r?.nuevo) mostrarCodigo(an || ae, r.email, r.codigo, true); }
