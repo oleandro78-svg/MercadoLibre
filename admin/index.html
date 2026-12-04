@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041922";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041931";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9317,7 +9317,7 @@ VISTAS.circuito = async () => {
   const seg = (k) => `<div class="cir-seg" role="radiogroup" aria-label="${PASO_NOM[k]}">${[["apagado", "Apagado"], ["opcional", "Opcional"], ["obligatorio", "Obligatorio"]].map(([v, t]) => `<label><input type="radio" name="m_${k}" value="${v}" ${ci[k].modo === v ? "checked" : ""} ${pu ? "" : "disabled"}><span>${t}</span></label>`).join("")}</div>`;
   const envios = (k) => `<div class="et">Para qué envíos</div>${ENVIOS_CIR.map(([v, t]) => `<label class="op"><input type="checkbox" name="e_${k}" value="${v}" ${ci[k].envios.includes(v) ? "checked" : ""} ${pu ? "" : "disabled"}><span>${t}</span></label>`).join("")}`;
   const ayuda = { armado: "Sacar el producto del depósito y armar el paquete. Se marca tocando el paso en la tarjeta o escaneando la etiqueta.", verificacion: "Escanear la etiqueta y después el código del producto: la app avisa si no coincide.", foto: "Fotos del producto y del paquete cerrado, que quedan como prueba en la venta.", entrega: "Escanear cada etiqueta al dársela al transporte (al final muestra los paquetes de hoy que faltan). En Retiro en el local, se marca cuando el comprador se lo lleva: esas ventas aparecen en Despacho solo si la entrega incluye ese tipo, y se van 12 horas después de entregadas." };
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Circuito de despacho</h1><p>Qué pasos sigue cada paquete después de imprimir la etiqueta. Un paso no se puede hacer mientras falte uno obligatorio anterior.${pu ? "" : " Solo el administrador del negocio lo cambia."}</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Circuito de despacho</h1><p>Qué pasos sigue cada paquete después de imprimir la etiqueta. Vale para todas las empresas del cliente. Un paso no se puede hacer mientras falte uno obligatorio anterior.${pu ? "" : " Solo el administrador del negocio lo cambia."}</p></div></div>
     <div class="panel" style="max-width:720px" id="cir">
       <div class="tl"><div class="cir-paso ob"><div class="cir-t"><span class="cir-n">1</span><b>Etiqueta</b><span class="cir-est">Siempre</span></div><p class="peq mut" style="margin:4px 0 0">Siempre activo: es el primer paso de todos los envíos. Para el retiro en el local, la app imprime una etiqueta propia con código de barras.</p></div>
       ${["armado", "verificacion", "foto", "entrega"].map((k, i) => `<div class="cir-paso" data-k="${k}"><button type="button" class="cir-t cir-tog" aria-expanded="false" aria-controls="sub_${k}"><span class="cir-n">${i + 2}</span><b>${PASO_NOM[k]}</b><span class="cir-est"></span><span class="cir-flecha" aria-hidden="true">⌄</span></button>
@@ -9908,7 +9908,7 @@ VISTAS.impresoras = async () => {
   const d = await seguro(() => api("impresoras", { cliente_id: emp }));
   if (!d || S.tab !== "impresoras") return;
   const imps = d.impresoras ?? [], personas = d.personas ?? [];
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Impresoras</h1><p>Las impresoras donde se imprimen las etiquetas de envío. Cargalas acá y asignale una a cada persona; cada uno puede cambiarla por otra de esta lista desde Despacho.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Impresoras</h1><p>Las impresoras donde se imprimen las etiquetas de envío. Cargalas acá y asignale una a cada persona; cada uno puede cambiarla por otra de esta lista desde Despacho. Son del depósito: se usan desde todas las empresas del cliente.</p></div></div>
     <div class="panel"><h3 style="margin-top:0">Impresoras del negocio</h3>
       ${imps.length ? `<div class="imp-lista">${imps.map((i) => `<div class="imp-it"><span><b>${esc(i.nombre)}</b><span class="peq mut">${FORMATO_IMP[i.formato] ?? i.formato}</span><span class="peq mut">${esc(resumenOpc(i))}</span></span>
         <span class="imp-acc"><button class="btn lin chico" type="button" data-ed="${i.id}">Editar</button><button class="btn lin chico" type="button" data-bo="${i.id}">Borrar</button></span></div>`).join("")}</div>`
