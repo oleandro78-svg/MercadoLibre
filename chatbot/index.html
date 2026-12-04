@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041231";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041402";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1260,6 +1260,7 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .sim-t td,.sim-t th{text-align:right}.sim-t td:first-child,.sim-t th:first-child{text-align:left}.sim-t tr.on td{font-weight:700}
 .sim-busca{display:grid;gap:6px;max-height:60vh;overflow:auto;margin-top:10px}
 .sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
 .gx-pub{display:flex;gap:10px;align-items:center;min-width:200px}.gx-pub .foto{width:38px;height:38px;border-radius:8px;flex:none;object-fit:cover}.gx-pub b{font-size:13.5px;line-height:1.3}
@@ -10728,9 +10729,7 @@ const SIM_AJ = [["cargo_pct", "Cargo de MercadoLibre", "pct"], ["envio", "Envío
 function simRefHtml(r) {
   const ref = r.referencia, aj = r.ajustes ?? {}, v = r.valores_ref ?? {}, propias = r.periodo?.motivo !== "sin_ventas" || !!ref;
   const cands = r.candidatas ?? [];
-  const opts = [`<option value="">${!ref && r.real.unidades ? "Sus propias ventas" : "Sin referencia (envío de MercadoLibre y % de impuestos de la cuenta)"}</option>`,
-    ...cands.map((c) => `<option value="${esc(c.item_id)}" ${ref?.item_id === c.item_id ? "selected" : ""}>${esc(c.titulo)} — ${num(c.unidades)} ${c.unidades === 1 ? "venta" : "ventas"} en 90 días</option>`)];
-  if (ref && !cands.some((c) => c.item_id === ref.item_id)) opts.push(`<option value="${esc(ref.item_id)}" selected>${esc(ref.titulo)}</option>`);
+  const sinRef = r.real.unidades ? "Sus propias ventas" : "Sin referencia (envío de MercadoLibre y % de impuestos de la cuenta)";
   const fuente = ref ? `De ${esc(ref.titulo)}` : propias && r.real.unidades ? "De sus ventas" : "Sin historia";
   const fmt = (k, x) => x == null ? "—" : k === "pct" ? pctTxt1(x) : pesos0(x);
   const val = (k, x) => x == null ? "" : k === "pct" ? String(Math.round(x * 10) / 10).replace(".", ",") : num(Math.round(x));
@@ -10743,7 +10742,9 @@ function simRefHtml(r) {
   return `<div class="panel" style="margin-top:12px">
     <h3 style="font-size:15px;margin:0 0 6px">Historial que se usa</h3>
     <p class="mut peq" style="margin:0 0 8px">${!propias ? "<b>Esta publicación no tiene ventas.</b> Podés usar los números de otra publicación parecida:" : "Podés usar los números de otra publicación parecida en lugar de los de esta:"}</p>
-    <select id="simRefSel">${opts.join("")}</select>
+    <div class="sim-ref-act">Se usa: <b>${esc(ref ? ref.titulo : sinRef)}</b>${ref ? ` <button type="button" class="lnk peq" data-refusar="">Volver a ${r.real.unidades ? "sus propias ventas" : "sin referencia"}</button>` : ""}</div>
+    <input type="search" id="simRefSel" autocomplete="off" placeholder="Buscar otra publicación por título o número" aria-label="Buscar otra publicación">
+    <div class="sim-busca sim-ref-l" id="simRefL" hidden></div>
     <p class="mut peq" style="margin:6px 0 14px">Se guarda para esta publicación. «Precios para revisar» también lo usa.</p>
     <h3 style="font-size:15px;margin:0 0 4px">Números por venta</h3>
     <p class="mut peq" style="margin:0 0 6px">Podés cambiar cualquiera para esta publicación.${r.ri ? " Montos sin IVA." : ""}</p>
@@ -10758,7 +10759,18 @@ function enlazarSimRef() {
     if (ok) simCalcular(true);
   };
   const actuales = () => ({ ...(S.simR.ajustes ?? {}) });
-  $("#simRefSel").onchange = (e) => guardar(e.target.value, actuales());
+  // Buscador de la publicación de referencia: con el campo vacío muestra las más parecidas
+  const cands = r.candidatas ?? [], lista = $("#simRefL");
+  const pintarRef = () => {
+    const q = sinTildes($("#simRefSel").value.trim().toLowerCase());
+    const xs = cands.filter((c) => c.item_id !== r.referencia?.item_id && (!q || sinTildes(`${c.titulo} ${c.item_id}`.toLowerCase()).includes(q))).slice(0, q ? 40 : 8);
+    lista.hidden = false;
+    lista.innerHTML = (q ? "" : `<p class="mut peq" style="margin:0">Las más parecidas:</p>`) + (xs.map((c) => `<button type="button" data-refusar="${esc(c.item_id)}"><span><b>${esc(c.titulo)}</b><span class="mut peq" style="display:block">${esc(c.item_id)} · ${num(c.unidades)} ${c.unidades === 1 ? "venta" : "ventas"} en 90 días</span></span></button>`).join("") || `<p class="mut peq" style="margin:0">No hay publicaciones con ventas que coincidan.</p>`);
+  };
+  $("#simRefSel").oninput = pintarRef; $("#simRefSel").onfocus = pintarRef;
+  $("#simRefSel").onkeydown = (e) => { if (e.key === "Escape") { e.target.value = ""; lista.hidden = true; } };
+  $("#main").querySelectorAll(".sim-ref-act [data-refusar]").forEach((b) => b.onclick = () => guardar(null, actuales()));
+  lista.onclick = (e) => { const b = e.target.closest("[data-refusar]"); if (b) guardar(b.dataset.refusar, actuales()); };
   $("#main").querySelectorAll("input.sim-aj").forEach((i) => i.onchange = () => {
     const c = i.dataset.aj, raw = i.value.replace(/[^\d.,]/g, ""), x = raw === "" ? null : nAR(raw), base = S.simR.valores_ref?.[c];
     const a = actuales();
