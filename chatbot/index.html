@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041952";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612042001";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1268,6 +1268,8 @@ details.porque{position:relative;flex:none}details.porque summary{list-style:non
 details.porque summary::-webkit-details-marker{display:none}details.porque>div{position:absolute;right:0;top:30px;z-index:5;width:min(280px,80vw);background:var(--tinta);color:var(--papel);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
 .aplica-a{border:1px solid var(--linea);border-radius:10px;padding:8px 12px;margin:10px 0}.aplica-a legend{padding:0 4px}
 .p-emps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.p-emps label{display:flex;gap:6px;align-items:center;color:var(--mut)}.p-emps select{width:auto;padding:4px 8px;font-size:13px}
+.nav-sub-g{font-size:11.5px;color:var(--mut);padding:8px 10px 2px}
+.subnav-g{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start}.subnav-grupo{display:flex;flex-direction:column;gap:4px}.subnav-grupo>span{font-size:12px;color:var(--mut)}.subnav-grupo>div{display:flex;flex-wrap:wrap;gap:6px}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
@@ -1883,7 +1885,7 @@ const SUBTABS = {
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
-  cuentas: [["config", "Mi negocio"], ["cuentas", "Cuentas de MercadoLibre"], ["tiendanube", "Tiendanube"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"], ["uso", "Plan y uso"]],
+  cuentas: [["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"], ["cuentas", "Cuentas de MercadoLibre"], ["tiendanube", "Tiendanube"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"]],
 };
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
@@ -1912,6 +1914,22 @@ const permOp = (sec) => (S.yo?.clientes ?? []).filter((e) => !S.clienteId || e.i
 const TABS_APP = [["plataforma", "Inicio"], ["clientes", "Clientes"], ["servicios", "Servicios y planes"], ["uso", "Uso y costos"], ["regulador", "Regulador de IA"], ["-"], ["motor", "Reglas generales"], ["config", "Configuración de la app"]];
 function pendientesTotal() { return S.rol === "operador" ? (S.pendOp ?? 0) : Object.values(S.res?.stats ?? {}).reduce((x, s) => x + (s.por_estado?.pendiente_revision ?? 0) + (s.por_estado?.borrador ?? 0), 0); }
 // Pantallas de la sección abierta, debajo de ella en el menú
+// Configuración en tres niveles: lo de la persona, lo del cliente (todas sus empresas) y lo de la empresa elegida
+const CONF_NIVEL = { misnotif: "yo", conocimiento: "cli", material: "cli", listas: "cli", impresoras: "cli", circuito: "cli", uso: "cli", config: "emp", cuentas: "emp", tiendanube: "emp", correo: "emp", rent_fiscal: "emp" };
+function confEmpresa() { const e = S.clienteId ? clienteYo(S.clienteId) : S.res?.clientes?.[0]; return e ?? null; }
+function confTitulo(n) {
+  const e = confEmpresa();
+  if (n === "yo") return "Mi usuario";
+  if (n === "cli") return (e?.empresas_cliente ?? 1) > 1 ? `${e?.cliente_nombre ?? "Cliente"} · todas sus empresas` : (e?.cliente_nombre ? `Cliente: ${e.cliente_nombre}` : "Del cliente");
+  return `Empresa: ${e?.nombre ?? ""}`;
+}
+// Agrupa las solapas de Configuración por nivel (devuelve null en las otras secciones)
+function subtabsAgrupadas(sec, l) {
+  if (sec !== "cuentas") return null;
+  const gs = [];
+  for (const [k, t] of l) { const n = CONF_NIVEL[k] ?? "emp"; let g = gs.find((x) => x.n === n); if (!g) gs.push(g = { n, items: [] }); g.items.push([k, t]); }
+  return ["yo", "cli", "emp"].map((n) => gs.find((g) => g.n === n)).filter(Boolean);
+}
 function pintarSubNav() {
   const nav = $("#nav"); if (!nav) return;
   nav.querySelector(".nav-sub")?.remove();
@@ -1919,7 +1937,9 @@ function pintarSubNav() {
   const secK = seccionDe(S.tab), bt = nav.querySelector(`button[data-sec][data-t="${secK}"]`); if (!bt) return;
   const ok = vistasPermitidas(), l = subtabsDe(secK).filter(([k]) => ok.has(k)); if (l.length < 2) return;
   const C = S.cont ?? {}, n = (k) => k === "chat" ? (S.chatN ?? 0) : k === "calendario" ? (C.calendario ?? 0) : k === "rent_revisiones" ? (S.revN ?? 0) : k === "preguntas" || k === "bandeja" ? pendientesTotal() : 0;
-  bt.insertAdjacentHTML("afterend", `<div class="nav-sub">${l.map(([k, t]) => `<button type="button" data-t="${k}" class="${k === S.tab ? "on" : ""}">${t}${n(k) ? `<span class="cuenta-n">${n(k)}</span>` : ""}</button>`).join("")}</div>`);
+  const boton = ([k, t]) => `<button type="button" data-t="${k}" class="${k === S.tab ? "on" : ""}">${t}${n(k) ? `<span class="cuenta-n">${n(k)}</span>` : ""}</button>`;
+  const gr = subtabsAgrupadas(secK, l);
+  bt.insertAdjacentHTML("afterend", `<div class="nav-sub">${gr ? gr.map((g) => `<div class="nav-sub-g">${esc(confTitulo(g.n))}</div>${g.items.map(boton).join("")}`).join("") : l.map(boton).join("")}</div>`);
 }
 // Celular: barra de abajo con las cuatro secciones de todos los días y "Más" con el resto
 const ICONOS_BARRA = {
@@ -1992,7 +2012,8 @@ function armarNav() {
   else {
     // Una empresa sin ningún servicio de MercadoLibre (por ejemplo, solo Facturador) no ve el resto como «No incluido»
     const sinML = !["preguntas", "mensajes", "despacho", "devoluciones"].some((m) => mods.has(m));
-    const l = TABS.filter((t) => t[4] !== "op" && !(sinML && (t[0] === "hoy" || (t[3] && !mods.has(t[3])))));
+    // Lo que la empresa no tiene contratado no aparece (pedido de Leandro)
+    const l = TABS.filter((t) => t[4] !== "op" && !(t[3] && !mods.has(t[3])) && !(sinML && t[0] === "hoy"));
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
   }
   $("#nav").innerHTML = html;
@@ -4682,7 +4703,10 @@ function ponerSubtabs() {
   if (S.rol === "admin" && !S.soporte) return;
   const ok = vistasPermitidas();
   const sec = subtabsDe(seccionDe(S.tab)).filter(([k]) => ok.has(k)); if (sec.length < 2 || $("#main .subnav")) return;
-  const html = `<nav class="subnav" aria-label="Pantallas de esta sección">${sec.map(([k, t]) => `<button type="button" data-st="${k}" class="${k === S.tab ? "on" : ""}" ${k === S.tab ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
+  const bot = ([k, t]) => `<button type="button" data-st="${k}" class="${k === S.tab ? "on" : ""}" ${k === S.tab ? 'aria-current="page"' : ""}>${t}</button>`;
+  const gr = subtabsAgrupadas(seccionDe(S.tab), sec);
+  const html = gr ? `<nav class="subnav subnav-g" aria-label="Pantallas de configuración">${gr.map((g) => `<div class="subnav-grupo${g.items.some(([k]) => k === S.tab) ? " on" : ""}"><span>${esc(confTitulo(g.n))}</span><div>${g.items.map(bot).join("")}</div></div>`).join("")}</nav>`
+    : `<nav class="subnav" aria-label="Pantallas de esta sección">${sec.map(bot).join("")}</nav>`;
   const mcab = $("#main .m-cab"), cab = $("#main .cabecera");
   if (mcab) mcab.insertAdjacentHTML("afterbegin", html); else if (cab) cab.insertAdjacentHTML("beforebegin", html); else return;
   $("#main .subnav").onclick = (e) => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== S.tab) ir(b.dataset.st); };
