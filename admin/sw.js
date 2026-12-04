@@ -1,5 +1,5 @@
 // Mostrador: guarda la pantalla del panel para que abra rápido. Los datos siempre se piden al servidor.
-const VERSION = "mostrador-v358";
+const VERSION = "mostrador-v359";
 const BASE = ["./", "index.html", "manifest.webmanifest", "../chatbot/icono-192.png", "../chatbot/icono-512.png", "../chatbot/icono-notif.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
@@ -9,6 +9,7 @@ self.addEventListener("fetch", (e) => {
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.hostname.endsWith("supabase.co")) return; // datos y sesión: nunca de la memoria
+  if (u.pathname.endsWith("/version.json")) return; // la versión publicada: siempre de la red
   // La pantalla: primero la versión nueva; si no hay conexión, la guardada
   if (r.mode === "navigate") {
     // Se pide sin la memoria del navegador (GitHub guarda la página 10 minutos) para mostrar siempre la última versión

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612031845";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041154";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1480,6 +1480,40 @@ async function revisarRecarga() {
 }
 setInterval(revisarRecarga, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) revisarRecarga(); });
+
+// ---------- actualización automática ----------
+// Cada app abierta consulta la versión publicada (version.json, al lado de la página) al volver a mostrarse y cada
+// 5 minutos. Si hay una más nueva, se recarga sola en un momento seguro: no mientras alguien escribe, tiene texto sin
+// enviar, una ventana abierta o el escáner prendido. Mientras tanto, un aviso discreto. Nadie tiene que hacer nada.
+let VERSION_NUEVA = null, VERSION_AVISO = false;
+function momentoSeguro() {
+  if ([...PRES.tecleo.values()].some((t) => Date.now() - t < 20000)) return false; // escribiendo
+  const a = document.activeElement;
+  if (a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes(a.type)) || a.isContentEditable)) return false;
+  if (document.querySelector(".velo, dialog[open]")) return false; // una ventana o formulario abierto
+  if ([...document.querySelectorAll("textarea")].some((t) => t.value.trim())) return false; // texto sin enviar
+  if ([...document.querySelectorAll("video")].some((v) => v.srcObject)) return false; // escáner o cámara prendidos
+  return true;
+}
+function aplicarVersion() {
+  if (!VERSION_NUEVA) return;
+  if (!momentoSeguro()) {
+    if (!VERSION_AVISO) { VERSION_AVISO = true; try { aviso("Hay una versión nueva de la app: se aplica cuando termines"); } catch {} }
+    setTimeout(aplicarVersion, 20000); return;
+  }
+  try { aviso("Actualizando la app…"); } catch {}
+  setTimeout(() => location.reload(), 600);
+}
+async function revisarVersion() {
+  if (document.hidden || VERSION_NUEVA || !window.MOSTRADOR_BUILD) return;
+  let v = null;
+  try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) v = String((await r.json())?.build ?? ""); } catch { return; }
+  if (!/^\d{12}$/.test(v ?? "") || v <= String(window.MOSTRADOR_BUILD)) return;
+  VERSION_NUEVA = v; aplicarVersion();
+}
+setInterval(revisarVersion, 5 * 60_000);
+setTimeout(revisarVersion, 15_000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) revisarVersion(); });
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("#recargarTodos")) return;
   if (!confirm("¿Actualizar todos los dispositivos? Cada celular y computadora con la app abierta se va a recargar en el próximo medio minuto (si alguien está escribiendo, espera a que termine).")) return;
