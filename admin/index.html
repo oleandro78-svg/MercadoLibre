@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041856";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041904";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4685,6 +4685,9 @@ const SERV_TXT = { facturacion: "Factura en ARCA los cobros de Mercado Pago: eli
   tiendanube: "Suma los pedidos pagados de tu tienda de Tiendanube a Ventas y Despacho, con las mismas solapas que una venta de MercadoLibre.",
   correo: "El bot cotiza el envío con Correo Argentino cuando la publicación tiene la entrega a acordar.",
   equipo: "Chat interno, calendario compartido y el desempeño de cada persona del equipo." };
+// Pantallas de configuración que solo tienen sentido con algún servicio de MercadoLibre (alcanza con uno de la lista)
+const ML_TODOS = ["preguntas", "mensajes", "despacho", "devoluciones", "rentabilidad"];
+const VISTA_ML = { config: ["preguntas", "mensajes"], cuentas: ML_TODOS, conocimiento: ["preguntas", "mensajes"], listas: ["despacho"], asignaciones: ML_TODOS };
 const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
   rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
   facturacion: "facturacion", fact_revisar: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_config: "facturacion",
@@ -11830,7 +11833,7 @@ function vistasPermitidas() {
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0])];
   l.push("misnotif");
-  return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
+  return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
 // Notificación tocada con la app ya abierta: llega la dirección completa; se usa solo lo que va después de "#"
 navigator.serviceWorker?.addEventListener("message", (e) => {
