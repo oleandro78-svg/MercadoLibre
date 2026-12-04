@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041904";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041922";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1266,6 +1266,7 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .fact-comp input{width:18px;height:18px;margin-top:2px}.fact-radio{align-items:flex-start;margin:8px 0}
 details.porque{position:relative;flex:none}details.porque summary{list-style:none;cursor:pointer;width:24px;height:24px;border-radius:50%;border:1px solid var(--linea-f,#9aa9b3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--tinta)}
 details.porque summary::-webkit-details-marker{display:none}details.porque>div{position:absolute;right:0;top:30px;z-index:5;width:min(280px,80vw);background:var(--tinta);color:var(--papel);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+.aplica-a{border:1px solid var(--linea);border-radius:10px;padding:8px 12px;margin:10px 0}.aplica-a legend{padding:0 4px}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
@@ -3610,7 +3611,7 @@ VISTAS.probar = () => {
 function clienteActual() { return S.rol === "cliente" ? null : (S.empSel || (S.res.clientes.length === 1 ? S.res.clientes[0].id : "")); }
 VISTAS.conocimiento = async () => {
   const t = S.conoc;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Conocimiento</h1><p>Lo que el bot sabe del negocio. Lo comparten todas las cuentas del negocio.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Conocimiento</h1><p>Lo que el bot sabe. Por defecto vale para todas las cuentas del cliente; cada documento se puede limitar a algunas.</p></div></div>
     <div class="pestanas" id="cTabs">${[["documentos", "Instrucciones y catálogo"], ["correcciones", "Correcciones"], ["rapidas", "Respuestas rápidas"]].map(([k, n]) => `<button data-k="${k}" class="${k === t ? "on" : ""}">${n}</button>`).join("")}</div><div id="cCuerpo"></div>`;
   $("#cTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.conoc = b.dataset.k; VISTAS.conocimiento(); } };
   if (S.rol === "admin" && clienteActual() === "") { $("#cCuerpo").innerHTML = `<div class="panel vacio"><b>Elegí un cliente</b>Usá el selector de la izquierda.</div>`; return; }
@@ -3618,26 +3619,48 @@ VISTAS.conocimiento = async () => {
 };
 async function conDocumentos() {
   const emp = clienteActual();
-  const ds = await seguro(() => api("documentos", { cliente_id: emp })); if (!ds) return;
+  const [ds, ctas] = await Promise.all([seguro(() => api("documentos", { cliente_id: emp })), api("grupo_cuentas", { cliente_id: emp }).catch(() => [])]); if (!ds) return;
+  S.ctasGrupo = ctas ?? [];
+  const aplicaTxt = (d) => { const a = d.aplica_a ?? []; if (!a.length) return "todas las cuentas"; const n = a.map((id) => S.ctasGrupo.find((c) => c.id === id)?.nombre ?? cuentaNom(id)).filter(Boolean); return "solo " + n.join(", "); };
   $("#cCuerpo").innerHTML = `<div class="fila" style="margin-bottom:14px"><p class="mut" style="margin:0;max-width:70ch;min-width:min(280px,100%)">Las instrucciones dicen cómo responder; el catálogo, lo que las publicaciones no dicen. Precio, stock, envío, retiro, garantía y facturación llegan en vivo de MercadoLibre: no los cargues acá. Cada cambio guarda una versión.</p><div class="n"><button class="btn osc" id="dN">Nuevo documento</button></div></div>
     <div class="grilla g2">${ds.map((d) => `<button class="panel" style="text-align:left;cursor:pointer;display:block;width:100%;margin:0" data-id="${d.id}">
       <div class="fila" style="align-items:center"><h3>${esc(d.titulo)}</h3><div class="n">${d.activo ? `<span class="chip c-respondida">${d.tipo === "instrucciones" ? "Instrucciones" : "Catálogo"}</span>` : `<span class="chip">Inactivo</span>`}</div></div>
-      <p class="mut peq" style="margin:6px 0 0">${num(d.contenido.length)} caracteres${d.cuenta_id ? ", solo para " + esc(cuentaNom(d.cuenta_id)) : ""}</p>
+      <p class="mut peq" style="margin:6px 0 0">${num(d.contenido.length)} caracteres · aplica a ${esc(aplicaTxt(d))}${d.propio === false ? ` · de ${esc(d.empresa)}` : ""}</p>
       <p class="peq" style="margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(d.contenido.slice(0, 300))}</p></button>`).join("") || `<div class="panel vacio"><b>Todavía no hay documentos</b>Creá las instrucciones y pegá el catálogo.</div>`}</div>`;
   $("#dN").onclick = () => editarDoc({ tipo: "conocimiento", orden: 100, activo: true, cliente_id: emp });
   $("#cCuerpo").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) editarDoc(ds.find((d) => String(d.id) === b.dataset.id)); };
 }
+// «Aplica a»: todas las cuentas del cliente (de todas sus empresas) o algunas
+function aplicaAHtml(sel) {
+  const cs = S.ctasGrupo ?? []; if (!cs.length) return "";
+  const todas = !(sel ?? []).length, emps = [...new Set(cs.map((c) => c.empresa))];
+  return `<fieldset class="aplica-a"><legend class="et">Aplica a</legend>
+    <label class="check"><input type="radio" name="apA" value="todas" ${todas ? "checked" : ""}> Todas las cuentas del cliente${emps.length > 1 ? ` (${emps.length} empresas)` : ""}</label>
+    <label class="check"><input type="radio" name="apA" value="elegir" ${todas ? "" : "checked"}> Elegir</label>
+    <div class="apA-l ${todas ? "oculto" : ""}">${emps.map((e) => `<div class="peq mut" style="margin-top:6px">${esc(e)}</div>${cs.filter((c) => c.empresa === e).map((c) => `<label class="check"><input type="checkbox" class="apA-c" value="${c.id}" ${(sel ?? []).includes(c.id) ? "checked" : ""}> ${c.canal === "tn" ? "Tiendanube" : "MercadoLibre"} · ${esc(c.nombre)}</label>`).join("")}`).join("")}
+      <p class="peq mut">Una cuenta nueva entra sola en «Todas»; en «Elegir» hay que sumarla.</p></div></fieldset>`;
+}
+function aplicaALeer(v) {
+  if (!v.querySelector("[name=apA]")) return undefined;
+  if (v.querySelector("[name=apA]:checked")?.value !== "elegir") return [];
+  const ids = [...v.querySelectorAll(".apA-c:checked")].map((x) => x.value);
+  return ids.length ? ids : false;
+}
+document.addEventListener("change", (e) => { if (e.target?.name === "apA") e.target.closest(".aplica-a")?.querySelector(".apA-l")?.classList.toggle("oculto", e.target.value !== "elegir"); });
 function editarDoc(d) {
   const v = cajon(`<div class="cajon-cab"><h2>${d.id ? "Editar documento" : "Nuevo documento"}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <div class="fila"><div><label class="et" for="xT">Título</label><input id="xT" value="${esc(d.titulo ?? "")}"></div>
       <div class="n"><label class="et" for="xY">Tipo</label><select id="xY"><option value="instrucciones" ${d.tipo === "instrucciones" ? "selected" : ""}>Instrucciones</option><option value="conocimiento" ${d.tipo === "conocimiento" ? "selected" : ""}>Catálogo</option></select></div>
       <div class="n"><label class="et" for="xO">Orden</label><input id="xO" type="number" value="${d.orden}" style="width:80px"></div></div>
     <label class="check"><input type="checkbox" id="xA" ${d.activo !== false ? "checked" : ""}> Activo (el bot lo usa)</label>
+    ${aplicaAHtml(d.aplica_a ?? (d.cuenta_id ? [d.cuenta_id] : []))}
+    ${d.propio === false ? `<p class="estado e-mot" style="padding:8px 12px;border-radius:8px">Este documento es de ${esc(d.empresa)}. Para cambiarlo, elegí esa empresa arriba.</p>` : ""}
     <label class="et" for="xX">Contenido <span id="xC"></span></label><textarea id="xX" class="grande">${esc(d.contenido ?? "")}</textarea>
     <div class="fila" style="margin-top:14px"><div class="n"><button class="btn pri" id="xG">Guardar documento</button></div>${d.id ? `<div class="n"><button class="btn lin" id="xV">Versiones anteriores</button></div><div class="n"><button class="btn pel" id="xB">Borrar</button></div>` : ""}</div><div id="xVer"></div>`);
   const tx = $("#xX", v), cnt = () => $("#xC", v).textContent = `(${num(tx.value.length)} caracteres)`; tx.oninput = cnt; cnt();
   $("#xG", v).onclick = async () => {
-    const doc = { id: d.id, cuenta_id: d.cuenta_id || null, cliente_id: d.cliente_id ?? (S.empSel || null), titulo: $("#xT", v).value, tipo: $("#xY", v).value, orden: Number($("#xO", v).value), activo: $("#xA", v).checked, contenido: tx.value };
+    const doc = { id: d.id, cuenta_id: d.cuenta_id || null, cliente_id: d.cliente_id ?? (S.empSel || null), titulo: $("#xT", v).value, tipo: $("#xY", v).value, orden: Number($("#xO", v).value), activo: $("#xA", v).checked, contenido: tx.value, aplica_a: aplicaALeer(v) };
+    if (doc.aplica_a === false) { aviso("Elegí al menos una cuenta o «Todas las cuentas»"); return; }
     if (await seguro(() => api("documento_guardar", { documento: doc }))) { aviso("Documento guardado"); v.remove(); VISTAS.conocimiento(); }
   };
   if (d.id) {
