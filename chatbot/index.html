@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041938";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041952";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1267,6 +1267,7 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 details.porque{position:relative;flex:none}details.porque summary{list-style:none;cursor:pointer;width:24px;height:24px;border-radius:50%;border:1px solid var(--linea-f,#9aa9b3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--tinta)}
 details.porque summary::-webkit-details-marker{display:none}details.porque>div{position:absolute;right:0;top:30px;z-index:5;width:min(280px,80vw);background:var(--tinta);color:var(--papel);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
 .aplica-a{border:1px solid var(--linea);border-radius:10px;padding:8px 12px;margin:10px 0}.aplica-a legend{padding:0 4px}
+.p-emps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.p-emps label{display:flex;gap:6px;align-items:center;color:var(--mut)}.p-emps select{width:auto;padding:4px 8px;font-size:13px}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
@@ -2388,6 +2389,8 @@ VISTAS.equipo = async () => {
         <div class="mut peq p-mail">${esc(m.email ?? "")}</div>
         <div class="p-chips"><span class="rol-t ${m.rol}">${m.rol === "admin" ? "Administrador" : "Operador"}</span>
           ${m.estado === "invitado" ? `<span class="chip c-borrador">Invitado, todavía no entró</span>` : baja ? `<span class="chip">Dado de baja${m.baja_at ? " el " + fechaCorta(m.baja_at) : ""}</span>` : ""}
+      ${!baja && (r.empresas_cliente ?? []).length ? `<div class="p-emps"><span class="peq mut">Otras empresas del cliente:</span>${r.empresas_cliente.map((e) => { const o = (r.en_otras ?? []).find((x) => x.usuario_id === m.usuario_id && x.cliente_id === e.id && x.estado !== "baja");
+        return `<label class="peq">${esc(e.nombre)} <select data-empresa="${e.id}" aria-label="Rol en ${esc(e.nombre)}"><option value="" ${o ? "" : "selected"}>No está</option><option value="operador" ${o?.rol === "operador" ? "selected" : ""}>Operador</option><option value="admin" ${o?.rol === "admin" ? "selected" : ""}>Administrador</option></select></label>`; }).join("")}</div>` : ""}
       <details class="menu-p"><summary class="btn lin chico" aria-label="Opciones de ${esc(nombre)}">Opciones</summary>
         <div class="menu-l" role="menu">${opciones.map(([a, t, c]) => `<button type="button" role="menuitem" data-a="${a}" class="${c ?? ""}">${t}</button>`).join("")}</div></details>
       ${avisos}
@@ -2421,6 +2424,13 @@ VISTAS.equipo = async () => {
   $("#eqPrueba").onclick = () => probarAvisos(emp, null);
   // Un solo menú de opciones abierto a la vez
   $("#main").querySelectorAll(".menu-p").forEach((d) => d.addEventListener("toggle", () => { if (d.open) $("#main").querySelectorAll(".menu-p[open]").forEach((o) => { if (o !== d) o.open = false; }); }));
+  // Rol en las otras empresas del cliente
+  $("#main").querySelectorAll("select[data-empresa]").forEach((sel) => sel.onchange = async () => {
+    const m = r.miembros.find((x) => x.id === Number(sel.closest(".persona").dataset.id)), e = r.empresas_cliente.find((x) => x.id === sel.dataset.empresa), quien = m.nombre || m.email;
+    if (!sel.value && !confirm(`¿Sacar a ${quien} de ${e.nombre}? Deja de ver todo lo de esa empresa.`)) { VISTAS.equipo(); return; }
+    if (await seguro(() => api("miembro_empresa", { cliente_id: emp, usuario_id: m.usuario_id, empresa_id: e.id, rol: sel.value || null }))) aviso(sel.value ? `${quien}: ${sel.value === "admin" ? "administrador" : "operador"} en ${e.nombre}` : `${quien} ya no está en ${e.nombre}`);
+    VISTAS.equipo();
+  });
   $("#main").onclick = async (e) => {
     if (!e.target.closest(".menu-p")) $("#main").querySelectorAll(".menu-p[open]").forEach((o) => { o.open = false; });
     const b = e.target.closest("button[data-a]"); if (!b) return;
