@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041402";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612041840";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1260,6 +1260,12 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .sim-t td,.sim-t th{text-align:right}.sim-t td:first-child,.sim-t th:first-child{text-align:left}.sim-t tr.on td{font-weight:700}
 .sim-busca{display:grid;gap:6px;max-height:60vh;overflow:auto;margin-top:10px}
 .sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
+.fact-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}.fact-col{display:flex;flex-direction:column;gap:14px}.fact-col .panel{margin:0}
+.fact-franja{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mut)}
+.fact-comp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}.fact-comp>div{flex:1;min-width:0}.fact-comp b{display:block}.fact-comp.off b{color:var(--mut)}
+.fact-comp input{width:18px;height:18px;margin-top:2px}.fact-radio{align-items:flex-start;margin:8px 0}
+details.porque{position:relative;flex:none}details.porque summary{list-style:none;cursor:pointer;width:24px;height:24px;border-radius:50%;border:1px solid var(--linea-f,#9aa9b3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--tinta)}
+details.porque summary::-webkit-details-marker{display:none}details.porque>div{position:absolute;right:0;top:30px;z-index:5;width:min(280px,80vw);background:var(--tinta);color:var(--papel);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
@@ -1652,7 +1658,7 @@ function elegirCliente(id) {
   S.rol = m?.rol === "admin" ? "cliente" : "operador"; S.rolReal = S.rol;
   try { localStorage.setItem("mostrador_cliente_sel", id); } catch {}
 }
-const inicio = () => esOp() ? (() => { const ok = vistasPermitidas(); return ["hoy", "bandeja", "mensajes", "despacho", "devoluciones", "chat", "calendario", "numeros"].find((v) => ok.has(v)) ?? [...ok].find((v) => v !== "misnotif") ?? "sin_permisos"; })() : S.rol === "cliente" && !modsActuales().has("preguntas") && modsActuales().has("mensajes") ? "mensajes" : S.rol === "admin" && !S.soporte ? "plataforma" : "hoy";
+const inicio = () => esOp() ? (() => { const ok = vistasPermitidas(); return ["hoy", "bandeja", "mensajes", "despacho", "devoluciones", "chat", "calendario", "numeros"].find((v) => ok.has(v)) ?? [...ok].find((v) => v !== "misnotif") ?? "sin_permisos"; })() : S.rol === "cliente" && !modsActuales().has("preguntas") && modsActuales().has("mensajes") ? "mensajes" : S.rol === "admin" && !S.soporte ? "plataforma" : (S.rol === "cliente" || S.soporte) && modsActuales().has("facturacion") && !modsActuales().has("preguntas") && !modsActuales().has("mensajes") ? "facturacion" : "hoy";
 const clienteYo = (id) => S.yo?.clientes.find((x) => x.id === id);
 const iniciales = (n) => { const w = String(n ?? "").replace(/\bS\.?R\.?L\.?|\bS\.?A\.?(?=\s|$)/gi, "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "").slice(0, 2)).toUpperCase(); };
 function etiquetaCliente(id) {
@@ -1865,11 +1871,13 @@ async function recargar() {
 // y, en la sección abierta, también debajo de ella en el menú. ["#", título] es el título de un grupo.
 const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oportunidades", 0, "rentabilidad"],
   ["#", "Día a día"], ["preguntas", "Preguntas", 0, "preguntas"], ["mensajes", "Ventas", 0, "mensajes"], ["despacho", "Despacho", 0, "despacho"], ["devoluciones", "Posventa", 0, "devoluciones"],
+  ["#", "Facturación"], ["facturacion", "Facturación", 0, "facturacion"],
   ["#", "Números"], ["numeros", "Mis números", 0, null, "op"], ["rentabilidad", "Rentabilidad", 0, "rentabilidad"], ["rent_compras", "Mercadería", 0, "rentabilidad"],
   ["#", "Equipo"], ["equipo", "Equipo"],
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
   preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["probar", "Probar el bot"]],
+  facturacion: [["facturacion", "Facturación"], ["fact_revisar", "Para revisar"], ["fact_emitidas", "Emitidas"], ["fact_nc", "Notas de crédito"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
@@ -1979,7 +1987,12 @@ function armarNav() {
     const l = TABS.filter((t) => t[0] === "#" || ve(t));
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t)).join("");
   }
-  else html = TABS.filter((t) => t[4] !== "op").map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
+  else {
+    // Una empresa sin ningún servicio de MercadoLibre (por ejemplo, solo Facturador) no ve el resto como «No incluido»
+    const sinML = !["preguntas", "mensajes", "despacho", "devoluciones"].some((m) => mods.has(m));
+    const l = TABS.filter((t) => t[4] !== "op" && !(sinML && (t[0] === "hoy" || (t[3] && !mods.has(t[3])))));
+    html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
+  }
   $("#nav").innerHTML = html;
   pintarSubNav();
   // Total en el botón "Menú" (celular): todo lo que espera en las secciones visibles
@@ -4108,7 +4121,7 @@ async function vistaCliente(nuevos = true) {
 async function entrarSoporte(id, nombre) {
   S.soporte = id; S.soporteNom = nombre; S.filtros.cuenta_id = ""; S.confCta = ""; S.confEmp = "";
   try { sessionStorage.setItem("mostrador_soporte", JSON.stringify({ id, nombre })); } catch {}
-  await recargar(); armarNav(); pintarSoporte(); ir("hoy");
+  await recargar(); armarNav(); pintarSoporte(); ir(inicio());
 }
 async function salirSoporte() {
   const id = S.soporte;
@@ -4153,6 +4166,87 @@ VISTAS.planes = async () => {
   panelModulos(res);
 };
 const filaPlan = (n, v) => `<div class="plan-f" style="margin-top:10px;display:grid;grid-template-columns:1fr 70px auto auto;gap:10px;align-items:center"><input class="pN" aria-label="Nombre del plan" placeholder="Nombre del plan" value="${esc(n)}"><input type="number" min="0" class="pV" aria-label="Operadores" value="${v}"><span class="n mut peq">operadores</span><button class="btn pel chico n" data-quitar>Quitar</button></div>`;
+
+// ================= FACTURACIÓN (etapa de pruebas: desde la app no se emite nada) =================
+const factPruebas = (d) => `<div class="estado e-mot" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;display:block">Todavía no se emiten facturas desde Mostrador. Primero hacemos las pruebas: mientras tanto, ${esc(d?.emisor?.razon_social ?? "la empresa")} sigue facturando como hasta hoy.</div>`;
+async function factEstado() {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  return await seguro(() => api("fact_estado", { cliente_id: emp }));
+}
+function factFranja(d) {
+  const mp = d.mp?.[0], a = d.arca;
+  return `<div class="panel fact-franja"><div>${mp?.conectada ? `<span class="chip c-ok">Mercado Pago conectado</span> desde el ${fechaLarga(mp.autorizada_at)}` : `<span class="chip c-mot">Mercado Pago sin conectar</span>`}</div>
+    <div>${a.conectado ? `<span class="chip c-ok">ARCA conectado</span> punto de venta ${a.punto_venta}${a.vence ? ` · certificado hasta el ${fechaLarga(a.vence)}` : ""}` : `<span class="chip c-mot">ARCA sin conectar</span>`}</div>
+    <div><span class="chip">Facturación automática: apagada</span> se prende al terminar las pruebas</div></div>`;
+}
+const factSinEmisor = () => { $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1></div></div><div class="panel vacio">Esta empresa todavía no tiene cargados los datos para facturar. Lo prepara Mostrador.</div>`; };
+VISTAS.facturacion = async () => {
+  const d = await factEstado(); if (!d || S.tab !== "facturacion") return; if (!d.emisor) return factSinEmisor();
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Cada cobro de Mercado Pago se va a facturar apenas entra: Mostrador consulta a ARCA la condición del comprador y elige A o B. Acá van a quedar los que necesitan una decisión.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
+    ${factPruebas(d)}${factFranja(d)}
+    <div class="panel vacio">Todavía no hay cobros para facturar en Mostrador.</div>`;
+};
+const factVacia = (t, tit, txt) => async () => {
+  const d = await factEstado(); if (!d || S.tab !== t) return; if (!d.emisor) return factSinEmisor();
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${tit}</h1><p>${txt}</p></div></div>${factPruebas(d)}<div class="panel vacio">Todavía no hay nada acá.</div>`;
+};
+VISTAS.fact_revisar = factVacia("fact_revisar", "Para revisar", "Los cobros que no se facturan solos: transferencias que pueden no ser ventas, montos altos sin documento, facturas de crédito MiPyME y otros casos dudosos.");
+VISTAS.fact_emitidas = factVacia("fact_emitidas", "Emitidas", "Todo lo que emitió Mostrador, con su CAE. Cada día se controla contra ARCA.");
+VISTAS.fact_nc = factVacia("fact_nc", "Notas de crédito", "Las notas de crédito por devoluciones y contracargos de Mercado Pago, y las que se hagan a mano.");
+VISTAS.fact_config = async () => {
+  const d = await factEstado(); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
+  const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0];
+  const sel = (id, v, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(v) === k ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  const radio = (n, v, ops) => ops.map(([k, t, x]) => `<label class="check fact-radio"><input type="radio" name="${n}" value="${k}" ${v === k ? "checked" : ""}><span><b>${t}</b><span class="peq mut" style="display:block">${x}</span></span></label>`).join("");
+  const fecha = (f) => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : "";
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1><p>Datos de la factura, conexiones y reglas: qué comprobantes, cuándo hacer la nota de crédito y qué hacer con las transferencias.</p></div></div>
+    ${factPruebas(d)}
+    <div class="fact-cols">
+    <div class="fact-col">
+      <div class="panel"><h2>Datos del emisor</h2>
+        <div class="fila"><div><label class="et">Razón social</label><input value="${esc(e.razon_social)}" disabled></div><div><label class="et">CUIT</label><input value="${esc(cuitTxt(e.cuit))}" disabled></div></div>
+        <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
+        <div class="fila"><div><label class="et" for="fIb">Ingresos Brutos</label><input id="fIb" value="${esc(e.iibb ?? "")}"></div><div><label class="et" for="fIn">Inicio de actividades</label><input id="fIn" type="date" value="${esc(e.inicio_actividades ?? "")}"></div></div>
+        <p class="peq mut">Ingresos Brutos e inicio de actividades no salen del padrón de ARCA: se cargan una vez.</p></div>
+      <div class="panel"><h2>Comprobantes que emite</h2><p class="peq mut">Están todos. Los que no corresponden a ${esc(e.razon_social)} quedan apagados: tocá el «?» para ver por qué.</p>
+        ${d.comprobantes.map((c) => `<div class="fact-comp ${c.ok ? "" : "off"}"><input type="checkbox" ${c.ok ? "checked disabled" : ""} data-comp="${c.k}" aria-label="${esc(c.nombre)}" ${c.ok ? "" : `data-porque="${esc(c.porque ?? "")}"`}>
+          <div><b>${esc(c.nombre)}</b><span class="peq mut">${esc(c.detalle)}</span></div>${c.porque ? `<details class="porque"><summary aria-label="Por qué no se puede">?</summary><div>${esc(c.porque)}</div></details>` : ""}</div>`).join("")}
+        <p class="peq mut">Si intentás prender uno apagado, no se prende y aparece la explicación.</p></div>
+      <details class="panel"><summary style="font-weight:700;cursor:pointer">Opciones avanzadas</summary>
+        <label class="et" for="fEnv">Envío cobrado al comprador</label>${sel("fEnv", o.envio, [["dentro", "Dentro de la factura, en renglón aparte"], ["fuera", "Fuera de la factura (lo factura otro)"]])}
+        <label class="et" for="fInt">Intereses de cuotas pagados por el comprador</label>${sel("fInt", o.intereses, [["fuera", "Fuera de la factura (se factura el precio)"], ["dentro", "Dentro, en renglón aparte (recargo propio)"]])}
+        <label class="et" for="fIva">IVA</label>${sel("fIva", o.iva, [["21", "21 % por defecto"], ["producto", "Según cada producto"]])}</details>
+      <div class="panel"><h2>Correos</h2>
+        <label class="check"><input type="checkbox" id="fMan" ${o.mandar_comprador ? "checked" : ""}> Mandar la factura al comprador</label>
+        <label class="et" for="fRes">Responder a</label><input id="fRes" type="email" value="${esc(o.responder_a)}" placeholder="Correo de la empresa">
+        <label class="et" for="fAvi">Avisos de errores y vencimientos</label><input id="fAvi" type="email" value="${esc(o.correo_avisos)}">
+        <label class="et" for="fCon">Contador (resumen mensual y Libro IVA)</label><input id="fCon" type="email" value="${esc(o.correo_contador)}"></div>
+    </div>
+    <div class="fact-col">
+      <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">ARCA</h2>${a.conectado ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
+        <p class="peq mut">${a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el ${fecha(a.vence)}` : ""}` : "Sin certificado"}${a.punto_venta ? ` · punto de venta ${a.punto_venta}${a.nombre_pv ? ` «${esc(a.nombre_pv)}»` : ""}` : ""}</p></div>
+      <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">Mercado Pago</h2>${mp?.conectada ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
+        <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p></div>
+      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Facturación automática</h2>
+          <span style="display:flex;gap:6px;align-items:center"><label class="check" style="margin:0;white-space:nowrap"><input type="checkbox" disabled> Apagada</label><details class="porque"><summary aria-label="Por qué está apagada">?</summary><div>Se prende cuando terminemos las pruebas y el piloto de 5 facturas revisadas una por una. Hasta entonces no se emite nada.</div></details></span></div>
+        <p class="peq mut">Cada cobro de Mercado Pago se va a facturar apenas se aprueba, con la fecha del día. Lo dudoso queda en «Para revisar».</p>
+        <label class="et" for="fVen">Qué vende</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
+      <div class="panel"><h2>Devoluciones y contracargos</h2><p class="peq mut">Se detectan en los movimientos de Mercado Pago. La ley pide la nota de crédito dentro de los 15 días corridos.</p>
+        ${radio("fNc", o.nc, [["automatica", "Nota de crédito automática", "Por el monto exacto devuelto (total o parcial), apenas Mercado Pago informa la devolución."], ["aprobacion", "Pedir aprobación", "Queda en «Para revisar», con aviso cuando faltan 3 días para el día 15."]])}</div>
+      <div class="panel"><h2>Transferencias recibidas</h2>
+        ${radio("fTr", o.transferencias, [["revisar", "Para revisar", "Pueden no ser ventas. Se decide una vez por remitente y Mostrador lo recuerda."], ["siempre", "Facturar siempre", "Todas las transferencias se tratan como ventas."], ["nunca", "No facturar nunca", "Solo se factura lo cobrado con QR, Point o link de pago."]])}
+        <p class="peq mut">Nunca se facturan transferencias entre cuentas propias, rendimientos, retiros ni préstamos.</p></div>
+    </div></div>
+    <div style="margin-top:14px"><button class="btn pri" id="fGuardar">Guardar cambios</button></div>`;
+  $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
+  $("#fGuardar").onclick = async () => {
+    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value };
+    const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
+      que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
+    if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones }))) aviso("Configuración guardada");
+  };
+};
 
 // ================= CLIENTES Y SERVICIOS (dueño de la app) =================
 const EST_EMP = { configuracion: ["En configuración", "c-mot"], prueba: ["En prueba", "c-esp"], activa: ["Activo", "c-ok"], suspendida: ["Suspendido", "c-urg"], baja: ["De baja", ""] };
@@ -4557,13 +4651,14 @@ function conPosventa(m) {
   return m;
 }
 // Servicios que contrató el negocio (cliente_servicios): Rentabilidad, Tiendanube, Correo Argentino, Equipo...
-const SERV_NOM = { rentabilidad: "Rentabilidad y dinero", tiendanube: "Tiendanube", correo: "Correo Argentino", equipo: "Chat, calendario y desempeño" };
-const SERV_TXT = { rentabilidad: "Calcula cuánto deja cada venta y cada publicación, con comisiones, envíos, impuestos y publicidad. Incluye Oportunidades, Mercadería y la solapa Dinero de cada venta.",
+const SERV_NOM = { facturacion: "Facturador", rentabilidad: "Rentabilidad y dinero", tiendanube: "Tiendanube", correo: "Correo Argentino", equipo: "Chat, calendario y desempeño" };
+const SERV_TXT = { facturacion: "Factura en ARCA los cobros de Mercado Pago: elige A o B según el comprador, hace las notas de crédito de las devoluciones y le manda la factura al comprador.", rentabilidad: "Calcula cuánto deja cada venta y cada publicación, con comisiones, envíos, impuestos y publicidad. Incluye Oportunidades, Mercadería y la solapa Dinero de cada venta.",
   tiendanube: "Suma los pedidos pagados de tu tienda de Tiendanube a Ventas y Despacho, con las mismas solapas que una venta de MercadoLibre.",
   correo: "El bot cotiza el envío con Correo Argentino cuando la publicación tiene la entrega a acordar.",
   equipo: "Chat interno, calendario compartido y el desempeño de cada persona del equipo." };
 const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
   rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
+  facturacion: "facturacion", fact_revisar: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_config: "facturacion",
   tiendanube: "tiendanube", correo: "correo", chat: "equipo", calendario: "equipo", rendimiento: "equipo", numeros: "equipo" };
 function servActuales() {
   if (S.rol === "admin" && !S.soporte) return null; // el dueño de la app ve todo
