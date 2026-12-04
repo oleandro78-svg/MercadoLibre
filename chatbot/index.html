@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041931";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041938";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4261,13 +4261,17 @@ VISTAS.fact_config = async () => {
         ${radio("fTr", o.transferencias, [["revisar", "Para revisar", "Pueden no ser ventas. Se decide una vez por remitente y Mostrador lo recuerda."], ["siempre", "Facturar siempre", "Todas las transferencias se tratan como ventas."], ["nunca", "No facturar nunca", "Solo se factura lo cobrado con QR, Point o link de pago."]])}
         <p class="peq mut">Nunca se facturan transferencias entre cuentas propias, rendimientos, retiros ni préstamos.</p></div>
     </div></div>
+    <div class="panel" style="margin-top:14px"><div class="et" style="margin-top:0">Las reglas y correos se guardan para</div>
+      <label class="check fact-radio"><input type="radio" name="fAlc" value="cliente" ${d.alcance !== "empresa" ? "checked" : ""}><span><b>Todas las empresas del cliente</b><span class="peq mut" style="display:block">Si esta empresa tenía reglas propias, deja de tenerlas.</span></span></label>
+      <label class="check fact-radio"><input type="radio" name="fAlc" value="empresa" ${d.alcance === "empresa" ? "checked" : ""}><span><b>Solo ${esc(e.razon_social)}</b><span class="peq mut" style="display:block">Queda como excepción: las otras empresas siguen con las reglas del cliente.</span></span></label>
+      <p class="peq mut" style="margin:6px 0 0">Los datos del emisor son siempre de esta empresa.</p></div>
     <div style="margin-top:14px"><button class="btn pri" id="fGuardar">Guardar cambios</button></div>`;
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
-    if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones }))) aviso("Configuración guardada");
+    if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
   };
 };
 
