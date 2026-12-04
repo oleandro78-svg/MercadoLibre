@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041154";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612041210";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1853,9 +1853,9 @@ async function recargar() {
 }
 // Menú del administrador del cliente, agrupado; las pantallas de cada sección van en solapas arriba del título
 // y, en la sección abierta, también debajo de ella en el menú. ["#", título] es el título de un grupo.
-const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oportunidades"],
+const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oportunidades", 0, "rentabilidad"],
   ["#", "Día a día"], ["preguntas", "Preguntas", 0, "preguntas"], ["mensajes", "Ventas", 0, "mensajes"], ["despacho", "Despacho", 0, "despacho"], ["devoluciones", "Posventa", 0, "devoluciones"],
-  ["#", "Números"], ["numeros", "Mis números", 0, null, "op"], ["rentabilidad", "Rentabilidad"], ["rent_compras", "Mercadería"],
+  ["#", "Números"], ["numeros", "Mis números", 0, null, "op"], ["rentabilidad", "Rentabilidad", 0, "rentabilidad"], ["rent_compras", "Mercadería", 0, "rentabilidad"],
   ["#", "Equipo"], ["equipo", "Equipo"],
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
@@ -4347,13 +4347,32 @@ function conPosventa(m) {
   if (Object.keys(SECC_PV).some((k) => m.has(k))) m.add("posventa");
   return m;
 }
+// Servicios que contrató el negocio (cliente_servicios): Rentabilidad, Tiendanube, Correo Argentino, Equipo...
+const SERV_NOM = { rentabilidad: "Rentabilidad y dinero", tiendanube: "Tiendanube", correo: "Correo Argentino", equipo: "Chat, calendario y desempeño" };
+const SERV_TXT = { rentabilidad: "Calcula cuánto deja cada venta y cada publicación, con comisiones, envíos, impuestos y publicidad. Incluye Oportunidades, Mercadería y la solapa Dinero de cada venta.",
+  tiendanube: "Suma los pedidos pagados de tu tienda de Tiendanube a Ventas y Despacho, con las mismas solapas que una venta de MercadoLibre.",
+  correo: "El bot cotiza el envío con Correo Argentino cuando la publicación tiene la entrega a acordar.",
+  equipo: "Chat interno, calendario compartido y el desempeño de cada persona del equipo." };
+const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
+  rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
+  tiendanube: "tiendanube", correo: "correo", chat: "equipo", calendario: "equipo", rendimiento: "equipo", numeros: "equipo" };
+function servActuales() {
+  if (S.rol === "admin" && !S.soporte) return null; // el dueño de la app ve todo
+  if (esOp() || S.rol === "operador") {
+    const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
+    return new Set(es.flatMap((e) => e.servicios ?? Object.keys(SERV_NOM)));
+  }
+  const me = S.res?.clientes?.[0]?.modulos_efectivos;
+  return new Set(me ?? Object.keys(SERV_NOM));
+}
+const tieneServ = (k) => { const v = servActuales(); return !v || v.has(k); };
 function modsActuales() {
   if (esOp() || S.rol === "operador") {
     const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
     return conPosventa(new Set(es.flatMap((e) => e.modulos ?? ["preguntas"])));
   }
   if (S.rol === "cliente" || S.soporte) return conPosventa(new Set(S.res?.clientes?.[0]?.modulos_efectivos ?? ["preguntas"]));
-  return conPosventa(new Set(Object.keys(MODULOS)));
+  return conPosventa(new Set([...Object.keys(MODULOS), ...Object.keys(SERV_NOM)]));
 }
 // Pestañas Preguntas / Ventas arriba de Asignaciones y Rendimiento (solo si el cliente tiene los dos)
 function pestModulo(clave, volver, solo = null, lista = MODULOS) {
@@ -4370,8 +4389,8 @@ VISTAS.sin_permisos = () => {
 };
 VISTAS.no_incluido = () => {
   const k = S.noMod || "mensajes";
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${MODULOS[k]}</h1><p>Tu plan no tiene contratado este módulo.</p></div></div>
-    <div class="panel" style="max-width:640px"><h2>Qué hace</h2><p>${MOD_TXT[k]}</p>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${MODULOS[k] ?? SERV_NOM[k] ?? ""}</h1><p>Tu empresa no tiene contratado este servicio.</p></div></div>
+    <div class="panel" style="max-width:640px"><h2>Qué hace</h2><p>${MOD_TXT[k] ?? SERV_TXT[k] ?? ""}</p>
     <p class="mut">Se contrata aparte. Para sumarlo, pedíselo a quien te da el servicio de Mostrador; cuando lo activen aparece en este menú sin que tengas que hacer nada.</p></div>`;
 };
 
@@ -5663,7 +5682,7 @@ function pestConv(t) {
   if (t === "entrega" && $("#mEnt") && !$("#mEnt").dataset.listo) { $("#mEnt").dataset.listo = "1"; if (S.entrega?.id === c.id && S.entrega.e && Date.now() - (S.entrega.at ?? 0) < 60000) pintarEntrega(S.entrega.e, c); else cargarEntrega(c); }
 }
 // ---------- Solapa "Dinero": lo que le quedó al negocio de la venta, con lo que pasó después (solo administradores) ----------
-const verDinero = (c) => dueno() || S.rol === "cliente" || clienteYo(c?.cliente_id)?.rol === "admin" || (esOp() && opsOp().has("msj_dinero"));
+const verDinero = (c) => dueno() || tieneServ("rentabilidad") && (S.rol === "cliente" || clienteYo(c?.cliente_id)?.rol === "admin" || (esOp() && opsOp().has("msj_dinero")));
 const pesosD = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(Number(n)).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Se trae una vez por venta y queda guardado: no se vuelve a pedir al cambiar de pestaña ni se refresca solo
 function datosDinero(id) {
@@ -7006,7 +7025,7 @@ const avatar = (n, tipo) => `<i class="av ${tipo === "directo" ? "" : "av-g"}" a
 
 // Contador del menú: mensajes sin leer y citas en notas
 async function contarChat() {
-  const emp = empChat(); if (!emp || !S.rol || (S.rol === "admin" && !S.soporte)) return;
+  const emp = empChat(); if (!emp || !S.rol || (S.rol === "admin" && !S.soporte) || !tieneServ("equipo")) return;
   const r = await api("chat_contador", { cliente_id: emp }).catch(() => null); if (!r) return;
   const n = (r.chat ?? 0) + (r.citas ?? 0);
   if (n > (S.chatN ?? 0) && S.chatN != null && S.tab !== "chat") sonar?.();
@@ -11465,7 +11484,7 @@ function vistasPermitidas() {
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0])];
   l.push("misnotif");
-  return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (t !== "correo" || correoHab())));
+  return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]))));
 }
 // Notificación tocada con la app ya abierta: llega la dirección completa; se usa solo lo que va después de "#"
 navigator.serviceWorker?.addEventListener("message", (e) => {
