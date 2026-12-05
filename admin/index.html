@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612042001";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612051233";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -930,7 +930,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .din-ev .lnk{all:unset;cursor:pointer;color:var(--cielo);font-weight:600;font-size:13px;margin-top:4px}
 .din-cp-b{margin-top:18px;border-top:1px solid var(--linea);padding-top:10px}.din-cp-b summary{cursor:pointer;font-weight:600;font-size:14px}
 .din-g{border-top:1px solid var(--linea);padding:8px 0}.din-op+.din-g,.din-sec h4+.din-g{border-top:0}.din-gh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-weight:600;font-size:14.5px}
-.din-sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:13.5px;color:var(--piz);padding:4px 0 0 12px}.din-sl .din-m{color:var(--piz)}
+.din-sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:13.5px;color:var(--piz);padding:4px 0 0 12px}.din-sl .din-m{color:var(--piz)}.din-sl2{padding-left:26px;font-size:13px}
 .din-gt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-weight:700;font-size:15px;border-top:1.5px solid var(--tinta);padding-top:8px}
 .din-op{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--piz);margin:2px 0 6px}.din-op code{font:600 12.5px var(--fuente);color:var(--tinta);background:var(--sup2);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
 .din-cp{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--cielo)}.din-priv{margin-top:14px}
@@ -6090,7 +6090,7 @@ function datosDinero(id) {
 }
 const opD = (texto, id) => `<div class="din-op">${esc(texto)} ${String(id).split(" · ").map((x) => `<code>#${esc(x)}</code><button type="button" class="din-cp" data-cp="${esc(x)}">Copiar</button>`).join(" ")}</div>`;
 const grupoD = (g) => `<div class="din-g"><div class="din-gh"><span>${esc(g.titulo)}</span>${g.sin_dato ? `<span class="din-m mut">sin dato</span>` : `<span class="din-m ${g.monto < 0 ? "neg" : g.monto > 0 && g.titulo !== "Precio del producto" ? "pos" : ""}">${g.titulo === "Precio del producto" ? pesosD(g.monto) : (g.monto > 0 ? "+" : "") + pesosD(g.monto)}</span>`}</div>
-  ${(g.sub ?? []).map((x) => `<div class="din-sl"><span>${esc(x.etiqueta)}</span><span class="din-m">${pesosD(x.monto)}</span></div>`).join("")}${g.nota ? `<p class="peq mut" style="margin:4px 0 0">${esc(g.nota)}</p>` : ""}${g.op ? opD(g.op.texto, g.op.id) : ""}</div>`;
+  ${(g.sub ?? []).map((x) => `<div class="din-sl${x.nivel === 2 ? " din-sl2" : ""}"><span>${esc(x.etiqueta)}</span><span class="din-m">${pesosD(x.monto)}</span></div>`).join("")}${g.nota ? `<p class="peq mut" style="margin:4px 0 0">${esc(g.nota)}</p>` : ""}${g.op ? opD(g.op.texto, g.op.id) : ""}</div>`;
 const totalD = (t, m) => `<div class="din-gt"><span>${esc(t)}</span><span class="din-m">${pesosD(m)}</span></div>`;
 async function cargarDinero(id) {
   const caja = $("#cDin"); if (!caja) return;
