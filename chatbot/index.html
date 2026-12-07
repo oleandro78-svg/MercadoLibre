@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071816";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071830";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -726,7 +726,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .acc-i.urg.on{color:var(--rojo-acc,#dc2626)}.acc-fav.on{color:var(--ladrillo);font-weight:400}
 .ch-at{display:inline-flex;align-items:center;gap:0;font-size:12.5px;color:var(--piz)}.ch-at svg{width:14px;height:14px;margin-right:4px;flex:none}.ch-at .at{font-weight:600}.ch-at .at-a{color:#53bdeb}.ch-at .at-x{color:#6fcf6a}.ch-at .at-sep{margin-right:4px}
 .seg-correo{list-style:none;margin:0;padding:0}.seg-correo li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--linea);font-size:14px;line-height:1.4}.seg-correo li:first-child{border-top:0}.seg-f{color:var(--piz);font-variant-numeric:tabular-nums;white-space:nowrap}
-.c-urg{background:var(--ladrillo-2);color:var(--ladrillo)}.c-ok{background:var(--pino-2);color:var(--pino-t)}.c-mot{background:var(--ambar-2);color:var(--ambar-t)}.c-blo{background:var(--sup2);color:var(--piz)}
+.fact-ic{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}.fact-ic[disabled]{opacity:.38}.fact-hijo td{background:var(--sup2)}.fact-selbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--cielo-2);border-bottom:1px solid var(--linea)}.fact-selbar[hidden]{display:none}.c-urg{background:var(--ladrillo-2);color:var(--ladrillo)}.c-ok{background:var(--pino-2);color:var(--pino-t)}.c-mot{background:var(--ambar-2);color:var(--ambar-t)}.c-blo{background:var(--sup2);color:var(--piz)}
 .m-chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--papel)}
 .m-vacio{margin:auto;text-align:center;color:var(--piz);display:grid;gap:4px}
 .chat-cab{display:flex;align-items:center;gap:10px 12px;padding:12px 22px;background:var(--sup);border-bottom:1px solid var(--linea);flex-wrap:wrap}
@@ -4314,7 +4314,7 @@ const factNom = (r) => { const x = r?.receptor ?? r; return String(x?.nombre || 
 const FACT_EST = { mostrador: ["Facturado por Mostrador", "c-ok"], sin: ["Sin facturar", "c-mot"], antes: ["Antes de Mostrador", ""], no: ["No es venta", ""] };
 const FACT_COLS = {
   cobros: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Importe", (r) => Number(r.total ?? 0)], ["Estado", (r) => String(r._estado ?? "")], ["", () => 0]],
-  emitidas: [["Número", (r) => `${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", (r) => r.fecha ?? ""], ["Comprador", factNom], ["Tipo", (r) => String(r.tipo_nombre ?? r.tipo ?? "")], ["CAE", (r) => String(r.cae ?? "")], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
+  emitidas: [["", () => 0], ["Comprobante", (r) => `${String(r.tipo_nombre ?? "")} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", (r) => r.fecha ?? ""], ["Comprador", factNom], ["Estado", (r) => String(r.estado ?? "")], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
   por_emitir: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? "")], ["Qué va a pasar", (r) => String(r.dec?.estado ?? "") + String(r.motivo ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
   otras: (k) => [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo ?? "")], [k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó", (r) => String(r.motivo ?? r.observaciones ?? r.estado ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)]],
 };
@@ -4336,9 +4336,80 @@ function factFilas(k, l0) {
     return `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${id}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
       <td>${d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}</td>
       <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></td></tr>`; }).join("")}</tbody></table>${mas}`;
-  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${r.importado ? factFecha(r.fecha).split(",")[0] : factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${r.importado ? "" : `<button type="button" class="btn lin chico" data-qr="${esc(r.id ?? "")}" data-qrt="${esc(`${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")} · ${factPesos(r.total)}`)}">QR</button>`}</td></tr>`).join("")}</tbody></table>${mas}`;
+  if (k === "fact_emitidas") return factEmitidasTabla(todas, n);
   return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(String(r.ref_externa ?? r.operacion ?? "").replace(/^Op\.\s*/, ""))}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>${mas}`;
 }
+// ---------- Emitidas: cada comprobante con sus acciones y, debajo, los que se hicieron sobre él ----------
+const FI = {
+  bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>',
+  correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', devolver: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  cargo: '<path d="M12 5v14M5 12h14"/>', nombre: '<circle cx="9" cy="8" r="4"/><path d="M3 20c0-3 3-5 6-5M16 13l5 5M21 13l-5 5"/>', fce: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/><path d="M15 17l2 2 3-4"/>',
+};
+const factIc = (k, t, attrs = "", off = "") => `<button type="button" class="btn lin chico fact-ic" title="${esc(off ? `${t}: ${off}` : t)}" aria-label="${esc(off ? `${t}: ${off}` : t)}" ${off ? "disabled" : attrs}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI[k]}</svg></button>`;
+const FACT_NC = /cr[eé]dito|^NC/i, FACT_ND = /d[eé]bito|^ND/i;
+function factEstadoComp(r, hijos) {
+  if (r.importado) return ["Emitida fuera de Mostrador", ""];
+  if (FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "")) return ["", ""];
+  const nc = hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0);
+  if (hijos.some((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? ""))) return ["Rehecha", ""];
+  if (nc && nc >= Math.abs(Number(r.total ?? 0)) - 0.005) return ["Anulada", "c-urg"];
+  if (nc) return ["Devuelta en parte", "c-mot"];
+  if (hijos.some((h) => FACT_ND.test(h.tipo_nombre ?? ""))) return ["Con un cargo sumado", "c-mot"];
+  return ["Vigente", "c-ok"];
+}
+function factEmitidasTabla(todas, n) {
+  S.factSel ??= new Set();
+  const porPadre = new Map(); for (const r of todas) if (r.asociado_id) (porPadre.get(r.asociado_id) ?? porPadre.set(r.asociado_id, []).get(r.asociado_id)).push(r);
+  const ids = new Set(todas.map((r) => r.id));
+  const raices = todas.filter((r) => !r.asociado_id || !ids.has(r.asociado_id)), l = raices.slice(0, n);
+  const pruebas = "Disponible cuando termine la etapa de pruebas";
+  const fila = (r, hijo) => {
+    const nro = `${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, hijos = porPadre.get(r.id) ?? [];
+    const [et, col] = factEstadoComp(r, hijos), id = esc(r.id ?? ""), tit = `${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${nro}`;
+    const fuera = r.importado ? "Se emitió fuera de Mostrador: el PDF se descarga de ARCA" : "";
+    const anulada = et === "Anulada" || et === "Rehecha" ? "Ya está anulada: usá el comprobante nuevo" : "";
+    const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
+    const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`, fuera), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`, fuera),
+      factIc("correo", "Mandar por correo", "", fuera || pruebas),
+      ...(esNota ? [] : [factIc("devolver", "Devolver (total o parte)", "", fuera || anulada || pruebas), factIc("cargo", "Sumar un cargo", "", fuera || anulada || pruebas),
+        factIc("nombre", "Rehacer a otro nombre", "", fuera || anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", fuera || anulada || pruebas)])].join("");
+    const sel = r.importado ? "" : `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
+    return `<tr${hijo ? ' class="fact-hijo"' : ""}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b><div class="mut peq">${esc(nro)}${r.cae ? ` · CAE ${esc(r.cae)}` : ""}</div>${hijo && r.motivo ? `<div class="mut peq">${esc(r.motivo)}</div>` : ""}</td>
+      <td style="white-space:nowrap">${r.importado ? factFecha(r.fecha).split(",")[0] : factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}</td>
+      <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div style="display:flex;gap:4px;flex-wrap:wrap">${acc}</div></td></tr>`;
+  };
+  const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 0, d: -1 };
+  const th = FACT_COLS.emitidas.map(([t], i) => i === 0 ? `<th><input type="checkbox" data-fselall aria-label="Seleccionar todos los de la página"></th>` : !t ? `<th>Acciones</th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
+  const mas = raices.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, raices.length - n)} más (de ${raices.length.toLocaleString("es-AR")})</button></p>` : "";
+  return `${factSelBarra()}<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => fila(r, false) + (porPadre.get(r.id) ?? []).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((h) => fila(h, true)).join("")).join("")}</tbody></table>${mas}`;
+}
+function factSelBarra() {
+  const n = S.factSel?.size ?? 0;
+  return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
+}
+async function factDescargar(ids) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const r = await seguro(() => api("fact_enlace", { cliente_id: emp, ids })); if (!r?.url) return;
+  const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener("change", (e) => {
+  const c = e.target.closest?.("[data-fsel],[data-fselall]"); if (!c || S.tab !== "fact_emitidas") return;
+  S.factSel ??= new Set();
+  if (c.dataset.fselall !== undefined) document.querySelectorAll("#main [data-fsel]").forEach((x) => { x.checked = c.checked; c.checked ? S.factSel.add(x.dataset.fsel) : S.factSel.delete(x.dataset.fsel); });
+  else c.checked ? S.factSel.add(c.dataset.fsel) : S.factSel.delete(c.dataset.fsel);
+  const b = document.getElementById("fSelBar"); if (b) b.outerHTML = factSelBarra();
+});
+document.addEventListener("click", (e) => {
+  const d = e.target.closest?.("[data-fdesc]"); if (d) return factDescargar([d.dataset.fdesc]);
+  if (e.target.closest?.("[data-fzip]")) return factDescargar([...(S.factSel ?? [])]);
+  if (e.target.closest?.("[data-fselx]")) { S.factSel = new Set(); document.querySelectorAll("#main [data-fsel],#main [data-fselall]").forEach((x) => x.checked = false); const b = document.getElementById("fSelBar"); if (b) b.outerHTML = factSelBarra(); return; }
+  if (e.target.closest?.("[data-fxls]")) {
+    const l = (S.factUlt?.l ?? []).filter((r) => S.factSel?.has(r.id));
+    const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = ["Comprobante;Número;Fecha;Comprador;Documento;CAE;Importe", ...l.map((r) => [r.tipo_nombre ?? r.tipo, `${String(r.punto_venta ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, String(r.fecha ?? "").slice(0, 10).split("-").reverse().join("/"), r.receptor?.nombre ?? "", r.receptor?.doc_nro ?? r.receptor?.cuit ?? r.receptor?.documento ?? "", r.cae ?? "", Number(r.total ?? 0).toFixed(2).replace(".", ",")].map(cel).join(";"))].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = `comprobantes_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  }
+});
 const factLista = (k) => async () => {
   const L = FACT_LISTAS[k];
   const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
