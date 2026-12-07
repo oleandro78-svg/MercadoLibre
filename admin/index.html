@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071413";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071427";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4348,13 +4348,12 @@ VISTAS.fact_por_emitir = async (op = {}) => {
   const inicio = d.emisor.facturar_desde;
   const cab0 = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div></div>${factPruebas(d)}`;
   // Período: desde el inicio hasta hoy, o el período anterior elegido a mano
-  S.factPer ??= "inicio";
-  if (S.factPer === "inicio" && !inicio) S.factPer = "5";
-  const [desde, hasta] = S.factPer === "inicio" ? [inicio, hoyAR()] : [dia(Date.now() - 3 * 3600_000 - Math.max(1, Number(S.factPer) - 1) * 86400_000), hoyAR()];
+  if (!S.factPer || S.factPer === "inicio") S.factPer = "5";
+  const [desde, hasta] = [dia(Date.now() - 3 * 3600_000 - Math.max(1, Number(S.factPer) - 1) * 86400_000), hoyAR()];
   const clave = `${desde}|${hasta}`;
   const emiteC = !/responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
   const st = { filas: [], mp: [0, 1], arca: [0, 0], cargando: true, t0: Date.now(), parado: false, aviso: null, leido: Date.now() };
-  const opciones = [["inicio", inicio ? `desde que usa Mostrador (${ddmm(inicio)})` : "desde que usa Mostrador"], ...FACT_DIAS.map(([v, t]) => [String(v), t])];
+  const opciones = FACT_DIAS.map(([v, t]) => [String(v), t]);
   const control = `<label class="peq" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Cobros de <select id="fPer" style="width:auto;max-width:100%">${opciones.map(([v, t]) => `<option value="${v}"${S.factPer === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const barra = (n, t, col) => { const p = t ? Math.min(100, Math.round(100 * n / t)) : 0; return `<div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:999px;background:var(--linea);overflow:hidden"><div style="width:${p}%;height:100%;background:${col};transition:width .3s"></div></div>`; };
   const resto = () => {
