@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071749";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071753";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4277,7 +4277,7 @@ async function factMono(vueltas = 0) {
     <div class="fact-tj" style="margin-top:10px">
       <div class="panel fact-t" style="cursor:default"><span class="t">Falta para el tope</span><span class="v">${factPesos(m.falta)}</span><span class="x">${m.siguiente ? `con la ${esc(m.siguiente.categoria)} el tope sube a ${factPesos(m.siguiente.tope)}` : "es la categoría más alta"}</span></div>
       <div class="panel fact-t" style="cursor:default"><span class="t">Al ritmo de los últimos 90 días</span><span class="v" style="font-size:18px">${m.pasa_el ? `Lo superaría el ${pz(m.pasa_el)}` : "No llegaría al tope en los próximos 13 meses"}</span><span class="x">${factPesos(m.ritmo_90)} en 90 días</span></div>
-      <div class="panel fact-t" style="cursor:default"><span class="t">Recategorización de ${mesRecat}</span><span class="v" style="font-size:18px">${m.recategorizacion.categoria ? `Correspondería ${esc(m.recategorizacion.categoria)}` : "Supera la categoría K"}</span><span class="x">proyección al ${pz(m.recategorizacion.corte)}: ${factPesos(m.recategorizacion.proyectado)}${tot.length ? ` · ${tot.map(([k, v]) => `${esc(k.replace(/\s*\(.*$/, ""))}: ${factPesos(v)} por mes`).join(" · ")}` : ""}</span></div></div>` : ""}
+      <div class="panel fact-t" style="cursor:default"><span class="t">Recategorización de ${mesRecat}</span><span class="v" style="font-size:18px">${m.recategorizacion.categoria ? `Correspondería ${esc(m.recategorizacion.categoria)}` : "Supera la categoría K"}</span><span class="x">proyección al ${pz(m.recategorizacion.corte)}: ${factPesos(m.recategorizacion.proyectado)}${tot.length ? ` · cuota por mes: ${tot.map(([k, v]) => `${/servicio/i.test(k) ? "servicios" : "venta de productos"} ${factPesos(v)}`).join(" · ")}` : ""}</span></div></div>` : ""}
     ${m.supera_k ? `<p style="color:var(--ladrillo);margin:8px 0 0"><b>La proyección supera la categoría K (${factPesos(m.tope_k)}):</b> eso implica salir del monotributo y pasar a Responsable Inscripto. Conviene hablarlo con el contador.</p>` : ""}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:12px">
       <div><b style="font-size:14px">De dónde sale el total · todos los puntos de venta</b>
