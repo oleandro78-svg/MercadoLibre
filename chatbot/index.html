@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071229";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071236";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4260,24 +4260,31 @@ const FACT_LISTAS = {
   fact_error: { lista: "con_error", tit: "Con error", txt: "Comprobantes que ARCA rechazó o que salieron con un dato mal. Desde acá se corrigen y se vuelven a facturar.", vacio: "No hay comprobantes con error." },
   fact_emitidas: { lista: "emitidas", tit: "Emitidas", txt: "Facturas y notas de crédito que ya tienen CAE de ARCA.", vacio: "Todavía no hay comprobantes emitidos por Mostrador." },
 };
-const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="chip">${esc(x)}</span>` : ""; };
+const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="chip" style="white-space:nowrap">${esc(x)}</span>` : ""; };
 const factPesos = (v) => v === null || v === undefined || v === "" ? "" : "$ " + Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const factFecha = (v) => v ? new Date(v).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
-const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre ?? x?.razon_social ?? x?.receptor_nombre ?? "Consumidor final"; const d = x?.cuit ? `CUIT ${x.cuit}` : x?.documento ?? x?.dni ?? ""; return `<div>${esc(n)}</div>${d ? `<div class="mut peq">${esc(d)}</div>` : ""}`; };
+const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit ? "Sin nombre en Mercado Pago" : "Consumidor final"); const d = x?.cuit ? `CUIT ${x.cuit}` : x?.documento ?? x?.dni ?? ""; return `<div>${esc(n)}</div>${d ? `<div class="mut peq">${esc(d)}</div>` : ""}`; };
 function factFilas(k, l) {
-  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>CAE</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
-  return `<table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th>Comprador</th><th>Factura</th><th>${k === "fact_por_emitir" ? "Estado" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó"}</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(r.ref_externa ?? r.operacion ?? "")}</div></td><td>${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>CAE</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+  return `<table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th>Comprador</th><th>Factura</th><th>${k === "fact_por_emitir" ? "Estado" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó"}</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(r.ref_externa ?? r.operacion ?? "")}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
 }
 const factLista = (k) => async () => {
   const L = FACT_LISTAS[k];
   const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
   factContar(d);
-  const r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100 })); if (!r || S.tab !== k) return;
+  S.factDias ??= 2;
+  if (k === "fact_por_emitir") $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${buscandoTxt("Leyendo los cobros de Mercado Pago")}</p></div></div>`;
+  const r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100, dias: S.factDias })); if (!r || S.tab !== k) return;
   const l = r.filas ?? [];
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div></div>${factPruebas(d)}
+  const previa = r.previa ? `<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between">
+      <div style="font-size:14px"><b>Vista previa desde Mercado Pago.</b> Se lee en el momento y no se guarda nada. Todavía no marca lo que ya facturó Facturante ni consulta a ARCA la condición de cada comprador.${r.aviso ? ` <span style="color:var(--ladrillo)">${esc(r.aviso)}</span>` : ""}</div>
+      <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      ${l.length ? `<div style="width:100%;font-size:14px">${l.length} cobros · ${factPesos(r.total_pesos)}</div>` : ""}</div>` : "";
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div></div>${factPruebas(d)}${previa}
     ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto">${factFilas(k, l)}</div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
 };
 VISTAS.fact_por_emitir = factLista("fact_por_emitir");
+document.addEventListener("change", (e) => { if (e.target?.id === "fDias" && S.tab === "fact_por_emitir") { S.factDias = Number(e.target.value); VISTAS.fact_por_emitir(); } });
 VISTAS.fact_revisar = factLista("fact_revisar");
 VISTAS.fact_error = factLista("fact_error");
 VISTAS.fact_emitidas = factLista("fact_emitidas");
