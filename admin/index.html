@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612072004";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612072013";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3493,7 +3493,7 @@ VISTAS.preguntas = async () => {
       ${p.item_thumbnail ? `<img src="${esc(p.item_thumbnail)}" alt="" loading="lazy">` : `<div class="sinfoto"></div>`}
       <div><div class="q">${esc(p.texto_pregunta)}</div><div class="a">${esc(p.respuesta_enviada ?? p.respuesta_sugerida ?? p.error ?? "")}</div>
       <div class="peq mut" style="margin-top:4px">${esc(p.item_titulo ?? p.ml_item_id ?? "")}</div></div>
-      <div class="lado">${chip(p.estado)}${p.con_notas ? `<span class="chip c-nota">Notas</span>` : ""}${p.respondida_por === "bot" ? "<span>por el bot</span>" : p.respondida_nombre ? `<span>por ${esc(p.respondida_nombre)}</span>` : p.descartada_nombre ? `<span>descartó ${esc(p.descartada_nombre)}</span>` : ""}<span>${haceVivo(p.fecha_pregunta ?? p.created_at)}</span>${p.tiempo_respuesta_seg != null ? `<span>respondida en ${dur(p.tiempo_respuesta_seg)}</span>` : ""}${S.res.cuentas.length > 1 ? `<span>${esc(cuentaNom(p.cuenta_id))}</span>` : ""}</div></div>`).join("")}</div>
+      <div class="lado">${chip(p.estado)}${p.con_notas ? `<span class="chip c-nota">Notas</span>` : ""}${p.respondida_por === "bot" ? "<span>por el bot</span>" : p.respondida_por === "auto" ? "<span>respuesta automática por demora</span>" : p.respondida_nombre ? `<span>por ${esc(p.respondida_nombre)}</span>` : p.descartada_nombre ? `<span>descartó ${esc(p.descartada_nombre)}</span>` : ""}<span>${haceVivo(p.fecha_pregunta ?? p.created_at)}</span>${p.tiempo_respuesta_seg != null ? `<span>respondida en ${dur(p.tiempo_respuesta_seg)}</span>` : ""}${S.res.cuentas.length > 1 ? `<span>${esc(cuentaNom(p.cuenta_id))}</span>` : ""}</div></div>`).join("")}</div>
     <div class="fila" style="padding:14px 0"><span class="mut peq">${num(r.total)} preguntas</span><div class="n"><button class="btn lin chico" id="ant" ${f.desde ? "" : "disabled"}>Anteriores</button> <button class="btn lin chico" id="sig" ${f.desde + 40 < r.total ? "" : "disabled"}>Siguientes</button></div></div>`
     : `<div class="vacio"><b>No hay preguntas con este filtro</b>Probá con otro estado${S.res.cuentas.length > 1 ? " o cuenta" : ""}.</div>`;
   if ($("#ant")) $("#ant").onclick = () => { f.desde = Math.max(0, f.desde - 40); VISTAS.preguntas(); };
@@ -3512,7 +3512,7 @@ async function detalle(id) {
       <button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <div class="conv" style="border:0;padding:0">${foto(p.item_thumbnail)}<div><div class="burbuja" style="margin-top:0">${esc(p.texto_pregunta)}</div>
       ${p.item_precio != null ? `<p class="peq mut" style="margin:8px 0 0">${esc(p.item_moneda)} ${Number(p.item_precio).toLocaleString("es-AR")}, stock ${p.item_stock ?? "—"}. ${esc(p.item_entrega ?? "")}</p>` : ""}</div></div>
-    ${p.respuesta_enviada ? `<div class="bloque"><h3>Respuesta publicada</h3><p class="mut peq" style="margin:0 0 6px">${p.respondida_por === "bot" ? "La publicó el bot" : p.respondida_por === "panel" ? (p.respondida_nombre ? "La publicó " + esc(p.respondida_nombre) + " desde el panel" : "Publicada desde el panel") : "Respondida directamente en MercadoLibre, fuera del panel"}, ${fecha(p.respondida_at)}</p>
+    ${p.respuesta_enviada ? `<div class="bloque"><h3>Respuesta publicada</h3><p class="mut peq" style="margin:0 0 6px">${p.respondida_por === "bot" ? "La publicó el bot" : p.respondida_por === "auto" ? "Respuesta automática: nadie la respondió a tiempo. Si conseguís el dato, el comprador tiene que volver a preguntar" : p.respondida_por === "panel" ? (p.respondida_nombre ? "La publicó " + esc(p.respondida_nombre) + " desde el panel" : "Publicada desde el panel") : "Respondida directamente en MercadoLibre, fuera del panel"}, ${fecha(p.respondida_at)}</p>
       <div class="caja pre">${esc(p.respuesta_enviada)}</div><button class="btn lin chico" style="margin-top:8px" id="malR">Marcar como incorrecta</button></div>` : ""}
     ${p.respuesta_enviada && p.respuesta_sugerida && p.respondida_por === "mercadolibre" ? `<div class="bloque"><h3>Lo que había sugerido el bot</h3><div class="caja pre">${esc(p.respuesta_sugerida)}</div></div>` : ""}
     ${editable ? `<div class="bloque" data-pres="preg:${p.id}"><h3>Respuesta a publicar</h3><select id="rapSel" style="margin-bottom:8px"><option value="">Insertar una respuesta rápida…</option></select>
@@ -3882,6 +3882,7 @@ VISTAS.config = async () => {
     const a = A[k];
     if (v === null || v === undefined || v === false && a.tipo === "horario") return a.tipo === "horario" ? "sin horario" : "—";
     if (a.tipo === "bool") return v ? "activado" : "desactivado";
+    if (a.tipo === "sin_respuesta") return v ? `después de ${Number(v.min).toLocaleString("es-AR")} minutos` : "desactivado";
     if (a.tipo === "opcion") return (a.opciones.find((o) => o[0] === v) ?? [v, v])[1];
     if (a.tipo === "numero") return Number(v).toLocaleString("es-AR") + (a.unidad ?? "");
     if (a.tipo === "horario") { const n = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]; return `${(v.dias ?? []).map((d) => n[d - 1]).join(", ")} de ${v.desde} a ${v.hasta}`; }
@@ -3893,6 +3894,10 @@ VISTAS.config = async () => {
     if (a.tipo === "opcion") return a.opciones.length <= 3 ? `<div class="seg" data-k="${k}">${a.opciones.map(([x, t]) => `<button data-v="${esc(x)}" class="${x === v ? "on" : ""}">${t}</button>`).join("")}</div>`
       : `<select data-k="${k}">${a.opciones.map(([x, t]) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${t}</option>`).join("")}</select>`;
     if (a.tipo === "numero") return `<div class="valor"><input type="range" data-k="${k}" min="${a.min}" max="${a.max}" step="${a.paso}" value="${v ?? a.def}" aria-label="${esc(a.titulo)}"><output>${fmt(k, v ?? a.def)}</output></div>`;
+    if (a.tipo === "sin_respuesta") { const x = v || { min: 60, texto: "¡Hola! Gracias por tu consulta. Estamos confirmando esa información para darte una respuesta precisa. Te pedimos que nos vuelvas a escribir en unas horas y te respondemos con el dato exacto. ¡Saludos!" }, on = !!v;
+      return `<div data-k="${k}" data-sr="1"><label class="check"><input type="checkbox" class="sOn" ${on ? "checked" : ""}> Responder automáticamente las preguntas que siguen sin respuesta</label>
+        <div class="sBox ${on ? "" : "oculto"}"><div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap"><span>Después de</span><input type="number" class="sMin" min="5" max="10080" step="5" value="${esc(x.min)}" style="width:96px;text-align:right" aria-label="Minutos sin respuesta"><span>minutos</span></div>
+        <label class="et" style="margin-top:12px">Mensaje</label><textarea class="sTx" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box">${esc(x.texto)}</textarea></div></div>`; }
     if (a.tipo === "horario") { const h = v || { dias: [1, 2, 3, 4, 5], desde: "08:00", hasta: "22:00" }; const on = !!v;
       return `<div data-k="${k}" data-hor="1"><label class="check"><input type="checkbox" class="hOn" ${on ? "checked" : ""}> Limitar a un horario</label>
         <div class="hBox ${on ? "" : "oculto"}"><div class="dias">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((n, i) => `<label><input type="checkbox" class="hD" value="${i + 1}" ${(h.dias ?? []).includes(i + 1) ? "checked" : ""}>${n}</label>`).join("")}</div>
@@ -3902,7 +3907,7 @@ VISTAS.config = async () => {
   const fila = (k) => {
     const a = A[k], propio = k in cv.propios, v = propio ? cv.propios[k] : cv.heredado[k];
     const editable = nivel === "app" ? adm : (adm || a.quien === "cliente");
-    return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span>
+    return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" || a.tipo === "sin_respuesta" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span>
       <span class="peq" style="display:block;margin-top:6px">${propio ? `<span class="chip c-simulada">Valor propio de este nivel</span> <button class="btn lin chico" data-heredar="${k}">Quitar este valor (queda ${esc(fmt(k, cv.heredado[k]))})</button>` : origen(k) ? `<span class="chip">${origen(k)}</span>` : ""}</span></div>
       <div ${editable ? "" : 'style="pointer-events:none;opacity:.6"'}>${control(k, v)}</div></div>`;
   };
@@ -3927,12 +3932,18 @@ VISTAS.config = async () => {
     hz.querySelector(".hOn").onchange = () => { hz.querySelector(".hBox").classList.toggle("oculto", !hz.querySelector(".hOn").checked); leer(); };
     hz.querySelectorAll(".hD,.hDe,.hHa").forEach((x) => x.onchange = leer);
   });
+  cuerpo.querySelectorAll('[data-sr]').forEach((sr) => {
+    const leer = () => { cambios[sr.dataset.k] = sr.querySelector(".sOn").checked ? { min: Number(sr.querySelector(".sMin").value), texto: sr.querySelector(".sTx").value } : false; };
+    sr.querySelector(".sOn").onchange = () => { sr.querySelector(".sBox").classList.toggle("oculto", !sr.querySelector(".sOn").checked); leer(); };
+    sr.querySelectorAll(".sMin,.sTx").forEach((x) => x.oninput = leer);
+  });
   cuerpo.querySelectorAll("[data-heredar]").forEach((b) => b.onclick = async () => {
     if (await seguro(() => api("config_guardar", { nivel, id, valores: { [b.dataset.heredar]: null } }))) { aviso("Valor quitado"); await recargar(); armarNav(); VISTAS.config(); }
   });
   $("#cfG").onclick = async () => {
     if (!Object.keys(cambios).length) return aviso("No hay cambios para guardar");
     if (cambios.modo === "automatico" && !confirm("En automático el bot publica en MercadoLibre, sin revisión, lo que sabe responder. ¿Confirmás?")) return;
+    if (cambios.sin_respuesta && !confirm(`Las preguntas que sigan sin respuesta después de ${cambios.sin_respuesta.min} minutos se van a responder en MercadoLibre con el mensaje escrito. ¿Confirmás?`)) return;
     if (await seguro(() => api("config_guardar", { nivel, id, valores: cambios }))) { aviso("Configuración guardada"); await recargar(); armarNav(); VISTAS.config(); }
   };
 };
@@ -4072,7 +4083,7 @@ function abrirPeriodoCel(volver) {
 function enlazarPeriodo(volver) { if ($("#perSel")) $("#perSel").onclick = () => abrirPeriodoCel(volver); }
 const avEmp = (e, g = "") => `<span class="av-e ${g}" style="background:${esc(e.color || "#5A6776")}" aria-hidden="true">${esc(iniciales(e.nombre))}</span>`;
 const pct = (x) => x == null ? "—" : x + "%";
-const quienResp = (p) => p.respondida_por === "bot" ? "El bot" : p.respondida_por === "panel" ? (p.usuario ?? "Desde el panel") : p.respondida_por === "mercadolibre" ? "Desde MercadoLibre" : null;
+const quienResp = (p) => p.respondida_por === "bot" ? "El bot" : p.respondida_por === "auto" ? "Respuesta automática por demora" : p.respondida_por === "panel" ? (p.usuario ?? "Desde el panel") : p.respondida_por === "mercadolibre" ? "Desde MercadoLibre" : null;
 
 // Criterios del ranking: [clave, texto, valor, orden (1 = de menor a mayor), cómo se muestra]
 const CRITERIOS = [
