@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071236";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071248";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4245,7 +4245,7 @@ VISTAS.facturacion = async () => {
   const d = await factEstado(); if (!d || S.tab !== "facturacion") return; if (!d.emisor) return factSinEmisor();
   factContar(d);
   const c = d.conteos ?? {}, f = (v) => Number(v ?? 0).toLocaleString("es-AR");
-  const tj = [["fact_por_emitir", "Por emitir", c.por_emitir, "cobros en la fila para facturar"], ["fact_revisar", "Para aprobar", c.para_aprobar, "esperan una decisión tuya"],
+  const tj = [["fact_por_emitir", "Por emitir", c.por_emitir, c.previa ? "cobros de los últimos 5 días (vista previa)" : "cobros en la fila para facturar"], ["fact_revisar", "Para aprobar", c.para_aprobar, "esperan una decisión tuya"],
     ["fact_error", "Con error", c.con_error, "hay que corregir y volver a facturar"], ["fact_emitidas", "Emitidas", c.emitidas_mes, "facturas y notas de crédito este mes"]];
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Lo que entró, lo que falta y lo que necesita atención, en un solo lugar.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
@@ -4272,7 +4272,7 @@ const factLista = (k) => async () => {
   const L = FACT_LISTAS[k];
   const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
   factContar(d);
-  S.factDias ??= 2;
+  S.factDias ??= 5;
   if (k === "fact_por_emitir") $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${buscandoTxt("Leyendo los cobros de Mercado Pago")}</p></div></div>`;
   const r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100, dias: S.factDias })); if (!r || S.tab !== k) return;
   const l = r.filas ?? [];
