@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071306";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071312";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1262,6 +1262,7 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
 .fact-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}.fact-col{display:flex;flex-direction:column;gap:14px}.fact-col .panel{margin:0}
 .fact-franja{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mut)}
+.fact-ord{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;white-space:nowrap}.fact-ord:hover{text-decoration:underline}
 .fact-tj{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.fact-tj .fact-t{margin:0!important;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;cursor:pointer}.fact-t .t{font-weight:600;font-size:14px}.fact-t .v{font-size:28px;font-weight:700}.fact-t .x{font-size:13px;color:var(--piz)}.fact-t.err .v{color:var(--ladrillo)}
 .fact-comp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}.fact-comp>div{flex:1;min-width:0}.fact-comp b{display:block}.fact-comp.off b{color:var(--mut)}
 .fact-comp input{width:18px;height:18px;margin-top:2px}.fact-radio{align-items:flex-start;margin:8px 0}
@@ -4264,9 +4265,22 @@ const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="c
 const factPesos = (v) => v === null || v === undefined || v === "" ? "" : "$ " + Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const factFecha = (v) => v ? new Date(v).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
 const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit ? "Sin nombre en Mercado Pago" : "Consumidor final"); const d = x?.cuit ? `CUIT ${x.cuit}` : x?.documento ?? x?.dni ?? ""; return `<div>${esc(n)}</div>${d ? `<div class="mut peq">${esc(d)}</div>` : ""}`; };
-function factFilas(k, l) {
-  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>CAE</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
-  return `<table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th>Comprador</th><th>Factura</th><th>${k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó"}</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(r.ref_externa ?? r.operacion ?? "")}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+// Columnas de cada lista: título y valor para ordenar (se ordena tocando el título)
+const factNom = (r) => { const x = r?.receptor ?? r; return String(x?.nombre || x?.razon_social || x?.receptor_nombre || "").toLowerCase(); };
+const FACT_COLS = {
+  emitidas: [["Número", (r) => `${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", (r) => r.fecha ?? ""], ["Comprador", factNom], ["Tipo", (r) => String(r.tipo_nombre ?? r.tipo ?? "")], ["CAE", (r) => String(r.cae ?? "")], ["Importe", (r) => Number(r.total ?? 0)]],
+  otras: (k) => [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo ?? "")], [k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó", (r) => String(r.motivo ?? r.observaciones ?? r.estado ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)]],
+};
+function factOrdenar(k, l) {
+  const cols = k === "fact_emitidas" ? FACT_COLS.emitidas : FACT_COLS.otras(k), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
+  const f = cols[o.c]?.[1] ?? cols[0][1];
+  return { cols, o, l: [...l].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "es")) * o.d; }) };
+}
+function factFilas(k, l0) {
+  const { cols, o, l } = factOrdenar(k, l0);
+  const th = cols.map(([t], i) => `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
+  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+  return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(r.ref_externa ?? r.operacion ?? "")}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
 }
 const factLista = (k) => async () => {
   const L = FACT_LISTAS[k];
@@ -4276,6 +4290,7 @@ const factLista = (k) => async () => {
   if (k === "fact_por_emitir") $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${buscandoTxt("Leyendo los cobros de Mercado Pago")}</p></div></div>`;
   const r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100, dias: S.factDias })); if (!r || S.tab !== k) return;
   const l = r.filas ?? [];
+  S.factUlt = { k, l };
   const previa = r.previa ? `<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between">
       <div style="font-size:14px"><b>Vista previa desde Mercado Pago.</b> Se lee en el momento y no se guarda nada.${r.arca ? " La condición de cada comprador se consulta a ARCA en el mismo momento." : ""} Todavía no marca lo que ya facturó Facturante.${r.aviso ? ` <span style="color:var(--ladrillo)">${esc(r.aviso)}</span>` : ""}</div>
       <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -4284,6 +4299,13 @@ const factLista = (k) => async () => {
     ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto">${factFilas(k, l)}</div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
 };
 VISTAS.fact_por_emitir = factLista("fact_por_emitir");
+// Ordenar tocando el título de la columna: otra vez la misma, invierte el orden
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.(".fact-ord"); if (!b || !S.factUlt || S.factUlt.k !== S.tab) return;
+  const k = S.tab, i = Number(b.dataset.ord), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
+  S.factOrd[k] = { c: i, d: o.c === i ? -o.d : (i === 0 ? -1 : 1) };
+  const caja = b.closest("table")?.parentElement; if (caja) caja.innerHTML = factFilas(k, S.factUlt.l);
+});
 document.addEventListener("change", (e) => { if (e.target?.id === "fDias" && S.tab === "fact_por_emitir") { S.factDias = Number(e.target.value); VISTAS.fact_por_emitir(); } });
 VISTAS.fact_revisar = factLista("fact_revisar");
 VISTAS.fact_error = factLista("fact_error");
