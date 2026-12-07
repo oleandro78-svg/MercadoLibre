@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071440";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071446";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4364,6 +4364,7 @@ async function factVista(k, op = {}) {
   const st = { filas: [], mp: [0, 1], arca: [0, 0], cargando: true, t0: Date.now(), parado: false, aviso: null, leido: Date.now() };
   S.factFil ??= { q: "", estado: "", medio: "" };
   const estado = (f) => { const ant = inicio && String(f.fecha).slice(0, 10) < inicio; f._agregado = agregados.has(String(f.ref_externa)); f._estado = ant && !f._agregado ? "antes" : "sin";
+    if (f.comprobante) { f._estado = "mostrador"; f._detalle = `${f.comprobante.nombre}${f.comprobante.fecha ? ` del ${ddmm(String(f.comprobante.fecha))}` : ""}`; return; }
     f._detalle = f._estado === "antes" ? "Pudo haberse facturado por otro sistema" : f._agregado ? "Agregado a Por emitir" : /^Transferencia/.test(f.motivo ?? "") ? "Hay que confirmar si es una venta" : "En Por emitir"; if (ant && f._agregado) f._estado = "antes"; };
   const barra = (n, t, col) => { const p = t ? Math.min(100, Math.round(100 * n / t)) : 0; return `<div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:999px;background:var(--linea);overflow:hidden"><div style="width:${p}%;height:100%;background:${col};transition:width .3s"></div></div>`; };
   const resto = () => {
@@ -4447,7 +4448,7 @@ async function factVista(k, op = {}) {
     const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true });
     if (!vivo()) return;
     if (x.aviso) st.aviso = x.aviso;
-    for (const f of x.filas ?? []) if (!vistos.has(f.ref_externa)) { vistos.add(f.ref_externa); estado(f); st.filas.push(f); }
+    for (const f of x.filas ?? []) if (!vistos.has(f.ref_externa)) { vistos.add(f.ref_externa); estado(f); if (cobros || !f.comprobante) st.filas.push(f); }
     st.mp[0]++; pintar();
   };
   try { for (let i = 0; i < partes.length && !st.parado; i += 3) await Promise.all(partes.slice(i, i + 3).map(leer)); }
