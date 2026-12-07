@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071701";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071739";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1883,7 +1883,7 @@ const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oport
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
   preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["probar", "Probar el bot"]],
-  facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_config", "Configuración"]],
+  facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_reglas", "Reglas"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
@@ -4277,10 +4277,11 @@ const FACT_EST = { mostrador: ["Facturado por Mostrador", "c-ok"], sin: ["Sin fa
 const FACT_COLS = {
   cobros: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Importe", (r) => Number(r.total ?? 0)], ["Estado", (r) => String(r._estado ?? "")], ["", () => 0]],
   emitidas: [["Número", (r) => `${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", (r) => r.fecha ?? ""], ["Comprador", factNom], ["Tipo", (r) => String(r.tipo_nombre ?? r.tipo ?? "")], ["CAE", (r) => String(r.cae ?? "")], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
+  por_emitir: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? "")], ["Qué va a pasar", (r) => String(r.dec?.estado ?? "") + String(r.motivo ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
   otras: (k) => [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo ?? "")], [k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó", (r) => String(r.motivo ?? r.observaciones ?? r.estado ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)]],
 };
 function factOrdenar(k, l) {
-  const cols = k === "fact_emitidas" ? FACT_COLS.emitidas : k === "fact_cobros" ? FACT_COLS.cobros : FACT_COLS.otras(k), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
+  const cols = k === "fact_emitidas" ? FACT_COLS.emitidas : k === "fact_cobros" ? FACT_COLS.cobros : k === "fact_por_emitir" && S.factRepintar?.k === "fact_por_emitir" ? FACT_COLS.por_emitir : FACT_COLS.otras(k), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
   const f = cols[o.c]?.[1] ?? cols[0][1];
   return { cols, o, l: [...l].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "es")) * o.d; }) };
 }
@@ -4291,6 +4292,12 @@ function factFilas(k, l0) {
   if (k === "fact_cobros") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const e = FACT_EST[r._estado] ?? ["", ""]; const id = esc(String(r.ref_externa ?? ""));
     const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>`) : r._estado === "sin" ? `<button type="button" class="btn pri chico" disabled title="Se puede facturar cuando termine la etapa de pruebas">Facturar</button>` : "";
     return `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${id}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><span class="chip ${e[1]}" style="white-space:nowrap">${e[0]}</span><div class="mut peq" style="margin-top:4px">${esc(r._detalle ?? "")}</div></td><td>${acc}</td></tr>`; }).join("")}</tbody></table>${mas}`;
+  if (k === "fact_por_emitir" && cols === FACT_COLS.por_emitir) return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const d = r.dec, id = esc(String(r.ref_externa ?? ""));
+    const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
+    const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
+    return `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${id}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
+      <td>${d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d?.motivo || r.motivo || "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}</td>
+      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${r.importado ? factFecha(r.fecha).split(",")[0] : factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${r.importado ? "" : `<button type="button" class="btn lin chico" data-qr="${esc(r.id ?? "")}" data-qrt="${esc(`${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")} · ${factPesos(r.total)}`)}">QR</button>`}</td></tr>`).join("")}</tbody></table>${mas}`;
   return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(String(r.ref_externa ?? r.operacion ?? "").replace(/^Op\.\s*/, ""))}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>${mas}`;
 }
@@ -4329,6 +4336,7 @@ const factLista = (k) => async () => {
 // «Por emitir» mientras el motor no guarda los cobros: vista previa leída de Mercado Pago, que se va mostrando a medida
 // que llega (primero los más nuevos) y después se completa con la condición en ARCA. Lo leído queda en memoria de la app.
 function factAplicarPadron(f, x, emiteC) {
+  if (f.r && x?.condicion) f.r.condicion = x.condicion;
   if (emiteC) { f.tipo_propuesto = "C"; return; }
   if (x?.nombre) f.receptor = { ...(f.receptor ?? {}), nombre: x.nombre };
   if (!x) { f.tipo_propuesto = "B"; f.condicion = "No figura en ARCA: va como consumidor final"; }
@@ -4404,7 +4412,8 @@ async function factVista(k, op = {}) {
     } else {
       const g = {}; for (const f of l) { const x = f.tipo_propuesto ?? "?"; g[x] ??= [0, 0]; g[x][0]++; g[x][1] += Number(f.total ?? 0); }
       cab = `<div class="panel" style="display:flex;flex-direction:column;gap:6px"><div class="peq">Vista previa desde Mercado Pago: se lee en el momento y no se guarda nada. La condición de cada comprador se consulta a ARCA. Para ver cobros ya facturados o anteriores, entrá a «Cobros».${st.aviso ? ` <span style="color:var(--ladrillo)">${esc(st.aviso)}</span>` : ""}</div>
-        ${l.length ? `<div style="font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(suma(l))}${Object.keys(g).sort().map((x) => ` · <b>${esc(x)}</b>: ${g[x][0].toLocaleString("es-AR")} (${factPesos(g[x][1])})`).join("")}${st.parado ? " · <b>lectura detenida</b>" : ""}</div>` : ""}</div>`;
+        ${l.length ? `<div style="font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(suma(l))}${Object.keys(g).sort().map((x) => ` · <b>${esc(x)}</b>: ${g[x][0].toLocaleString("es-AR")} (${factPesos(g[x][1])})`).join("")}${st.parado ? " · <b>lectura detenida</b>" : ""}</div>` : ""}
+        ${l.some((f) => f.dec) ? `<div style="font-size:14px">${(() => { const e = {}; for (const f of l) if (f.dec) { const x = f.dec.hacer === "esperar" ? "Esperan" : f.dec.hacer === "emitir" ? "Se emiten solos" : f.dec.hacer === "aprobar" ? "Para aprobar" : "No se facturan"; e[x] = (e[x] ?? 0) + 1; } return Object.entries(e).map(([x, n]) => `<b>${x}</b>: ${n.toLocaleString("es-AR")}`).join(" · "); })()} · según las <a href="#" data-ir="fact_reglas">reglas</a> y los límites legales. Mientras dure la etapa de pruebas no se emite nada.</div>` : ""}</div>`;
     }
     const pie = !st.cargando ? `<div class="panel peq" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Leído ${factHace(st.leido)}. Mientras la app esté abierta, volver a esta lista no lo lee de nuevo.${cobros ? " «Facturar» en un cobro anterior lo manda a «Por emitir»: antes revisá que no lo haya facturado otro sistema." : ""}</span><button type="button" class="btn lin chico" id="fAct">Actualizar</button></div>` : "";
     const grises = st.cargando ? `<tr aria-hidden="true">${[90, 50, 140, 30, 120, 70].map((w) => `<td><div style="height:12px;width:${w}px;border-radius:4px;background:var(--linea)"></div></td>`).join("")}</tr>`.repeat(3) : "";
@@ -4420,7 +4429,8 @@ async function factVista(k, op = {}) {
     if ($("#fQ")) $("#fQ").oninput = (e) => { S.factFil.q = e.target.value; S.factVer = 300; pintar(); };
     if ($("#fEst")) $("#fEst").onchange = (e) => { S.factFil.estado = e.target.value; S.factVer = 300; pintar(); };
     if ($("#fMed")) $("#fMed").onchange = (e) => { S.factFil.medio = e.target.value; S.factVer = 300; pintar(); };
-    $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
+    $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = (e) => { e.preventDefault(); ir(b.dataset.ir); });
+    $("#main").querySelectorAll("[data-frec]").forEach((b) => b.onclick = () => { const f = st.filas.find((x) => String(x.ref_externa) === b.dataset.frec); if (f) factReceptor(f, emp, async (otra) => { if (otra) { await evaluarReglas().catch(() => {}); } pintar(); if (S.factCache[clave]) S.factCache[clave].filas = st.filas; }); });
     $("#main").querySelectorAll("[data-fagr],[data-fquit]").forEach((b) => b.onclick = async () => {
       const id = b.dataset.fagr ?? b.dataset.fquit, quitar = !!b.dataset.fquit;
       if (!quitar && !confirm("¿Mandar este cobro a «Por emitir»? Revisá antes que no lo haya facturado otro sistema.")) return;
@@ -4431,6 +4441,15 @@ async function factVista(k, op = {}) {
     });
   };
   S.factRepintar = { k, f: pintar };
+  const evaluarReglas = async () => {
+    const pend = st.filas.filter((f) => !f.comprobante);
+    for (let i = 0; i < pend.length; i += 4000) {
+      const lote = pend.slice(i, i + 4000);
+      const r = await api("fact_reglas_evaluar", { cliente_id: emp, filas: lote.map(factFilaRegla) });
+      const m = new Map((r.resultados ?? []).map((x) => [String(x.ref), x]));
+      for (const f of lote) { const x = m.get(String(f.ref_externa)); if (x) { f.dec = x; if (x.tipo) f.tipo_propuesto = x.tipo; } }
+    }
+  };
   // Ya leído en esta sesión: se muestra al instante
   const c = S.factCache[clave];
   if (c && !op.forzar) { Object.assign(st, { filas: c.filas, cargando: false, leido: c.t, aviso: c.aviso, parado: c.parado }); st.filas.forEach(estado); S.factVer = 300; return pintar(); }
@@ -4469,11 +4488,69 @@ async function factVista(k, op = {}) {
   }
   if (!vivo()) return;
   for (const f of st.filas) if (f.condicion === "Consultando ARCA") { f.condicion = "Sin consultar"; f.motivo = "Sin consultar en ARCA"; }
+  // 3) Qué pasaría con cada cobro según las reglas y los límites legales
+  if (!cobros) { try { await evaluarReglas(); } catch (e) { st.aviso = `No se pudieron aplicar las reglas: ${e.message ?? e}`; } }
+  if (!vivo()) return;
   st.cargando = false; st.leido = Date.now();
   S.factCache[clave] = { t: st.leido, filas: st.filas, aviso: st.aviso, parado: st.parado };
   pintar();
 }
 VISTAS.fact_por_emitir = (op) => factVista("fact_por_emitir", op);
+const factFilaRegla = (f) => ({ ref: f.ref_externa, total: f.total, medio: f.medio, fecha: f.fecha, doc: f.r?.doc ?? "", condicion: f.r?.condicion ?? null, descripcion: f.r?.descripcion ?? "", moneda: f.r?.moneda ?? "ARS" });
+// Aviso con «Deshacer» (10 segundos)
+function avisoDeshacer(t, deshacer) {
+  const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status");
+  d.style.cssText = "display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+  d.innerHTML = `<span>${esc(t)}</span><button type="button" class="btn lin chico" style="background:transparent;color:inherit;border-color:currentColor">Deshacer</button>`;
+  document.body.appendChild(d); const fin = setTimeout(() => d.remove(), 10000);
+  d.querySelector("button").onclick = async () => { clearTimeout(fin); d.remove(); await deshacer(); };
+}
+// «Cambiar a quién se factura»: otro CUIT para este cobro y, si se quiere, para todos los cobros de ese pagador (crea una regla)
+function factReceptor(f, emp, listo) {
+  document.getElementById("factRec")?.remove();
+  const doc = String(f.r?.doc ?? ""), pagNom = f.receptor?.nombre && f.receptor.nombre !== "Consumidor final" ? f.receptor.nombre : "";
+  const quien = pagNom || (doc ? `${doc.length === 11 ? "CUIT" : "DNI"} ${doc}` : "");
+  const d = document.createElement("div"); d.id = "factRec";
+  d.innerHTML = `<style>#factRec{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}#factRec .c{background:var(--sup);color:var(--tinta);border-radius:14px;padding:22px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:14px}#factRec .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--sup2);border-radius:10px;padding:12px 14px;font-size:14px}#factRec fieldset{border:1px solid var(--linea);border-radius:10px;margin:0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}#factRec legend{font-weight:600;font-size:14px;padding:0 4px}</style>
+    <div class="c" role="dialog" aria-modal="true" aria-labelledby="frT"><h2 id="frT" style="margin:0;font-size:20px">Facturar a otra razón social</h2>
+    <div class="dl"><span class="mut">Cobro</span><span>${esc(factFecha(f.fecha))} · ${esc(f.medio ?? "")} · ${esc(f.ref_externa)}</span><span class="mut">Pagó</span><span>${esc(quien || "Sin datos del pagador")}</span><span class="mut">Importe</span><span><b>${factPesos(f.total)}</b></span></div>
+    <label class="et" for="frCuit">CUIT a quien se factura</label><input id="frCuit" inputmode="numeric" autocomplete="off" placeholder="30-12345678-9" value="${esc(f.dec?.facturar_a?.cuit ?? "")}">
+    <div id="frArca" class="peq" aria-live="polite"></div>
+    <fieldset><legend>${doc ? `¿Los próximos cobros de ${esc(quien)} también se facturan a esta razón social?` : "Solo este cobro"}</legend>
+      ${doc ? `<label class="check"><input type="radio" name="frS" value="1" checked> Sí, siempre (se crea una regla)</label><label class="check"><input type="radio" name="frS" value="0"> Solo este cobro</label><div class="peq mut">La regla se puede pausar o borrar cuando quieras desde Reglas.</div>`
+        : `<div class="peq mut">Mercado Pago no informa quién pagó este cobro${f.medio === "Point" ? " (con Point no se conoce al titular de la tarjeta)" : ""}: el cambio vale solo para este cobro.</div>`}</fieldset>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn pri" data-ok disabled>Guardar</button></div></div>`;
+  document.body.appendChild(d);
+  const inp = d.querySelector("#frCuit"), ok = d.querySelector("[data-ok]"), box = d.querySelector("#frArca"); let ultimo = "";
+  const revisar = async () => {
+    const c = inp.value.replace(/\D/g, ""); ok.disabled = true;
+    if (c.length !== 11) { box.textContent = c ? "Faltan números: el CUIT tiene 11." : ""; return; }
+    if (c === ultimo) return; ultimo = c; box.innerHTML = buscandoTxt("Consultando ARCA");
+    try {
+      const r = await api("fact_padron", { cliente_id: emp, ids: [c] }); if (inp.value.replace(/\D/g, "") !== c) return;
+      const p = (r.personas ?? [])[0];
+      if (!p || (!p.condicion && p.aviso)) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; }
+      const ct = { responsable_inscripto: "Responsable Inscripto", monotributo: "Monotributista", exento: "Exento", consumidor_final: "Consumidor final" }[p.condicion] ?? "sin condición informada";
+      box.innerHTML = `<b>${esc(p.nombre ?? "Sin nombre en ARCA")}</b><br><span class="mut">Según ARCA: ${esc(ct)}</span>`; ok.disabled = false;
+    } catch (e) { box.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; }
+  };
+  inp.addEventListener("input", revisar); if (inp.value) revisar(); setTimeout(() => inp.focus(), 50);
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-x]")) d.remove(); };
+  d.addEventListener("keydown", (e) => { if (e.key === "Escape") d.remove(); });
+  ok.onclick = async () => {
+    const siempre = d.querySelector("[name=frS]:checked")?.value === "1";
+    ok.disabled = true;
+    const r = await seguro(() => api("fact_receptor", { cliente_id: emp, ref: f.ref_externa, cuit: inp.value, siempre, pagador_doc: doc, pagador_nombre: pagNom }));
+    if (!r) { ok.disabled = false; return; }
+    d.remove(); S.factCache = {};
+    f.dec = { ...(f.dec ?? {}), facturar_a: r.receptor, tipo: r.tipo, motivo: siempre ? "Regla nueva: siempre a esta razón social" : "Cambiado a mano en este cobro" }; f.tipo_propuesto = r.tipo;
+    await listo(!!r.regla_id);
+    avisoDeshacer(r.regla_id ? `Regla creada: ${quien} → ${r.receptor.nombre ?? cuitTxt(r.receptor.cuit)}` : `Este cobro se factura a ${r.receptor.nombre ?? cuitTxt(r.receptor.cuit)}`, async () => {
+      if (!await seguro(() => api("fact_receptor_deshacer", { cliente_id: emp, ref: f.ref_externa, regla_id: r.regla_id }))) return;
+      S.factCache = {}; delete f.dec?.facturar_a; await listo(true); aviso("Deshecho");
+    });
+  };
+}
 VISTAS.fact_cobros = (op) => factVista("fact_cobros", op);
 // QR para descargar un comprobante emitido (factura, nota de crédito o nota de débito) desde el celular del comprador
 async function factQR(id, titulo) {
@@ -4513,6 +4590,196 @@ VISTAS.fact_error = factLista("fact_error");
 VISTAS.fact_emitidas = factLista("fact_emitidas");
 // Las notas de crédito ahora se ven en «Emitidas»
 VISTAS.fact_nc = async () => ir("fact_emitidas");
+// ---------- Reglas del facturador ----------
+const RG_CAMPOS = { monto: "Monto", medio: "Medio de cobro", dias: "Día de la semana", horario: "Horario", pagador: "Pagador (CUIT, CUIL o DNI)", condicion: "Condición del comprador en ARCA", descripcion: "Descripción del cobro", moneda: "Moneda" };
+const RG_CAMPOS_DEV = { monto: "Monto", dias_factura: "Días desde la factura" };
+const RG_DIAS = [[1, "Lun"], [2, "Mar"], [3, "Mié"], [4, "Jue"], [5, "Vie"], [6, "Sáb"], [0, "Dom"]];
+const RG_COND = { ri: "Responsable Inscripto", monotributo: "Monotributista", exento: "Exento", consumidor_final: "Consumidor final con documento", sin_documento: "Sin documento" };
+const RG_HACER = { emitir: "Emitir solo", aprobar: "Para aprobar", no_facturar: "No facturar (no es venta)", esperar: "Esperar", nc_auto: "Nota de crédito por el monto exacto, sola" };
+const RG_CLASE = { segun_comprador: "Factura según el comprador", consumidor_final: "Factura a consumidor final", fce: "Factura de Crédito Electrónica", exportacion: "Factura de exportación" };
+const RG_APLICA = { cobro: "Cobros", devolucion: "Devoluciones", contracargo: "Contracargos" };
+const rgPesos = (n) => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+function rgCondTxt(c) {
+  const v = c.valor;
+  if (c.campo === "monto") return c.op === "entre" ? `monto entre ${rgPesos(v[0])} y ${rgPesos(v[1])}` : `monto ${c.op === "mayor" ? "mayor" : "menor"} a ${rgPesos(v)}`;
+  if (c.campo === "dias_factura") return c.op === "entre" ? `entre ${v[0]} y ${v[1]} días desde la factura` : `${c.op === "mayor" ? "más" : "menos"} de ${v} días desde la factura`;
+  if (c.campo === "medio") return `medio ${c.op === "no_es" ? "distinto de " : ""}${v}`;
+  if (c.campo === "dias") { const n = RG_DIAS.filter(([d]) => v.includes(d)).map(([, t]) => t.toLowerCase()); return v.length === 5 && !v.includes(0) && !v.includes(6) ? "lunes a viernes" : n.join(", "); }
+  if (c.campo === "horario") return `de ${v[0]} a ${v[1]}`;
+  if (c.campo === "pagador") return `pagador ${v.join(", ")}`;
+  if (c.campo === "condicion") return `comprador ${RG_COND[v]?.toLowerCase() ?? v}`;
+  if (c.campo === "descripcion") return `descripción contiene «${v}»`;
+  if (c.campo === "moneda") return `en ${v === "USD" ? "dólares" : "pesos"}`;
+  return "";
+}
+function rgAccTxt(r) {
+  const a = r.accion ?? {}, x = [];
+  if (a.hacer === "esperar") x.push(`Esperar ${a.dias} ${a.dias === 1 ? "día" : "días"}`); else if (a.hacer !== "emitir" || r.aplica !== "cobro") x.push(RG_HACER[a.hacer] ?? a.hacer);
+  if (a.clase && a.hacer !== "no_facturar") x.push(a.facturar_a ? `facturar a ${r.facturar_a_nombre ?? "CUIT " + cuitTxt(a.facturar_a)}` : RG_CLASE[a.clase]);
+  if (a.concepto) x.push(a.concepto === "ambos" ? "productos y servicios" : a.concepto);
+  if (a.renglon) x.push(`renglón «${a.renglon}»`);
+  if (a.pv) x.push(`punto de venta ${String(a.pv).padStart(4, "0")}`);
+  if (a.iva) x.push(`IVA ${a.iva.replace(".", ",")} %`);
+  if (a.correo) x.push("enviar por correo");
+  if (a.hacer === "emitir" && r.aplica === "cobro") x.push("emitir solo");
+  return x.join(" · ");
+}
+VISTAS.fact_reglas = async () => {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const d = await factEstado(); if (!d || S.tab !== "fact_reglas") return; if (!d.emisor) return factSinEmisor();
+  factContar(d);
+  const r = await seguro(() => api("fact_reglas", { cliente_id: emp })); if (!r || S.tab !== "fact_reglas") return;
+  S.factReglas = r;
+  if (S.factReglaEd) return rgEditor();
+  const l = r.reglas ?? [], p = r.params;
+  const filas = l.map((g, i) => `<tr><td class="n mut"><b>${i + 1}</b></td>
+      <td><div><b>${esc(g.nombre)}</b></div><div class="mut peq">${esc(RG_APLICA[g.aplica] ?? "")}${(g.condiciones ?? []).length ? " · " + esc(g.condiciones.map(rgCondTxt).join(" · ")) : " · todos"}</div>${g.origen === "receptor" ? `<div class="mut peq">Creada al cambiar a quién se facturaba${g.created_at ? ` el ${ddmm(String(g.created_at).slice(0, 10))}` : ""}</div>` : ""}${g.aplica !== "cobro" ? `<div class="mut peq">Se aplica cuando el facturador emita las notas de crédito.</div>` : ""}</td>
+      <td>${esc(rgAccTxt(g))}</td>
+      <td><span class="chip ${g.activa ? "c-ok" : ""}">${g.activa ? "Activa" : "Pausada"}</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn lin chico" data-rgsub="${i}" ${i === 0 ? "disabled" : ""} aria-label="Subir la regla ${i + 1}">↑</button>
+        <button type="button" class="btn lin chico" data-rgbaj="${i}" ${i === l.length - 1 ? "disabled" : ""} aria-label="Bajar la regla ${i + 1}">↓</button>
+        <button type="button" class="btn lin chico" data-rged="${i}">Editar</button>
+        <button type="button" class="btn lin chico" data-rgact="${i}">${g.activa ? "Pausar" : "Activar"}</button>
+        <button type="button" class="btn lin chico" data-rgbor="${i}">Borrar</button></div></td></tr>`).join("");
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Reglas</h1><p>Cada cobro se compara con las reglas de arriba hacia abajo y se aplica la primera que coincide. Si ninguna coincide, se factura según Configuración.</p></div>
+      <div><button type="button" class="btn pri" id="rgNueva">Nueva regla</button></div></div>
+    ${factPruebas(d)}
+    <div class="panel"><h2 style="margin:0 0 6px;font-size:16px">Límites legales · se aplican siempre, antes que tus reglas</h2>
+      <ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px">
+        <li>Comprador Responsable Inscripto o monotributista desde ${rgPesos(p.minimo_fce)}: puede corresponder Factura de Crédito Electrónica, va a «Para aprobar».</li>
+        <li>Consumidor final sin documento desde ${rgPesos(p.tope_cf)}: hace falta su documento, va a «Para aprobar».</li>
+        <li>Sujetos no categorizados: siempre a «Para aprobar».</li>
+        <li>Mismo pagador e importe en menos de 10 minutos: posible cobro repetido, va a «Para aprobar».</li>
+        ${r.emisor_ri ? "" : `<li>Monotributo: una venta de productos mayor a ${rgPesos(p.precio_max)} va a «Para aprobar».</li>`}
+        <li>Las notas de crédito y débito van siempre asociadas a su factura y nunca superan lo que queda sin anular.</li>
+      </ul></div>
+    ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto"><table class="tabla apilable"><thead><tr><th>Orden</th><th>Si…</th><th>Entonces…</th><th>Estado</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Acciones</span></th></tr></thead><tbody>${filas}</tbody></table></div>` : `<div class="panel vacio">Todavía no hay reglas: todo se factura según Configuración.</div>`}
+    <div class="panel peq">Sin regla que coincida: ${r.que_vende === "ambos" ? "como la empresa vende productos y servicios, el cobro va a «Para aprobar»" : `se factura como ${r.que_vende === "servicios" ? "servicios" : "productos"}, según la condición del comprador en ARCA`}. Las transferencias ${r.transferencias === "nunca" ? "no se facturan" : r.transferencias === "siempre" ? "se facturan siempre" : "van a «Para aprobar»"} (Configuración).</div>`;
+  const ordenar = async (i, j) => { const ids = l.map((x) => x.id); [ids[i], ids[j]] = [ids[j], ids[i]]; if (await seguro(() => api("fact_reglas_orden", { cliente_id: emp, ids }))) { S.factCache = {}; VISTAS.fact_reglas(); } };
+  $("#rgNueva").onclick = () => { S.factReglaEd = { regla: { nombre: "", aplica: "cobro", condiciones: [{ campo: "monto", op: "mayor", valor: "" }], accion: { hacer: "emitir", clase: "segun_comprador" } } }; rgEditor(); };
+  $("#main").querySelectorAll("[data-rgsub]").forEach((b) => b.onclick = () => ordenar(+b.dataset.rgsub, +b.dataset.rgsub - 1));
+  $("#main").querySelectorAll("[data-rgbaj]").forEach((b) => b.onclick = () => ordenar(+b.dataset.rgbaj, +b.dataset.rgbaj + 1));
+  $("#main").querySelectorAll("[data-rged]").forEach((b) => b.onclick = () => { S.factReglaEd = { regla: JSON.parse(JSON.stringify(l[+b.dataset.rged])), n: +b.dataset.rged + 1 }; rgEditor(); });
+  $("#main").querySelectorAll("[data-rgact]").forEach((b) => b.onclick = async () => { const g = l[+b.dataset.rgact]; if (await seguro(() => api("fact_regla_guardar", { cliente_id: emp, regla: { id: g.id }, activa: !g.activa }))) { S.factCache = {}; VISTAS.fact_reglas(); } });
+  $("#main").querySelectorAll("[data-rgbor]").forEach((b) => b.onclick = async () => { const g = l[+b.dataset.rgbor]; if (!confirm(`¿Borrar la regla «${g.nombre}»? No se puede deshacer.`)) return; if (await seguro(() => api("fact_regla_borrar", { cliente_id: emp, id: g.id }))) { S.factCache = {}; aviso("Regla borrada"); VISTAS.fact_reglas(); } });
+};
+// Editor de una regla («Si…» y «Entonces…») con «Probar con los últimos 90 días»
+function rgEditor() {
+  const E = S.factReglaEd, R = S.factReglas, g = E.regla, a = g.accion ??= {}, dev = g.aplica !== "cobro";
+  const campos = dev ? RG_CAMPOS_DEV : RG_CAMPOS;
+  const sel = (id, v, ops, extra = "") => `<select id="${id}" ${extra}>${ops.map(([k, t, dis]) => `<option value="${esc(k)}"${String(v ?? "") === String(k) ? " selected" : ""}${dis ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const valor = (c, i) => {
+    const v = c.valor;
+    if (c.campo === "monto" || c.campo === "dias_factura") {
+      const u = c.campo === "monto" ? "$" : "días";
+      const ops = sel(`rgOp${i}`, c.op, [["mayor", c.campo === "monto" ? "mayor a" : "más de"], ["menor", c.campo === "monto" ? "menor a" : "menos de"], ["entre", "entre"]], 'aria-label="Comparación"');
+      const n = (k, x) => `<input id="rgV${i}${k}" inputmode="decimal" aria-label="${c.campo === "monto" ? "Monto" : "Días"}" style="width:130px" value="${esc(x ?? "")}">`;
+      return `${ops}${c.op === "entre" ? `${n("a", v?.[0])}<span>y</span>${n("b", v?.[1])}` : n("a", Array.isArray(v) ? v[0] : v)}<span class="mut">${u}</span>`;
+    }
+    if (c.campo === "medio") return `${sel(`rgOp${i}`, c.op ?? "es", [["es", "es"], ["no_es", "no es"]], 'aria-label="Comparación"')}${sel(`rgV${i}a`, v ?? "Point", ["Point", "QR", "Transferencia", "Pago online"].map((x) => [x, x]), 'aria-label="Medio"')}`;
+    if (c.campo === "dias") return RG_DIAS.map(([d, t]) => `<label class="check" style="gap:4px"><input type="checkbox" data-rgdia="${i}" value="${d}"${(v ?? []).includes(d) ? " checked" : ""}> ${t}</label>`).join("");
+    if (c.campo === "horario") return `<span>de</span><input type="time" id="rgV${i}a" value="${esc(v?.[0] ?? "09:00")}" aria-label="Desde"><span>a</span><input type="time" id="rgV${i}b" value="${esc(v?.[1] ?? "18:00")}" aria-label="Hasta">`;
+    if (c.campo === "pagador") return `<input id="rgV${i}a" style="min-width:260px" placeholder="CUIT, CUIL o DNI (varios, separados por coma)" aria-label="Pagador" value="${esc(Array.isArray(v) ? v.join(", ") : v ?? "")}">`;
+    if (c.campo === "condicion") return sel(`rgV${i}a`, v ?? "ri", Object.entries(RG_COND), 'aria-label="Condición"');
+    if (c.campo === "descripcion") return `<span>contiene</span><input id="rgV${i}a" placeholder="instalación" aria-label="Texto" value="${esc(v ?? "")}">`;
+    if (c.campo === "moneda") return sel(`rgV${i}a`, v ?? "ARS", [["ARS", "Pesos"], ["USD", "Dólares"]], 'aria-label="Moneda"');
+    return "";
+  };
+  const conds = (g.condiciones ?? []).map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${i ? `<span class="peq mut" style="width:16px">y</span>` : ""}${sel(`rgC${i}`, c.campo, Object.entries(campos), 'aria-label="Condición"')}${valor(c, i)}<button type="button" class="btn lin chico" data-rgq="${i}">Quitar</button></div>`).join("");
+  const hacer = (dev ? ["nc_auto", "aprobar", "esperar"] : ["emitir", "aprobar", "no_facturar", "esperar"]).map((h) => `<label class="check"><input type="radio" name="rgH" value="${h}"${a.hacer === h ? " checked" : ""}> ${RG_HACER[h]}${h === "esperar" ? ` <input id="rgDias" inputmode="numeric" aria-label="Días de espera" style="width:56px" value="${esc(a.dias ?? 3)}"> días` : ""}</label>`).join("");
+  const letraTxt = R.emisor_ri ? "La letra la arma el facturador: A si el comprador es Responsable Inscripto o monotributista, B si es consumidor final o exento." : "La letra la arma el facturador: esta empresa emite C.";
+  const porque = [!R.puede.fce && R.porque.fce ? `Factura de Crédito Electrónica: ${R.porque.fce}` : "", !R.puede.exportacion && R.porque.exportacion ? `Exportación: ${R.porque.exportacion}` : ""].filter(Boolean);
+  $("#main").innerHTML = `<div class="cabecera"><div><p class="peq"><a href="#" id="rgVolver">Reglas</a> › ${E.n ? `Regla ${E.n}` : "Nueva regla"}</p><h1>${esc(g.nombre || "Nueva regla")}</h1></div></div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <div class="fila"><div><label class="et" for="rgNom">Nombre</label><input id="rgNom" maxlength="80" value="${esc(g.nombre ?? "")}" placeholder="Mostrador con Point"></div><div><label class="et" for="rgAp">Se aplica a</label>${sel("rgAp", g.aplica, Object.entries(RG_APLICA))}</div></div>
+      <h2 style="margin:6px 0 0;font-size:16px">Si…</h2>
+      ${conds || `<p class="peq mut" style="margin:0">Sin condiciones: se aplica a todos los ${dev ? "casos" : "cobros"}.</p>`}
+      <div><button type="button" class="btn lin chico" id="rgMas" ${(g.condiciones ?? []).length >= 10 ? "disabled" : ""}>Agregar condición</button></div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:16px">Entonces…</h2>
+      <fieldset style="border:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px"><legend class="et" style="width:100%">Qué hacer</legend>${hacer}</fieldset>
+      ${dev ? "" : `<div class="fila" style="flex-wrap:wrap">
+        <div><label class="et" for="rgCl">Comprobante</label>${sel("rgCl", a.clase ?? "segun_comprador", [["segun_comprador", RG_CLASE.segun_comprador], ["consumidor_final", RG_CLASE.consumidor_final], ["fce", RG_CLASE.fce + (R.puede.fce ? "" : " (no disponible)"), !R.puede.fce], ["exportacion", RG_CLASE.exportacion + (R.puede.exportacion ? "" : " (no disponible)"), !R.puede.exportacion]])}<span class="peq mut" style="display:block;margin-top:4px">${esc(letraTxt)}</span></div>
+        <div><label class="et" for="rgCo">Concepto</label>${sel("rgCo", a.concepto ?? "", [["", "Según Configuración"], ["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
+        <div><label class="et" for="rgPv">Punto de venta</label>${sel("rgPv", a.pv ?? "", [["", "El de Configuración"], ...(R.pvs ?? []).map((p) => [p.numero, `${String(p.numero).padStart(4, "0")}${p.nombre ? ` · ${p.nombre}` : ""}`])])}</div></div>
+      <div class="fila" style="flex-wrap:wrap">
+        <div><label class="et" for="rgRen">Descripción del renglón</label><input id="rgRen" maxlength="120" value="${esc(a.renglon ?? "")}" placeholder="Vacío: la del cobro"></div>
+        <div><label class="et" for="rgIva">IVA</label>${sel("rgIva", a.iva ?? "", [["", "Según Configuración"], ["21", "21 %"], ["10.5", "10,5 %"]])}</div>
+        <div><label class="et" for="rgFa">Facturar a otro CUIT (opcional)</label><input id="rgFa" inputmode="numeric" value="${esc(a.facturar_a ?? "")}" placeholder="Vacío: a quien pagó"></div></div>
+      <label class="check"><input type="checkbox" id="rgMail"${a.correo ? " checked" : ""}> Enviar el comprobante por correo al comprador</label>
+      ${porque.length ? `<div class="peq mut">${porque.map(esc).join("<br>")}</div>` : ""}`}
+    </div>
+    <div id="rgRes"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+      ${dev ? "<span></span>" : `<button type="button" class="btn lin" id="rgProbar">Probar con los últimos 90 días</button>`}
+      <div style="display:flex;gap:8px"><button type="button" class="btn lin" id="rgCancel">Cancelar</button><button type="button" class="btn pri" id="rgGuardar">Guardar</button></div></div>`;
+  const num = (x) => { const t = String(x ?? "").replace(/\$|\s/g, "").replace(/\./g, "").replace(",", "."); return t === "" ? "" : Number(t); };
+  const leer = () => {
+    g.nombre = $("#rgNom").value; g.aplica = $("#rgAp").value;
+    g.condiciones = (g.condiciones ?? []).map((c, i) => {
+      const campo = $(`#rgC${i}`)?.value ?? c.campo, op = $(`#rgOp${i}`)?.value ?? c.op, va = $(`#rgV${i}a`)?.value, vb = $(`#rgV${i}b`)?.value;
+      if (campo !== c.campo) return { campo };
+      if (campo === "monto" || campo === "dias_factura") return { campo, op, valor: op === "entre" ? [num(va), num(vb ?? "")] : num(va) };
+      if (campo === "dias") return { campo, op: "es", valor: [...$("#main").querySelectorAll(`[data-rgdia="${i}"]:checked`)].map((x) => +x.value) };
+      if (campo === "horario") return { campo, op: "entre", valor: [va, vb] };
+      if (campo === "medio") return { campo, op, valor: va };
+      return { campo, op: campo === "descripcion" ? "contiene" : "es", valor: va };
+    });
+    const h = $("#main").querySelector("[name=rgH]:checked")?.value;
+    g.accion = { hacer: h ?? a.hacer };
+    if (g.accion.hacer === "esperar") g.accion.dias = Number($("#rgDias")?.value);
+    if ($("#rgCl")) Object.assign(g.accion, { clase: $("#rgCl").value, concepto: $("#rgCo").value || undefined, pv: $("#rgPv").value || undefined, renglon: $("#rgRen").value.trim() || undefined, iva: $("#rgIva").value || undefined, facturar_a: $("#rgFa").value.replace(/\D/g, "") || undefined, correo: $("#rgMail").checked });
+    return g;
+  };
+  const volver = () => { S.factReglaEd = null; VISTAS.fact_reglas(); };
+  $("#rgVolver").onclick = (e) => { e.preventDefault(); volver(); };
+  $("#rgCancel").onclick = volver;
+  $("#rgAp").onchange = () => { leer(); if ((g.aplica !== "cobro") !== dev) { g.condiciones = []; g.accion = { hacer: g.aplica === "cobro" ? "emitir" : "nc_auto", clase: "segun_comprador" }; } rgEditor(); };
+  $("#main").querySelectorAll("[id^=rgC]").forEach((x) => { if (/^rgC\d+$/.test(x.id)) x.onchange = () => { leer(); rgEditor(); }; });
+  $("#main").querySelectorAll("[id^=rgOp]").forEach((x) => x.onchange = () => { leer(); rgEditor(); });
+  $("#main").querySelectorAll("[data-rgq]").forEach((b) => b.onclick = () => { leer(); g.condiciones.splice(+b.dataset.rgq, 1); rgEditor(); });
+  $("#rgMas").onclick = () => { leer(); g.condiciones.push({ campo: dev ? "monto" : "medio", op: dev ? "mayor" : "es" }); rgEditor(); };
+  $("#rgGuardar").onclick = async () => {
+    leer(); const r = await seguro(() => api("fact_regla_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, regla: g })); if (!r) return;
+    S.factCache = {}; aviso("Regla guardada"); volver();
+  };
+  if ($("#rgProbar")) $("#rgProbar").onclick = () => rgProbar(leer());
+}
+// Simulación: qué habría hecho la regla con los cobros de los últimos 90 días. No emite ni cambia nada.
+async function rgProbar(g) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id, box = $("#rgRes"), b = $("#rgProbar");
+  b.disabled = true;
+  const dia = (t) => new Date(t).toISOString().slice(0, 10), hoy = Date.now() - 3 * 3600_000;
+  const partes = [0, 1, 2].map((i) => ({ hasta_fecha: dia(hoy - i * 30 * 86400_000), desde_fecha: dia(hoy - (i * 30 + 29) * 86400_000) }));
+  let n = 0; const filas = [], vistos = new Set();
+  const paso = (t) => { box.innerHTML = `<div class="panel peq">${buscandoTxt(t)}</div>`; };
+  paso("Leyendo los cobros de Mercado Pago: 0 de 3 meses");
+  try {
+    await Promise.all(partes.map(async (p) => {
+      const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true });
+      for (const f of x.filas ?? []) if (!vistos.has(f.ref_externa) && !f.comprobante) { vistos.add(f.ref_externa); filas.push(f); }
+      paso(`Leyendo los cobros de Mercado Pago: ${++n} de 3 meses`);
+    }));
+    paso(`Aplicando la regla a ${filas.length.toLocaleString("es-AR")} cobros`);
+    const tot = { total: 0, coinciden: 0, sin_cambios: 0, cambian: 0, otra_regla: 0 }, cambios = [];
+    for (let i = 0; i < filas.length; i += 4000) {
+      const r = await api("fact_reglas_evaluar", { cliente_id: emp, filas: filas.slice(i, i + 4000).map(factFilaRegla), prueba: g });
+      for (const k of Object.keys(tot)) tot[k] += r.resumen?.[k] ?? 0;
+      cambios.push(...(r.cambios ?? []));
+    }
+    const porRef = new Map(filas.map((f) => [String(f.ref_externa), f]));
+    const des = (x) => `${x.estado ?? ""}${x.tipo ? ` · ${x.tipo}` : ""}${x.concepto === "servicios" ? " · servicios" : ""}${x.facturar_a ? ` · a ${x.facturar_a.nombre ?? cuitTxt(x.facturar_a.cuit)}` : ""}`;
+    const d0 = ddmm(partes[2].desde_fecha), d1 = ddmm(partes[0].hasta_fecha);
+    const tj = [["Coinciden con la regla", tot.coinciden, `de ${tot.total.toLocaleString("es-AR")} cobros`], ["Sin cambios", tot.sin_cambios, "ya salían igual"], ["Cambian", tot.cambian, "con la regla, salen distinto"], ["Los toma otra regla antes", tot.otra_regla, "coinciden, pero gana una regla de más arriba"]];
+    box.innerHTML = `<div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px">Qué habría hecho esta regla</h2>
+      <p class="peq mut" style="margin:0">Cobros del ${d0} al ${d1}, ya facturados aparte. Es una simulación: no se emitió ni se cambió nada. No se consultó ARCA: los cobros con CUIT figuran como «A o B».</p>
+      <div class="fact-tj">${tj.map(([t, v, x]) => `<div class="panel fact-t" style="cursor:default"><span class="t">${t}</span><span class="v">${Number(v).toLocaleString("es-AR")}</span><span class="x">${x}</span></div>`).join("")}</div>
+      ${cambios.length ? `<div style="overflow-x:auto"><table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th class="n">Importe</th><th>Antes</th><th>Con la regla</th></tr></thead><tbody>${cambios.slice(0, 50).map((c) => { const f = porRef.get(String(c.ref)) ?? {}; return `<tr><td><b>${factFecha(f.fecha)}</b><div class="mut peq">${esc(c.ref)}</div></td><td>${esc(f.medio ?? "")}</td><td class="n">${factPesos(f.total)}</td><td>${esc(des(c.antes))}<div class="mut peq">${esc(c.antes.motivo ?? "")}</div></td><td><b>${esc(des(c.despues))}</b><div class="mut peq">${esc(c.despues.motivo ?? "")}</div></td></tr>`; }).join("")}</tbody></table>${cambios.length > 50 ? `<p class="peq mut">Se muestran 50 de ${cambios.length.toLocaleString("es-AR")} cambios.</p>` : ""}</div>` : ""}</div>`;
+  } catch (e) { box.innerHTML = `<div class="panel" style="color:var(--ladrillo)">No se pudo probar: ${esc(e.message ?? String(e))}</div>`; }
+  b.disabled = false;
+}
 VISTAS.fact_config = async () => {
   const d = await factEstado(); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
   const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0];
@@ -5016,7 +5283,7 @@ const ML_TODOS = ["preguntas", "mensajes", "despacho", "devoluciones", "rentabil
 const VISTA_ML = { config: ["preguntas", "mensajes"], cuentas: ML_TODOS, conocimiento: ["preguntas", "mensajes"], listas: ["despacho"], asignaciones: ML_TODOS };
 const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
   rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
-  facturacion: "facturacion", fact_cobros: "facturacion", fact_por_emitir: "facturacion", fact_revisar: "facturacion", fact_error: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_config: "facturacion",
+  facturacion: "facturacion", fact_cobros: "facturacion", fact_por_emitir: "facturacion", fact_revisar: "facturacion", fact_error: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_reglas: "facturacion", fact_config: "facturacion",
   tiendanube: "tiendanube", correo: "correo", chat: "equipo", calendario: "equipo", rendimiento: "equipo", numeros: "equipo" };
 function servActuales() {
   if (S.rol === "admin" && !S.soporte) return null; // el dueño de la app ve todo
