@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071921";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071939";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2132,6 +2132,7 @@ function ir(t) {
   $("#main").classList.toggle("ancho", t === "rentabilidad" || t.startsWith("rent_"));
   setTimeout(pintarVolver, 0);
   if (t !== "mensajes") S.msjId = null;
+  if (t !== "fact_emitidas") { S.factNuevo = null; S.factNuevoDe = null; }
   if (t !== "devoluciones") { S.devId = null; S.pvRec = null; }
   if (t !== "chat") { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); }
   // La pantalla actual queda en la dirección: al actualizar la página se vuelve a la misma
@@ -4344,6 +4345,7 @@ const FI = {
   bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>',
   correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', devolver: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
   cargo: '<path d="M12 5v14M5 12h14"/>', nombre: '<circle cx="9" cy="8" r="4"/><path d="M3 20c0-3 3-5 6-5M16 13l5 5M21 13l-5 5"/>', fce: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/><path d="M15 17l2 2 3-4"/>',
+  copia: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 012-2h10"/><path d="M14 11v6M11 14h6"/>', presu: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'
 };
 const factIc = (k, t, attrs = "", off = "") => `<button type="button" class="btn lin chico fact-ic${off ? " off" : ""}" data-tip="${esc(t)}" aria-label="${esc(off ? `${t}: ${off}` : t)}" ${off ? `aria-disabled="true" data-off="${esc(off)}"` : attrs}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI[k]}</svg></button>`;
 const factCopiar = (v, t) => v ? `<button type="button" class="fact-cp" data-copiar="${esc(v)}" data-tip="${esc(t)}" aria-label="${esc(t)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></button>` : "";
@@ -4370,7 +4372,7 @@ function factEmitidasTabla(todas, n) {
     const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
     const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
-      ...(esNota ? [] : [factIc("devolver", "Devolver (total o parte)", "", anulada || pruebas), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
+      ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Devolver (total o parte)", "", anulada || pruebas), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
         factIc("nombre", "Rehacer a otro nombre", "", anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     return `<tr${hijo ? ' class="fact-hijo"' : ""}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>
@@ -4405,6 +4407,8 @@ document.addEventListener("click", (e) => {
   const cp = e.target.closest?.("[data-copiar]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copiar).then(() => aviso("Copiado"), () => aviso("No se pudo copiar")); return; }
   const off = e.target.closest?.(".fact-ic.off"); if (off) { aviso(off.dataset.off); return; }
   const d = e.target.closest?.("[data-fdesc]"); if (d) return factDescargar([d.dataset.fdesc]);
+  if (e.target.closest?.("[data-fnuevo]")) { S.factNuevo = fnNuevo(); S.factNuevoDe = null; return factNuevo(); }
+  const fo = e.target.closest?.("[data-fotra],[data-fpres]"); if (fo) return fnDesde(fo.dataset.fotra ?? fo.dataset.fpres, fo.dataset.fpres !== undefined);
   if (e.target.closest?.("[data-fzip]")) return factDescargar([...(S.factSel ?? [])]);
   if (e.target.closest?.("[data-fselx]")) { S.factSel = new Set(); document.querySelectorAll("#main [data-fsel],#main [data-fselall]").forEach((x) => x.checked = false); const b = document.getElementById("fSelBar"); if (b) b.outerHTML = factSelBarra(); return; }
   if (e.target.closest?.("[data-fxls]")) {
@@ -4414,6 +4418,166 @@ document.addEventListener("click", (e) => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = `comprobantes_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
   }
 });
+// ---------- Comprobante a mano (como en Facturante): factura, notas, FCE o presupuesto ----------
+const FN_CLASES = [["factura", "Factura"], ["nc", "Nota de crédito"], ["nd", "Nota de débito"], ["fce", "Factura de Crédito Electrónica"], ["presupuesto", "Presupuesto (no va a ARCA)"]];
+const FN_COND = [["responsable_inscripto", "IVA Responsable Inscripto"], ["monotributo", "Responsable Monotributo"], ["exento", "IVA Sujeto Exento"], ["consumidor_final", "Consumidor Final"]];
+const FN_VENTA = ["Contado", "Mercado Pago", "Transferencia bancaria", "Tarjeta de débito", "Tarjeta de crédito", "Cuenta corriente", "Cheque", "Otro"];
+const FN_IVA = [[21, "21 %"], [10.5, "10,5 %"], [27, "27 %"], [5, "5 %"], [2.5, "2,5 %"], [0, "0 %"]];
+const fnNum = (x) => { const t = String(x ?? "").replace(/\$|\s/g, ""); if (t === "") return NaN; return Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t); };
+const fnTxt = (n) => Number.isFinite(n) ? n.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "";
+const hoyIso = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+function fnLetra(F) { return !S.factNuevoRI ? "C" : ["responsable_inscripto", "monotributo"].includes(F.receptor.condicion) ? "A" : "B"; }
+// Misma cuenta que el servidor: en la A los precios van sin IVA; en la B y la C, con IVA
+function fnTotales(F) {
+  const L = fnLetra(F), r2 = (n) => Math.round(n * 100) / 100, iva = {}; let neto = 0, total = 0;
+  for (const it of F.items) {
+    const c = fnNum(it.cantidad), p = fnNum(it.precio), bo = fnNum(it.bonif) || 0, al = Number(it.alicuota ?? 21);
+    if (!(c > 0) || !(p >= 0)) continue;
+    const sub = r2(c * p * (1 - bo / 100));
+    if (L === "A") { const i = r2(sub * al / 100); neto += sub; total += sub + i; iva[al] = r2((iva[al] ?? 0) + i); }
+    else { total += sub; if (L === "B") { const n = r2(sub / (1 + al / 100)); neto += n; iva[al] = r2((iva[al] ?? 0) + sub - n); } else neto += sub; }
+  }
+  return { L, neto: r2(neto), iva, total: r2(total) };
+}
+function fnNuevo(base) {
+  const d = S.factEst ?? {};
+  return { clase: "factura", fecha: hoyIso(), pv: d.arca?.punto_venta ?? "", receptor: { doc_nro: "", nombre: "", condicion: "consumidor_final", domicilio: "", correo: "", arca: false },
+    concepto: 1, condicion_venta: "Contado", moneda: "PES", cotiz: "", orden_compra: "", remito: "", cobro: "", asociado_id: "", motivo: "", serv_desde: "", serv_hasta: "", vto_pago: "", validez: "",
+    items: [{ cantidad: "1", codigo: "", descripcion: "", precio: "", bonif: "", alicuota: 21 }], ...(base ?? {}) };
+}
+// Desde un comprobante emitido: mismo comprador y mismos renglones (para «Hacer otra igual» y «Presupuesto con estos datos»)
+async function fnDesde(id, presupuesto) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const r = await seguro(() => api("fact_comprobante", { cliente_id: emp, id })); if (!r?.comprobante) return;
+  const c = r.comprobante, x = c.receptor ?? {}, doc = String(x.doc_nro ?? x.cuit ?? x.documento ?? "").replace(/\D/g, "");
+  const letraOrig = [1, 2, 3, 201, 202, 203].includes(Number(c.tipo)) ? "A" : [11, 12, 13, 211, 212, 213].includes(Number(c.tipo)) ? "C" : "B";
+  const items = (Array.isArray(c.items) && c.items.length ? c.items : [{ cantidad: 1, descripcion: c.motivo ?? "", precio: letraOrig === "A" ? c.neto : c.total, alicuota: 21 }])
+    .map((it) => ({ cantidad: fnTxt(Number(it.cantidad ?? 1)), codigo: it.codigo ?? "", descripcion: it.descripcion ?? "", precio: fnTxt(Number(it.precio ?? 0)), bonif: it.bonif ? fnTxt(Number(it.bonif)) : "", alicuota: Number(it.alicuota ?? 21) }));
+  const F = fnNuevo({ clase: presupuesto ? "presupuesto" : Number(c.tipo) >= 201 ? "fce" : "factura", concepto: Number(c.concepto ?? 1), items, _letra: letraOrig,
+    receptor: { doc_nro: doc, nombre: x.nombre ?? "", condicion: x.condicion ?? (doc.length === 11 ? "responsable_inscripto" : "consumidor_final"), domicilio: x.domicilio ?? "", correo: "", arca: false } });
+  if (presupuesto) { const v = new Date(Date.now() - 3 * 3600_000 + 15 * 86400_000); F.validez = v.toISOString().slice(0, 10); }
+  S.factNuevo = F; S.factNuevoDe = `${c.tipo_nombre ?? "Comprobante"} ${String(c.punto_venta).padStart(5, "0")}-${String(c.numero).padStart(8, "0")}`;
+  if (S.tab !== "fact_emitidas") ir("fact_emitidas"); else factNuevo();
+}
+async function factNuevo() {
+  const d = await factEstado(); if (!d || S.tab !== "fact_emitidas" || !S.factNuevo) return; if (!d.emisor) return factSinEmisor();
+  S.factEst = d; S.factNuevoRI = /responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
+  const F = S.factNuevo, emp = S.clienteId || S.res?.clientes?.[0]?.id, R = F.receptor;
+  // Si cambia la letra entre A y B, los precios se pasan para que el total no cambie
+  const L0 = fnLetra(F);
+  if (F._letra && F._letra !== L0 && F._letra !== "C" && L0 !== "C") for (const it of F.items) { const p = fnNum(it.precio), k = 1 + Number(it.alicuota ?? 21) / 100; if (p >= 0) it.precio = fnTxt(Math.round((L0 === "A" ? p / k : p * k) * 100) / 100); }
+  F._letra = L0;
+  const pres = F.clase === "presupuesto", nota = F.clase === "nc" || F.clase === "nd";
+  const sel = (id, v, ops, extra = "") => `<select id="${id}" ${extra}>${ops.map(([k, t]) => `<option value="${esc(k)}"${String(v ?? "") === String(k) ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  const fch = (id, iso, lab) => `<div><label class="et" for="${id}">${lab}</label><input id="${id}" inputmode="numeric" placeholder="dd/mm/aaaa" value="${esc(ddmm(iso))}"></div>`;
+  const nomTipo = pres ? "Presupuesto" : `${{ factura: "Factura", nc: "Nota de crédito", nd: "Nota de débito", fce: "Factura de Crédito Electrónica MiPyME" }[F.clase]} ${L0}`;
+  const condTxt = (k) => (FN_COND.find((x) => x[0] === k)?.[1] ?? "Consumidor Final").replace(/^IVA /, "").replace("Responsable Monotributo", "monotributista").replace("Consumidor Final", "consumidor final").replace("Sujeto Exento", "exento");
+  const porque = pres ? "No se pide CAE ni se informa a ARCA." : S.factNuevoRI ? `${esc(d.emisor.razon_social)} es Responsable Inscripto y el comprador es ${esc(condTxt(R.condicion))}. La letra se arma sola.` : `${esc(d.emisor.razon_social)} emite comprobantes C.`;
+  // Compradores anteriores (de Emitidas) para elegir sin escribir
+  const ant = new Map(); for (const r of S.factUlt?.k === "fact_emitidas" ? S.factUlt.l : []) { const x = r.receptor ?? {}, dg = String(x.doc_nro ?? x.cuit ?? "").replace(/\D/g, ""); if (dg && !ant.has(dg)) ant.set(dg, x.nombre ?? ""); if (ant.size >= 400) break; }
+  const asocOps = nota ? (S.factUlt?.k === "fact_emitidas" ? S.factUlt.l : []).filter((r) => !FACT_NC.test(r.tipo_nombre ?? "") && !FACT_ND.test(r.tipo_nombre ?? "")).filter((r) => !R.doc_nro || String(r.receptor?.doc_nro ?? r.receptor?.cuit ?? "").replace(/\D/g, "") === R.doc_nro).slice(0, 300) : [];
+  const lineas = F.items.map((it, i) => `<tr><td><input data-fn="cantidad" data-i="${i}" inputmode="decimal" aria-label="Cantidad" value="${esc(it.cantidad)}" style="width:64px"></td>
+      <td><input data-fn="codigo" data-i="${i}" aria-label="Código" value="${esc(it.codigo)}" style="width:80px"></td>
+      <td><input data-fn="descripcion" data-i="${i}" aria-label="Descripción" maxlength="250" value="${esc(it.descripcion)}" style="width:100%;min-width:180px"></td>
+      <td><input data-fn="precio" data-i="${i}" inputmode="decimal" aria-label="Precio unitario" value="${esc(it.precio)}" style="width:110px;text-align:right"></td>
+      <td><input data-fn="bonif" data-i="${i}" inputmode="decimal" aria-label="Porcentaje de bonificación" value="${esc(it.bonif)}" style="width:56px;text-align:right"></td>
+      ${L0 === "C" ? "" : `<td>${sel(`fnIva${i}`, it.alicuota, FN_IVA, `data-fn="alicuota" data-i="${i}" aria-label="IVA"`)}</td>`}
+      <td class="n" data-sub="${i}" style="white-space:nowrap"></td><td>${F.items.length > 1 ? `<button type="button" class="btn lin chico" data-fnq="${i}" aria-label="Quitar renglón">×</button>` : ""}</td></tr>`).join("");
+  $("#main").innerHTML = `<div class="cabecera"><div><p class="peq"><a href="#" id="fnVolver">Emitidas</a> › Nuevo comprobante</p><h1>Nuevo comprobante</h1>${S.factNuevoDe ? `<p>Con los datos de ${esc(S.factNuevoDe)}. Revisá todo antes de seguir.</p>` : ""}</div></div>
+    <div class="panel"><div class="rg-grid">
+      <div><label class="et" for="fnClase">Tipo</label>${sel("fnClase", F.clase, FN_CLASES)}</div>
+      ${fch("fnFecha", F.fecha, "Fecha")}
+      ${pres ? fch("fnValidez", F.validez, "Válido hasta") : `<div><label class="et" for="fnPv">Punto de venta</label>${sel("fnPv", F.pv, d.arca?.punto_venta ? [[d.arca.punto_venta, `${String(d.arca.punto_venta).padStart(4, "0")}${d.arca.nombre_pv ? ` · ${d.arca.nombre_pv}` : ""}`]] : [["", "Sin punto de venta"]])}</div>`}
+    </div><p style="margin:12px 0 0;font-size:14px">Sale <b>${esc(nomTipo)}</b>: ${porque}</p></div>
+    <div class="panel"><h2 style="margin:0 0 4px;font-size:16px">Comprador</h2><div class="rg-grid">
+      <div><label class="et" for="fnDoc">CUIT, CUIL o DNI</label><input id="fnDoc" inputmode="numeric" autocomplete="off" list="fnAnt" value="${esc(R.doc_nro)}" placeholder="Vacío: consumidor final sin documento"><datalist id="fnAnt">${[...ant].map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("")}</datalist></div>
+      <div><label class="et" for="fnNom">Nombre o razón social</label><input id="fnNom" maxlength="120" value="${esc(R.nombre)}"></div>
+      <div><label class="et" for="fnCond">Condición frente al IVA</label>${sel("fnCond", R.condicion, FN_COND)}</div>
+      <div><label class="et" for="fnDom">Domicilio</label><input id="fnDom" maxlength="200" value="${esc(R.domicilio)}"></div>
+      <div><label class="et" for="fnMail">Correo</label><input id="fnMail" type="email" value="${esc(R.correo)}"></div>
+    </div><div id="fnArca" class="peq" aria-live="polite" style="margin-top:8px">${R.arca ? `<span style="color:var(--pino-t)">✓ Datos tomados de ARCA</span>` : ""}</div></div>
+    <div class="panel"><div class="rg-grid">
+      <div><label class="et" for="fnCon">Concepto</label>${sel("fnCon", F.concepto, [[1, "Productos"], [2, "Servicios"], [3, "Productos y servicios"]])}</div>
+      <div><label class="et" for="fnVta">Condición de venta</label>${sel("fnVta", F.condicion_venta, FN_VENTA.map((x) => [x, x]))}</div>
+      <div><label class="et" for="fnMon">Moneda</label>${sel("fnMon", F.moneda, [["PES", "Pesos argentinos"], ["DOL", "Dólar estadounidense"], ["060", "Euro"]])}</div>
+      ${F.moneda !== "PES" ? `<div><label class="et" for="fnCot">Tipo de cambio</label><input id="fnCot" inputmode="decimal" value="${esc(F.cotiz)}"></div>` : ""}
+      ${F.concepto !== 1 ? `${fch("fnSd", F.serv_desde, "Período desde")}${fch("fnSh", F.serv_hasta, "Hasta")}${fch("fnVp", F.vto_pago, "Vencimiento del pago")}` : ""}
+      <div><label class="et" for="fnOc">N.º de orden de compra</label><input id="fnOc" maxlength="30" value="${esc(F.orden_compra)}"></div>
+      <div><label class="et" for="fnRem">N.º de remito</label><input id="fnRem" maxlength="30" value="${esc(F.remito)}"></div>
+      ${pres ? "" : `<div><label class="et" for="fnCob">Cobro de Mercado Pago asociado</label><input id="fnCob" inputmode="numeric" maxlength="20" value="${esc(F.cobro)}" placeholder="Opcional"></div>`}
+      ${nota ? `<div style="grid-column:1/-1"><label class="et" for="fnAso">Comprobante asociado</label>${asocOps.length ? sel("fnAso", F.asociado_id, [["", "Elegí el comprobante"], ...asocOps.map((r) => [r.id, `${r.tipo_nombre} ${String(r.punto_venta).padStart(5, "0")}-${String(r.numero).padStart(8, "0")} · ${ddmm(String(r.fecha ?? "").slice(0, 10))} · ${factPesos(r.total)}${r.receptor?.nombre ? ` · ${r.receptor.nombre}` : ""}`])]) : `<p class="peq mut" style="margin:0">${R.doc_nro ? "Ese comprador no tiene comprobantes emitidos." : "Abrí Emitidas primero o cargá el documento del comprador."}</p>`}</div>
+        <div style="grid-column:1/-1"><label class="et" for="fnMot">Motivo</label><input id="fnMot" maxlength="120" value="${esc(F.motivo)}" placeholder="Devolución, diferencia de precio…"></div>` : ""}
+    </div></div>
+    <div class="panel" style="padding:0;overflow-x:auto"><table class="tabla"><thead><tr><th>Cantidad</th><th>Código</th><th>Descripción</th><th class="n">Precio unitario</th><th class="n">% Bonif.</th>${L0 === "C" ? "" : "<th>IVA</th>"}<th class="n">Subtotal</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Quitar</span></th></tr></thead><tbody>${lineas}</tbody></table>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;padding:12px">
+        <div style="max-width:440px"><button type="button" class="btn lin chico" id="fnMas"${F.items.length >= 60 ? " disabled" : ""}>Agregar renglón</button>
+          <p class="peq mut" style="margin:8px 0 0">${L0 === "A" && !pres ? "En la factura A los precios se cargan sin IVA." : L0 === "C" ? "Los precios se cargan finales: la factura C no discrimina IVA." : "Los precios se cargan con IVA incluido."}</p></div>
+        <table id="fnTot" style="font-size:15px;min-width:260px"></table></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn lin" id="fnCancel">Cancelar</button>
+      <button type="button" class="btn ${pres ? "pri" : "lin"}" id="fnPdf">${pres ? "Descargar el presupuesto (PDF)" : "Ver cómo queda (PDF)"}</button>
+      ${pres ? "" : `<button type="button" class="btn pri" aria-disabled="true" data-tip="Disponible cuando termine la etapa de pruebas" id="fnEmitir" style="opacity:.45;cursor:not-allowed">Emitir</button>`}</div>`;
+  const m = $("#main");
+  m.querySelectorAll("#fnFecha,#fnValidez,#fnSd,#fnSh,#fnVp").forEach(mascaraFecha);
+  const leer = () => {
+    const v = (id) => m.querySelector(id)?.value;
+    F.clase = v("#fnClase"); F.fecha = deDdmm(v("#fnFecha")) ?? F.fecha; if (v("#fnPv") !== undefined) F.pv = v("#fnPv");
+    if (m.querySelector("#fnValidez")) F.validez = deDdmm(v("#fnValidez")) ?? "";
+    R.doc_nro = v("#fnDoc").replace(/\D/g, ""); R.nombre = v("#fnNom"); R.condicion = v("#fnCond"); R.domicilio = v("#fnDom"); R.correo = v("#fnMail");
+    F.concepto = Number(v("#fnCon")); F.condicion_venta = v("#fnVta"); F.moneda = v("#fnMon"); F.cotiz = v("#fnCot") ?? F.cotiz;
+    for (const [id, k] of [["#fnSd", "serv_desde"], ["#fnSh", "serv_hasta"], ["#fnVp", "vto_pago"]]) if (m.querySelector(id)) F[k] = deDdmm(v(id)) ?? "";
+    F.orden_compra = v("#fnOc"); F.remito = v("#fnRem"); F.cobro = v("#fnCob") ?? F.cobro; F.asociado_id = v("#fnAso") ?? F.asociado_id; F.motivo = v("#fnMot") ?? F.motivo;
+    m.querySelectorAll("[data-fn]").forEach((x) => { F.items[+x.dataset.i][x.dataset.fn] = x.dataset.fn === "alicuota" ? Number(x.value) : x.value; });
+  };
+  const totales = () => {
+    leer(); const t = fnTotales(F);
+    F.items.forEach((it, i) => { const c = fnNum(it.cantidad), p = fnNum(it.precio), bo = fnNum(it.bonif) || 0; const td = m.querySelector(`[data-sub="${i}"]`); if (td) td.textContent = c > 0 && p >= 0 ? factPesos(Math.round(c * p * (1 - bo / 100) * 100) / 100) : ""; });
+    const fila = (a, b, neg) => `<tr><td style="padding:2px 12px 2px 0${neg ? ";font-weight:700" : ""}">${a}</td><td class="n" style="padding:2px 0;white-space:nowrap${neg ? ";font-weight:700" : ""}">${factPesos(b)}</td></tr>`;
+    const ivas = Object.entries(t.iva).filter(([, x]) => x).sort((a, b) => b[0] - a[0]);
+    m.querySelector("#fnTot").innerHTML = t.L === "A" && !pres ? fila("Neto gravado", t.neto) + ivas.map(([al, x]) => fila(`IVA ${String(al).replace(".", ",")} %`, x)).join("") + fila("Total", t.total, true)
+      : (t.L === "B" && !pres ? fila("Subtotal", t.total) + ivas.map(([al, x]) => `<tr><td class="peq mut" style="padding:2px 12px 2px 0">IVA contenido ${String(al).replace(".", ",")} %</td><td class="n peq mut">${factPesos(x)}</td></tr>`).join("") : "") + fila("Total", t.total, true);
+  };
+  const repintar = () => { leer(); factNuevo(); };
+  m.querySelectorAll("#fnClase,#fnCond,#fnCon,#fnMon").forEach((x) => x.onchange = repintar);
+  m.oninput = (e) => { if (e.target.closest("[data-fn]") || e.target.id === "fnCot") totales(); };
+  m.querySelectorAll("[data-fn=alicuota]").forEach((x) => x.onchange = totales);
+  m.querySelector("#fnMas").onclick = () => { leer(); F.items.push({ cantidad: "1", codigo: "", descripcion: "", precio: "", bonif: "", alicuota: F.items.at(-1)?.alicuota ?? 21 }); factNuevo(); setTimeout(() => m.querySelector(`[data-fn=descripcion][data-i="${F.items.length - 1}"]`)?.focus(), 30); };
+  m.querySelectorAll("[data-fnq]").forEach((b) => b.onclick = () => { leer(); F.items.splice(+b.dataset.fnq, 1); factNuevo(); });
+  const salir = () => { S.factNuevo = null; S.factNuevoDe = null; VISTAS.fact_emitidas(); };
+  m.querySelector("#fnVolver").onclick = (e) => { e.preventDefault(); salir(); };
+  m.querySelector("#fnCancel").onclick = salir;
+  m.querySelector("#fnEmitir")?.addEventListener("click", () => aviso("Disponible cuando termine la etapa de pruebas"));
+  // Comprador: con 11 números se consulta ARCA (nombre, condición y domicilio)
+  let ultimo = "";
+  const doc = m.querySelector("#fnDoc"), box = m.querySelector("#fnArca");
+  const consultar = async () => {
+    const c = doc.value.replace(/\D/g, "");
+    if (c.length !== 11) { if (ant.has(c) && !m.querySelector("#fnNom").value) m.querySelector("#fnNom").value = ant.get(c); return; }
+    if (c === ultimo) return; ultimo = c; box.innerHTML = buscandoTxt("Consultando ARCA");
+    try {
+      const r = await api("fact_padron", { cliente_id: emp, ids: [c] }); if (doc.value.replace(/\D/g, "") !== c || S.factNuevo !== F) return;
+      const p = (r.personas ?? [])[0];
+      if (!p?.nombre) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese número no figura en ARCA.</span>`; R.arca = false; return; }
+      leer(); Object.assign(R, { doc_nro: c, nombre: p.nombre, condicion: p.condicion ?? "consumidor_final", domicilio: p.domicilio ?? R.domicilio, arca: true }); factNuevo();
+    } catch (e) { box.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; }
+  };
+  doc.addEventListener("input", () => { R.arca = false; consultar(); });
+  // PDF: vista previa (sin CAE) o presupuesto. No se guarda nada.
+  m.querySelector("#fnPdf").onclick = async (e) => {
+    leer(); const b = e.currentTarget; b.disabled = true;
+    const comprobante = { modo: pres ? "presupuesto" : "previa", clase: pres ? "factura" : F.clase, fecha: F.fecha, punto_venta: F.pv, concepto: F.concepto, serv_desde: F.serv_desde, serv_hasta: F.serv_hasta, vto_pago: F.vto_pago,
+      receptor: { doc_nro: R.doc_nro, nombre: R.nombre, condicion: R.condicion, domicilio: R.domicilio }, condicion_venta: F.condicion_venta, orden_compra: F.orden_compra, remito: F.remito, moneda: F.moneda, cotiz: fnNum(F.cotiz) || 1,
+      asociado_id: F.asociado_id || null, motivo: F.motivo, validez: F.validez,
+      items: F.items.filter((it) => String(it.descripcion).trim() || fnNum(it.precio) > 0).map((it) => ({ codigo: it.codigo, descripcion: it.descripcion, cantidad: fnNum(it.cantidad), precio: fnNum(it.precio), bonif: fnNum(it.bonif) || 0, alicuota: Number(it.alicuota ?? 21) })) };
+    const r = await seguro(() => api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000)); b.disabled = false; if (!r?.pdf) return;
+    const bin = atob(r.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
+    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+    if (pres) a.download = `Presupuesto_${(R.nombre || "consumidor_final").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "_")}_${F.fecha}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+  totales();
+}
 const factLista = (k) => async () => {
   const L = FACT_LISTAS[k];
   const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
@@ -4443,7 +4607,7 @@ const factLista = (k) => async () => {
       <div style="font-size:14px"><b>Vista previa desde Mercado Pago.</b> Se lee en el momento y no se guarda nada.${r.arca ? " La condición de cada comprador se consulta a ARCA en el mismo momento." : ""} Todavía no marca lo que ya facturó Facturante.${r.aviso ? ` <span style="color:var(--ladrillo)">${esc(r.aviso)}</span>` : ""}</div>
       <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"], [7, "la última semana"], [15, "los últimos 15 días"], [30, "el último mes"], [60, "los últimos 2 meses"], [90, "los últimos 3 meses"], [180, "los últimos 6 meses"], [365, "el último año"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${l.length ? `<div style="width:100%;font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(r.total_pesos)}${(() => { const g = {}; for (const f of l) { const k = f.tipo_propuesto ?? "?"; g[k] ??= [0, 0]; g[k][0]++; g[k][1] += Number(f.total ?? 0); } return Object.keys(g).sort().map((k) => ` · <b>${esc(k)}</b>: ${g[k][0].toLocaleString("es-AR")} (${factPesos(g[k][1])})`).join(""); })()}</div>` : ""}</div>` : "";
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div></div>${factPruebas(d)}${previa}
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${factPruebas(d)}${previa}
     ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto">${factFilas(k, l)}</div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
 };
 // «Por emitir» mientras el motor no guarda los cobros: vista previa leída de Mercado Pago, que se va mostrando a medida
@@ -4702,7 +4866,7 @@ document.addEventListener("click", (e) => {
 });
 VISTAS.fact_revisar = factLista("fact_revisar");
 VISTAS.fact_error = factLista("fact_error");
-VISTAS.fact_emitidas = factLista("fact_emitidas");
+VISTAS.fact_emitidas = async () => S.factNuevo ? factNuevo() : factLista("fact_emitidas")();
 // Las notas de crédito ahora se ven en «Emitidas»
 VISTAS.fact_nc = async () => ir("fact_emitidas");
 // ---------- Reglas del facturador ----------
