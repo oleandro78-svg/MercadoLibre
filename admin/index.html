@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071943";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071945";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4566,14 +4566,17 @@ async function factNuevo() {
   // PDF: vista previa (sin CAE) o presupuesto. No se guarda nada.
   m.querySelector("#fnPdf").onclick = async (e) => {
     leer(); const b = e.currentTarget; b.disabled = true;
+    // La pestaña se abre en el momento del toque (después de esperar al servidor el navegador la bloquearía)
+    const w = pres ? null : window.open("", "_blank"); try { w?.document.write('<p style="font-family:system-ui;padding:24px">Armando la vista previa…</p>'); } catch {}
     const comprobante = { modo: pres ? "presupuesto" : "previa", clase: pres ? "factura" : F.clase, fecha: F.fecha, punto_venta: F.pv, concepto: F.concepto, serv_desde: F.serv_desde, serv_hasta: F.serv_hasta, vto_pago: F.vto_pago,
       receptor: { doc_nro: R.doc_nro, nombre: R.nombre, condicion: R.condicion, domicilio: R.domicilio }, condicion_venta: F.condicion_venta, orden_compra: F.orden_compra, remito: F.remito, moneda: F.moneda, cotiz: fnNum(F.cotiz) || 1,
       asociado_id: F.asociado_id || null, motivo: F.motivo, validez: F.validez,
       items: F.items.filter((it) => String(it.descripcion).trim() || fnNum(it.precio) > 0).map((it) => ({ codigo: it.codigo, descripcion: it.descripcion, cantidad: fnNum(it.cantidad), precio: fnNum(it.precio), bonif: fnNum(it.bonif) || 0, alicuota: Number(it.alicuota ?? 21) })) };
-    const r = await seguro(() => api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000)); b.disabled = false; if (!r?.pdf) return;
+    const r = await seguro(() => api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000)); b.disabled = false; if (!r?.pdf) { w?.close(); return; }
     const bin = atob(r.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+    if (w) { w.location.href = url; return; }
+    const a = document.createElement("a"); a.href = url;
     if (pres) a.download = `Presupuesto_${(R.nombre || "consumidor_final").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "_")}_${F.fecha}.pdf`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
