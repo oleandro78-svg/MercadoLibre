@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071947";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612072004";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4426,6 +4426,25 @@ const FN_IVA = [[21, "21 %"], [10.5, "10,5 %"], [27, "27 %"], [5, "5 %"], [2.5, 
 const fnNum = (x) => { const t = String(x ?? "").replace(/\$|\s/g, ""); if (t === "") return NaN; return Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t); };
 const fnTxt = (n) => Number.isFinite(n) ? n.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "";
 const hoyIso = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+const fnFijo = (id, t) => `<div id="${id}" style="display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--linea);border-radius:8px;background:var(--sup2);color:var(--piz);font-size:15px;overflow:hidden;white-space:nowrap" title="${esc(t)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span style="overflow:hidden;text-overflow:ellipsis">${esc(t)}</span></div>`;
+// Los CUIL posibles de un DNI (20, 27, 23 y 24 con su dígito verificador)
+function fnCuilesDeDni(dni) {
+  const w = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2], out = [];
+  for (const pre of ["20", "27", "23", "24"]) { const b = pre + dni.padStart(8, "0"); let t = 0; for (let i = 0; i < 10; i++) t += +b[i] * w[i]; let r = 11 - t % 11; if (r === 11) r = 0; if (r !== 10) out.push(b + r); }
+  return out;
+}
+// PDF dentro de la app (sin abrir pestañas), con Descargar y Cerrar
+function fnVerPdf(url, titulo, nombre) {
+  document.getElementById("fnVisor")?.remove();
+  const d = document.createElement("div"); d.id = "fnVisor";
+  d.innerHTML = `<div style="position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.55);display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" aria-modal="true" aria-label="${esc(titulo)}" style="background:var(--sup);color:var(--tinta);border-radius:14px;width:900px;max-width:100%;height:92vh;display:flex;flex-direction:column;overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--linea)"><b>${esc(titulo)}</b><span style="display:flex;gap:8px"><a class="btn lin chico" href="${url}" download="${esc(nombre)}">Descargar</a><button type="button" class="btn lin chico" data-x aria-label="Cerrar">Cerrar</button></span></div>
+    <iframe src="${url}" title="${esc(titulo)}" style="flex:1;border:0;width:100%;background:#fff"></iframe></div></div>`;
+  const cerrar = () => { d.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", esc_); };
+  const esc_ = (e) => { if (e.key === "Escape") cerrar(); };
+  d.querySelector("[data-x]").onclick = cerrar; d.firstChild.onclick = (e) => { if (e.target === d.firstChild) cerrar(); };
+  document.addEventListener("keydown", esc_); document.body.appendChild(d);
+}
 function fnLetra(F) { return !S.factNuevoRI ? "C" : ["responsable_inscripto", "monotributo"].includes(F.receptor.condicion) ? "A" : "B"; }
 // Misma cuenta que el servidor: en la A los precios van sin IVA; en la B y la C, con IVA
 function fnTotales(F) {
@@ -4491,11 +4510,11 @@ async function factNuevo() {
     </div><p style="margin:12px 0 0;font-size:14px">Sale <b>${esc(nomTipo)}</b>: ${porque}</p></div>
     <div class="panel"><h2 style="margin:0 0 4px;font-size:16px">Comprador</h2><div class="rg-grid">
       <div><label class="et" for="fnDoc">CUIT, CUIL o DNI</label><input id="fnDoc" inputmode="numeric" autocomplete="off" list="fnAnt" value="${esc(R.doc_nro)}" placeholder="Vacío: consumidor final sin documento"><datalist id="fnAnt">${[...ant].map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("")}</datalist></div>
-      <div><label class="et" for="fnNom">Nombre o razón social</label><input id="fnNom" maxlength="120" value="${esc(R.nombre)}"></div>
-      <div><label class="et" for="fnCond">Condición frente al IVA</label>${sel("fnCond", R.condicion, FN_COND)}</div>
-      <div><label class="et" for="fnDom">Domicilio</label><input id="fnDom" maxlength="200" value="${esc(R.domicilio)}"></div>
+      <div><span class="et">Nombre o razón social</span>${R.libre ? `<input id="fnNom" maxlength="120" aria-label="Nombre" value="${esc(R.nombre)}">` : fnFijo("fnNomV", R.nombre || (R.doc_nro ? "—" : "Consumidor final"))}</div>
+      <div><span class="et">Condición frente al IVA</span>${fnFijo("fnCondV", FN_COND.find((x) => x[0] === R.condicion)?.[1] ?? "Consumidor Final")}</div>
+      <div>${(R.domicilios ?? []).length > 1 ? `<label class="et" for="fnDomS">Domicilio</label>${sel("fnDomS", R.domicilio, R.domicilios.map((x) => [x.texto, `${x.texto} · ${x.tipos.join(" y ")}`]))}` : `<span class="et">Domicilio</span>${fnFijo("fnDomV", R.domicilio || "—")}`}</div>
       <div><label class="et" for="fnMail">Correo</label><input id="fnMail" type="email" value="${esc(R.correo)}"></div>
-    </div><div id="fnArca" class="peq" aria-live="polite" style="margin-top:8px">${R.arca ? `<span style="color:var(--pino-t)">✓ Datos tomados de ARCA</span>` : ""}</div></div>
+    </div><div id="fnArca" class="peq" aria-live="polite" style="margin-top:8px">${R.arca ? `<span style="color:var(--pino-t)">✓ Datos de ARCA. Para cambiarlos, cambiá el número.</span>${R.cuitSug ? ` <span class="mut">Esta persona está inscripta en ARCA (${R.cuitSug.cond}).</span> <button type="button" class="btn lin chico" id="fnUsarCuit">Facturar con su CUIT ${esc(cuitTxt(R.cuitSug.id))}</button>` : ""}` : R.libre ? `<span style="color:var(--ambar-t)">Ese DNI no figura en ARCA: escribí el nombre.</span>` : ""}</div></div>
     <div class="panel"><div class="rg-grid">
       <div><label class="et" for="fnCon">Concepto</label>${sel("fnCon", F.concepto, [[1, "Productos"], [2, "Servicios"], [3, "Productos y servicios"]])}</div>
       <div><label class="et" for="fnVta">Condición de venta</label>${sel("fnVta", F.condicion_venta, FN_VENTA.map((x) => [x, x]))}</div>
@@ -4513,7 +4532,8 @@ async function factNuevo() {
         <div style="max-width:440px"><button type="button" class="btn lin chico" id="fnMas"${F.items.length >= 60 ? " disabled" : ""}>Agregar renglón</button>
           <p class="peq mut" style="margin:8px 0 0">${L0 === "A" && !pres ? "En la factura A los precios se cargan sin IVA." : L0 === "C" ? "Los precios se cargan finales: la factura C no discrimina IVA." : "Los precios se cargan con IVA incluido."}</p></div>
         <table id="fnTot" style="font-size:15px;min-width:260px"></table></div></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center">
+      <span id="fnErr" role="alert" style="color:var(--ladrillo);font-size:14px"></span>
       <button type="button" class="btn lin" id="fnCancel">Cancelar</button>
       <button type="button" class="btn ${pres ? "pri" : "lin"}" id="fnPdf">${pres ? "Descargar el presupuesto (PDF)" : "Ver cómo queda (PDF)"}</button>
       ${pres ? "" : `<button type="button" class="btn pri" aria-disabled="true" data-tip="Disponible cuando termine la etapa de pruebas" id="fnEmitir" style="opacity:.45;cursor:not-allowed">Emitir</button>`}</div>`;
@@ -4523,7 +4543,7 @@ async function factNuevo() {
     const v = (id) => m.querySelector(id)?.value;
     F.clase = v("#fnClase"); F.fecha = deDdmm(v("#fnFecha")) ?? F.fecha; if (v("#fnPv") !== undefined) F.pv = v("#fnPv");
     if (m.querySelector("#fnValidez")) F.validez = deDdmm(v("#fnValidez")) ?? "";
-    R.doc_nro = v("#fnDoc").replace(/\D/g, ""); R.nombre = v("#fnNom"); R.condicion = v("#fnCond"); R.domicilio = v("#fnDom"); R.correo = v("#fnMail");
+    R.doc_nro = v("#fnDoc").replace(/\D/g, ""); if (m.querySelector("#fnNom")) R.nombre = v("#fnNom"); if (m.querySelector("#fnDomS")) R.domicilio = v("#fnDomS"); R.correo = v("#fnMail");
     F.concepto = Number(v("#fnCon")); F.condicion_venta = v("#fnVta"); F.moneda = v("#fnMon"); F.cotiz = v("#fnCot") ?? F.cotiz;
     for (const [id, k] of [["#fnSd", "serv_desde"], ["#fnSh", "serv_hasta"], ["#fnVp", "vto_pago"]]) if (m.querySelector(id)) F[k] = deDdmm(v(id)) ?? "";
     F.orden_compra = v("#fnOc"); F.remito = v("#fnRem"); F.cobro = v("#fnCob") ?? F.cobro; F.asociado_id = v("#fnAso") ?? F.asociado_id; F.motivo = v("#fnMot") ?? F.motivo;
@@ -4538,7 +4558,7 @@ async function factNuevo() {
       : (t.L === "B" && !pres ? fila("Subtotal", t.total) + ivas.map(([al, x]) => `<tr><td class="peq mut" style="padding:2px 12px 2px 0">IVA contenido ${String(al).replace(".", ",")} %</td><td class="n peq mut">${factPesos(x)}</td></tr>`).join("") : "") + fila("Total", t.total, true);
   };
   const repintar = () => { leer(); factNuevo(); };
-  m.querySelectorAll("#fnClase,#fnCond,#fnCon,#fnMon").forEach((x) => x.onchange = repintar);
+  m.querySelectorAll("#fnClase,#fnCon,#fnMon").forEach((x) => x.onchange = repintar);
   m.oninput = (e) => { if (e.target.closest("[data-fn]") || e.target.id === "fnCot") totales(); };
   m.querySelectorAll("[data-fn=alicuota]").forEach((x) => x.onchange = totales);
   m.querySelector("#fnMas").onclick = () => { leer(); F.items.push({ cantidad: "1", codigo: "", descripcion: "", precio: "", bonif: "", alicuota: F.items.at(-1)?.alicuota ?? 21 }); factNuevo(); setTimeout(() => m.querySelector(`[data-fn=descripcion][data-i="${F.items.length - 1}"]`)?.focus(), 30); };
@@ -4547,39 +4567,55 @@ async function factNuevo() {
   m.querySelector("#fnVolver").onclick = (e) => { e.preventDefault(); salir(); };
   m.querySelector("#fnCancel").onclick = salir;
   m.querySelector("#fnEmitir")?.addEventListener("click", () => aviso("Disponible cuando termine la etapa de pruebas"));
-  // Comprador: con 11 números se consulta ARCA (nombre, condición y domicilio)
-  let ultimo = "";
+  // Comprador: solo se escribe el número. Con CUIT o CUIL, ARCA da nombre, condición y domicilio; con DNI se buscan
+  // los CUIL posibles de ese DNI (el nombre sale de ARCA y la condición es consumidor final). No se pueden editar.
+  let ultimo = "", tPad = 0;
   const doc = m.querySelector("#fnDoc"), box = m.querySelector("#fnArca");
+  const volverAlDoc = () => { const x = m.querySelector("#fnDoc"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } };
+  const limpiar = () => Object.assign(R, { nombre: "", domicilio: "", domicilios: [], condicion: "consumidor_final", arca: false, libre: false, cuitSug: null });
+  // Todos los domicilios que informa ARCA (fiscal, legal, real); si hay más de uno, se elige de la lista
+  const traerDomicilios = async (id, c) => {
+    try { const r = await api("fact_domicilios", { cliente_id: emp, id }); if (doc.value.replace(/\D/g, "") !== c || S.factNuevo !== F) return;
+      const l = r.domicilios ?? []; if (!l.length) return; leer(); R.domicilios = l; R.domicilio = (l.find((x) => x.tipos.includes("fiscal")) ?? l[0]).texto; await factNuevo(); volverAlDoc();
+    } catch { /* queda el domicilio fiscal del padrón A5 */ }
+  };
   const consultar = async () => {
     const c = doc.value.replace(/\D/g, "");
-    if (c.length !== 11) { if (ant.has(c) && !m.querySelector("#fnNom").value) m.querySelector("#fnNom").value = ant.get(c); return; }
+    if (c === ultimo) return;
+    if (!(c.length === 11 || c.length === 7 || c.length === 8)) { if (!c && ultimo) { ultimo = ""; leer(); limpiar(); await factNuevo(); volverAlDoc(); } return; }
     if (c === String(d.emisor.cuit)) { box.innerHTML = `<span style="color:var(--ladrillo)">Es el CUIT de ${esc(d.emisor.razon_social)}: la empresa no se puede facturar a sí misma.</span>`; ultimo = c; return; }
-    if (c === ultimo) return; ultimo = c; box.innerHTML = buscandoTxt("Consultando ARCA");
+    ultimo = c; box.innerHTML = buscandoTxt("Consultando ARCA");
+    const ids = c.length === 11 ? [c] : fnCuilesDeDni(c);
     try {
-      const r = await api("fact_padron", { cliente_id: emp, ids: [c] }); if (doc.value.replace(/\D/g, "") !== c || S.factNuevo !== F) return;
-      const p = (r.personas ?? [])[0];
-      if (!p?.nombre) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese número no figura en ARCA.</span>`; R.arca = false; return; }
-      leer(); Object.assign(R, { doc_nro: c, nombre: p.nombre, condicion: p.condicion ?? "consumidor_final", domicilio: p.domicilio ?? R.domicilio, arca: true }); factNuevo();
-    } catch (e) { box.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; }
+      const r = await api("fact_padron", { cliente_id: emp, ids }); if (doc.value.replace(/\D/g, "") !== c || S.factNuevo !== F) return;
+      const ps = (r.personas ?? []).filter((p) => p.nombre), p = ps.find((x) => x.estado === "ACTIVO") ?? ps[0];
+      leer(); limpiar(); R.doc_nro = c;
+      if (!p) { if (c.length === 11) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; } R.libre = true; }
+      else if (c.length === 11) Object.assign(R, { nombre: p.nombre, condicion: p.condicion ?? "consumidor_final", domicilio: p.domicilio ?? "", arca: true });
+      else Object.assign(R, { nombre: p.nombre, condicion: "consumidor_final", domicilio: p.domicilio ?? "", arca: true,
+        cuitSug: ["responsable_inscripto", "monotributo", "exento"].includes(p.condicion) ? { id: String(p.id), cond: { responsable_inscripto: "Responsable Inscripto", monotributo: "monotributista", exento: "exento" }[p.condicion] } : null });
+      await factNuevo(); volverAlDoc();
+      if (p) traerDomicilios(String(p.id), c);
+    } catch (e) { box.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; ultimo = ""; }
   };
-  doc.addEventListener("input", () => { R.arca = false; consultar(); });
-  if (R.doc_nro.length === 11 && !R.arca && !F._consultado) { F._consultado = true; consultar(); }
+  doc.addEventListener("input", () => {
+    if (R.arca || R.libre) { R.arca = false; R.libre = false; R.cuitSug = null; for (const id of ["#fnNomV", "#fnDomV"]) { const x = m.querySelector(id); if (x) x.lastChild.textContent = "—"; } box.textContent = ""; }
+    clearTimeout(tPad); tPad = setTimeout(consultar, 350);
+  });
+  m.querySelector("#fnUsarCuit")?.addEventListener("click", () => { doc.value = R.cuitSug.id; ultimo = ""; consultar(); });
+  if (R.doc_nro && !R.arca && !R.libre && !F._consultado) { F._consultado = true; consultar(); }
   // PDF: vista previa (sin CAE) o presupuesto. No se guarda nada.
   m.querySelector("#fnPdf").onclick = async (e) => {
-    leer(); const b = e.currentTarget; b.disabled = true;
-    // La pestaña se abre en el momento del toque (después de esperar al servidor el navegador la bloquearía)
-    const w = pres ? null : window.open("", "_blank"); try { w?.document.write('<p style="font-family:system-ui;padding:24px">Armando la vista previa…</p>'); } catch {}
+    leer(); const b = e.currentTarget, err = m.querySelector("#fnErr"); b.disabled = true; err.textContent = "";
     const comprobante = { modo: pres ? "presupuesto" : "previa", clase: pres ? "factura" : F.clase, fecha: F.fecha, punto_venta: F.pv, concepto: F.concepto, serv_desde: F.serv_desde, serv_hasta: F.serv_hasta, vto_pago: F.vto_pago,
       receptor: { doc_nro: R.doc_nro, nombre: R.nombre, condicion: R.condicion, domicilio: R.domicilio }, condicion_venta: F.condicion_venta, orden_compra: F.orden_compra, remito: F.remito, moneda: F.moneda, cotiz: fnNum(F.cotiz) || 1,
       asociado_id: F.asociado_id || null, motivo: F.motivo, validez: F.validez,
       items: F.items.filter((it) => String(it.descripcion).trim() || fnNum(it.precio) > 0).map((it) => ({ codigo: it.codigo, descripcion: it.descripcion, cantidad: fnNum(it.cantidad), precio: fnNum(it.precio), bonif: fnNum(it.bonif) || 0, alicuota: Number(it.alicuota ?? 21) })) };
-    const r = await seguro(() => api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000)); b.disabled = false; if (!r?.pdf) { w?.close(); return; }
+    let r; try { r = await api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000); } catch (x) { err.textContent = x.message ?? String(x); b.disabled = false; return; }
+    b.disabled = false; if (!r?.pdf) return;
     const bin = atob(r.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-    if (w) { w.location.href = url; return; }
-    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
-    if (pres) a.download = `Presupuesto_${(R.nombre || "consumidor_final").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "_")}_${F.fecha}.pdf`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    const nombre = pres ? `Presupuesto_${(R.nombre || "consumidor_final").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "_")}_${F.fecha}.pdf` : `Vista_previa_${nomTipo.replace(/\s+/g, "_")}.pdf`;
+    fnVerPdf(URL.createObjectURL(new Blob([u8], { type: "application/pdf" })), pres ? "Presupuesto" : `Vista previa · ${nomTipo}`, nombre);
   };
   totales();
 }
