@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071739";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071749";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4252,9 +4252,47 @@ VISTAS.facturacion = async () => {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
     ${factPruebas(d)}${factFranja(d)}
     <div class="fact-tj">${tj.map(([k, t, v, x]) => `<button type="button" class="panel fact-t${k === "fact_error" && v ? " err" : ""}" data-ir="${k}"><span class="t">${t}</span><span class="v">${f(v)}</span><span class="x">${x}</span></button>`).join("")}</div>
+    ${/monotribut/i.test(d.emisor.condicion_iva ?? "") ? `<div id="fMono" class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div>` : ""}
     <div class="panel" style="font-size:14px"><b>Cómo pasa un cobro de una lista a otra</b><p class="mut" style="margin:6px 0 0">Cada cobro de Mercado Pago entra en «Por emitir» y, al tener su CAE, pasa a «Emitidas». Si necesita una decisión (factura de crédito MiPyME, monto alto sin datos, transferencia nueva, nota de crédito con aprobación) va a «Para aprobar». Si ARCA la rechaza o se emitió con un dato mal, va a «Con error».</p></div>`;
   $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
+  if ($("#fMono")) factMono();
 };
+// Medidor de la categoría de monotributo: todos los comprobantes de todos los puntos de venta contra el tope (solo avisa)
+async function factMono(vueltas = 0) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id, box = () => $("#fMono");
+  let m; try { m = await api("fact_mono", { cliente_id: emp, leer: true }); } catch (e) { if (box()) box().innerHTML = `<span style="color:var(--ladrillo)">No se pudo calcular: ${esc(e.message ?? String(e))}</span>`; return; }
+  if (!box() || S.tab !== "facturacion") return;
+  if (!m.aplica) { box().remove(); return; }
+  if (m.error) { box().innerHTML = esc(m.error); return; }
+  const pz = (iso) => iso ? iso.split("-").reverse().join("/") : "", p = Math.min(100, m.porcentaje ?? 0);
+  const col = p >= 90 ? "var(--ladrillo)" : p >= 75 ? "var(--ambar)" : "var(--pino)";
+  const leyendo = (m.lectura?.pendientes ?? 0) > 0;
+  const mesRecat = m.recategorizacion.mes.slice(5) === "01" ? `enero ${m.recategorizacion.mes.slice(0, 4)}` : `julio ${m.recategorizacion.mes.slice(0, 4)}`;
+  const tot = Object.entries(m.recategorizacion.valores ?? {}).filter(([k]) => /^total/i.test(k));
+  box().innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:17px">Categoría ${esc(m.categoria ?? "?")} · últimos 12 meses (${pz(m.desde)} al ${pz(m.hasta)})</h2>
+      ${p >= 75 ? `<span class="chip ${p >= 90 ? "c-urg" : "c-mot"}">Pasó el aviso del ${p >= 90 ? 90 : 75} %</span>` : ""}</div>
+    ${leyendo ? `<p class="peq" style="margin:6px 0 0">${buscandoTxt("Leyendo los comprobantes en ARCA: el total todavía puede crecer")}</p>` : ""}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-top:8px"><span style="font-size:28px;font-weight:700">${factPesos(m.total)}</span>${m.tope ? `<span class="mut">de ${factPesos(m.tope)} · ${String(m.porcentaje).replace(".", ",")} %</span>` : `<span class="mut">ARCA no informa la categoría</span>`}</div>
+    ${m.tope ? `<div role="progressbar" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100" aria-label="Lo facturado contra el tope" style="position:relative;height:14px;background:var(--linea);border-radius:8px;margin:8px 0 4px"><div style="width:${p}%;height:14px;background:${col};border-radius:8px"></div><div style="position:absolute;left:75%;top:-3px;width:2px;height:20px;background:var(--piz)"></div><div style="position:absolute;left:90%;top:-3px;width:2px;height:20px;background:var(--piz)"></div></div>
+    <div class="fact-tj" style="margin-top:10px">
+      <div class="panel fact-t" style="cursor:default"><span class="t">Falta para el tope</span><span class="v">${factPesos(m.falta)}</span><span class="x">${m.siguiente ? `con la ${esc(m.siguiente.categoria)} el tope sube a ${factPesos(m.siguiente.tope)}` : "es la categoría más alta"}</span></div>
+      <div class="panel fact-t" style="cursor:default"><span class="t">Al ritmo de los últimos 90 días</span><span class="v" style="font-size:18px">${m.pasa_el ? `Lo superaría el ${pz(m.pasa_el)}` : "No llegaría al tope en los próximos 13 meses"}</span><span class="x">${factPesos(m.ritmo_90)} en 90 días</span></div>
+      <div class="panel fact-t" style="cursor:default"><span class="t">Recategorización de ${mesRecat}</span><span class="v" style="font-size:18px">${m.recategorizacion.categoria ? `Correspondería ${esc(m.recategorizacion.categoria)}` : "Supera la categoría K"}</span><span class="x">proyección al ${pz(m.recategorizacion.corte)}: ${factPesos(m.recategorizacion.proyectado)}${tot.length ? ` · ${tot.map(([k, v]) => `${esc(k.replace(/\s*\(.*$/, ""))}: ${factPesos(v)} por mes`).join(" · ")}` : ""}</span></div></div>` : ""}
+    ${m.supera_k ? `<p style="color:var(--ladrillo);margin:8px 0 0"><b>La proyección supera la categoría K (${factPesos(m.tope_k)}):</b> eso implica salir del monotributo y pasar a Responsable Inscripto. Conviene hablarlo con el contador.</p>` : ""}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:12px">
+      <div><b style="font-size:14px">De dónde sale el total · todos los puntos de venta</b>
+        <table class="tabla" style="margin-top:6px"><tbody>${m.por_pv.map((x) => `<tr><td>Punto de venta ${String(x.pv).padStart(4, "0")}</td><td class="mut peq">${x.origen === "ws" ? "leído de ARCA" : "importado de Mis Comprobantes"}</td><td class="n">${factPesos(x.total)}</td></tr>`).join("")}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>${factPesos(m.total)}</b></td></tr></tbody></table>
+        <p class="peq mut" style="margin:6px 0 0">Facturas ${factPesos(m.partes.facturas)} + notas de débito ${factPesos(m.partes.notas_debito)} − notas de crédito ${factPesos(m.partes.notas_credito)}. Los comprobantes hechos en la página de ARCA («Comprobantes en línea») no se pueden leer automáticamente: se suman los importados de Mis Comprobantes${m.importados_hasta ? `, que llegan hasta el ${pz(m.importados_hasta)}` : " (no hay ninguno importado)"}.</p></div>
+      <div><b style="font-size:14px">Avisos al dueño</b>
+        ${[["p75", "Al llegar al 75 % del tope"], ["p90", "Al llegar al 90 % del tope"], ["proyeccion", "Si la proyección pasa el tope antes de la próxima recategorización"], ["exclusion", `Si la proyección supera la categoría K: exclusión del monotributo`]].map(([k, t]) => `<label class="check" style="margin-top:6px"><input type="checkbox" data-mav="${k}"${m.avisos[k] ? " checked" : ""}> ${t}</label>`).join("")}
+        <p class="peq mut" style="margin:6px 0 0">Llegan como notificación, una vez por mes cada una. Topes: tabla de ARCA vigente desde el ${pz(m.vigencia)}, revisada todos los días.</p></div></div>
+    ${m.aviso ? `<p class="peq" style="color:var(--ladrillo)">${esc(m.aviso)}</p>` : ""}`;
+  box().querySelectorAll("[data-mav]").forEach((c) => c.onchange = async () => {
+    const av = {}; box().querySelectorAll("[data-mav]").forEach((x) => av[x.dataset.mav] = x.checked);
+    if (await seguro(() => api("fact_mono_avisos", { cliente_id: emp, avisos: av }))) aviso("Avisos guardados");
+  });
+  if (leyendo && vueltas < 60) setTimeout(() => { if (S.tab === "facturacion" && box()) factMono(vueltas + 1); }, 500);
+}
 const FACT_LISTAS = {
   fact_por_emitir: { lista: "por_emitir", tit: "Por emitir", txt: "Cobros que ya se van a facturar: no hace falta hacer nada.", vacio: "No hay cobros esperando para facturar." },
   fact_revisar: { lista: "para_aprobar", tit: "Para aprobar", txt: "No se emiten solas: cada una espera tu decisión.", vacio: "No hay nada esperando tu aprobación." },
@@ -4509,7 +4547,7 @@ function avisoDeshacer(t, deshacer) {
 function factReceptor(f, emp, listo) {
   document.getElementById("factRec")?.remove();
   const doc = String(f.r?.doc ?? ""), pagNom = f.receptor?.nombre && f.receptor.nombre !== "Consumidor final" ? f.receptor.nombre : "";
-  const quien = pagNom || (doc ? `${doc.length === 11 ? "CUIT" : "DNI"} ${doc}` : "");
+  const quien = pagNom || (doc ? `${doc.length === 11 ? "CUIT o CUIL" : "DNI"} ${doc}` : "");
   const d = document.createElement("div"); d.id = "factRec";
   d.innerHTML = `<style>#factRec{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}#factRec .c{background:var(--sup);color:var(--tinta);border-radius:14px;padding:22px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:14px}#factRec .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--sup2);border-radius:10px;padding:12px 14px;font-size:14px}#factRec fieldset{border:1px solid var(--linea);border-radius:10px;margin:0;padding:10px 14px;display:flex;flex-direction:column;gap:8px}#factRec legend{font-weight:600;font-size:14px;padding:0 4px}</style>
     <div class="c" role="dialog" aria-modal="true" aria-labelledby="frT"><h2 id="frT" style="margin:0;font-size:20px">Facturar a otra razón social</h2>
@@ -4529,7 +4567,7 @@ function factReceptor(f, emp, listo) {
     try {
       const r = await api("fact_padron", { cliente_id: emp, ids: [c] }); if (inp.value.replace(/\D/g, "") !== c) return;
       const p = (r.personas ?? [])[0];
-      if (!p || (!p.condicion && p.aviso)) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; }
+      if (!p || !p.nombre) { box.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; }
       const ct = { responsable_inscripto: "Responsable Inscripto", monotributo: "Monotributista", exento: "Exento", consumidor_final: "Consumidor final" }[p.condicion] ?? "sin condición informada";
       box.innerHTML = `<b>${esc(p.nombre ?? "Sin nombre en ARCA")}</b><br><span class="mut">Según ARCA: ${esc(ct)}</span>`; ok.disabled = false;
     } catch (e) { box.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; }
@@ -4774,7 +4812,7 @@ async function rgProbar(g) {
     const d0 = ddmm(partes[2].desde_fecha), d1 = ddmm(partes[0].hasta_fecha);
     const tj = [["Coinciden con la regla", tot.coinciden, `de ${tot.total.toLocaleString("es-AR")} cobros`], ["Sin cambios", tot.sin_cambios, "ya salían igual"], ["Cambian", tot.cambian, "con la regla, salen distinto"], ["Los toma otra regla antes", tot.otra_regla, "coinciden, pero gana una regla de más arriba"]];
     box.innerHTML = `<div class="panel" style="display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:16px">Qué habría hecho esta regla</h2>
-      <p class="peq mut" style="margin:0">Cobros del ${d0} al ${d1}, ya facturados aparte. Es una simulación: no se emitió ni se cambió nada. No se consultó ARCA: los cobros con CUIT figuran como «A o B».</p>
+      <p class="peq mut" style="margin:0">Cobros del ${d0} al ${d1}, sin los que ya tienen comprobante. Es una simulación: no se emitió ni se cambió nada. No se consultó ARCA: los cobros con CUIT figuran como «A o B».</p>
       <div class="fact-tj">${tj.map(([t, v, x]) => `<div class="panel fact-t" style="cursor:default"><span class="t">${t}</span><span class="v">${Number(v).toLocaleString("es-AR")}</span><span class="x">${x}</span></div>`).join("")}</div>
       ${cambios.length ? `<div style="overflow-x:auto"><table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th class="n">Importe</th><th>Antes</th><th>Con la regla</th></tr></thead><tbody>${cambios.slice(0, 50).map((c) => { const f = porRef.get(String(c.ref)) ?? {}; return `<tr><td><b>${factFecha(f.fecha)}</b><div class="mut peq">${esc(c.ref)}</div></td><td>${esc(f.medio ?? "")}</td><td class="n">${factPesos(f.total)}</td><td>${esc(des(c.antes))}<div class="mut peq">${esc(c.antes.motivo ?? "")}</div></td><td><b>${esc(des(c.despues))}</b><div class="mut peq">${esc(c.despues.motivo ?? "")}</div></td></tr>`; }).join("")}</tbody></table>${cambios.length > 50 ? `<p class="peq mut">Se muestran 50 de ${cambios.length.toLocaleString("es-AR")} cambios.</p>` : ""}</div>` : ""}</div>`;
   } catch (e) { box.innerHTML = `<div class="panel" style="color:var(--ladrillo)">No se pudo probar: ${esc(e.message ?? String(e))}</div>`; }
