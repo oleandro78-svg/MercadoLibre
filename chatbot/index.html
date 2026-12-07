@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071403";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071411";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4263,7 +4263,13 @@ const FACT_LISTAS = {
 };
 const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="chip" style="white-space:nowrap">${esc(x)}</span>` : ""; };
 const factPesos = (v) => v === null || v === undefined || v === "" ? "" : "$ " + Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const factFecha = (v) => v ? new Date(v).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
+const MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+// Fecha y hora de Argentina: «4-dic, 10:55» (con el año si no es el actual)
+const factFecha = (v) => { if (!v) return ""; const t = new Date(new Date(v).getTime() - 3 * 3600_000); const y = t.getUTCFullYear(), hoy = new Date(Date.now() - 3 * 3600_000).getUTCFullYear(); return `${t.getUTCDate()}-${MESES_C[t.getUTCMonth()]}${y !== hoy ? `-${y}` : ""}, ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`; };
+// Fechas escritas como dd/mm/aaaa (no dependen del idioma del navegador)
+const ddmm = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
+const deDdmm = (t) => { const m = String(t ?? "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null; const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; const d = new Date(`${iso}T12:00:00Z`); return isNaN(d) || d.toISOString().slice(0, 10) !== iso ? null : iso; };
+const mascaraFecha = (el) => el.addEventListener("input", () => { const n = el.value.replace(/\D/g, "").slice(0, 8); el.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; });
 const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit ? "Sin nombre en Mercado Pago" : "Consumidor final"); const d = x?.cuit ? `CUIT ${x.cuit}` : x?.documento ?? x?.dni ?? ""; return `<div>${esc(n)}</div>${d ? `<div class="mut peq">${esc(d)}</div>` : ""}`; };
 // Columnas de cada lista: título y valor para ordenar (se ordena tocando el título)
 const factNom = (r) => { const x = r?.receptor ?? r; return String(x?.nombre || x?.razon_social || x?.receptor_nombre || "").toLowerCase(); };
@@ -4350,8 +4356,8 @@ VISTAS.fact_por_emitir = async (op = {}) => {
   const emiteC = !/responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
   const st = { filas: [], mp: [0, 1], arca: [0, 0], cargando: true, t0: Date.now(), parado: false, aviso: null, leido: Date.now() };
   const control = S.factModo === "rango"
-    ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label class="peq" style="display:flex;flex-direction:column;gap:4px">Desde<input type="date" id="fRd" value="${esc(S.factRango.desde)}" max="${tope}"></label><label class="peq" style="display:flex;flex-direction:column;gap:4px">Hasta<input type="date" id="fRh" value="${esc(S.factRango.hasta)}" max="${tope}"></label><button class="btn pri chico" type="button" id="fRv">Ver</button><button class="btn lin chico" type="button" id="fRx">Volver a Por emitir</button></div>`
-    : `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="peq">Cobros desde el ${esc(fLarga(inicio))}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador</span><button class="btn lin chico" type="button" id="fAnt">Facturar un período anterior</button></div>`;
+    ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label class="peq" style="display:flex;flex-direction:column;gap:4px">Desde<input type="text" id="fRd" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" style="width:9.5em" value="${esc(ddmm(S.factRango.desde))}"></label><label class="peq" style="display:flex;flex-direction:column;gap:4px">Hasta<input type="text" id="fRh" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" style="width:9.5em" value="${esc(ddmm(S.factRango.hasta))}"></label><button class="btn pri chico" type="button" id="fRv">Ver</button><button class="btn lin chico" type="button" id="fRx">Volver a Por emitir</button></div>`
+    : `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="peq">Cobros desde el ${esc(ddmm(inicio))}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador</span><button class="btn lin chico" type="button" id="fAnt">Facturar un período anterior</button></div>`;
   const barra = (n, t, col) => { const p = t ? Math.min(100, Math.round(100 * n / t)) : 0; return `<div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:999px;background:var(--linea);overflow:hidden"><div style="width:${p}%;height:100%;background:${col};transition:width .3s"></div></div>`; };
   const resto = () => {
     const hechos = st.mp[0] + st.arca[0] / 250, total = st.mp[1] + Math.max(st.arca[1], 1) / 250, seg = (Date.now() - st.t0) / 1000;
@@ -4365,7 +4371,7 @@ VISTAS.fact_por_emitir = async (op = {}) => {
     for (const f of l) { const x = f.tipo_propuesto ?? "?"; g[x] ??= [0, 0]; g[x][0]++; g[x][1] += Number(f.total ?? 0); }
     const tot = l.reduce((a, f) => a + Number(f.total ?? 0), 0);
     const avance = st.cargando ? `<div class="panel" style="display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><b>Leyendo los cobros del ${esc(fLarga(desde))} al ${esc(fLarga(hasta))}</b>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><b>Leyendo los cobros del ${esc(ddmm(desde))} al ${esc(ddmm(hasta))}</b>
           <span class="peq" style="display:flex;gap:8px;align-items:center">${esc(resto())}<button type="button" class="btn lin chico" id="fStop">Detener</button></span></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
           <div style="display:flex;flex-direction:column;gap:6px"><div class="peq" style="display:flex;justify-content:space-between;gap:8px"><span><b>1. Mercado Pago</b> · ${st.mp[0]} de ${st.mp[1]} ${st.mp[1] === 1 ? "parte" : "partes"}</span><span>${l.length.toLocaleString("es-AR")} cobros</span></div>${barra(st.mp[0], st.mp[1], "var(--pino)")}</div>
@@ -4385,9 +4391,11 @@ VISTAS.fact_por_emitir = async (op = {}) => {
     if ($("#fAct")) $("#fAct").onclick = () => { delete S.factCache[clave]; VISTAS.fact_por_emitir(); };
     if ($("#fAnt")) $("#fAnt").onclick = () => { S.factPedido = 0; S.factModo = "rango"; VISTAS.fact_por_emitir(); };
     if ($("#fRx")) $("#fRx").onclick = () => { S.factPedido = 0; S.factModo = "desde"; VISTAS.fact_por_emitir(); };
+    ["#fRd", "#fRh"].forEach((x) => { if ($(x)) mascaraFecha($(x)); });
     if ($("#fRv")) $("#fRv").onclick = () => {
-      const a = $("#fRd").value, b = $("#fRh").value;
-      if (!a || !b || a > b) return aviso("Revisá las fechas: «desde» tiene que ser anterior a «hasta»");
+      const a = deDdmm($("#fRd").value), b = deDdmm($("#fRh").value);
+      if (!a || !b) return aviso("Escribí las fechas como dd/mm/aaaa, por ejemplo 01/11/2026");
+      if (a > b) return aviso("Revisá las fechas: «desde» tiene que ser anterior a «hasta»");
       if (b > tope) return aviso("La fecha «hasta» no puede ser posterior a hoy");
       S.factPedido = 0; S.factRango = { desde: a, hasta: b }; VISTAS.fact_por_emitir();
     };
