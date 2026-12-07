@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071446";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612071455";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4247,7 +4247,7 @@ VISTAS.facturacion = async () => {
   factContar(d);
   const c = d.conteos ?? {}, f = (v) => Number(v ?? 0).toLocaleString("es-AR");
   const tj = [["fact_por_emitir", "Por emitir", c.por_emitir, c.previa ? (c.por_emitir === null ? "cobros desde que la empresa usa Mostrador" : "cobros desde que la empresa usa Mostrador (vista previa)") : "cobros en la fila para facturar"], ["fact_revisar", "Para aprobar", c.para_aprobar, "esperan una decisión tuya"],
-    ["fact_error", "Con error", c.con_error, "hay que corregir y volver a facturar"], ["fact_emitidas", "Emitidas", c.emitidas_mes, "facturas y notas de crédito este mes"]];
+    ["fact_error", "Con error", c.con_error, "hay que corregir y volver a facturar"], ["fact_emitidas", "Emitidas", c.emitidas_mes, "facturas y notas de crédito de los últimos 30 días"]];
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Lo que entró, lo que falta y lo que necesita atención, en un solo lugar.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
     ${factPruebas(d)}${factFranja(d)}
@@ -4289,9 +4289,9 @@ function factFilas(k, l0) {
   const n = S.factVer ?? 300, l = todas.slice(0, n), mas = todas.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, todas.length - n)} más (de ${todas.length.toLocaleString("es-AR")})</button></p>` : "";
   const th = cols.map(([t], i) => !t ? `<th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Descargar</span></th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
   if (k === "fact_cobros") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const e = FACT_EST[r._estado] ?? ["", ""]; const id = esc(String(r.ref_externa ?? ""));
-    const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>`) : r._estado === "sin" ? `<button type="button" class="btn lin chico" data-ir="fact_por_emitir">Ver en Por emitir</button>` : "";
+    const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>`) : r._estado === "sin" ? `<button type="button" class="btn pri chico" disabled title="Se puede facturar cuando termine la etapa de pruebas">Facturar</button>` : "";
     return `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${id}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><span class="chip ${e[1]}" style="white-space:nowrap">${e[0]}</span><div class="mut peq" style="margin-top:4px">${esc(r._detalle ?? "")}</div></td><td>${acc}</td></tr>`; }).join("")}</tbody></table>${mas}`;
-  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><button type="button" class="btn lin chico" data-qr="${esc(r.id ?? "")}" data-qrt="${esc(`${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")} · ${factPesos(r.total)}`)}">QR</button></td></tr>`).join("")}</tbody></table>${mas}`;
+  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${r.importado ? factFecha(r.fecha).split(",")[0] : factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${r.importado ? "" : `<button type="button" class="btn lin chico" data-qr="${esc(r.id ?? "")}" data-qrt="${esc(`${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")} · ${factPesos(r.total)}`)}">QR</button>`}</td></tr>`).join("")}</tbody></table>${mas}`;
   return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(String(r.ref_externa ?? r.operacion ?? "").replace(/^Op\.\s*/, ""))}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>${mas}`;
 }
 const factLista = (k) => async () => {
@@ -4315,7 +4315,7 @@ const factLista = (k) => async () => {
       r = { filas, total: filas.length, previa: true, arca: res.some((x) => x.arca), aviso: res.map((x) => x.aviso).find(Boolean) ?? null, total_pesos: Math.round(filas.reduce((a, f) => a + Number(f.total ?? 0), 0) * 100) / 100 };
     } catch (e) { if (S.tab === k) $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1></div></div><div class="panel vacio">No se pudieron leer todos los cobros: ${esc(e.message ?? String(e))}. Probá con un período más corto.</div>`; return; }
   } else {
-    r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100, dias: S.factDias })); if (!r || S.tab !== k) return;
+    r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 200 })); if (!r || S.tab !== k) return;
   }
   const l = r.filas ?? [];
   S.factUlt = { k, l }; S.factVer = 300;
@@ -4455,6 +4455,8 @@ async function factVista(k, op = {}) {
   catch (e) { st.aviso = `No se pudieron leer todos los cobros: ${e.message ?? e}`; }
   if (!vivo()) return;
   // 2) ARCA, de a 250 compradores
+  // Los cobros que ya tienen comprobante no necesitan la consulta a ARCA
+  for (const f of st.filas) if (f.comprobante && f.condicion === "Consultando ARCA") { f.condicion = ""; f.motivo = ""; delete f.doc; }
   const pend = [...new Set(st.filas.filter((f) => f.doc && f.condicion === "Consultando ARCA").map((f) => f.doc))];
   st.arca = [0, pend.length]; pintar();
   for (let i = 0; i < pend.length && !st.parado && vivo(); i += 250) {
