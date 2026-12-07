@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612072013";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612072017";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3907,8 +3907,7 @@ VISTAS.config = async () => {
   const fila = (k) => {
     const a = A[k], propio = k in cv.propios, v = propio ? cv.propios[k] : cv.heredado[k];
     const editable = nivel === "app" ? adm : (adm || a.quien === "cliente");
-    return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" || a.tipo === "sin_respuesta" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span>
-      <span class="peq" style="display:block;margin-top:6px">${propio ? `<span class="chip c-simulada">Valor propio de este nivel</span> <button class="btn lin chico" data-heredar="${k}">Quitar este valor (queda ${esc(fmt(k, cv.heredado[k]))})</button>` : origen(k) ? `<span class="chip">${origen(k)}</span>` : ""}</span></div>
+    return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" || a.tipo === "sin_respuesta" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span></div>
       <div ${editable ? "" : 'style="pointer-events:none;opacity:.6"'}>${control(k, v)}</div></div>`;
   };
   const grupos = cv.grupos.map(([g, t]) => { const ks = Object.keys(A).filter((k) => A[k].grupo === g && visibles(k)); return ks.length ? `<div class="panel"><h2>${t}</h2>${ks.map(fila).join("")}</div>` : ""; }).join("");
