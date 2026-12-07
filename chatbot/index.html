@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612070336";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612071229";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1262,6 +1262,7 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
 .fact-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}.fact-col{display:flex;flex-direction:column;gap:14px}.fact-col .panel{margin:0}
 .fact-franja{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mut)}
+.fact-tj{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.fact-tj .fact-t{margin:0!important;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;cursor:pointer}.fact-t .t{font-weight:600;font-size:14px}.fact-t .v{font-size:28px;font-weight:700}.fact-t .x{font-size:13px;color:var(--piz)}.fact-t.err .v{color:var(--ladrillo)}
 .fact-comp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}.fact-comp>div{flex:1;min-width:0}.fact-comp b{display:block}.fact-comp.off b{color:var(--mut)}
 .fact-comp input{width:18px;height:18px;margin-top:2px}.fact-radio{align-items:flex-start;margin:8px 0}
 details.porque{position:relative;flex:none}details.porque summary{list-style:none;cursor:pointer;width:24px;height:24px;border-radius:50%;border:1px solid var(--linea-f,#9aa9b3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--tinta)}
@@ -1881,7 +1882,7 @@ const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oport
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
   preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["probar", "Probar el bot"]],
-  facturacion: [["facturacion", "Facturación"], ["fact_revisar", "Para revisar"], ["fact_emitidas", "Emitidas"], ["fact_nc", "Notas de crédito"], ["fact_config", "Configuración"]],
+  facturacion: [["facturacion", "Resumen"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
@@ -1936,7 +1937,7 @@ function pintarSubNav() {
   if (S.rol === "admin" && !S.soporte) return;
   const secK = seccionDe(S.tab), bt = nav.querySelector(`button[data-sec][data-t="${secK}"]`); if (!bt) return;
   const ok = vistasPermitidas(), l = subtabsDe(secK).filter(([k]) => ok.has(k)); if (l.length < 2) return;
-  const C = S.cont ?? {}, n = (k) => k === "chat" ? (S.chatN ?? 0) : k === "calendario" ? (C.calendario ?? 0) : k === "rent_revisiones" ? (S.revN ?? 0) : k === "preguntas" || k === "bandeja" ? pendientesTotal() : 0;
+  const C = S.cont ?? {}, n = (k) => k === "chat" ? (S.chatN ?? 0) : k === "calendario" ? (C.calendario ?? 0) : k === "rent_revisiones" ? (S.revN ?? 0) : k === "preguntas" || k === "bandeja" ? pendientesTotal() : (S.factN?.[k] ?? 0);
   const boton = ([k, t]) => `<button type="button" data-t="${k}" class="${k === S.tab ? "on" : ""}">${t}${n(k) ? `<span class="cuenta-n">${n(k)}</span>` : ""}</button>`;
   const gr = subtabsAgrupadas(secK, l);
   bt.insertAdjacentHTML("afterend", `<div class="nav-sub">${gr ? gr.map((g) => `<div class="nav-sub-g">${esc(confTitulo(g.n))}</div>${g.items.map(boton).join("")}`).join("") : l.map(boton).join("")}</div>`);
@@ -4234,20 +4235,54 @@ function factFranja(d) {
     <div><span class="chip">Facturación automática: apagada</span> se prende al terminar las pruebas</div></div>`;
 }
 const factSinEmisor = () => { $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1></div></div><div class="panel vacio">Esta empresa todavía no tiene cargados los datos para facturar. Lo prepara Mostrador.</div>`; };
+// Cuántas hay en cada lista (se muestran en el menú)
+function factContar(d) {
+  const c = d?.conteos ?? {};
+  const n = { fact_por_emitir: c.por_emitir ?? 0, fact_revisar: c.para_aprobar ?? 0, fact_error: c.con_error ?? 0 };
+  if (JSON.stringify(n) !== JSON.stringify(S.factN ?? {})) { S.factN = n; pintarSubNav(); }
+}
 VISTAS.facturacion = async () => {
   const d = await factEstado(); if (!d || S.tab !== "facturacion") return; if (!d.emisor) return factSinEmisor();
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Cada cobro de Mercado Pago se va a facturar apenas entra: Mostrador consulta a ARCA la condición del comprador y elige A o B. Acá van a quedar los que necesitan una decisión.</p></div>
+  factContar(d);
+  const c = d.conteos ?? {}, f = (v) => Number(v ?? 0).toLocaleString("es-AR");
+  const tj = [["fact_por_emitir", "Por emitir", c.por_emitir, "cobros en la fila para facturar"], ["fact_revisar", "Para aprobar", c.para_aprobar, "esperan una decisión tuya"],
+    ["fact_error", "Con error", c.con_error, "hay que corregir y volver a facturar"], ["fact_emitidas", "Emitidas", c.emitidas_mes, "facturas y notas de crédito este mes"]];
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Lo que entró, lo que falta y lo que necesita atención, en un solo lugar.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
     ${factPruebas(d)}${factFranja(d)}
-    <div class="panel vacio">Todavía no hay cobros para facturar en Mostrador.</div>`;
+    <div class="fact-tj">${tj.map(([k, t, v, x]) => `<button type="button" class="panel fact-t${k === "fact_error" && v ? " err" : ""}" data-ir="${k}"><span class="t">${t}</span><span class="v">${f(v)}</span><span class="x">${x}</span></button>`).join("")}</div>
+    <div class="panel" style="font-size:14px"><b>Cómo pasa un cobro de una lista a otra</b><p class="mut" style="margin:6px 0 0">Cada cobro de Mercado Pago entra en «Por emitir» y, al tener su CAE, pasa a «Emitidas». Si necesita una decisión (factura de crédito MiPyME, monto alto sin datos, transferencia nueva, nota de crédito con aprobación) va a «Para aprobar». Si ARCA la rechaza o se emitió con un dato mal, va a «Con error».</p></div>`;
+  $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
 };
-const factVacia = (t, tit, txt) => async () => {
-  const d = await factEstado(); if (!d || S.tab !== t) return; if (!d.emisor) return factSinEmisor();
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${tit}</h1><p>${txt}</p></div></div>${factPruebas(d)}<div class="panel vacio">Todavía no hay nada acá.</div>`;
+const FACT_LISTAS = {
+  fact_por_emitir: { lista: "por_emitir", tit: "Por emitir", txt: "Cobros que ya se van a facturar: no hace falta hacer nada.", vacio: "No hay cobros esperando para facturar." },
+  fact_revisar: { lista: "para_aprobar", tit: "Para aprobar", txt: "No se emiten solas: cada una espera tu decisión.", vacio: "No hay nada esperando tu aprobación." },
+  fact_error: { lista: "con_error", tit: "Con error", txt: "Comprobantes que ARCA rechazó o que salieron con un dato mal. Desde acá se corrigen y se vuelven a facturar.", vacio: "No hay comprobantes con error." },
+  fact_emitidas: { lista: "emitidas", tit: "Emitidas", txt: "Facturas y notas de crédito que ya tienen CAE de ARCA.", vacio: "Todavía no hay comprobantes emitidos por Mostrador." },
 };
-VISTAS.fact_revisar = factVacia("fact_revisar", "Para revisar", "Los cobros que no se facturan solos: transferencias que pueden no ser ventas, montos altos sin documento, facturas de crédito MiPyME y otros casos dudosos.");
-VISTAS.fact_emitidas = factVacia("fact_emitidas", "Emitidas", "Todo lo que emitió Mostrador, con su CAE. Cada día se controla contra ARCA.");
-VISTAS.fact_nc = factVacia("fact_nc", "Notas de crédito", "Las notas de crédito por devoluciones y contracargos de Mercado Pago, y las que se hagan a mano.");
+const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="chip">${esc(x)}</span>` : ""; };
+const factPesos = (v) => v === null || v === undefined || v === "" ? "" : "$ " + Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const factFecha = (v) => v ? new Date(v).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
+const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre ?? x?.razon_social ?? x?.receptor_nombre ?? "Consumidor final"; const d = x?.cuit ? `CUIT ${x.cuit}` : x?.documento ?? x?.dni ?? ""; return `<div>${esc(n)}</div>${d ? `<div class="mut peq">${esc(d)}</div>` : ""}`; };
+function factFilas(k, l) {
+  if (k === "fact_emitidas") return `<table class="tabla apilable"><thead><tr><th>Número</th><th>Fecha</th><th>Comprador</th><th>Tipo</th><th>CAE</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td class="n">${esc(String(r.punto_venta ?? r.pv ?? "").padStart(4, "0"))}-${esc(String(r.numero ?? "").padStart(8, "0"))}</td><td>${factFecha(r.fecha)}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_nombre ?? r.tipo)}</td><td class="mut peq">${esc(r.cae ?? "")}</td><td class="n">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+  return `<table class="tabla apilable"><thead><tr><th>Cobro</th><th>Medio</th><th>Comprador</th><th>Factura</th><th>${k === "fact_por_emitir" ? "Estado" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó"}</th><th class="n">Importe</th></tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(r.ref_externa ?? r.operacion ?? "")}</div></td><td>${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>`;
+}
+const factLista = (k) => async () => {
+  const L = FACT_LISTAS[k];
+  const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
+  factContar(d);
+  const r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 100 })); if (!r || S.tab !== k) return;
+  const l = r.filas ?? [];
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div></div>${factPruebas(d)}
+    ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto">${factFilas(k, l)}</div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
+};
+VISTAS.fact_por_emitir = factLista("fact_por_emitir");
+VISTAS.fact_revisar = factLista("fact_revisar");
+VISTAS.fact_error = factLista("fact_error");
+VISTAS.fact_emitidas = factLista("fact_emitidas");
+// Las notas de crédito ahora se ven en «Emitidas»
+VISTAS.fact_nc = async () => ir("fact_emitidas");
 VISTAS.fact_config = async () => {
   const d = await factEstado(); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
   const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0];
@@ -4703,7 +4738,7 @@ function ponerSubtabs() {
   if (S.rol === "admin" && !S.soporte) return;
   const ok = vistasPermitidas();
   const sec = subtabsDe(seccionDe(S.tab)).filter(([k]) => ok.has(k)); if (sec.length < 2 || $("#main .subnav")) return;
-  const bot = ([k, t]) => `<button type="button" data-st="${k}" class="${k === S.tab ? "on" : ""}" ${k === S.tab ? 'aria-current="page"' : ""}>${t}</button>`;
+  const bot = ([k, t]) => `<button type="button" data-st="${k}" class="${k === S.tab ? "on" : ""}" ${k === S.tab ? 'aria-current="page"' : ""}>${t}${S.factN?.[k] ? ` <span class="cuenta-n">${S.factN[k]}</span>` : ""}</button>`;
   const gr = subtabsAgrupadas(seccionDe(S.tab), sec);
   const html = gr ? `<nav class="subnav subnav-g" aria-label="Pantallas de configuración">${gr.map((g) => `<div class="subnav-grupo${g.items.some(([k]) => k === S.tab) ? " on" : ""}"><span>${esc(confTitulo(g.n))}</span><div>${g.items.map(bot).join("")}</div></div>`).join("")}</nav>`
     : `<nav class="subnav" aria-label="Pantallas de esta sección">${sec.map(bot).join("")}</nav>`;
@@ -4751,7 +4786,7 @@ const ML_TODOS = ["preguntas", "mensajes", "despacho", "devoluciones", "rentabil
 const VISTA_ML = { config: ["preguntas", "mensajes"], cuentas: ML_TODOS, conocimiento: ["preguntas", "mensajes"], listas: ["despacho"], asignaciones: ML_TODOS };
 const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
   rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
-  facturacion: "facturacion", fact_revisar: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_config: "facturacion",
+  facturacion: "facturacion", fact_por_emitir: "facturacion", fact_revisar: "facturacion", fact_error: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_config: "facturacion",
   tiendanube: "tiendanube", correo: "correo", chat: "equipo", calendario: "equipo", rendimiento: "equipo", numeros: "equipo" };
 function servActuales() {
   if (S.rol === "admin" && !S.soporte) return null; // el dueño de la app ve todo
