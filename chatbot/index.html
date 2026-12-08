@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612072017";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612081155";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -197,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fx-prod{margin-top:8px;display:grid;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px}.fx-prod input[type=search]{width:100%}.fx-prod .lnk{justify-self:start}
 #mOrd svg{width:15px;height:15px;vertical-align:-3px}
 .ds-fila{display:flex;gap:6px 18px;flex-wrap:wrap}.ds-fila .m-fil{margin-top:0}
-.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}
+.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:1px 8px;border-radius:6px;background:var(--sup2);color:var(--tinta)}
 .ds-ord.on{border-color:var(--tinta);background:var(--sup2)}
 .ds-prodm{width:min(440px,calc(100vw - 32px));padding:10px;display:grid;gap:8px}.ds-prodm input[type=search]{width:100%}
 .ds-prodl{max-height:min(360px,55vh);overflow:auto;display:grid;gap:2px}
@@ -10482,10 +10482,14 @@ VISTAS.despacho = async (op = {}) => {
     const vis = visibles();
     for (const id of [...sel]) if (!vis.some((c) => c.id === id && !c.pago_problema)) sel.delete(id);
     let previo = null;
+    // Por producto: unidades y ventas de cada producto (de lo que se ve con los filtros elegidos)
+    const totProd = new Map();
+    if (F.orden === "producto") for (const c of vis) { const k = c.item_titulo ?? "Producto", x = totProd.get(k) ?? { u: 0, v: 0 }; x.u += Number(c.cantidad) || 1; x.v++; totProd.set(k, x); }
     $("#dsLista").innerHTML = vis.length ? vis.map((c) => {
       const e = ETIQ_ESTADO[c.envio_subestado], q = quienImprimio(c);
       const grupo = F.orden === "producto" ? (c.item_titulo ?? "Producto") : F.orden === "tipo" ? (LOGISTICA[c.envio_logistica] ?? c.envio_logistica) : F.orden === "zona" ? (c.destino?.cp ? `CP ${c.destino.cp}${c.destino.barrio || c.destino.ciudad ? ` · ${c.destino.barrio || c.destino.ciudad}` : ""}` : "Sin zona informada") : null;
-      const cab = grupo && grupo !== previo ? `<h3 class="ds-grupo">${esc(grupo)}</h3>` : ""; previo = grupo;
+      const tp = F.orden === "producto" ? totProd.get(grupo) : null;
+      const cab = grupo && grupo !== previo ? `<h3 class="ds-grupo">${esc(grupo)}${tp ? ` <span class="ds-cant">${num(tp.u)} ${tp.u === 1 ? "unidad" : "unidades"} ${num(tp.v)} ${tp.v === 1 ? "venta" : "ventas"}</span>` : ""}</h3>` : ""; previo = grupo;
       // La casilla va encima de la foto (en el celular no le quita ancho al texto)
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
