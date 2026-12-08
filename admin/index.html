@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612081656";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082008";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -11209,8 +11209,8 @@ function tablaUltRent(f) {
   S.rentUFilas = filas;
   const pu = (v, u) => u ? pz0(Math.round(v / u)) : "—";
   const col = (v, u) => `<td class="${signo(v)}">${pu(v, u)}</td>`;
-  const fch = (x) => x ? new Date(x).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
-  return `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla">
+  const fch = (x) => x ? new Date(x).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+  return `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero_ult">
       <tr><th>Publicación</th><th>Ventas medidas</th><th>Desde</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
       ${filas.map((x, i) => { const u = x.unidades; return `<tr class="fila-click" data-ru="${i}" tabindex="0"><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${u !== x.medidas ? ` · ${num(u)} unidades` : ""}${x.sin_costo ? ` · <span class="rt-falta">${num(x.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
         <td>${num(x.medidas)}${x.medidas < N ? ` <span class="rt-pocas" title="Tiene menos de ${N} ventas en el último año: se mide con todas las que tiene">pocas</span>` : ""}</td><td>${fch(x.desde_venta)}</td>
