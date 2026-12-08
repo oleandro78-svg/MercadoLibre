@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612081640";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612081656";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -197,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fx-prod{margin-top:8px;display:grid;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px}.fx-prod input[type=search]{width:100%}.fx-prod .lnk{justify-self:start}
 #mOrd svg{width:15px;height:15px;vertical-align:-3px}
 .ds-fila{display:flex;gap:6px 18px;flex-wrap:wrap}.ds-fila .m-fil{margin-top:0}
-.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
+.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
 .ds-ord.on{border-color:var(--tinta);background:var(--sup2)}
 .ds-prodm{width:min(440px,calc(100vw - 32px));padding:10px;display:grid;gap:8px}.ds-prodm input[type=search]{width:100%}
 .ds-prodl{max-height:min(360px,55vh);overflow:auto;display:grid;gap:2px}
@@ -11125,6 +11125,13 @@ function pintarRent() {
   const ivaNeto = t.iva_debito - t.iva_credito - t.iva_retenido;
   const col = (v) => `<td class="${signo(v)}">${pz0(v)}</td>`;
   const pct = (a, b) => b ? String(Math.round(a / b * 1000) / 10).replace(".", ",") + "%" : "—";
+  const tablaPerRent = () => `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero">
+      <tr><th>Publicación</th><th>Unid.</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
+      ${filas.map((f, i) => `<tr class="fila-click" data-rf="${i}" tabindex="0"><td><div class="rt-pub">${foto(f.thumbnail, "rt-foto")}<div><b>${esc(f.titulo)}</b><div class="peq mut">${esc(f.item_id)}${(f.categorias ?? []).length ? ` · ${esc(f.categorias.join(", "))}` : ""}${f.sin_costo ? ` · <span class="rt-falta">${num(f.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
+        <td>${num(f.unidades)}</td>${col(f.venta)}${col(f.devoluciones)}${col(f.cargos)}${col(f.envios)}${col(f.flex)}${col(f.publicidad)}${col(f.factura)}${col(f.impuestos)}${col(f.costo)}<td class="${signo(f.ganancia)}"><b>${pz0(f.ganancia)}</b></td><td>${f.margen == null ? "—" : String(f.margen).replace(".", ",") + "%"}</td></tr>
+        <tr class="rt-det oculto" data-rd="${i}"><td colspan="13"></td></tr>`).join("")}
+      <tr class="rt-tot"><td><b>Total</b></td><td>${num(t.unidades)}</td>${col(t.venta)}${col(t.devoluciones)}${col(t.cargos)}${col(t.envios)}${col(t.flex)}${col(t.publicidad)}${col(t.factura)}${col(t.impuestos)}${col(t.costo)}<td class="${signo(t.ganancia)}"><b>${pz0(t.ganancia)}</b></td><td></td></tr>
+    </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p><span class="rt-pc">Lo que dejó cada publicación: ventas, cargos, envíos, publicidad, impuestos y costo del producto. Período: ${esc(nombrePer())}. </span>Montos sin IVA${d.cuentas.some((c) => c.condicion_iva !== "ri") ? " (salvo razones sociales que no son responsables inscriptas)" : ""}.</p></div>
       <div class="rt-acc rt-pc">${selPeriodo()}<button class="btn lin" type="button" id="rtFlex">Cargar costos de mensajería</button><button class="btn lin" type="button" id="rtFil">Filtros${nf ? ` <span class="rt-fn">${nf}</span>` : ""}</button></div></div>
     <div class="rt-cel rt-barra"><button type="button" class="rt-per" id="rtPer" aria-haspopup="dialog">${icoBarra("calendario")}<span><small>Período</small><b>${esc(S.per === "fechas" ? nombrePer().replace(/^del /, "") : (PERIODOS.find(([k]) => k === S.per)?.[1] ?? nombrePer()))}</b></span><i aria-hidden="true">▾</i></button><button type="button" class="rt-fbt" id="rtFil2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<em>${nf}</em>` : ""}</button></div>
@@ -11146,13 +11153,8 @@ function pintarRent() {
     </div>
     <div class="rt-cel" style="margin-top:10px"><button class="btn lin chico" type="button" id="rtFlex2">Cargar costos de mensajería</button></div>
     ${t.a_cobrar || t.estimadas ? `<p class="mut peq" style="margin:10px 0 0">${t.a_cobrar ? `${num(t.a_cobrar)} ventas todavía no se liberaron: se usan los montos del reporte de liquidaciones de Mercado Pago. ` : ""}${t.estimadas ? `${num(t.estimadas)} ventas todavía no figuran en Mercado Pago: se usa lo que dice la venta.` : ""}${t.retenido ? ` Hay ${pz0(t.retenido)} retenidos por reclamos.` : ""}</p>` : ""}
-    <div class="panel" style="margin-top:16px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero">
-      <tr><th>Publicación</th><th>Unid.</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
-      ${filas.map((f, i) => `<tr class="fila-click" data-rf="${i}" tabindex="0"><td><div class="rt-pub">${foto(f.thumbnail, "rt-foto")}<div><b>${esc(f.titulo)}</b><div class="peq mut">${esc(f.item_id)}${(f.categorias ?? []).length ? ` · ${esc(f.categorias.join(", "))}` : ""}${f.sin_costo ? ` · <span class="rt-falta">${num(f.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
-        <td>${num(f.unidades)}</td>${col(f.venta)}${col(f.devoluciones)}${col(f.cargos)}${col(f.envios)}${col(f.flex)}${col(f.publicidad)}${col(f.factura)}${col(f.impuestos)}${col(f.costo)}<td class="${signo(f.ganancia)}"><b>${pz0(f.ganancia)}</b></td><td>${f.margen == null ? "—" : String(f.margen).replace(".", ",") + "%"}</td></tr>
-        <tr class="rt-det oculto" data-rd="${i}"><td colspan="13"></td></tr>`).join("")}
-      <tr class="rt-tot"><td><b>Total</b></td><td>${num(t.unidades)}</td>${col(t.venta)}${col(t.devoluciones)}${col(t.cargos)}${col(t.envios)}${col(t.flex)}${col(t.publicidad)}${col(t.factura)}${col(t.impuestos)}${col(t.costo)}<td class="${signo(t.ganancia)}"><b>${pz0(t.ganancia)}</b></td><td></td></tr>
-    </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>
+    <div class="rt-modo"><span class="peq mut">Medir cada publicación con</span><span class="rt-seg" role="group" aria-label="Cómo medir cada publicación"><button type="button" data-rtm="per" aria-pressed="${!S.rentUlt}">${esc(nombrePer().replace(/^del /, ""))}</button><button type="button" data-rtm="ult" aria-pressed="${!!S.rentUlt}">Sus últimas <input type="number" id="rtN" min="5" max="200" step="5" value="${S.rentUlt ?? 30}" aria-label="Cantidad de ventas"> ventas</button></span></div>
+    ${S.rentUlt ? tablaUltRent(f) : tablaPerRent()}
     ${panelEnvioRent(filas)}
     <div class="grilla rt-dos" style="margin-top:16px">
       <div class="panel"><h2>Costos generales</h2><p class="mut peq" style="margin:0 0 8px">De la factura de MercadoLibre, sin venta ni publicación: colecta y almacenamiento de Full, mantenimiento de la tienda y otros. También lo que MercadoLibre cobra o paga por Mercado Pago sin decir de qué venta es (cobros por devoluciones y compensaciones). No se reparten entre publicaciones.</p>
@@ -11178,12 +11180,52 @@ function pintarRent() {
   $("#main").querySelectorAll("[data-rtq]").forEach((b) => b.onclick = () => quitarFilRent(b.dataset.rtq));
   if ($("#rtQT")) $("#rtQT").onclick = () => { const f0 = rentFil(), srv = f0.cuentas.length || f0.logisticas.length; S.rentF = null; if (srv) VISTAS.rentabilidad(); else pintarRent(); };
   if ($("#rtIrComp")) $("#rtIrComp").onclick = () => ir("rent_publicaciones");
+  $("#main").querySelectorAll("[data-rtm]").forEach((b) => b.onclick = (e) => {
+    if (e.target.id === "rtN") return;
+    S.rentUlt = b.dataset.rtm === "ult" ? Math.min(200, Math.max(5, Number($("#rtN").value) || 30)) : null; pintarRent();
+  });
+  if ($("#rtN")) $("#rtN").onchange = () => { S.rentUlt = Math.min(200, Math.max(5, Number($("#rtN").value) || 30)); pintarRent(); };
+  if (S.rentUlt) enlazarUltRent();
   $("#main").querySelectorAll("tr[data-rf]").forEach((tr) => tr.onclick = () => {
     const i = Number(tr.dataset.rf), det = $(`#main tr[data-rd="${i}"]`);
     if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
     det.firstElementChild.innerHTML = detalleRent(filas[i]); det.classList.remove("oculto"); tr.classList.add("on");
     det.querySelector("[data-rcomp]")?.addEventListener("click", () => { S.rentPubFil = filas[i].item_id; ir("rent_publicaciones"); });
     det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: filas[i].item_id }; ir("rent_simulador"); });
+  });
+}
+// «Sus últimas N ventas»: cada publicación medida con sus N ventas más recientes (hasta un año atrás), por unidad.
+// No depende del período elegido; sí de las cuentas y tipos de envío del filtro.
+function tablaUltRent(f) {
+  const clave = JSON.stringify([S.rentUlt, f.cuentas, f.logisticas]);
+  if (S.rentU?.clave !== clave) {
+    if (S.rentUCargando !== clave) { S.rentUCargando = clave; rApi("rent_tablero", { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000)
+      .then((d) => { S.rentU = { clave, d }; }).catch((e) => { S.rentU = { clave, error: e.message ?? String(e) }; }).finally(() => { S.rentUCargando = null; if (S.tab === "rentabilidad" && S.rentD) pintarRent(); }); }
+    return `<div class="panel" style="margin-top:8px">${buscandoTxt(`Midiendo cada publicación con sus últimas ${S.rentUlt} ventas`)}</div>`;
+  }
+  if (S.rentU.error) return `<div class="panel" style="margin-top:8px"><p style="color:var(--ladrillo)">${esc(S.rentU.error)}</p></div>`;
+  const N = S.rentUlt, local = f.categorias.length || f.sel.length || f.margen.t !== "todos" || f.pub !== "todas";
+  const filas = (local ? filtrarRent(S.rentU.d.filas, f) : S.rentU.d.filas).slice().sort((a, b) => b.venta - a.venta);
+  S.rentUFilas = filas;
+  const pu = (v, u) => u ? pz0(Math.round(v / u)) : "—";
+  const col = (v, u) => `<td class="${signo(v)}">${pu(v, u)}</td>`;
+  const fch = (x) => x ? new Date(x).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—";
+  return `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla">
+      <tr><th>Publicación</th><th>Ventas medidas</th><th>Desde</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
+      ${filas.map((x, i) => { const u = x.unidades; return `<tr class="fila-click" data-ru="${i}" tabindex="0"><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${u !== x.medidas ? ` · ${num(u)} unidades` : ""}${x.sin_costo ? ` · <span class="rt-falta">${num(x.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
+        <td>${num(x.medidas)}${x.medidas < N ? ` <span class="rt-pocas" title="Tiene menos de ${N} ventas en el último año: se mide con todas las que tiene">pocas</span>` : ""}</td><td>${fch(x.desde_venta)}</td>
+        ${col(x.venta, u)}${col(x.devoluciones, u)}${col(x.cargos, u)}${col(x.envios, u)}${col(x.flex, u)}${col(x.publicidad, u)}${col(x.factura, u)}${col(x.impuestos, u)}${col(x.costo, u)}<td class="${signo(x.ganancia)}"><b>${pu(x.ganancia, u)}</b></td><td>${x.margen == null ? "—" : String(x.margen).replace(".", ",") + "%"}</td></tr>
+        <tr class="rt-det oculto" data-rud="${i}"><td colspan="14"></td></tr>`; }).join("")}
+    </table></div>${filas.length ? "" : `<div class="vacio"><b>Ninguna publicación cumple los filtros</b></div>`}
+    <p class="mut peq" style="margin:8px 4px 4px">Montos por unidad vendida. «Desde»: la venta más vieja que entra en la cuenta. «Pocas»: tiene menos de ${N} ventas en el último año y se mide con todas las que tiene. Los totales de arriba siguen siendo del período elegido.</p></div>`;
+}
+function enlazarUltRent() {
+  $("#main").querySelectorAll("tr[data-ru]").forEach((tr) => tr.onclick = () => {
+    const i = Number(tr.dataset.ru), det = $(`#main tr[data-rud="${i}"]`), x = S.rentUFilas[i];
+    if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
+    det.firstElementChild.innerHTML = detalleRent(x); det.classList.remove("oculto"); tr.classList.add("on");
+    det.querySelector("[data-rcomp]")?.addEventListener("click", () => { S.rentPubFil = x.item_id; ir("rent_publicaciones"); });
+    det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: x.item_id }; ir("rent_simulador"); });
   });
 }
 function detalleRent(f) {
