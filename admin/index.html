@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082008";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082132";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2026,7 +2026,7 @@ function armarNav() {
   const tot = [...$("#nav").querySelectorAll("button")].filter((bt) => !bt.closest(".nav-sub") && !(conPreg && ["hoy", "bandeja"].includes(bt.dataset.t)))
     .reduce((x, bt) => x + (Number(bt.querySelector(".cuenta-n")?.textContent) || 0), 0) + (C.ventas_nuevas && $("#nav .cuenta-nueva") ? C.ventas_nuevas : 0);
   const bm = $("#abrirRiel"); if (bm) { bm.querySelector(".cuenta-n")?.remove(); if (tot) bm.insertAdjacentHTML("beforeend", `<span class="cuenta-n" aria-label="${tot} pendientes">${tot > 99 ? "99+" : tot}</span>`); }
-  $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (b?.dataset.t) { S.pila = []; S.hojaVolver = false; if (b.dataset.t === "no_incluido") S.noMod = b.dataset.mod; if (b.dataset.t === "devoluciones") { S.pvRec = null; } S.msjAviso = null; S.pregAviso = null; const ok = b.hasAttribute("data-sec") ? vistasPermitidas() : null; ir(ok ? (subtabsDe(b.dataset.t).find(([k]) => ok.has(k))?.[0] ?? b.dataset.t) : b.dataset.t); $("#riel").classList.remove("abierto"); } };
+  $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (b?.dataset.t) { S.pila = S.pila.map((x) => ({ ...x, auto: true })); S.hojaVolver = false; if (b.dataset.t === "no_incluido") S.noMod = b.dataset.mod; if (b.dataset.t === "devoluciones") { S.pvRec = null; } S.msjAviso = null; S.pregAviso = null; const ok = b.hasAttribute("data-sec") ? vistasPermitidas() : null; ir(ok ? (subtabsDe(b.dataset.t).find(([k]) => ok.has(k))?.[0] ?? b.dataset.t) : b.dataset.t); $("#riel").classList.remove("abierto"); } };
   pintarBarraInf(tot);
   pintarPerfil();
   bannerReclamos();
@@ -2090,17 +2090,26 @@ function lugarActual() {
   const t = S.tab;
   const nombre = t === "mensajes" && S.msjId ? "la venta" : t === "devoluciones" && S.devId ? "la devolución" : t === "chat" && S.chatId ? "el chat" : (tituloPantalla(t) || "la pantalla anterior");
   const calEv = t === "calendario" && document.querySelector(".velo") ? S.calEvAbierto ?? null : null;
-  return { tab: t, calEv, msjId: S.msjId ?? null, devId: S.devId ?? null, chatId: S.chatId ?? null, calMes: S.calMes ?? null, convTab: S.msjId ? S.convTab?.[S.msjId] ?? null : null, nombre, y: scrollY };
+  return { tab: t, calEv, msjId: S.msjId ?? null, devId: S.devId ?? null, pvRec: S.pvRec ?? null, chatId: S.chatId ?? null, calMes: S.calMes ?? null, convTab: S.msjId ? S.convTab?.[S.msjId] ?? null : null, nombre, y: scrollY };
 }
 function recordarLugar(hojaDestino = false) {
   if (!S.tab) return;
-  S.pila.push(lugarActual()); if (S.pila.length > 20) S.pila.shift();
-  S.hojaVolver = hojaDestino;
+  S.pila.push(lugarActual()); if (S.pila.length > 30) S.pila.shift();
+  S.hojaVolver = hojaDestino; S.recienRec = true;
   try { history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
 }
+// Cada cambio de pantalla (menú, una venta, un chat, una devolución) también queda en el historial, para que el botón
+// Atrás del celular vuelva a la pantalla anterior en vez de salir de la app. Esos pasos no muestran «Volver a …».
+function pasoAtras() {
+  if (!S.tab || S.navInterno) return;
+  S.pila.push({ ...lugarActual(), auto: true }); if (S.pila.length > 30) S.pila.shift();
+  try { history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
+}
+// Botones «‹» de una pantalla interna: si se llegó con un paso del historial, se vuelve por el historial
+function volverSub(sino) { const l = S.pila.at(-1); if (l?.auto && l.tab === S.tab && history.state?.nav) history.back(); else sino(); }
 function pintarVolver() {
   const b = $("#volverNav"); if (!b) return;
-  const l = S.pila.at(-1);
+  const l = [...S.pila].reverse().find((x) => !x.auto);
   b.hidden = !l;
   if (l) $("#volverBtn").innerHTML = `${ICONO_M.atras ?? "‹"} Volver a ${esc(l.nombre)}`;
 }
@@ -2111,19 +2120,40 @@ function volverLugar() {
   if (l.tab === "mensajes" && l.msjId && l.convTab) { S.convTab = S.convTab ?? {}; S.convTab[l.msjId] = l.convTab; }
   if (l.calMes) S.calMes = new Date(l.calMes);
   if (l.calEv) { S.calAbrir = l.calEv; S.hojaVolver = S.pila.length > 0; } // la hoja reabierta también vuelve más atrás
-  S.msjId = l.msjId; S.devId = l.devId; S.chatId = l.chatId; // ir() los conserva si se vuelve a esa misma pantalla
-  ir(l.tab);
+  S.msjId = l.msjId; S.devId = l.devId; S.pvRec = l.pvRec ?? null; S.chatId = l.chatId; // ir() los conserva si se vuelve a esa misma pantalla
+  S.navInterno = true; try { ir(l.tab); } finally { S.navInterno = false; }
   pintarVolver();
 }
 // El botón "Volver" va hacia atrás en el historial; así el Atrás del celular y el botón hacen lo mismo
-function pedirVolver() { if (history.state?.nav) history.back(); else volverLugar(); }
-addEventListener("popstate", () => { if (S.pila.length) volverLugar(); });
+function pedirVolver() { if (history.state?.nav && S.pila.at(-1) && !S.pila.at(-1).auto) history.back(); else { const i = S.pila.findLastIndex((x) => !x.auto); if (i >= 0) { S.pila.length = i + 1; volverLugar(); } } }
+// Atrás del celular: primero cierra lo que esté abierto encima (una hoja, el PDF), después vuelve a la pantalla anterior.
+// En la primera pantalla pide tocar otra vez para salir.
+addEventListener("popstate", (e) => {
+  if (S.ignorarPop) { S.ignorarPop = false; return; }
+  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); return; }
+  if (S.pila.length) { volverLugar(); return; }
+  if (e.state?.base) {
+    if (Date.now() - (S.salirAt ?? 0) < 2500) { history.back(); return; }
+    S.salirAt = Date.now(); aviso("Tocá Atrás otra vez para salir");
+    try { history.pushState({ guardia: 1 }, "", location.href); } catch {}
+  }
+});
+// Una hoja o el PDF abiertos ocupan un paso del historial; si se cierran con su botón, ese paso se descarta
+new MutationObserver(() => {
+  const hay = !!document.querySelector(".velo, #fnVisor");
+  if (hay && !S.ovAbierto) { S.ovAbierto = true; try { history.pushState({ ov: 1 }, "", location.href); } catch {} }
+  else if (!hay && S.ovAbierto) { S.ovAbierto = false; if (!S.cerrandoPorAtras && history.state?.ov) { S.ignorarPop = true; history.back(); } S.cerrandoPorAtras = false; }
+}).observe(document.body, { childList: true, subtree: true });
 // Alto realmente visible (sin las barras del navegador), para que nada quede tapado abajo
 function medirAlto() { const h = window.visualViewport?.height ?? innerHeight; document.documentElement.style.setProperty("--alto-visible", `${Math.round(h)}px`); }
 medirAlto(); window.visualViewport?.addEventListener("resize", medirAlto); addEventListener("resize", medirAlto);
 document.addEventListener("click", (e) => { if (e.target.closest("#volverBtn")) pedirVolver(); });
 function ir(t) {
   if (esOp()) S.rol = VISTAS_ELEV.has(t) ? "cliente" : "operador";
+  // Historial para el botón Atrás: un paso de base (salir pide confirmación) y uno por cada cambio de pantalla
+  if (!S.guardia) { S.guardia = true; try { history.replaceState({ base: 1 }, "", location.href); history.pushState({ guardia: 1 }, "", location.href); } catch {} }
+  if (S.tab && S.tab !== t && !S.recienRec) pasoAtras();
+  S.recienRec = false;
   // Un operador no entra a los módulos que no tiene asignados (por ejemplo, desde un enlace o una notificación vieja)
   const MOD_TAB = { bandeja: "preguntas", preguntas: "preguntas", mensajes: "mensajes", despacho: "despacho", devoluciones: "posventa" };
   if (S.rol === "operador" && MOD_TAB[t] && !modsActuales().has(MOD_TAB[t])) t = inicio();
@@ -2136,7 +2166,7 @@ function ir(t) {
   if (t !== "devoluciones") { S.devId = null; S.pvRec = null; }
   if (t !== "chat") { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); }
   // La pantalla actual queda en la dirección: al actualizar la página se vuelve a la misma
-  try { const h = t === "mensajes" && S.msjId ? `#mensajes/${S.msjId}` : t === "devoluciones" && S.devId ? `#devoluciones/${S.devId}` : t === "devoluciones" && S.pvRec ? `#posventa/reclamo/${S.pvRec}` : t === "chat" && S.chatId ? `#chat/${S.chatId}` : `#${t}`; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); } catch {}
+  try { const h = t === "mensajes" && S.msjId ? `#mensajes/${S.msjId}` : t === "devoluciones" && S.devId ? `#devoluciones/${S.devId}` : t === "devoluciones" && S.pvRec ? `#posventa/reclamo/${S.pvRec}` : t === "chat" && S.chatId ? `#chat/${S.chatId}` : `#${t}`; if (location.hash !== h) history.replaceState(history.state, "", location.pathname + location.search + h); } catch {}
   if (t === "preguntas") S.filtros.elegir = true;
   S.tab = t;
   const tb = $(".barra-movil b"); if (tb && tituloPantalla(t)) tb.textContent = tituloPantalla(t);
@@ -6493,8 +6523,9 @@ function rescatarVen() {
   const chat = $("#mChat"); if (chat && chat.contains(v)) caja.appendChild(v);
 }
 async function abrirConv(id) {
+  if (S.tab === "mensajes" && S.msjId !== id) pasoAtras();
   S.msjId = id; S.convAbiertaAt = Date.now();
-  try { history.replaceState(null, "", "#mensajes/" + id); } catch {}
+  try { history.replaceState(history.state, "", "#mensajes/" + id); } catch {}
   const caja = $(".msj"); if (!caja) return;
   caja.classList.add("ver-chat"); caja.classList.remove("ver-lista");
   document.querySelectorAll("#mHilos .hilo").forEach((h) => h.classList.toggle("on", Number(h.dataset.c) === id));
@@ -6571,8 +6602,9 @@ async function refrescarConv(id) {
   bur.innerHTML = burbujas(d.mensajes); bur.scrollTop = bur.scrollHeight; cargarMinis(id);
   aviso("El comprador escribió de nuevo. Lo que estabas escribiendo quedó como estaba.");
 }
-function volverLista() {
-  S.msjId = null; try { history.replaceState(null, "", location.pathname + location.search + "#mensajes"); } catch {}
+function volverLista() { volverSub(volverLista0); }
+function volverLista0() {
+  S.msjId = null; try { history.replaceState(history.state, "", location.pathname + location.search + "#mensajes"); } catch {}
   const caja = $(".msj"); if (caja) { caja.classList.remove("ver-chat"); caja.classList.add("ver-lista"); }
   cargarHilos(empMsj());
 }
@@ -8349,7 +8381,8 @@ function pintarListaChats() {
     + (!chats.length ? `<p class="wa-vacio">${q ? "No hay chats con eso." : f === "noleidos" ? "No hay chats sin leer." : f === "grupos" ? "No hay grupos." : "Todavía no hay chats."}</p>` : "");
 }
 function marcarLista(sel) { document.querySelectorAll("#chLista .ch-it").forEach((x) => x.classList.toggle("on", x.matches(sel))); const c = $(".cht"); if (c) { c.classList.add("ver-chat"); c.classList.remove("ver-lista"); } }
-function volverChats() { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); const c = $(".cht"); if (c) { c.classList.remove("ver-chat"); c.classList.add("ver-lista"); } try { history.replaceState(null, "", location.pathname + location.search + "#chat"); } catch {} cargarChats(); }
+function volverChats() { volverSub(volverChats0); }
+function volverChats0() { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); const c = $(".cht"); if (c) { c.classList.remove("ver-chat"); c.classList.add("ver-lista"); } try { history.replaceState(history.state, "", location.pathname + location.search + "#chat"); } catch {} cargarChats(); }
 
 async function abrirCitas() {
   S.chatCitas = true; S.chatId = null; clearTimeout(S.chatTimer); marcarLista("[data-citas]");
@@ -8394,8 +8427,9 @@ function selectorEmojis(caja, tx) {
 const soloEmojis = (t) => /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u.test(String(t ?? "").trim());
 
 async function abrirChat(id) {
+  if (S.tab === "chat" && S.chatId !== id) pasoAtras();
   S.chatId = id; S.chatCitas = false; clearTimeout(S.chatTimer);
-  try { history.replaceState(null, "", location.pathname + location.search + "#chat/" + id); } catch {}
+  try { history.replaceState(history.state, "", location.pathname + location.search + "#chat/" + id); } catch {}
   marcarLista(`[data-chat="${id}"]`);
   const st = { refs: [], resp: null, ultimo: 0, msjs: [], imgs: [] };
   S.chatSt = st;
@@ -9183,7 +9217,7 @@ async function vistaReclamos() {
   enlazarBusMod("reclamos", emp, mostrar, "Reclamos");
   enlazarPvTabs();
   $("#rcFil").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; S.rcFil = b.dataset.f; $("#rcFil").querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); ponerBus("reclamos", ""); mostrar(""); };
-  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; S.pvRec = Number(b.dataset.conv); detalleReclamoPV(S.pvRec); };
+  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; pasoAtras(); S.pvRec = Number(b.dataset.conv); detalleReclamoPV(S.pvRec); };
   escucharClientes(() => { if (S.pvTab === "reclamos") vistaReclamos(); });
 }
 // A quién espera un reclamo abierto (según MercadoLibre)
@@ -9199,14 +9233,14 @@ async function detalleReclamoPV(id) {
   }
   const x = S.pvRecs?.[id] ?? {};
   S.pvRecConv = { id, pagado: x.pagado, total: x.total, moneda: x.moneda };
-  try { history.replaceState(null, "", `#posventa/reclamo/${id}`); } catch {}
+  try { history.replaceState(history.state, "", `#posventa/reclamo/${id}`); } catch {}
   window.scrollTo(0, 0);
   $("#main").innerHTML = `<div class="rc-det">
     <div class="rc-det-cab"><button class="btn lin chico" type="button" id="rcVolver">← Reclamos</button>
       ${modsActuales().has("mensajes") ? `<button class="btn lin chico" type="button" id="rcVenta">Ver la venta</button>` : ""}</div>
     <div class="rc-det-venta">${foto(x.foto)}<div><b>${esc(x.titulo ?? "Venta")}</b><span class="mut peq">${esc(x.comprador ?? "")}${x.pack_id ? ` · Venta #${esc(String(x.pack_id))}` : ""}${x.pagado != null ? ` · ${esc(plata(x.pagado, x.moneda ?? "ARS"))}` : ""}</span></div></div>
     <div class="c-pane rc-det-p" id="cpRec"><div class="rec-cuerpo" id="cRec"><p class="mut">${buscandoTxt("Trayendo el reclamo")}</p></div></div></div>`;
-  $("#rcVolver").onclick = () => { S.pvRec = null; try { history.replaceState(null, "", "#devoluciones"); } catch {} vistaReclamos(); };
+  $("#rcVolver").onclick = () => volverSub(() => { S.pvRec = null; try { history.replaceState(history.state, "", "#devoluciones"); } catch {} vistaReclamos(); });
   if ($("#rcVenta")) $("#rcVenta").onclick = () => { S.pvRec = null; S.msjId = id; S.msjBus = ""; S.convTab = { ...(S.convTab ?? {}), [id]: "reclamo" }; ir("mensajes"); };
   await cargarReclamo(id);
 }
@@ -9261,7 +9295,7 @@ VISTAS.devoluciones = async () => {
   enlazarPerDev();
   if ($("#recFil")) $("#recFil").onclick = (e) => { const m = e.target.closest("[data-mio]"); if (m) { S.recMio = !S.recMio; VISTAS.devoluciones(); return; } const b = e.target.closest("[data-f]"); if (b) { S.recFil = b.dataset.f; VISTAS.devoluciones(); } };
   $("#main").querySelector(".rec-lista").onclick = async (e) => {
-    const b = e.target.closest("[data-id]"); if (b) { S.devId = Number(b.dataset.id); ir("devoluciones"); }
+    const b = e.target.closest("[data-id]"); if (b) { pasoAtras(); S.devId = Number(b.dataset.id); ir("devoluciones"); }
   };
 };
 // Período de las devoluciones cerradas (Concretadas y No concretadas): se recuerda en este celular o computadora
@@ -9358,7 +9392,7 @@ async function detalleDevolucion0(id) {
       <p style="margin:0 0 10px">${EX(d).triage?.condicion === "saleable" ? "MercadoLibre la revisó en su depósito y <b>la volvió a poner a la venta</b> en tu stock de Full. No te la manda." : "Vuelve al depósito de MercadoLibre (Full) y la revisa MercadoLibre."} No hay que escanearla ni sacarle fotos.</p>
       ${d.ml_detalle?.titulo ? `<div class="estado e-pend"><span><b>${esc(d.ml_detalle.titulo)}</b>${d.ml_detalle.descripcion ? `<br>${esc(d.ml_detalle.descripcion)}` : ""}</span></div>` : ""}</div>
       ${seguimientoCorreoHtml(d)}`;
-    $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
+    $("#recVolver").onclick = () => volverSub(() => { S.devId = null; ir("devoluciones"); });
     return;
   }
   const rml = EX(d).revision_ml;
@@ -9367,7 +9401,7 @@ async function detalleDevolucion0(id) {
     $("#main").innerHTML = `${cab}<div class="panel"><h2 style="margin:0 0 8px">${rml.vendedor === "claimed" ? "El problema se informó desde MercadoLibre" : "Se revisó desde MercadoLibre"}</h2>
       ${mt ? `<p style="margin:0 0 6px"><b>${esc(mt)}</b></p>` : ""}<p class="peq mut" style="margin:0">${rml.at ? `El ${fecha(rml.at).replace(/\.$/, "")}. ` : ""}Ya no hace falta revisarla en la app: el resto lo resuelve MercadoLibre.</p>
       ${rv?.fotos?.length ? `<div class="fotos-g" style="margin-top:12px">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}</div>`;
-    $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
+    $("#recVolver").onclick = () => volverSub(() => { S.devId = null; ir("devoluciones"); });
     if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
@@ -9375,7 +9409,7 @@ async function detalleDevolucion0(id) {
     $("#main").innerHTML = `${cab}<div class="panel"><h2 style="margin:0 0 8px">Ya se revisó en MercadoLibre</h2>
       <p style="margin:0 0 10px">MercadoLibre ya no pide la revisión de esta devolución: se hizo desde MercadoLibre${d.abierto ? " y ahora decide MercadoLibre" : ""}.</p>
       ${rv?.fotos?.length ? `<div class="fotos-g">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}</div>`;
-    $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
+    $("#recVolver").onclick = () => volverSub(() => { S.devId = null; ir("devoluciones"); });
     if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
@@ -9386,7 +9420,7 @@ async function detalleDevolucion0(id) {
     $("#main").innerHTML = `${cab}<div class="panel"><h2 style="margin:0 0 8px">${noLlega ? "Esta devolución no llegó" : retiroPend ? "Todavía no salió del depósito de Full" : "Todavía no llegó"}</h2>
       <p style="margin:0">${noLlega ? "No hay nada para revisar." : "Cuando te llegue la vas a poder revisar acá: MercadoLibre habilita la revisión recién cuando la recibís."}</p></div>
       ${seguimientoCorreoHtml(d)}`;
-    $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
+    $("#recVolver").onclick = () => volverSub(() => { S.devId = null; ir("devoluciones"); });
     return;
   }
   if (enviada) {
@@ -9394,7 +9428,7 @@ async function detalleDevolucion0(id) {
       ${rv.resultado === "falla" ? `<p style="margin:0 0 6px"><b>${esc(motivoTxt(rv.motivo))}</b></p><p class="pre" style="margin:0 0 10px">${esc(rv.descripcion ?? "")}</p>` : ""}
       ${rv.fotos?.length ? `<div class="fotos-g">${rv.fotos.map((f) => `<a class="foto-c" href="${esc(f.url ?? "")}" target="_blank" rel="noopener"><img src="${esc(f.url ?? "")}" alt=""><span>${esc(f.etiqueta ?? "Foto")}</span></a>`).join("")}</div><button type="button" class="btn lin chico" id="recBajar" style="margin-top:8px">Descargar las fotos (${rv.fotos.length})</button>` : ""}
       <p class="peq mut" style="margin:10px 0 0">Enviada el ${fecha(rv.enviado_at).replace(/\.$/, "")}. Ya no se puede cambiar: el resto lo resuelve MercadoLibre.</p></div>`;
-    $("#recVolver").onclick = () => { S.devId = null; ir("devoluciones"); };
+    $("#recVolver").onclick = () => volverSub(() => { S.devId = null; ir("devoluciones"); });
     if ($("#recBajar")) { precargarFotos(rv.fotos); $("#recBajar").onclick = () => descargarFotos(rv.fotos, `devolucion-${id}`); }
     return;
   }
@@ -9500,7 +9534,7 @@ async function detalleDevolucion0(id) {
       if (x?.descripcion) { const antes = $("#recDesc").value; $("#recDesc").value = x.descripcion; st.descripcion = x.descripcion; if (antes.trim()) ofrecerVolver($("#recIAt"), $("#recDesc"), antes); }
       return;
     }
-    if (b.id === "recVolver") { S.devId = null; ir("devoluciones"); return; }
+    if (b.id === "recVolver") { volverSub(() => { S.devId = null; ir("devoluciones"); }); return; }
     if (b.id === "recBorr" || b.id === "recEnv") {
       const enviar = b.id === "recEnv";
       if (enviar && st.resultado === "falla" && !st.motivo) return aviso("Elegí qué pasó");
