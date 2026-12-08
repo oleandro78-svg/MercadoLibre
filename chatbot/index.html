@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612081226";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612081640";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7406,7 +7406,7 @@ function redactarLibre(d) {
     for (const f of $("#mArch").files) {
       if (!/\.(jpe?g|png|pdf|txt)$/i.test(f.name)) { aviso(`${f.name}: MercadoLibre acepta solo JPG, PNG, PDF o TXT`); continue; }
       if (f.size > 8 * 1048576) { aviso(`${f.name}: para enviarlo desde acá tiene que pesar menos de 8 MB. Si es un manual, cargalo en Conocimiento → Documentación para enviar.`); continue; }
-      sueltos.push({ nombre: f.name, mime: f.type, bytes: f.size, datos: await leerB64(f) });
+      sueltos.push({ nombre: nombreSeguro(f.name), mime: f.type, bytes: f.size, datos: await leerB64(f) });
     }
     $("#mArch").value = ""; pintarSueltos();
   };
@@ -7847,6 +7847,12 @@ async function buscarVenta(emp, inicial = "") {
   let t; $("#vBus", v).oninput = () => { clearTimeout(t); t = setTimeout(cargar, 450); };
   cargar();
 }
+// Nombre de archivo apto para el almacenamiento: sin tildes, eñes, espacios ni símbolos (Supabase rechaza esas claves con "Invalid key")
+function nombreSeguro(n) {
+  const m = String(n ?? "").match(/^(.*?)(\.[a-z0-9]{1,5})?$/i);
+  const limpiar = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  return (limpiar(m[1]) || "archivo") + (m[2] ? m[2].toLowerCase() : "");
+}
 function leerB64(f) { return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.onerror = () => mal(r.error); r.readAsDataURL(f); }); }
 
 // ================= MATERIAL PARA ENVIAR =================
@@ -8006,7 +8012,7 @@ function formSubir(emp, pubId, v, recargar) {
     if (tipo === "archivo") {
       const f = $("#maArch", v).files[0]; if (!f) return aviso("Elegí el archivo");
       if (f.size > 25 * 1048576) return aviso("El archivo pesa más de 25 MB");
-      m.archivo = { nombre: f.name, mime: f.type, datos: await leerB64(f) };
+      m.archivo = { nombre: nombreSeguro(f.name), mime: f.type, datos: await leerB64(f) };
     } else m.url = $("#maUrl", v).value.trim();
     const b = $("#maG", v); b.disabled = true; b.textContent = "Guardando…";
     const ok = await seguro(() => api("material_guardar", { cliente_id: emp, material: m }));
@@ -11588,7 +11594,7 @@ async function opConversacion(x) {
         if (f.size > 5 * 1024 * 1024) { aviso(`${f.name} pesa más de 5 MB`); continue; }
         if (archivos.length >= 5) { aviso("Hasta 5 archivos por mensaje"); break; }
         const datos = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.readAsDataURL(f); });
-        archivos.push({ nombre: f.name, tipo: f.type, datos });
+        archivos.push({ nombre: nombreSeguro(f.name), tipo: f.type, datos });
       }
       const t = v.querySelector("#rcvT").value; pintar(); v.querySelector("#rcvT").value = t;
     };
