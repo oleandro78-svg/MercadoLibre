@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082132";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082148";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2096,15 +2096,20 @@ function recordarLugar(hojaDestino = false) {
   if (!S.tab) return;
   S.pila.push(lugarActual()); if (S.pila.length > 30) S.pila.shift();
   S.hojaVolver = hojaDestino; S.recienRec = true;
-  try { history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
+  pasoHist();
 }
 // Cada cambio de pantalla (menú, una venta, un chat, una devolución) también queda en el historial, para que el botón
 // Atrás del celular vuelva a la pantalla anterior en vez de salir de la app. Esos pasos no muestran «Volver a …».
 function pasoAtras() {
   if (!S.tab || S.navInterno) return;
   S.pila.push({ ...lugarActual(), auto: true }); if (S.pila.length > 30) S.pila.shift();
-  try { history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
+  pasoHist();
 }
+// Si hay una hoja o el menú abiertos (que ya ocupan un paso), ese paso pasa a ser el de la pantalla nueva
+function pasoHist() {
+  try { if (history.state?.ov) { S.ovAbierto = false; history.replaceState({ nav: S.pila.length }, "", location.href); } else history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
+}
+const hayEncima = () => !!document.querySelector(".velo, #fnVisor, #riel.abierto");
 // Botones «‹» de una pantalla interna: si se llegó con un paso del historial, se vuelve por el historial
 function volverSub(sino) { const l = S.pila.at(-1); if (l?.auto && l.tab === S.tab && history.state?.nav) history.back(); else sino(); }
 function pintarVolver() {
@@ -2130,7 +2135,7 @@ function pedirVolver() { if (history.state?.nav && S.pila.at(-1) && !S.pila.at(-
 // En la primera pantalla pide tocar otra vez para salir.
 addEventListener("popstate", (e) => {
   if (S.ignorarPop) { S.ignorarPop = false; return; }
-  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); return; }
+  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); $("#riel")?.classList.remove("abierto"); return; }
   if (S.pila.length) { volverLugar(); return; }
   if (e.state?.base) {
     if (Date.now() - (S.salirAt ?? 0) < 2500) { history.back(); return; }
@@ -2139,11 +2144,13 @@ addEventListener("popstate", (e) => {
   }
 });
 // Una hoja o el PDF abiertos ocupan un paso del historial; si se cierran con su botón, ese paso se descarta
-new MutationObserver(() => {
-  const hay = !!document.querySelector(".velo, #fnVisor");
+const vigilarEncima = () => {
+  const hay = hayEncima();
   if (hay && !S.ovAbierto) { S.ovAbierto = true; try { history.pushState({ ov: 1 }, "", location.href); } catch {} }
   else if (!hay && S.ovAbierto) { S.ovAbierto = false; if (!S.cerrandoPorAtras && history.state?.ov) { S.ignorarPop = true; history.back(); } S.cerrandoPorAtras = false; }
-}).observe(document.body, { childList: true, subtree: true });
+};
+new MutationObserver(vigilarEncima).observe(document.body, { childList: true, subtree: true });
+if ($("#riel")) new MutationObserver(vigilarEncima).observe($("#riel"), { attributes: true, attributeFilter: ["class"] });
 // Alto realmente visible (sin las barras del navegador), para que nada quede tapado abajo
 function medirAlto() { const h = window.visualViewport?.height ?? innerHeight; document.documentElement.style.setProperty("--alto-visible", `${Math.round(h)}px`); }
 medirAlto(); window.visualViewport?.addEventListener("resize", medirAlto); addEventListener("resize", medirAlto);
