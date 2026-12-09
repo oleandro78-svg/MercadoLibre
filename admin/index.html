@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612090143";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612090222";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -197,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fx-prod{margin-top:8px;display:grid;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px}.fx-prod input[type=search]{width:100%}.fx-prod .lnk{justify-self:start}
 #mOrd svg{width:15px;height:15px;vertical-align:-3px}
 .ds-fila{display:flex;gap:6px 18px;flex-wrap:wrap}.ds-fila .m-fil{margin-top:0}
-.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.rt-n{display:inline-flex;align-items:center;gap:6px;font-size:14px}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
+.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.rt-n{display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}.rt-n input{width:72px!important;flex:none;text-align:center;padding:6px}.rt-calc{display:flex;align-items:center;gap:14px;margin-top:4px}.rt-calc>div{display:flex;flex-direction:column;gap:3px}.rt-giro{width:26px;height:26px;flex:none;border-radius:50%;border:3px solid var(--cielo-2);border-top-color:var(--cielo);animation:rtgiro .8s linear infinite}@keyframes rtgiro{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rt-giro{animation-duration:2.4s}}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
 .ds-ord.on{border-color:var(--tinta);background:var(--sup2)}
 .ds-prodm{width:min(440px,calc(100vw - 32px));padding:10px;display:grid;gap:8px}.ds-prodm input[type=search]{width:100%}
 .ds-prodl{max-height:min(360px,55vh);overflow:auto;display:grid;gap:2px}
@@ -11127,9 +11127,13 @@ VISTAS.rentabilidad = async () => {
   if (!S.rentPerIni) { S.rentPerIni = true; S.per = "mes"; } // la primera vez, el mes en curso
   const { desde, hasta } = rangoPer();
   const f = rentFil();
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p>${S.rentUlt ? `Midiendo cada publicación con sus últimas ${S.rentUlt} ventas…` : `Calculando ${esc(nombrePer())}…`}</p></div></div>${modoRent()}`;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1></div></div>${modoRent()}
+    <div class="panel rt-calc" role="status"><span class="rt-giro" aria-hidden="true"></span><div><b>${S.rentUlt ? `Midiendo cada publicación con sus últimas ${S.rentUlt} ventas` : `Calculando ${esc(nombrePer())}`}</b><span class="mut peq" id="rtSeg">Trayendo ventas, cobros, cargos y costos. Puede tardar unos segundos.</span></div></div>`;
   enlazarModoRent();
+  const t0 = Date.now(); clearInterval(S.rtSegT);
+  S.rtSegT = setInterval(() => { const e = $("#rtSeg"); if (!e) return clearInterval(S.rtSegT); const sg = Math.round((Date.now() - t0) / 1000); if (sg >= 3) e.textContent = `Trayendo ventas, cobros, cargos y costos · ${sg} s`; }, 1000);
   const d = await seguro(() => rApi("rent_tablero", S.rentUlt ? { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas } : { desde, hasta, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000));
+  clearInterval(S.rtSegT);
   if (!d || S.tab !== "rentabilidad") return;
   if (d.sin_cuentas) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad</h1></div></div><div class="vacio"><b>No hay cuentas de MercadoLibre conectadas</b></div>`; return; }
   S.rentD = d; if (d.cuentas.length > 1 || f.cuentas.length) await rentCuentas();
