@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612091535";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612091609";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5439,6 +5439,7 @@ VISTAS.fact_config = async () => {
           <span style="display:flex;gap:6px;align-items:center"><label class="check" style="margin:0;white-space:nowrap"><input type="checkbox" disabled> Apagada</label><details class="porque"><summary aria-label="Por qué está apagada">?</summary><div>Se prende cuando terminemos las pruebas y el piloto de 5 facturas revisadas una por una. Hasta entonces no se emite nada.</div></details></span></div>
         <p class="peq mut">Cada cobro de Mercado Pago se va a facturar apenas se aprueba, con la fecha del día. Lo dudoso queda en «Para revisar».</p>
         <label class="et" for="fVen">Qué vende</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
+      <div class="panel" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Cómo se ve la factura</h2><p class="peq mut" style="margin:4px 0 0">Logo, color, textos y enlaces de ${esc(e.razon_social)}. Lo que pide ARCA no se puede cambiar.</p></div><button class="btn lin" id="fDiseno" type="button">Diseñar la factura</button></div>
       <div class="panel" style="grid-column:1/-1"><h2>Descripción en la factura</h2><p class="peq mut" style="margin:0 0 6px">El renglón de cada comprobante, según de dónde viene el cobro. Un cliente con su propia descripción (Reglas › Por cliente) usa la suya.</p>
         ${[["ml", "Ventas de MercadoLibre", "Cobros de una venta de MercadoLibre de esta empresa"], ["qr", "Cobros con QR", ""], ["point", "Cobros con Point", ""], ["trf", "Transferencias", ""], ["link", "Link de pago y pagos online", ""]].map(([k, t, sub]) => `<div class="fact-desc" data-fdk="${k}"${k === "ml" ? " hidden" : ""}><div><b>${t}</b><div class="peq mut" data-fdn="${k}">${sub}</div></div><div>
           <label class="check"><input type="radio" name="fD_${k}" value="${k === "ml" ? "ml" : "mp"}"${(o[`desc_${k}`] ?? (k === "ml" ? "ml" : "mp")) !== "texto" ? " checked" : ""}> <span>${k === "ml" ? "Lo que se vendió en MercadoLibre" : "Lo que trae Mercado Pago"}<span class="peq mut" style="display:block" data-fdt="${k}">${k === "ml" ? "Un renglón por producto, con su cantidad y precio" : ""}</span></span></label>
@@ -5468,6 +5469,7 @@ VISTAS.fact_config = async () => {
     const fm = $('[data-fdk="ml"]'); if (fm) fm.hidden = !m.ml_conectada;
   });
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
+  $("#fDiseno").onclick = () => factDiseno();
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
@@ -5476,6 +5478,207 @@ VISTAS.fact_config = async () => {
     if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
   };
 };
+
+// ================= DISEÑO DE LA FACTURA =================
+// Se guarda el diseño (no el PDF): cada vez que se descarga una factura, fe-pdf la arma con este diseño.
+// Medidas en puntos de la hoja A4 (595 × 842), «y» desde arriba. Las zonas fijas son lo que pide ARCA (las mismas que valida el servidor).
+const DIS_ZONAS = [[297, 66, 566, 182], [272, 66, 322, 114], [30, 119, 297, 182], [30, 184, 566, 259], [30, 259, 566, 502], [30, 549, 566, 667], [30, 669, 566, 786], [265, 789, 330, 808]];
+const DIS_COLORES = [[null, "Gris (como ahora)"], ["#0E5C63", "Verde petróleo"], ["#1E3F66", "Azul"], ["#7A2E3A", "Bordó"], ["#3D3D3D", "Grafito"], ["#B5651D", "Cobre"], ["#2F6B2F", "Verde"]];
+const DIS_TAM = [[7, "Muy chico"], [8.5, "Chico"], [11, "Normal"], [14, "Grande"], [18, "Título"]];
+const DIS_ORIGINAL = { color: null, logo: null, els: [{ k: "nombre", x: 40, y: 76, s: 14, b: true, col: "#14202A" }] };
+async function factDiseno() {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const r = await seguro(() => api("fact_diseno", { cliente_id: emp }, 30_000)); if (!r) return;
+  const E = r.emisor, H = 841.89;
+  let st = JSON.parse(JSON.stringify(r.diseno ?? DIS_ORIGINAL)), sel = null, hist = [], cambios = false, n = 1;
+  document.getElementById("disEd")?.remove();
+  const d = document.createElement("div"); d.id = "disEd";
+  d.innerHTML = `<style>
+#disEd [hidden]{display:none!important}
+#disEd .dis-fondo{position:fixed;inset:0;z-index:9990;background:var(--fondo,#F3F5F7);overflow:auto;padding:16px max(3vw,14px) 40px}
+#disEd .dis-g{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start;max-width:1180px;margin:0 auto}
+#disEd .dis-t{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+#disEd .dis-t h3{margin:0;font-size:13px;color:var(--piz)}
+#disEd .dis-fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#disEd .dis-sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--sup);outline:1px solid var(--linea);cursor:pointer;padding:0}
+#disEd .dis-sw[aria-pressed=true]{outline:2px solid var(--tinta)}
+#disEd .dis-caja{overflow:hidden}
+#disEd .dis-hoja{width:595.28px;height:841.89px;background:#fff;color:#000;position:relative;transform-origin:0 0;box-shadow:0 8px 30px rgba(0,0,0,.18);font-family:Helvetica,Arial,sans-serif;line-height:1.2;--c:#DBE0E6;--ct:#000}
+#disEd .dis-tx{position:absolute;white-space:pre;line-height:1}
+#disEd .dis-fx{position:absolute;pointer-events:none}
+#disEd .dis-hoja.mover .dis-fx{background:rgba(231,185,90,.16);outline:1px dashed #D9A441}
+#disEd .dis-lk{position:absolute;right:2px;top:2px;font:600 7px/1 Inter,system-ui,sans-serif;color:#8A5A00;background:#FFF6E3;padding:1px 4px;border-radius:3px;display:none}
+#disEd .dis-hoja.mover .dis-lk{display:block}
+#disEd .dis-el{position:absolute;cursor:move;touch-action:none;user-select:none;white-space:pre-wrap;line-height:1.2;outline:1px solid transparent;outline-offset:1px}
+#disEd .dis-el:hover{outline-color:#9CC9C2}
+#disEd .dis-el.on{outline:1.5px solid #0E6B53}
+#disEd .dis-el.mal{outline:1.5px solid #C0392B;background:rgba(192,57,43,.08)}
+#disEd .dis-el img{display:block;width:100%;height:100%;pointer-events:none}
+#disEd .dis-el.lnk{text-decoration:underline}
+@media(max-width:860px){#disEd .dis-g{grid-template-columns:minmax(0,1fr)}#disEd .dis-t{position:static;order:2}}
+</style>
+<div class="dis-fondo" role="dialog" aria-modal="true" aria-label="Diseño de la factura">
+ <div style="max-width:1180px;margin:0 auto 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <div><h1 style="margin:0">Diseño de la factura</h1><p class="peq mut" style="margin:2px 0 0">${esc(E.razon_social)} · Agregá textos, enlaces o el logo y movelos. Lo que pide ARCA queda fijo. Se aplica a todas las facturas, también a las ya emitidas al descargarlas.</p></div>
+  <div class="dis-fila"><button class="btn lin" id="disPdf">Ver PDF de prueba</button><button class="btn lin" id="disCerrar">Cerrar</button><button class="btn pri" id="disGuardar">Guardar diseño</button></div></div>
+ <div class="dis-g">
+  <aside class="dis-t">
+   <div><h3>Agregar</h3><div class="dis-fila" style="margin-top:6px"><button class="btn lin chico" id="disTxt">Texto</button><button class="btn lin chico" id="disLink">Enlace</button><label class="btn lin chico" style="margin:0">Logo<input type="file" id="disLogo" accept="image/png,image/jpeg,image/svg+xml" hidden></label></div>
+    <p class="peq mut" style="margin:6px 0 0">Logo: PNG, JPG o SVG de hasta 300 KB.</p><p class="peq" id="disLogoErr" style="color:var(--ladrillo);margin:4px 0 0" hidden></p></div>
+   <div><h3>Color de la factura</h3><div class="dis-fila" id="disSw" style="margin-top:6px"></div><p class="peq mut" style="margin:4px 0 0">Va en la barra de los renglones y en los textos que elijas.</p></div>
+   <div id="disSel" hidden style="border-top:1px solid var(--linea);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+    <h3 id="disSelTit"></h3>
+    <label class="et" for="disT" id="disTL" style="margin:0">Texto</label><textarea id="disT" rows="2" maxlength="300"></textarea>
+    <label class="et" for="disU" id="disUL" style="margin:0">Dirección del enlace</label><input id="disU" type="url" placeholder="https://">
+    <div class="dis-fila" id="disFmt"><select id="disS" aria-label="Tamaño">${DIS_TAM.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
+     <select id="disC" aria-label="Color del texto"><option value="#14202A">Negro</option><option value="#55636E">Gris</option><option value="accent">Color de la factura</option></select>
+     <button class="btn lin chico" id="disB" aria-pressed="false"><b>N</b> Negrita</button></div>
+    <div class="dis-fila" id="disLg"><button class="btn lin chico" id="disMas">Más grande</button><button class="btn lin chico" id="disMenos">Más chico</button></div>
+    <button class="btn lin chico" id="disQuitar" style="color:var(--ladrillo);align-self:flex-start">Quitar</button>
+   </div>
+   <p class="peq mut" id="disAyuda" style="margin:0">Tocá un texto, enlace o el logo de la hoja para cambiarlo. Arrastralo para moverlo.</p>
+   <div class="dis-fila" style="border-top:1px solid var(--linea);padding-top:10px"><button class="btn lin chico" id="disUndo" disabled>Deshacer</button><button class="btn lin chico" id="disOrig">Volver al original</button></div>
+  </aside>
+  <div class="dis-caja" id="disCaja"><div class="dis-hoja" id="disHoja"></div></div>
+ </div></div>`;
+  document.body.appendChild(d);
+  const $d = (q) => d.querySelector(q), hoja = $d("#disHoja");
+  // Copia de la hoja que arma fe-pdf (mismas medidas) con datos de ejemplo del comprador
+  const txt = (x, base, z, b, t, extra = "") => `<div class="dis-tx" style="left:${x}px;top:${(H - base - z * 0.92).toFixed(1)}px;font-size:${z}px;${b ? "font-weight:700;" : ""}${extra}">${esc(t)}</div>`;
+  const der = (x, base, z, b, t, extra = "") => `<div class="dis-tx" style="right:${(595.28 - x).toFixed(1)}px;top:${(H - base - z * 0.92).toFixed(1)}px;font-size:${z}px;${b ? "font-weight:700;" : ""}${extra}">${esc(t)}</div>`;
+  const caja = (x, y, w, h) => `<div class="dis-tx" style="left:${x}px;top:${(H - y - h).toFixed(1)}px;width:${w}px;height:${h}px;border:.8px solid #BFC7CC;box-sizing:border-box"></div>`;
+  const cuit = (c) => { const x = String(c ?? "").replace(/\D/g, ""); return x.length === 11 ? `${x.slice(0, 2)}-${x.slice(2, 10)}-${x.slice(10)}` : x; };
+  const fch = (i) => i ? `${i.slice(8, 10)}/${i.slice(5, 7)}/${i.slice(0, 4)}` : "";
+  const fijo = () => {
+    let h = caja(30, 660, 535.28, 115) + `<div class="dis-tx" style="left:272px;top:${H - 775}px;width:50px;height:47px;border:1px solid #000;box-sizing:border-box;background:#fff"></div>` + txt(286, 742, 26, 1, "A") + txt(280, 731, 6.5, 1, "COD. 001")
+      + `<div class="dis-tx" style="left:297px;top:${H - 728}px;height:68px;border-left:.8px solid #BFC7CC"></div>`
+      + txt(40, 712, 8, 1, "Razón social: ") + txt(95, 712, 8, 0, E.razon_social) + txt(40, 699, 8, 0, `Domicilio comercial: ${E.domicilio_comercial ?? ""}`) + txt(40, 672, 8, 1, "Condición frente al IVA: ") + txt(142, 672, 8, 0, E.condicion_iva ?? "")
+      + txt(335, 755, 15, 1, "FACTURA") + txt(335, 735, 9, 1, "Punto de venta: 00019") + txt(455, 735, 9, 1, "Comp. Nro: 00000123") + txt(335, 720, 9, 1, `Fecha de emisión: ${fch(new Date().toISOString().slice(0, 10))}`)
+      + txt(335, 700, 8.5, 0, `CUIT: ${cuit(E.cuit)}`) + txt(335, 688, 8.5, 0, `Ingresos Brutos: ${E.iibb ?? ""}`) + txt(335, 676, 8.5, 0, `Fecha de inicio de actividades: ${fch(E.inicio_actividades)}`)
+      + caja(30, 605, 535.28, 50) + txt(40, 641, 8.5, 1, "CUIT: 20-12345678-6") + txt(200, 641, 8.5, 1, "Apellido y nombre / Razón social: ") + txt(347, 641, 8.5, 0, "CLIENTE DE EJEMPLO")
+      + txt(40, 627, 8.5, 1, "Condición frente al IVA: ") + txt(145, 627, 8.5, 0, "Responsable Monotributo") + txt(300, 627, 8.5, 1, "Domicilio: ") + txt(345, 627, 8.5, 0, "Av. Siempre Viva 742, CABA") + txt(40, 613, 8.5, 1, "Condición de venta: ") + txt(128, 613, 8.5, 0, "Contado")
+      + `<div class="dis-tx" id="disBanda" style="left:30px;top:${H - 601}px;width:535.28px;height:16px;background:var(--c)"></div>`;
+    const cols = [[32, "Código"], [70, "Producto / Servicio"], [262, "Cantidad", 1], [268, "U. medida"], [350, "Precio Unit.", 1], [385, "% Bonif", 1], [438, "Subtotal", 1], [497, "Alícuota IVA", 1], [563, "Subtotal c/IVA", 1]];
+    for (const [x, t, r2] of cols) h += (r2 ? der : txt)(x, 590, 7.5, 1, t, "color:var(--ct)");
+    [["Producto de ejemplo", "1,00", "12.314,05", "12.314,05", "14.900,00"], ["Otro producto", "2,00", "4.132,23", "8.264,46", "10.000,00"]].forEach(([dsc, c, p, s, t], i) => {
+      const b = 572 - i * 16; h += txt(70, b, 8, 0, dsc) + der(262, b, 8, 0, c) + txt(268, b, 8, 0, "unidades") + der(350, b, 8, 0, p) + der(385, b, 8, 0, "0,00") + der(438, b, 8, 0, s) + der(497, b, 8, 0, "21%") + der(563, b, 8, 0, t); });
+    h += caja(30, 175, 535.28, 115);
+    [["Importe Neto Gravado", "20.578,51"], ["IVA 27%", "0,00"], ["IVA 21%", "4.321,49"], ["IVA 10.5%", "0,00"], ["IVA 5%", "0,00"], ["IVA 2.5%", "0,00"], ["IVA 0%", "0,00"], ["Importe Otros Tributos", "0,00"], ["Importe Total", "24.900,00"]].forEach(([r0, v], i) => { const y = 282 - i * 12.5, z = i === 8 ? 10 : 8.5; h += der(470, y, z, i === 8, `${r0}: $`) + der(560, y, z, i === 8, v); });
+    h += txt(40, 278, 7.5, 0, "El crédito fiscal discriminado en el presente comprobante, sólo podrá ser") + txt(40, 269, 7.5, 0, "computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para") + txt(40, 260, 7.5, 0, "Pequeños Contribuyentes de la Ley N° 27.618")
+      + txt(40, 197, 7.5, 1, "Observaciones: ") + txt(97, 197, 7.5, 0, "Comprobante generado por operación de Mercado Pago con ID 123456789012")
+      + `<div class="dis-tx" style="left:34px;top:${H - 160}px;width:100px;height:100px;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/10px 10px"></div>`
+      + txt(145, 135, 16, 1, "ARCA") + txt(145, 118, 9, 1, "Comprobante Autorizado") + txt(145, 106, 6.5, 0, "Esta Agencia no se responsabiliza por los datos ingresados en el detalle de la operación", "color:#596169")
+      + der(560, 135, 9, 1, "CAE N°: 86000000000000") + der(560, 121, 9, 1, "Fecha de Vto. de CAE: 00/00/0000") + txt(280, 40, 8, 0, "Pág. 1/1", "color:#596169");
+    h += DIS_ZONAS.map(([x1, y1, x2, y2]) => `<div class="dis-fx" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${y2 - y1}px"><span class="dis-lk">🔒 Lo pide ARCA</span></div>`).join("");
+    return h;
+  };
+  hoja.innerHTML = fijo() + `<div id="disCapa"></div>`;
+  const capa = $d("#disCapa");
+  const escala = () => { const w = $d("#disCaja").clientWidth, z = Math.min(1.35, w / 595.28); hoja.style.transform = `scale(${z})`; $d("#disCaja").style.height = `${841.89 * z}px`; return z; };
+  const choca = (o) => o.x < 15 || o.y < 10 || o.x + o.w > 580 || o.y + o.h > 832 || DIS_ZONAS.some(([x1, y1, x2, y2]) => o.x < x2 - 1 && o.x + o.w > x1 + 1 && o.y < y2 - 1 && o.y + o.h > y1 + 1);
+  const medir = (el, o) => { o.w = Math.ceil(el.offsetWidth * 10) / 10; o.h = Math.ceil(el.offsetHeight * 10) / 10; };
+  const snap = () => { hist.push(JSON.stringify(st)); if (hist.length > 60) hist.shift(); $d("#disUndo").disabled = false; cambios = true; };
+  const pintar = () => {
+    const c = st.color; hoja.style.setProperty("--c", c ?? "#DBE0E6"); hoja.style.setProperty("--ct", c ? "#fff" : "#000"); hoja.style.setProperty("--ac", c ?? "#14202A");
+    $d("#disSw").innerHTML = DIS_COLORES.map(([v, t]) => `<button type="button" class="dis-sw" data-v="${v ?? ""}" aria-pressed="${(v ?? null) === (c ?? null)}" title="${t}" aria-label="${t}" style="background:${v ?? "#DBE0E6"}"></button>`).join("");
+    $d("#disSw").querySelectorAll("button").forEach((b) => b.onclick = () => { snap(); st.color = b.dataset.v || null; pintar(); });
+    capa.innerHTML = "";
+    for (const o of st.els) {
+      const el = document.createElement("div"); el.className = `dis-el${o === sel ? " on" : ""}${o.k === "link" ? " lnk" : ""}`; el.style.left = `${o.x}px`; el.style.top = `${o.y}px`;
+      if (o.k === "logo") { el.style.width = `${o.w}px`; el.style.height = `${o.h}px`; if (st.logo) { const im = new Image(); im.src = st.logo; im.alt = "Logo"; el.append(im); } }
+      else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.t; }
+      capa.append(el); if (o.k !== "logo") medir(el, o);
+      el.addEventListener("pointerdown", (ev) => arrastrar(ev, el, o));
+    }
+    panel();
+  };
+  const panel = () => {
+    const o = sel; $d("#disSel").hidden = !o; $d("#disAyuda").hidden = !!o; if (!o) return;
+    $d("#disSelTit").textContent = o.k === "logo" ? "Logo" : o.k === "link" ? "Enlace" : o.k === "nombre" ? "Nombre de la empresa" : "Texto";
+    const tx = o.k === "txt" || o.k === "link";
+    $d("#disT").hidden = $d("#disTL").hidden = !tx; $d("#disU").hidden = $d("#disUL").hidden = o.k !== "link"; $d("#disFmt").hidden = o.k === "logo"; $d("#disLg").hidden = o.k !== "logo";
+    if (tx) $d("#disT").value = o.t; if (o.k === "link") $d("#disU").value = o.u ?? "";
+    if (o.k !== "logo") { $d("#disS").value = String(o.s); $d("#disC").value = o.col; $d("#disB").setAttribute("aria-pressed", String(!!o.b)); }
+  };
+  const arrastrar = (ev, el, o) => {
+    ev.preventDefault(); if (sel !== o) { sel = o; capa.querySelectorAll(".dis-el").forEach((x) => x.classList.toggle("on", x === el)); panel(); }
+    const z = escala(), x0 = o.x, y0 = o.y, px = ev.clientX, py = ev.clientY; let movio = false;
+    el.setPointerCapture(ev.pointerId); hoja.classList.add("mover");
+    const mv = (e) => { const nx = Math.round(x0 + (e.clientX - px) / z), ny = Math.round(y0 + (e.clientY - py) / z);
+      if (!movio && Math.abs(nx - x0) + Math.abs(ny - y0) > 1) { movio = true; snap(); }
+      if (movio) { el.style.left = `${nx}px`; el.style.top = `${ny}px`; el.classList.toggle("mal", choca({ ...o, x: nx, y: ny })); } };
+    const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); hoja.classList.remove("mover");
+      if (!movio) return; const nx = parseFloat(el.style.left), ny = parseFloat(el.style.top);
+      if (choca({ ...o, x: nx, y: ny })) { hist.pop(); aviso("Ahí van datos que pide ARCA: elegí un lugar libre"); pintar(); return; }
+      o.x = nx; o.y = ny; pintar(); };
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  };
+  // Lugar libre para lo nuevo: entre los renglones y los totales, arriba de todo o al pie
+  const libre = (w, h) => { for (const [x, y0, y1] of [[40, 506, 546], [40, 14, 64], [40, 790, 830], [340, 506, 546], [340, 14, 64], [340, 790, 830]]) for (let y = y0; y + h <= y1 + 0.5; y += 4) { const o = { x, y, w, h }; if (!choca(o) && !st.els.some((e) => o.x < e.x + e.w && o.x + o.w > e.x && o.y < e.y + e.h && o.y + o.h > e.y)) return o; } return { x: 40, y: 506 }; };
+  const nuevo = (o) => { snap(); const p = libre(o.k === "logo" ? o.w : 160, o.k === "logo" ? o.h : o.s * 1.2); Object.assign(o, { x: p.x, y: p.y }); st.els.push(o); sel = o; pintar(); if (o.k !== "logo") { $d("#disT").focus(); $d("#disT").select(); } };
+  $d("#disTxt").onclick = () => nuevo({ k: "txt", t: "Escribí tu texto", s: 8.5, b: false, col: "#14202A" });
+  $d("#disLink").onclick = () => nuevo({ k: "link", t: "Nuestra tienda", u: "https://", s: 8.5, b: false, col: "accent" });
+  $d("#disLogo").onchange = (ev) => {
+    const f = ev.target.files[0]; ev.target.value = ""; const er = $d("#disLogoErr"); er.hidden = true; if (!f) return;
+    const mal = (t) => { er.textContent = t; er.hidden = false; };
+    if (!/^image\/(png|jpeg|svg\+xml)$/.test(f.type)) return mal("Tiene que ser PNG, JPG o SVG.");
+    if (f.size > 300 * 1024) return mal(`Pesa ${Math.round(f.size / 1024)} KB: el máximo es 300 KB.`);
+    const lector = new FileReader();
+    lector.onload = () => { const im = new Image(); im.onload = () => {
+      // El PDF admite PNG y JPG: un SVG se pasa a PNG; todo se achica a 900 px de ancho como máximo
+      const ancho = Math.min(900, im.naturalWidth || 900), alto = Math.round(ancho * (im.naturalHeight || 300) / (im.naturalWidth || 900));
+      const cv = document.createElement("canvas"); cv.width = ancho; cv.height = alto; const cx = cv.getContext("2d");
+      if (f.type === "image/jpeg") { cx.fillStyle = "#fff"; cx.fillRect(0, 0, ancho, alto); } cx.drawImage(im, 0, 0, ancho, alto);
+      let url = f.type === "image/jpeg" ? cv.toDataURL("image/jpeg", 0.9) : cv.toDataURL("image/png");
+      if (url.length > 410_000) url = cv.toDataURL("image/jpeg", 0.85);
+      if (url.length > 410_000) return mal("El logo es muy pesado aun achicado: probá con una imagen más simple.");
+      snap(); st.logo = url; let lg = st.els.find((e) => e.k === "logo"); const h = 40, w = Math.min(230, Math.round(h * ancho / alto));
+      if (!lg) { lg = { k: "logo", w, h }; const p = { x: 40, y: 72 }; if (choca({ ...p, w, h }) || st.els.some((e) => e.k === "nombre" && e.y < 120)) Object.assign(p, libre(w, h)); Object.assign(lg, p); st.els.push(lg); } else Object.assign(lg, { w, h });
+      // Con logo, el nombre grande de arriba suele sobrar: se ofrece quitarlo
+      sel = lg; pintar(); if (st.els.some((e) => e.k === "nombre")) aviso("Logo cargado. Si el nombre grande sobra, tocalo y elegí «Quitar».");
+    }; im.onerror = () => mal("No se pudo leer la imagen."); im.src = lector.result; };
+    lector.readAsDataURL(f);
+  };
+  $d("#disT").addEventListener("focus", () => snap());
+  $d("#disT").oninput = (e) => { if (!sel) return; sel.t = e.target.value; const el = capa.querySelector(".dis-el.on"); if (el) { el.textContent = sel.t; medir(el, sel); el.classList.toggle("mal", choca(sel)); } };
+  $d("#disT").onblur = () => { if (sel && !String(sel.t ?? "").trim()) { sel.t = "Texto"; } pintar(); };
+  $d("#disU").onchange = (e) => { if (!sel) return; snap(); let u = e.target.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = `https://${u}`; sel.u = u; e.target.value = u; };
+  $d("#disS").onchange = (e) => { if (!sel) return; snap(); sel.s = Number(e.target.value); pintar(); if (choca(sel)) aviso("Con ese tamaño queda encima de los datos de ARCA: movelo antes de guardar"); };
+  $d("#disC").onchange = (e) => { if (!sel) return; snap(); sel.col = e.target.value; pintar(); };
+  $d("#disB").onclick = () => { if (!sel) return; snap(); sel.b = !sel.b; pintar(); };
+  const tamLogo = (f) => { if (!sel) return; snap(); const w = Math.round(sel.w * f), h = Math.round(sel.h * f); if (h < 14 || w > 300) return; const prueba = { ...sel, w, h }; if (choca(prueba)) { hist.pop(); return aviso("Así queda encima de los datos de ARCA: movelo primero"); } sel.w = w; sel.h = h; pintar(); };
+  $d("#disMas").onclick = () => tamLogo(1.15); $d("#disMenos").onclick = () => tamLogo(1 / 1.15);
+  $d("#disQuitar").onclick = () => { if (!sel) return; snap(); st.els = st.els.filter((e) => e !== sel); if (sel.k === "logo") st.logo = null; sel = null; pintar(); };
+  $d("#disUndo").onclick = () => { const h = hist.pop(); if (h) { st = JSON.parse(h); sel = null; pintar(); } $d("#disUndo").disabled = !hist.length; };
+  $d("#disOrig").onclick = () => { snap(); st = JSON.parse(JSON.stringify(DIS_ORIGINAL)); sel = null; pintar(); };
+  hoja.addEventListener("pointerdown", (e) => { if (!e.target.closest(".dis-el")) { sel = null; capa.querySelectorAll(".dis-el").forEach((x) => x.classList.remove("on")); panel(); } });
+  const paraGuardar = () => {
+    const malo = st.els.find(choca); if (malo) { sel = malo; pintar(); throw new Error("Hay un elemento encima de los datos que pide ARCA (marcado en rojo): movelo a un lugar libre"); }
+    const sinUrl = st.els.find((e) => e.k === "link" && !/^https?:\/\/\S{3,}$/.test(e.u ?? "")); if (sinUrl) { sel = sinUrl; pintar(); throw new Error(`Falta la dirección del enlace «${sinUrl.t}»`); }
+    return { color: st.color, logo: st.logo, els: st.els.map(({ k, x, y, w, h, t, u, s, b, col }) => ({ k, x, y, w, h, t, u, s, b, col })) };
+  };
+  const cerrar = () => { d.remove(); removeEventListener("resize", escala); document.removeEventListener("keydown", tecla); };
+  const tecla = (e) => { if (e.key === "Escape" && !e.target.closest("textarea,input")) $d("#disCerrar").click(); };
+  $d("#disCerrar").onclick = () => { if (cambios && !confirmar()) return; cerrar(); };
+  // Sin ventanas del navegador: si hay cambios sin guardar, el botón pide un segundo toque
+  let avisado = false; const confirmar = () => { if (avisado) return true; avisado = true; aviso("Hay cambios sin guardar: tocá «Cerrar» de nuevo para salir sin guardar"); setTimeout(() => avisado = false, 5000); return false; };
+  $d("#disGuardar").onclick = async (e) => {
+    let dis; try { dis = paraGuardar(); } catch (x) { return aviso(x.message); }
+    const listo = botonEspera(e.currentTarget, "Guardando");
+    const ok = await seguro(() => api("fact_diseno_guardar", { cliente_id: emp, diseno: dis }, 30_000)); listo();
+    if (ok) { cambios = false; hist = []; $d("#disUndo").disabled = true; aviso("Diseño guardado: las facturas se descargan así desde ahora"); }
+  };
+  $d("#disPdf").onclick = async (e) => {
+    let dis; try { dis = paraGuardar(); } catch (x) { return aviso(x.message); }
+    const listo = botonEspera(e.currentTarget, "Armando el PDF");
+    const comprobante = { modo: "previa", clase: "factura", receptor: { doc_nro: "20123456786", nombre: "CLIENTE DE EJEMPLO", condicion: "monotributo", domicilio: "Av. Siempre Viva 742, CABA" }, items: [{ descripcion: "Producto de ejemplo", cantidad: 1, precio: 12314.05, alicuota: 21 }, { descripcion: "Otro producto", cantidad: 2, precio: 4132.23, alicuota: 21 }] };
+    const r2 = await seguro(() => api("fact_pdf_previo", { cliente_id: emp, comprobante, diseno: dis }, 70_000)); listo(); if (!r2?.pdf) return;
+    const bin = atob(r2.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    fnVerPdf(URL.createObjectURL(new Blob([u8], { type: "application/pdf" })), "Factura de prueba con el diseño", "Factura_de_prueba.pdf");
+  };
+  addEventListener("resize", escala); document.addEventListener("keydown", tecla);
+  escala(); pintar();
+}
 
 // ================= CLIENTES Y SERVICIOS (dueño de la app) =================
 // Cliente = quien contrata (tabla grupos) y agrupa empresas (tabla clientes, una por CUIT). Los servicios son por empresa.
