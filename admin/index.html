@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091632";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091659";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3885,6 +3885,23 @@ function datosCuenta(c) {
 }
 
 // ================= CONFIGURACIÓN =================
+// Lotes de emisión en ARCA: solo el dueño de la app; valen para todas las empresas
+async function cfgLotes() {
+  const box = $("#cfLotes"); if (!box) return;
+  const c = await seguro(() => api("fact_lotes", {})); if (!c || !$("#cfLotes")) return;
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">Facturación · envío a ARCA</h2><span class="chip c-mot">Solo el dueño</span></div>
+    <label class="et" for="lotN">Comprobantes por lote</label>
+    <div style="display:flex;gap:10px;align-items:center"><input type="range" id="lotR" min="1" max="100" value="${c.tam}" style="flex:1"><input type="number" id="lotN" min="1" max="100" value="${c.tam}" style="width:90px"></div>
+    <p class="peq mut" style="margin:4px 0 0">De 1 a 100. Si ARCA rechaza alguno del lote, ese y los que siguen se mandan de a uno.</p>
+    <label class="check fact-radio" style="margin-top:10px"><input type="checkbox" id="lotP" ${c.paralelo ? "checked" : ""}><span><b>Mandar a ARCA los distintos tipos de comprobante al mismo tiempo</b><span class="peq mut" style="display:block">Por ejemplo, las Facturas A, las B y las notas de crédito salen a la vez, cada una con su numeración. Los lotes de un mismo tipo van siempre uno detrás del otro.</span></span></label>
+    <div class="peq" id="lotCalc" style="background:var(--sup2);border-radius:8px;padding:8px 10px;margin-top:8px"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" id="lotG">Guardar</button></div>`;
+  const n = $("#lotN"), r = $("#lotR"), p = $("#lotP");
+  const calc = () => { const v = Math.max(1, Math.min(100, Math.round(+n.value || 1))), b = Math.ceil(400 / v), a = Math.ceil(40 / v);
+    $("#lotCalc").innerHTML = `Ejemplo con 440 cobros (400 Facturas B y 40 A): <b>${num(p.checked ? Math.max(a, b) : a + b)} ${p.checked ? "tandas" : "pedidos"} a ARCA</b>${p.checked ? ` (${num(a + b)} pedidos, A y B a la vez)` : ", uno detrás del otro"}, en vez de 440 de a uno.`; };
+  r.oninput = () => { n.value = r.value; calc(); }; n.oninput = () => { r.value = n.value; calc(); }; p.onchange = calc; calc();
+  $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked })); listo(); if (x) { S.factLote = x.tam; aviso(`Guardado: ${x.tam} por lote`); } };
+}
 VISTAS.config = async () => {
   const r = S.res, adm = S.rol === "admin";
   const niveles = [...(adm ? [["app", "App"]] : []), ["cliente", dueno() ? "Cliente" : "Mi negocio"], ["cuenta", "Cuenta"]];
@@ -3901,7 +3918,9 @@ VISTAS.config = async () => {
     : `<select id="cfDest" style="width:auto">${optsCuentas(S.confCta)}</select>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1></div></div>
     <div class="filtros"><div class="seg" id="cfNiv">${niveles.map(([k, t]) => `<button data-n="${k}" class="${k === nivel ? "on" : ""}">${t}</button>`).join("")}</div>${destino}</div>
+    ${nivel === "app" ? `<div class="panel" id="cfLotes" style="margin-bottom:14px"><p class="mut" style="margin:0">Cargando…</p></div>` : ""}
     <div id="cfCuerpo"><p class="mut">Cargando…</p></div>`;
+  if (nivel === "app") cfgLotes();
   $("#cfNiv").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.confNivel = b.dataset.n; VISTAS.config(); } };
   if ($("#cfDest")) $("#cfDest").onchange = () => { if (nivel === "cuenta") S.confCta = $("#cfDest").value; else S.confEmp = $("#cfDest").value; VISTAS.config(); };
   if (nivel === "cuenta" && !id) { $("#cfCuerpo").innerHTML = `<div class="panel vacio"><b>No hay cuentas</b>Agregá una en Cuentas.</div>`; return; }
@@ -4278,7 +4297,9 @@ const filaPlan = (n, v) => `<div class="plan-f" style="margin-top:10px;display:g
 const factPruebas = (d) => `<div class="estado e-mot" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;display:block">Etapa de prueba: Mostrador todavía no factura solo. Desde «Por emitir» se eligen los cobros y se emiten a mano, después de revisar cada comprobante.</div>`;
 async function factEstado() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
-  return await seguro(() => api("fact_estado", { cliente_id: emp }));
+  const d = await seguro(() => api("fact_estado", { cliente_id: emp }));
+  if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
+  return d;
 }
 function factFranja(d) {
   const mp = d.mp?.[0], a = d.arca;
@@ -5041,10 +5062,11 @@ async function factEmitir(refs, emp, listo) {
     ok.disabled = true; cuerpo.querySelector("[data-x]").disabled = true;
     const caja = cuerpo.querySelector("#feRes"), hechos = [], fallas = [];
     const orden = si.map((x) => x.ref);
-    for (let i = 0; i < orden.length; i += 25) {
-      caja.innerHTML = esperaCaja(`Emitiendo ${num(Math.min(i + 25, orden.length))} de ${num(orden.length)}`, "No cierres la app hasta que termine");
+    const tam = S.factLote || 25;
+    for (let i = 0; i < orden.length; i += tam) {
+      caja.innerHTML = esperaCaja(`Emitiendo ${num(Math.min(i + tam, orden.length))} de ${num(orden.length)}`, "No cierres la app hasta que termine");
       try {
-        const r = await api("fact_emitir", { cliente_id: emp, refs: orden.slice(i, i + 25), confirmado: true }, 170_000);
+        const r = await api("fact_emitir", { cliente_id: emp, refs: orden.slice(i, i + tam), confirmado: true }, 290_000);
         for (const x of r.resultados ?? []) (x.ok ? hechos : fallas).push(x);
         if ((r.resultados ?? []).some((x) => !x.ok && /No se sabe si se emitió/.test(x.error ?? ""))) break;
       } catch (e) { fallas.push({ ref: "", error: e.message ?? String(e) }); break; }
