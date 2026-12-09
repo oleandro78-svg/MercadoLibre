@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091224";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091229";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -11692,7 +11692,7 @@ VISTAS.rent_precios = async (forzar) => {
   pintarPrecios(r);
 };
 function pintarPrecios(r) {
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Precios para revisar</h1><p>Publicaciones activas que, con el costo de la próxima unidad, la comisión y el envío de hoy, quedan debajo del margen que buscás: <b>${pctV(r.objetivo)}</b> <button class="btn lin chico" type="button" id="gxObj">Cambiar</button></p></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Precios para revisar</h1><p>Publicaciones activas que, con el costo de la próxima unidad, la comisión y el envío de hoy, quedan debajo del margen que buscás: <b>${pctV(r.objetivo)}</b> sobre el precio con IVA <button class="btn lin chico" type="button" id="gxObj">Cambiar</button></p></div>
       <div><button class="btn lin" type="button" id="gxRe">Volver a calcular</button></div></div>
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Qué cambió</th><th class="n">Margen 90 días</th><th class="n">Margen hoy</th><th class="n">Precio hoy</th><th class="n">Precio sugerido</th><th></th></tr>
       ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="larga">${x.motivos.map((m) => `<div>${esc(m)}</div>`).join("")}</td><td class="n">${pctV(x.margen_antes)}</td><td class="n rt-neg">${pctV(x.margen_hoy)}</td><td class="n">${pesos0(x.precio_hoy)}</td><td class="n"><b>${x.precio_sugerido ? pesos0(x.precio_sugerido) : "—"}</b></td><td><button class="btn lin chico" type="button" data-sim="${esc(x.item_id)}">Simular</button></td></tr>`).join("")}</table></div></div>`
@@ -11702,7 +11702,7 @@ function pintarPrecios(r) {
   gxFichas();
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
   $("#gxObj").onclick = async () => {
-    const v = cajon(`<div class="cab"><h2>Margen que buscás</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxM">Margen sobre el precio sin IVA (%)</label><input id="gxM" inputmode="decimal" value="${esc(String(r.objetivo).replace(".", ","))}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxMG">Guardar</button></div>`);
+    const v = cajon(`<div class="cab"><h2>Margen que buscás</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxM">Margen sobre el precio con IVA (%)</label><input id="gxM" inputmode="decimal" value="${esc(String(r.objetivo).replace(".", ","))}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxMG">Guardar</button></div>`);
     v.querySelector("#gxMG").onclick = async (e) => { const listo = botonEspera(e.target, "Calculando"); const x = await seguro(() => rApi("rent_margen_objetivo", { margen: nAR(v.querySelector("#gxM").value) }, 180_000)); if (!x) { listo("Guardar"); return; } v.remove(); pintarPrecios(x); };
   };
   $("#main").querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => { S.sim = { modo: "precio", item_id: b.dataset.sim }; ir("rent_simulador"); });
@@ -11989,12 +11989,12 @@ VISTAS.rent_publicidad = async () => {
   const est = { pierde: ["c-urg", "Pierde plata"], poco: ["c-mot", "Rinde poco"], rinde: ["c-ok", "Rinde"], sin_costo: ["c-blo", "Sin costo del producto"] };
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Publicidad por publicación</h1><p>Lo que gastaste en anuncios contra lo que te dejaron las ventas que vinieron por la publicidad.</p></div>
       <div>${botonPer("gxDias", `Últimos ${r.dias} días`)}</div></div>
-    <div class="medidas"><div class="medida"><b class="med-grande">${pesos0(r.totales.gasto)}</b><span>gastado en publicidad</span></div><div class="medida"><b class="med-grande">${num(r.totales.ventas)}</b><span>ventas por publicidad</span></div>
+    <div class="medidas"><div class="medida"><b class="med-grande">${pesos0(r.totales.gasto)}</b><span>gastado en publicidad${r.totales.iva ? " (con IVA)" : ""}</span></div><div class="medida"><b class="med-grande">${num(r.totales.ventas)}</b><span>ventas por publicidad</span></div>
       <div class="medida"><b class="med-grande ${signo(r.totales.ganancia_ventas)}">${pzS(r.totales.ganancia_ventas)}</b><span>ganancia de esas ventas, antes de la publicidad</span></div><div class="medida"><b class="med-grande ${r.totales.pierden ? "rt-neg" : ""}">${num(r.totales.pierden)}</b><span>${r.totales.pierden === 1 ? "anuncio que pierde" : "anuncios que pierden"} plata</span></div></div>
-    ${r.items.length ? `<div class="panel" style="margin-top:14px"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th class="n">Gasto</th><th class="n">Ventas por publicidad</th><th class="n">Ganancia de esas ventas</th><th class="n">Gasto por venta</th><th class="n">Resultado</th><th></th></tr>
-      ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="n">${pesos0(x.gasto)}</td><td class="n">${num(x.ventas)}</td><td class="n">${pzS(x.ganancia_ventas)}</td><td class="n">${x.por_venta != null ? pesos0(x.por_venta) : "—"}</td><td class="n ${signo(x.resultado)}">${pzS(x.resultado)}</td><td><span class="chip ${est[x.estado][0]}">${est[x.estado][1]}</span></td></tr>`).join("")}</table></div></div>`
+    ${r.items.length ? `<div class="panel" style="margin-top:14px"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th class="n">Gasto</th><th class="n">Ventas por publicidad</th><th class="n">Ganancia de esas ventas</th><th class="n">Gasto por venta</th>${r.totales.iva ? `<th class="n">IVA de la publicidad</th>` : ""}<th class="n">Resultado</th><th></th></tr>
+      ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="n">${pesos0(x.gasto)}</td><td class="n">${num(x.ventas)}</td><td class="n">${pzS(x.ganancia_ventas)}</td><td class="n">${x.por_venta != null ? pesos0(x.por_venta) : "—"}</td>${r.totales.iva ? `<td class="n rt-pos">${x.iva ? "+" + pesos0(x.iva) : "—"}</td>` : ""}<td class="n ${signo(x.resultado)}">${pzS(x.resultado)}</td><td><span class="chip ${est[x.estado][0]}">${est[x.estado][1]}</span></td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio" style="margin-top:14px"><b>No hubo gasto en publicidad en esos días</b></div>`}
-    <p class="mut peq" style="margin:10px 2px 0">MercadoLibre informa, por publicación, qué ventas vinieron por un anuncio (directas e indirectas). La ganancia de cada venta, antes de la publicidad, es la de esa publicación en los últimos 90 días. «Rinde poco»: deja menos de lo que cuesta el anuncio.${r.errores ? " MercadoLibre no devolvió la publicidad de alguna cuenta." : ""}</p>`;
+    <p class="mut peq" style="margin:10px 2px 0">MercadoLibre informa, por publicación, qué ventas vinieron por un anuncio (directas e indirectas). La ganancia de cada venta, antes de la publicidad, es la de esa publicación en los últimos 90 días. «Rinde poco»: deja menos de lo que cuesta el anuncio.${r.totales.iva ? " El gasto es con IVA; ese IVA se descuenta del IVA a pagar, por eso el resultado es la ganancia menos el gasto más su IVA." : ""}${r.errores ? " MercadoLibre no devolvió la publicidad de alguna cuenta." : ""}</p>`;
   gxFichas();
   $("#gxDias").onclick = () => hojaPer({ lista: [7, 30, 60, 90].map((d) => [String(d), `Últimos ${d} días`]), actual: String(r.dias), alElegir: (k) => { S.gxAds = Number(k); VISTAS.rent_publicidad(); } });
 };
@@ -12090,7 +12090,9 @@ async function simElegirPub() {
 }
 async function simCalcular(todo) {
   const z = S.sim;
-  const pedido = { item_id: z.item_id, modo: z.modo, precio: z.precio, tipo: z.tipo, logistica: z.logistica, publicidad: z.publicidad, publicidad_pct: z.publicidad_pct, costo: z.costo, costo_otro: z.costo_otro, margen_buscado: z.margen_buscado, margen_objetivo: z.margen_objetivo };
+  // La publicidad «otro» se escribe como % del precio con IVA; el servidor la toma sobre el precio sin IVA y sin su IVA
+  const fx = simFactores(S.simR);
+  const pedido = { item_id: z.item_id, modo: z.modo, precio: z.precio, tipo: z.tipo, logistica: z.logistica, publicidad: z.publicidad, publicidad_pct: z.publicidad_pct == null ? null : z.publicidad_pct * fx.fV / fx.fC, costo: z.costo, costo_otro: z.costo_otro, margen_buscado: z.margen_buscado, margen_objetivo: z.margen_objetivo };
   const n = (S.simN = (S.simN ?? 0) + 1);
   const r = await seguro(() => rApi("rent_simulador", pedido, 120_000));
   if (n !== S.simN || S.tab !== "rent_simulador") return;
@@ -12101,22 +12103,22 @@ async function simCalcular(todo) {
   if (todo) simPintar(); else { $("#simDer").innerHTML = simDerecha(r); simRango(r); enlazarSimDer(); }
 }
 const pctTxt1 = (n) => n == null ? "—" : String(Math.round(n * 10) / 10).replace(".", ",") + " %";
+// El servidor calcula sin IVA; la app muestra todo con IVA. fC: cargos de MercadoLibre; fV: la venta
+const simFactores = (r) => ({ fC: r?.ri ? 1.21 : 1, fV: 1 + (Number(r?.iva_venta) || 0) / 100 });
 function simDerecha(r) {
-  // Todos los porcentajes son sobre el precio sin IVA (la misma base que el margen)
-  const x = r.resultado, P = x.neto || 1, ivaPct = x.neto ? (x.precio / x.neto - 1) * 100 : 0;
+  // Todo con IVA; los porcentajes son sobre el precio (la misma base que el margen)
+  const x0 = r.resultado, x = { ...x0, ...(x0.con ?? {}) }, P = x.precio || 1;
   const fila = (t, v, color, izq) => { const w = Math.min(100, Math.abs(v) / P * 100); return `<div class="sim-f"><span>${t}</span><div class="sim-b"><i style="left:${Math.max(0, izq - w).toFixed(2)}%;width:${w.toFixed(2)}%;background:${color}"></i></div><span class="n ${v < 0 ? "rt-neg" : ""}">${v < 0 ? "−" : ""}${pesos0(Math.abs(v))}</span><span class="p">${pctTxt1(Math.abs(v) / P * 100)}</span></div>`; };
   const pasos = [[r.real.cargo_real ? "Cargo de MercadoLibre (lo cobrado)" : "Cargo de MercadoLibre (tarifa, sin ventas de este tipo)", x.cargo, "#4f6bff"], ["Cupones a tu cargo", -(x.cupon ?? 0), "#5fb27a"], [`Envío${r.elegido.logistica ? ` ${r.real.envios[r.elegido.logistica]?.nombre ?? ""}` : ""}`, x.envio, "#8095ff"], ["Cargos de la factura de MercadoLibre", x.factura, "#a9b6ff"],
-    ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones y cancelaciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"]].filter(([, v]) => Math.abs(v) >= 0.5);
+    ["Publicidad", x.publicidad, "#b5c1ff"], ["Impuestos no recuperables", x.impuestos, "#e0a21a"], ["Devoluciones y cancelaciones", x.devoluciones, "#d98b6f"], ["Costo del producto", x.producto, "#5b6474"], ["Embalaje e insumos", x.embalaje, "#7c8494"], ["IVA a pagar (el de la venta menos el de cargos y compras)", x.iva_pagar ?? 0, "#185FA5"]].filter(([, v]) => Math.abs(v) >= 0.5);
   const barra = (w, c) => `<div class="sim-b"><i style="left:0;width:${Math.min(100, w).toFixed(2)}%;background:${c}"></i></div>`;
   let izq = 100; const filas = [
-    `<div class="sim-f"><span>Precio de venta (con IVA)</span>${barra(100, "var(--tinta)")}<span class="n">${pesos0(x.precio)}</span><span class="p"></span></div>`,
-    `<div class="sim-f"><span>IVA de la venta (${pctTxt1(ivaPct)} del precio sin IVA)</span><div class="sim-b"><i style="left:${(100 - x.iva / x.precio * 100).toFixed(2)}%;width:${(x.iva / x.precio * 100).toFixed(2)}%;background:#9aa3b2"></i></div><span class="n rt-neg">−${pesos0(x.iva)}</span><span class="p">${pctTxt1(ivaPct)}</span></div>`,
-    `<div class="sim-f tot"><span>Precio sin IVA</span>${barra(100, "#3a4452")}<span class="n">${pesos0(x.neto)}</span><span class="p">100 %</span></div>`];
+    `<div class="sim-f tot"><span>Precio de venta</span>${barra(100, "#3a4452")}<span class="n">${pesos0(x.precio)}</span><span class="p">100 %</span></div>`];
   for (const [t, v, c] of pasos) { filas.push(fila(t, -v, c, izq)); izq -= Math.abs(v) / P * 100; }
   const g = x.ganancia, dif = g - r.hoy.ganancia;
   const obj = r.elegido.margen_objetivo;
   return `<div class="sim-res"><div><span>Ganancia por venta</span><b class="${signo(g)}">${g < 0 ? "−" : ""}${pesos0(Math.abs(g))}</b></div>
-      <div><span>Margen sobre el precio sin IVA</span><b class="${signo(g)}">${pctTxt1(x.margen)}</b></div>
+      <div><span>Margen sobre el precio</span><b class="${signo(g)}">${pctTxt1(x.margen)}</b></div>
       <div><span>Contra hoy (${pesos0(r.pub.precio_hoy)})</span><b class="${signo(dif)}">${dif > 0 ? "+" : dif < 0 ? "−" : ""}${pesos0(Math.abs(dif))}</b></div></div>
     <h3 style="font-size:15px;margin:0 0 4px">De dónde sale</h3>
     <p class="mut peq" style="margin:0 0 10px">Con lo que efectivamente se cobró y se pagó en ${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"} ${simPeriodo(r)}. <button type="button" class="btn lin chico" id="simXls">Bajar las ventas en Excel</button></p>
@@ -12126,8 +12128,8 @@ function simDerecha(r) {
     ${!r.costo_ok ? `<p class="estado e-mot" style="margin-top:12px">${r.costos.sin_composicion ? "La publicación no tiene cargado qué lleva: el costo del producto no está incluido." : "Algún producto de la publicación no tiene compras cargadas: el costo del producto no está incluido."} <button type="button" class="lnk" id="simIrComp">Cargar qué lleva</button></p>` : ""}
     <h3 style="font-size:15px;margin:18px 0 6px">Otros precios</h3>
     <div class="tabla-scroll"><table class="tabla sim-t"><tr><th>Precio</th><th>Cargo ML</th><th>Envío</th><th>Publicidad</th><th>Ganancia</th><th>Margen</th></tr>
-      ${r.tabla.map((t) => `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`).join("")}</table></div>
-    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación ${simPeriodo(r)} (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación nunca se vendió: el envío es lo que cobra MercadoLibre hoy a ese precio y los impuestos, el porcentaje real de toda la cuenta en los últimos 90 días. Publicidad y devoluciones no tienen historia y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos sin IVA, como en el tablero." : ""}</p>`;
+      ${r.tabla.map((t0) => { const t = { ...t0, ...(t0.con ?? {}) }; return `<tr class="${t.elegido ? "on" : ""}"><td>${pesos0(t.precio)}${t.hoy ? " (hoy)" : ""}${t.precio === r.minimo ? " · mínimo" : ""}${t.precio === r.precio_objetivo ? ` · ${pctTxt1(obj)}` : ""}</td><td>−${pesos0(t.cargo)}</td><td>${t.envio ? "−" + pesos0(t.envio) : "—"}</td><td>${t.publicidad ? "−" + pesos0(t.publicidad) : "—"}</td><td class="${signo(t.ganancia)}">${t.ganancia < 0 ? "−" : ""}${pesos0(Math.abs(t.ganancia))}</td><td>${pctTxt1(t.margen)}</td></tr>`; }).join("")}</table></div>
+    <p class="mut peq" style="margin:12px 0 0">${r.real.unidades ? `Con los números reales de esta publicación ${simPeriodo(r)} (${num(r.real.unidades)} ${r.real.unidades === 1 ? "unidad vendida" : "unidades vendidas"}).${r.real.reintegradas ? ` No se cuentan ${num(r.real.reintegradas)} ${r.real.reintegradas === 1 ? "venta cancelada o devuelta" : "ventas canceladas o devueltas"} con toda la plata reintegrada: su cobro y su devolución se anulan, y lo que sí se gastó en ellas (publicidad, envíos) se reparte entre las ventas concretadas.` : ""}` : "La publicación nunca se vendió: el envío es lo que cobra MercadoLibre hoy a ese precio y los impuestos, el porcentaje real de toda la cuenta en los últimos 90 días. Publicidad y devoluciones no tienen historia y no se incluyen."} El cargo de MercadoLibre, los impuestos y el IVA cambian con el precio en el mismo porcentaje que efectivamente se pagó; lo demás queda en los mismos pesos por venta.${r.ri ? " Montos con IVA, como en el tablero." : ""}</p>`;
 }
 // Historial de otra publicación y números por venta cambiados a mano (se guardan por publicación)
 const SIM_AJ = [["cargo_pct", "Cargo de MercadoLibre", "pct"], ["envio", "Envío", "pesos"], ["publicidad", "Publicidad", "pesos"], ["devoluciones", "Devoluciones y cancelaciones", "pesos"], ["impuestos_pct", "Impuestos", "pct"]];
@@ -12136,13 +12138,15 @@ function simRefHtml(r) {
   const cands = r.candidatas ?? [];
   const sinRef = r.real.unidades ? "Sus propias ventas" : "Sin referencia (envío de MercadoLibre y % de impuestos de la cuenta)";
   const fuente = ref ? `De ${esc(ref.titulo)}` : propias && r.real.unidades ? "De sus ventas" : "Sin historia";
-  const fmt = (k, x) => x == null ? "—" : k === "pct" ? pctTxt1(x) : pesos0(x);
-  const val = (k, x) => x == null ? "" : k === "pct" ? String(Math.round(x * 10) / 10).replace(".", ",") : num(Math.round(x));
+  // Los pesos se muestran con IVA (el servidor los guarda sin IVA): envío y publicidad con el de los cargos; devoluciones, con el de la venta
+  const fx = simFactores(r), fK = (c) => c === "devoluciones" ? fx.fV : c === "envio" || c === "publicidad" ? fx.fC : 1;
+  const fmt = (k, x, c) => x == null ? "—" : k === "pct" ? pctTxt1(x) : pesos0(x * fK(c));
+  const val = (k, x, c) => x == null ? "" : k === "pct" ? String(Math.round(x * 10) / 10).replace(".", ",") : num(Math.round(x * fK(c)));
   const filas = SIM_AJ.map(([c, t, k]) => {
     const cambiado = aj[c] != null;
     return `<tr class="${cambiado ? "sim-aj-cam" : ""}"><td>${t}<br>${cambiado ? `<span class="chip c-mot">Cambiado a mano</span> <button type="button" class="lnk peq" data-ajvolver="${c}">Volver al de la referencia</button>` : `<span class="chip">${fuente}</span>`}
-      ${c === "envio" && r.envio_ml != null ? `<div class="mut peq" style="margin-top:4px">MercadoLibre cobra hoy ${pesos0(r.envio_ml)} por esta publicación a este precio. <button type="button" class="lnk peq" data-ajusar="${r.envio_ml}">Usar ${pesos0(r.envio_ml)}</button></div>` : ""}</td>
-      <td class="n">${fmt(k, v[c])}</td><td class="n"><input class="sim-aj" data-aj="${c}" data-k="${k}" inputmode="decimal" value="${esc(val(k, cambiado ? aj[c] : v[c]))}" aria-label="${t}"></td></tr>`;
+      ${c === "envio" && r.envio_ml != null ? `<div class="mut peq" style="margin-top:4px">MercadoLibre cobra hoy ${pesos0(r.envio_ml * fx.fC)} por esta publicación a este precio. <button type="button" class="lnk peq" data-ajusar="${r.envio_ml}">Usar ${pesos0(r.envio_ml * fx.fC)}</button></div>` : ""}</td>
+      <td class="n">${fmt(k, v[c], c)}</td><td class="n"><input class="sim-aj" data-aj="${c}" data-k="${k}" data-f="${fK(c)}" inputmode="decimal" value="${esc(val(k, cambiado ? aj[c] : v[c], c))}" aria-label="${t}"></td></tr>`;
   }).join("");
   return `<div class="panel" style="margin-top:12px">
     <h3 style="font-size:15px;margin:0 0 6px">Historial que se usa</h3>
@@ -12152,9 +12156,9 @@ function simRefHtml(r) {
     <div class="sim-busca sim-ref-l" id="simRefL" hidden></div>
     <p class="mut peq" style="margin:6px 0 14px">Se guarda para esta publicación. «Precios para revisar» también lo usa.</p>
     <h3 style="font-size:15px;margin:0 0 4px">Números por venta</h3>
-    <p class="mut peq" style="margin:0 0 6px">Podés cambiar cualquiera para esta publicación.${r.ri ? " Montos sin IVA." : ""}</p>
+    <p class="mut peq" style="margin:0 0 6px">Podés cambiar cualquiera para esta publicación.${r.ri ? " Montos con IVA." : ""}</p>
     <div class="tabla-scroll"><table class="tabla"><tr><th>Concepto</th><th class="n">${ref ? "De la referencia" : "De sus ventas"}</th><th class="n">Se usa</th></tr>${filas}
-      <tr><td>Costo del producto<br><span class="mut peq">De lo que lleva esta publicación (no de la referencia)</span></td><td class="n">—</td><td class="n">${pesos0(r.resultado.producto)}</td></tr></table></div>
+      <tr><td>Costo del producto<br><span class="mut peq">De lo que lleva esta publicación (no de la referencia)</span></td><td class="n">—</td><td class="n">${pesos0(r.resultado.con?.producto ?? r.resultado.producto)}</td></tr></table></div>
   </div>`;
 }
 function enlazarSimRef() {
@@ -12177,7 +12181,7 @@ function enlazarSimRef() {
   $("#main").querySelectorAll(".sim-ref-act [data-refusar]").forEach((b) => b.onclick = () => guardar(null, actuales()));
   lista.onclick = (e) => { const b = e.target.closest("[data-refusar]"); if (b) guardar(b.dataset.refusar, actuales()); };
   $("#main").querySelectorAll("input.sim-aj").forEach((i) => i.onchange = () => {
-    const c = i.dataset.aj, raw = i.value.replace(/[^\d.,]/g, ""), x = raw === "" ? null : nAR(raw), base = S.simR.valores_ref?.[c];
+    const c = i.dataset.aj, raw = i.value.replace(/[^\d.,]/g, ""), x = raw === "" ? null : nAR(raw) / (Number(i.dataset.f) || 1), base = S.simR.valores_ref?.[c];
     const a = actuales();
     if (x == null || (base != null && Math.abs(x - base) < (i.dataset.k === "pct" ? 0.05 : 0.5))) delete a[c]; else a[c] = x;
     guardar(S.simR.referencia?.item_id, a);
@@ -12199,8 +12203,9 @@ function simRango(r) {
   $("#simRl").innerHTML = `<span>${pesos0(lo)}</span>${r.minimo ? `<span>${pesos0(r.minimo)} ni gana ni pierde</span>` : ""}<span>${pesos0(hi)}</span>`;
 }
 function simPintar() {
-  const r = S.simR, z = S.sim;
+  const r = S.simR, z = S.sim, fx = simFactores(r);
   const env = Object.entries(r.real.envios);
+  const cCon = (o) => Number.isFinite(o.producto) && !r.costos.sin_composicion ? pesos0(o.producto + (Number(o.rec_p) || 0)) : "sin dato";
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Simulador de precio</h1><p>Con los cargos, envíos, publicidad, impuestos y devoluciones reales de la publicación en los últimos 90 días.</p></div></div>
   <div class="sim"><div class="panel">
     <div class="sim-pub">${foto(r.pub.thumbnail)}<div style="flex:1;min-width:0"><b>${esc(r.pub.titulo)}</b><div class="mut peq">Precio actual ${pesos0(r.pub.precio_hoy)} · ${r.pub.tipo === "premium" ? "Premium" : "Clásica"}${r.real.envios[r.pub.logistica] ? ` · ${r.real.envios[r.pub.logistica].nombre}` : ""}</div></div><button class="btn lin chico" type="button" id="simOtra">Cambiar</button></div>
@@ -12214,17 +12219,17 @@ function simPintar() {
     <div class="sim-chips" data-g="tipo"><button type="button" data-v="clasica" class="${z.tipo === "clasica" ? "on" : ""}">Clásica</button><button type="button" data-v="premium" class="${z.tipo === "premium" ? "on" : ""}">Premium</button></div>
     <span class="sim-et">Tipo de envío</span>
     ${env.length ? `<div class="sim-chips" data-g="logistica">${env.map(([k, e]) => `<button type="button" data-v="${k}" class="${z.logistica === k ? "on" : ""}">${esc(e.nombre)}</button>`).join("")}</div>
-      <p class="mut peq" style="margin:6px 0 0">${z.logistica && r.real.envios[z.logistica] ? `${pesos0(r.real.envios[z.logistica].por_unidad)} por unidad, promedio real de ${num(r.real.envios[z.logistica].unidades)} ${r.real.envios[z.logistica].unidades === 1 ? "unidad" : "unidades"}${z.logistica === "self_service" ? " (incluye la mensajería de Flex)" : ""}.` : ""} Solo aparecen los tipos de envío con ventas de esta publicación en los últimos 90 días.</p>`
+      <p class="mut peq" style="margin:6px 0 0">${z.logistica && r.real.envios[z.logistica] ? `${pesos0(r.real.envios[z.logistica].por_unidad * fx.fC)} por unidad, promedio real de ${num(r.real.envios[z.logistica].unidades)} ${r.real.envios[z.logistica].unidades === 1 ? "unidad" : "unidades"}${z.logistica === "self_service" ? " (incluye la mensajería de Flex)" : ""}.` : ""} Solo aparecen los tipos de envío con ventas de esta publicación en los últimos 90 días.</p>`
       : `<p class="mut peq" style="margin:0">Sin ventas en los últimos 90 días: no hay costo de envío real para usar.</p>`}
     <span class="sim-et">Publicidad</span>
-    <div class="sim-chips" data-g="publicidad"><button type="button" data-v="real" class="${!z.publicidad || z.publicidad === "real" ? "on" : ""}">La de siempre (${pesos0(r.real.publicidad_unidad ?? 0)} por venta)</button><button type="button" data-v="sin" class="${z.publicidad === "sin" ? "on" : ""}">Sin publicidad</button><button type="button" data-v="otro" class="${z.publicidad === "otro" ? "on" : ""}">Otro %</button></div>
-    ${z.publicidad === "otro" ? `<input id="simAds" inputmode="decimal" value="${esc(String(z.publicidad_pct ?? "").replace(".", ","))}" placeholder="% sobre el precio sin IVA" style="margin-top:8px">` : ""}
+    <div class="sim-chips" data-g="publicidad"><button type="button" data-v="real" class="${!z.publicidad || z.publicidad === "real" ? "on" : ""}">La de siempre (${pesos0((r.real.publicidad_unidad ?? 0) * fx.fC)} por venta)</button><button type="button" data-v="sin" class="${z.publicidad === "sin" ? "on" : ""}">Sin publicidad</button><button type="button" data-v="otro" class="${z.publicidad === "otro" ? "on" : ""}">Otro %</button></div>
+    ${z.publicidad === "otro" ? `<input id="simAds" inputmode="decimal" value="${esc(String(z.publicidad_pct ?? "").replace(".", ","))}" placeholder="% sobre el precio" style="margin-top:8px">` : ""}
     <label class="sim-et" for="simCosto">Costo del producto</label>
     <select id="simCosto">
-      <option value="proxima" ${z.costo === "proxima" ? "selected" : ""} ${Number.isFinite(r.costos.proxima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Próxima unidad a vender: ${Number.isFinite(r.costos.proxima.producto) && !r.costos.sin_composicion ? pesos0(r.costos.proxima.producto) : "sin dato"}</option>
-      <option value="ultima" ${z.costo === "ultima" ? "selected" : ""} ${Number.isFinite(r.costos.ultima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Última compra: ${Number.isFinite(r.costos.ultima.producto) && !r.costos.sin_composicion ? pesos0(r.costos.ultima.producto) : "sin dato"}</option>
+      <option value="proxima" ${z.costo === "proxima" ? "selected" : ""} ${Number.isFinite(r.costos.proxima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Próxima unidad a vender: ${cCon(r.costos.proxima)}</option>
+      <option value="ultima" ${z.costo === "ultima" ? "selected" : ""} ${Number.isFinite(r.costos.ultima.producto) && !r.costos.sin_composicion ? "" : "disabled"}>Última compra: ${cCon(r.costos.ultima)}</option>
       <option value="otro" ${z.costo === "otro" ? "selected" : ""}>Otro importe</option></select>
-    ${z.costo === "otro" ? `<input id="simCostoOtro" inputmode="decimal" value="${esc(z.costo_otro != null ? num(z.costo_otro) : "")}" placeholder="Costo del producto sin IVA" style="margin-top:8px">` : ""}
+    ${z.costo === "otro" ? `<input id="simCostoOtro" inputmode="decimal" value="${esc(z.costo_otro != null ? num(z.costo_otro) : "")}" placeholder="Costo del producto con IVA" style="margin-top:8px">` : ""}
   </div>
   <div class="panel" id="simDer">${simDerecha(r)}</div></div>
   ${simRefHtml(r)}`;
@@ -12286,8 +12291,8 @@ VISTAS.rent_productos = async () => {
     <div class="panel" style="padding:10px 14px"><input type="search" id="rpBus" placeholder="Buscar por nombre o código" value="${esc(S.rentProdFil ?? "")}" style="max-width:360px;margin-bottom:6px">
     <div class="seg" id="rpPub" role="tablist" style="margin:0 0 8px 10px;vertical-align:top">${[["todos", `Todos (${num(r.productos.length)})`], ["con", `En publicaciones (${num(nCon)})`], ["sin", `Sin publicación (${num(r.productos.length - nCon)})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pubF === k}" data-v="${k}" class="${pubF === k ? "on" : ""}">${t}</button>`).join("")}</div>
     ${pubF === "sin" ? `<p style="background:#fdf1dc;color:#6d4a10;border-radius:8px;padding:9px 12px;font-size:13.5px;margin:4px 0 10px">No están en ninguna publicación. Los que vinieron en una importación no se pueden borrar: los gastos de esa importación se reparten entre todos sus productos. Para que cuenten en las ventas, agregalos en «Qué lleva cada publicación».</p>` : ""}
-    <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Publicaciones</th><th>Se usa por</th><th>Costo por unidad</th><th>Recuperable</th><th>Vino en</th><th></th></tr>
-    ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:600">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
+    <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Publicaciones</th><th>Se usa por</th><th>Costo por unidad (con IVA)</th><th>De eso se recupera</th><th>Vino en</th><th></th></tr>
+    ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:600">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo + (Number(p.recuperable) || 0)) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
       <td><button class="btn chico lin" type="button" data-rpe="${p.id}">Editar o cambiar costo</button></td></tr>`).join("")}</table></div>
     ${xs.length ? "" : `<div class="vacio"><b>${r.productos.length ? "No hay coincidencias" : "Todavía no hay productos"}</b>${r.productos.length ? "" : "Agregalos acá o al cargar una compra."}</div>`}</div>`;
   $("#rpBus").oninput = () => { S.rentProdFil = $("#rpBus").value; clearTimeout(S.rpT); S.rpT = setTimeout(() => { VISTAS.rent_productos().then(() => { const b = $("#rpBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
@@ -12322,24 +12327,24 @@ function editarProducto(p, alGuardar, nombre = "") {
     const otros = (r.grupo ?? []).length > 1, f = r.fifo;
     const fH = (s) => new Date(s).toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     const lugares = (r.stock?.detalle ?? []).reduce((a, d) => { for (const [k, q] of Object.entries(d.lugares ?? {})) a[k] = (a[k] ?? 0) + q * (d.por_unidad ?? 1); return a; }, {});
-    caja.innerHTML = `<p style="margin:0 0 8px">Costo por unidad hoy: <b>${r.costo_actual == null ? "sin compras" : pz(r.costo_actual)}</b>${r.recuperable_actual ? ` · recuperable ${pz(r.recuperable_actual)}` : ""}${r.producto.costo_manual != null ? " (cargado a mano)" : ""}</p>
+    caja.innerHTML = `<p style="margin:0 0 8px">Costo por unidad hoy, con IVA: <b>${r.costo_actual == null ? "sin compras" : pz(r.costo_actual + (Number(r.recuperable_actual) || 0))}</b>${r.recuperable_actual ? ` · de eso se recupera ${pz(r.recuperable_actual)} (IVA y percepciones)` : ""}${r.producto.costo_manual != null ? " (cargado a mano)" : ""}</p>
       <h3 style="font-size:15px;margin:14px 0 2px">Códigos del mismo producto</h3>
       <p class="mut peq" style="margin:0">${otros ? "El proveedor le puso un código distinto en cada importación. Para el stock y el costo se cuentan como un solo producto." : "Si el proveedor mandó este mismo producto con otro código, agregalo acá: el stock y el costo se cuentan juntos."}</p>
       ${otros ? `<div style="margin-top:8px">${r.grupo.map((x) => `<span class="rt-chip" title="${esc(x.nombre)}">${esc(x.codigo || x.nombre)}${x.principal ? "" : ` <button type="button" class="rt-chip-x" data-epsep="${x.id}" title="Separar este código" aria-label="Separar ${esc(x.codigo || x.nombre)}">×</button>`}</span>`).join("")}</div>` : ""}
       <div class="fila" style="margin-top:8px"><input id="epIg" list="epIgL" autocomplete="off" style="max-width:340px" placeholder="Agregar otro código: escribí el código o el nombre"><datalist id="epIgL">${(S.rentProds ?? []).filter((x) => !(r.grupo ?? []).some((y) => String(y.id) === String(x.id)) && !x.principal).map((x) => `<option value="${esc((x.codigo ? x.codigo + " · " : "") + x.nombre)}"></option>`).join("")}</datalist></div>
       ${f ? `<h3 style="font-size:15px;margin:16px 0 2px">Compras y stock (sale primero lo más viejo)</h3>
-        <div class="tabla-scroll"><table class="tabla peq rt-reng" data-ord="prod_lotes"><tr><th>Compra</th><th>Código</th><th>Fecha</th><th class="n">Comprado</th><th class="n">Salió</th><th class="n">Queda</th><th class="n">Costo por unidad</th></tr>
-        ${f.capas.map((x) => `<tr><td>${esc(x.compra ?? "")}</td><td><b>${esc(x.codigo ?? "")}</b></td><td>${new Date(x.fecha + "T12:00").toLocaleDateString("es-AR")}</td><td class="rt-num">${num(x.unidades)}</td><td class="rt-num">${num(x.salio)}</td><td class="rt-num">${num(x.queda)}</td><td class="rt-num">${pz(x.costo_unit)}</td></tr>`).join("")}
+        <div class="tabla-scroll"><table class="tabla peq rt-reng" data-ord="prod_lotes"><tr><th>Compra</th><th>Código</th><th>Fecha</th><th class="n">Comprado</th><th class="n">Salió</th><th class="n">Queda</th><th class="n">Costo por unidad (con IVA)</th></tr>
+        ${f.capas.map((x) => `<tr><td>${esc(x.compra ?? "")}</td><td><b>${esc(x.codigo ?? "")}</b></td><td>${new Date(x.fecha + "T12:00").toLocaleDateString("es-AR")}</td><td class="rt-num">${num(x.unidades)}</td><td class="rt-num">${num(x.salio)}</td><td class="rt-num">${num(x.queda)}</td><td class="rt-num">${pz(x.costo_unit + (Number(x.recuperable_unit) || 0))}</td></tr>`).join("")}
         <tr class="rt-tot"><td colspan="3"><b>Total</b></td><td class="rt-num"><b>${num(f.capas.reduce((a, x) => a + x.unidades, 0))}</b></td><td class="rt-num"><b>${num(f.capas.reduce((a, x) => a + x.salio, 0))}</b></td><td class="rt-num"><b>${num(f.queda)}</b></td><td></td></tr></table></div>
         <p class="mut peq" style="margin:6px 0 0">Stock leído de MercadoLibre el ${fH(f.leido_at)}: ${num(f.stock)}${lugares.selling_address != null || lugares.meli_facility != null ? ` (depósito ${num(lugares.selling_address ?? 0)} + Full ${num(lugares.meli_facility ?? 0)})` : ""}.${f.stock_sin_compra > 0 ? ` <b class="rt-neg">Hay ${num(f.stock_sin_compra)} unidades en stock más de las compradas: falta cargar una compra.</b>` : ""}${f.ventas_sin_compra > 0 ? ` <b class="rt-neg">${num(f.ventas_sin_compra)} ventas no alcanzan a cubrirse con las compras cargadas: falta cargar una compra anterior.</b>` : ""}</p>` : r.compras.length ? `<p class="mut peq" style="margin:10px 0 0">Todavía no se leyó el stock de este producto en MercadoLibre (botón "Actualizar stock de MercadoLibre"). Mientras tanto el costo es el promedio de las compras.</p>` : ""}
       <h3 style="font-size:15px;margin:16px 0 4px">Precio pagado en cada compra</h3>
-      ${r.compras.length ? `<div class="tabla-scroll"><table class="tabla peq rt-reng" data-ord="prod_compras"><tr><th>Compra</th><th>Unidades</th><th>Precio en la factura</th><th>Precio pagado por unidad</th><th>Costo por unidad</th></tr>
+      ${r.compras.length ? `<div class="tabla-scroll"><table class="tabla peq rt-reng" data-ord="prod_compras"><tr><th>Compra</th><th>Unidades</th><th>Precio en la factura</th><th>Precio pagado por unidad</th><th>Costo por unidad (con IVA)</th></tr>
         ${r.compras.map((x, k) => `<tr><td>${new Date(x.fecha + "T12:00").toLocaleDateString("es-AR")}<div class="mut">${esc(TIPO_COMPRA[x.tipo])}${x.comprobante ? ` · ${esc(x.comprobante)}` : ""}${x.item ? ` · ítem ${esc(x.item)}` : ""}</div></td><td>${nTxt(x.unidades, 4)}</td>
           <td class="mut">${x.precio_factura != null && x.precio_factura !== "" ? `${esc(x.moneda ?? "")} ${nTxt(x.precio_factura, 6)}` : "—"}</td>
           <td><div class="fila" style="gap:4px;flex-wrap:nowrap;align-items:center"><span class="n mut">${esc(x.moneda ?? "ARS")}</span><input data-epp="${k}" inputmode="decimal" value="${nTxt(x.precio_unit, 6)}" style="width:110px"></div>
             ${(x.moneda ?? "ARS") === "ARS" ? "" : `<div class="fila" style="gap:4px;flex-wrap:nowrap;align-items:center;margin-top:6px"><span class="n mut peq">Tipo de cambio</span><input data-ept="${k}" inputmode="decimal" value="${nTxt(x.tc, 6)}" style="width:100px"></div>`}
             <button class="btn chico osc" type="button" data-eps="${k}" style="margin-top:8px">Guardar precio</button></td>
-          <td>${pz(x.costo_unit)}</td></tr>`).join("")}</table></div>
+          <td>${pz(x.costo_unit + (Number(x.recuperable_unit) || 0))}${x.recuperable_unit ? `<div class="mut peq">se recupera ${pz(x.recuperable_unit)}</div>` : ""}</td></tr>`).join("")}</table></div>
         <p class="mut peq" style="margin:6px 0 0">Corregir el precio pagado cambia solo el costo del producto; los impuestos, las tasas y los gastos de la compra quedan como se pagaron.</p>` : `<p class="mut peq">Este producto todavía no tiene compras cargadas.</p>`}`;
     caja.querySelectorAll("[data-eps]").forEach((bt) => bt.onclick = async () => {
       const k = Number(bt.dataset.eps), x = r.compras[k];
@@ -12375,11 +12380,11 @@ VISTAS.rent_publicaciones = async () => {
   const prod = new Map(pr.productos.map((p) => [Number(p.id), p]));
   const fil = (S.rentPubFil ?? "").toLowerCase(), soloFalta = !!S.rentPubFalta;
   const xs = r.publicaciones.filter((x) => (!fil || `${x.titulo} ${x.item_id} ${x.sku ?? ""} ${x.atributos ?? ""}`.toLowerCase().includes(fil)) && (!soloFalta || !x.componentes.length));
-  const costoDe = (cs) => cs.reduce((a, c) => { const p = prod.get(Number(c.producto_id)); return p?.costo == null || a == null ? null : a + p.costo * c.cantidad; }, 0);
+  const costoDe = (cs) => cs.reduce((a, c) => { const p = prod.get(Number(c.producto_id)); return p?.costo == null || a == null ? null : a + (p.costo + (Number(p.recuperable) || 0)) * c.cantidad; }, 0); // con IVA
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Qué lleva cada publicación</h1><p>Los productos e insumos que se usan en cada venta (por variante). Con esto se calcula el costo de cada venta.</p></div></div>
     <div class="panel" style="padding:10px 14px"><div class="fila" style="align-items:center;margin-bottom:6px"><input type="search" id="rcBus" placeholder="Buscar por título, código o SKU" value="${esc(S.rentPubFil ?? "")}" style="max-width:360px">
       <label class="n peq" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rcFalta" ${soloFalta ? "checked" : ""}> Solo las que faltan</label></div>
-    <div class="tabla-scroll"><table class="tabla apilable" data-ord="publicaciones"><tr><th>Publicación y variante</th><th>Vendidas (último año)</th><th>Lleva</th><th>Costo por venta</th><th></th></tr>
+    <div class="tabla-scroll"><table class="tabla apilable" data-ord="publicaciones"><tr><th>Publicación y variante</th><th>Vendidas (último año)</th><th>Lleva</th><th>Costo por venta (con IVA)</th><th></th></tr>
     ${xs.slice(0, 300).map((x) => { const c = costoDe(x.componentes); const k = r.publicaciones.indexOf(x); return `<tr><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${x.atributos ? ` · ${esc(x.atributos)}` : ""}${x.sku ? ` · SKU ${esc(x.sku)}` : ""}${x.estado === "paused" ? " · Pausada" : x.estado === "closed" ? " · Finalizada" : ""}${!x.unidades ? " · Sin ventas en el último año" : ""}</div></div></div></td>
       <td>${num(x.unidades)}</td><td>${x.componentes.length ? x.componentes.map((cp) => `${nTxt(cp.cantidad)} × ${esc(prod.get(Number(cp.producto_id))?.nombre ?? "?")}`).join("<br>") : `<span class="rt-falta">falta cargar</span>`}</td>
       <td>${x.componentes.length ? (c == null ? `<span class="rt-falta">falta la compra</span>` : pz(c)) : "—"}</td><td><button class="btn chico lin" type="button" data-rce="${k}">Editar</button></td></tr>`; }).join("")}</table></div>
@@ -12535,8 +12540,8 @@ VISTAS.rent_compras = async () => {
   const r = await seguro(() => rApi("rent_compras")); if (!r || S.tab !== "rent_compras") return;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Compras</h1><p>Importaciones y compras en el país. Cada una le da costo a sus productos e insumos desde su fecha.</p></div>
       <div class="fila n" style="gap:8px">${Object.entries(TIPO_COMPRA).filter(([k]) => k !== "sin_impuestos").map(([k, t]) => `<button class="btn ${k === "importacion" ? "pri" : "lin"}" type="button" data-rcn="${k}">${t}</button>`).join("")}</div></div>
-    <div class="panel" style="padding:6px 14px"><div class="tabla-scroll"><table class="tabla apilable" data-ord="compras"><tr><th>Fecha</th><th>Origen</th><th>Proveedor</th><th>Comprobante</th><th>Costo</th><th>Recuperable</th><th></th></tr>
-      ${r.compras.map((c) => `<tr><td>${new Date(c.fecha + "T12:00").toLocaleDateString("es-AR")}</td><td>${TIPO_COMPRA[c.tipo]}</td><td>${esc(c.proveedor ?? "—")}</td><td>${esc(c.comprobante ?? "—")}</td><td>${pz(c.total_costo)}</td><td>${pz(c.total_recuperable)}</td><td><button class="btn chico lin" type="button" data-rco="${c.id}">Abrir</button></td></tr>`).join("")}</table></div>
+    <div class="panel" style="padding:6px 14px"><div class="tabla-scroll"><table class="tabla apilable" data-ord="compras"><tr><th>Fecha</th><th>Origen</th><th>Proveedor</th><th>Comprobante</th><th>Total con IVA</th><th>De eso se recupera</th><th></th></tr>
+      ${r.compras.map((c) => `<tr><td>${new Date(c.fecha + "T12:00").toLocaleDateString("es-AR")}</td><td>${TIPO_COMPRA[c.tipo]}</td><td>${esc(c.proveedor ?? "—")}</td><td>${esc(c.comprobante ?? "—")}</td><td>${pz(Number(c.total_costo) + (Number(c.total_recuperable) || 0))}</td><td>${pz(c.total_recuperable)}</td><td><button class="btn chico lin" type="button" data-rco="${c.id}">Abrir</button></td></tr>`).join("")}</table></div>
     ${r.compras.length ? "" : `<div class="vacio"><b>Todavía no hay compras</b>Elegí arriba el origen de la primera.</div>`}</div>`;
   $("#main").querySelectorAll("[data-rcn]").forEach((b) => b.onclick = async () => { S.rcEd = nuevaCompra(b.dataset.rcn); S.rcSug = null; await prodsRent(); pintarCompra(); });
   $("#main").querySelectorAll("[data-rco]").forEach((b) => b.onclick = async () => {
