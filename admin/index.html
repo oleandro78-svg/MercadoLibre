@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092216";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092221";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -396,7 +396,7 @@ input[type=file]{max-width:100%}
 .reg-ok{background:var(--pino-2);color:var(--pino-t);border-radius:8px;padding:8px 12px;font-size:14px}
 .reg-mal{background:var(--ladrillo-2);color:var(--ladrillo);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}.reg-mal ul{margin:4px 0 0;padding-left:18px}
 .mej-caja{margin-top:8px;padding:10px 12px;border-radius:var(--r-m);background:var(--cielo-2);color:var(--tinta)}
-.mej-al{background:var(--ambar-2);color:var(--ambar-t);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}.mej-al ul{margin:4px 0 0;padding-left:18px}
+.mej-al{background:var(--ambar-2);color:var(--ambar-t);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}.mej-al ul{margin:4px 0 0;padding-left:18px}.pleg-l{display:flex;align-items:center;justify-content:space-between;gap:8px}.pleg-l>span{min-width:0}.pleg-b{font:inherit;font-size:13px;font-weight:600;background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:3px 12px;cursor:pointer;flex:none}.pleg ul{max-height:150px;overflow:auto}
 .aprender-r{background:var(--pino-2);color:var(--pino-t);border-radius:var(--r-m);padding:10px 14px;font-weight:600;margin-top:8px}
 .caja.tachada{color:var(--piz);text-decoration:line-through;text-decoration-color:rgba(191,63,42,.5)}
 /* Rendimiento */
@@ -3609,9 +3609,15 @@ async function revisarReglas(id, tx, caja, btn, acc = "revisar_reglas") {
   caja.innerHTML = `<div class="mej-caja">
     ${r.estado === "ok" ? `<div class="reg-ok"><b>Cumple las reglas de MercadoLibre.</b> No tiene links ajenos, acortadores ni datos de contacto.</div>` : ""}
     ${lista("bloquea") ? `<div class="reg-mal"><b>MercadoLibre la borraría</b><ul>${lista("bloquea")}</ul></div>` : ""}
-    ${lista("riesgo") ? `<div class="mej-al"><b>Conviene revisarlo</b><ul>${lista("riesgo")}</ul></div>` : ""}
+    ${lista("riesgo") ? plegable("Conviene revisarlo", r.problemas.filter((x) => x.nivel === "riesgo").map((x) => String(x.texto))) : ""}
     ${r.ia ? "" : `<p class="peq mut" style="margin:6px 0 0">Solo se hicieron los controles automáticos; la revisión con IA no respondió.</p>`}</div>`;
   tx.addEventListener("input", () => { if (tx.value !== texto) caja.innerHTML = ""; }, { once: true });
+}
+// Observaciones plegadas en una línea ("· N observaciones" + Ver), para que no tapen el chat en el celular.
+// Una sola observación corta se muestra entera.
+function plegable(titulo, items) {
+  if (items.length === 1 && items[0].length <= 90) return `<div class="mej-al"><b>${esc(titulo)}:</b> ${esc(items[0])}</div>`;
+  return `<div class="mej-al pleg"><div class="pleg-l"><span><b>${esc(titulo)}</b> · ${items.length === 1 ? "1 observación" : `${items.length} observaciones`}</span><button type="button" class="pleg-b" aria-expanded="false" onclick="const u=this.closest('.pleg').querySelector('ul');u.hidden=!u.hidden;this.textContent=u.hidden?'Ver':'Ocultar';this.setAttribute('aria-expanded',!u.hidden)">Ver</button></div><ul hidden>${items.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
 }
 // Mejorar redacción: corrige ortografía y tono; avisa si algo no coincide con la publicación. Se puede deshacer.
 async function mejorarTexto(id, tx, caja, btn, acc = "mejorar") {
@@ -3626,7 +3632,7 @@ async function mejorarTexto(id, tx, caja, btn, acc = "mejorar") {
 }
 // Después de reemplazar el texto (mejorar redacción u otro borrador): solo el botón para deshacer, y avisos si los hay
 function ofrecerVolver(caja, tx, antes, alertas = []) {
-  caja.innerHTML = alertas.length ? `<div class="mej-caja"><div class="mej-al"><b>Revisá antes de enviar</b><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>
+  caja.innerHTML = alertas.length ? `<div class="mej-caja">${plegable("Revisá antes de enviar", alertas.map(String))}
     <button class="btn lin chico" type="button">Volver a mi versión</button></div>` : `<div style="margin-top:8px"><button class="btn lin chico" type="button">Volver a mi versión</button></div>`;
   caja.querySelector("button").onclick = () => { tx.value = antes; tx.dispatchEvent(new Event("input")); caja.innerHTML = ""; };
 }
@@ -7169,8 +7175,8 @@ async function refrescarConv(id) {
   // Mientras escribe, solo se ponen al día los mensajes, y se avisa únicamente si de verdad llegó algo nuevo
   if (!nuevos.length) return;
   const bur = $("#mBur"); if (!bur) return;
-  bur.innerHTML = burbujas(d.mensajes); bur.scrollTop = bur.scrollHeight; cargarMinis(id);
-  aviso(nuevos.some((m) => m.de === "comprador") ? "El comprador escribió de nuevo. Lo que estabas escribiendo quedó como estaba." : "Se envió otro mensaje en esta venta. Lo que estabas escribiendo quedó como estaba.");
+  bur.innerHTML = burbujas(d.mensajes); chatAlFinal(); cargarMinis(id).then(() => chatAlFinal());
+  // Como WhatsApp: sin carteles; el mensaje nuevo aparece abajo y la pantalla baja para mostrarlo
 }
 function volverLista() { volverSub(volverLista0); }
 function volverLista0() {
@@ -7435,6 +7441,12 @@ function conX(html, convId) {
   return t.innerHTML;
 }
 
+// Como WhatsApp: muestra el último mensaje (en el celular, el último mensaje justo arriba del cuadro para escribir)
+function chatAlFinal() {
+  const bur = $("#mBur"); if (!bur) return;
+  if (!anchoMovil()) { bur.scrollTop = bur.scrollHeight; return; }
+  requestAnimationFrame(() => ($("#mRed") ?? bur.lastElementChild)?.scrollIntoView({ block: "end" }));
+}
 function pintarChat(d) {
   const c = d.conversacion, movil = anchoMovil();
   const tn = c.canal === "tn"; // Tiendanube: mismo formato, sin lo que Tiendanube no tiene (chat, factura de MercadoLibre, dinero, entrega)
@@ -7487,8 +7499,8 @@ function pintarChat(d) {
     e.stopPropagation(); avisoCerrado(b.dataset.cerrarAviso, true);
     const caja = b.closest(".estado"), grupo = caja.closest(".chat-alertas"); caja.remove(); if (grupo && !grupo.querySelector(".estado")) grupo.remove();
   });
-  cargarMinis(c.id).then(() => { if (!anchoMovil()) bur.scrollTop = bur.scrollHeight; });
-  if (movil) requestAnimationFrame(() => { const r = $("#mRed"); (r ?? bur.lastElementChild)?.scrollIntoView({ block: "end" }); });
+  cargarMinis(c.id).then(() => chatAlFinal());
+  if (movil) requestAnimationFrame(() => chatAlFinal());
   if ($(".m-atras")) $(".m-atras").onclick = volverLista;
   if ($(".chat-alertas")) $(".chat-alertas").onclick = (e) => { if (!e.target.closest("a")) e.currentTarget.classList.toggle("abierta"); };
   const favCab = document.querySelector("#mChat .acc-fav"); if (favCab) favCab.onclick = () => cambiarFavorita(c.id);
@@ -7944,7 +7956,7 @@ function redactarLibre(d) {
     <div id="mRes"></div>
     ${c.puede_enviar ? "" : `<p class="peq mut" style="margin:8px 0 0">No tenés permiso para enviar en este negocio: guardá el borrador y lo envía el administrador.</p>`}`;
   const tx = $("#mTx");
-  const crecer = () => { tx.style.height = "auto"; if (!tx.value) return; tx.style.height = Math.min(tx.scrollHeight, Math.round(window.innerHeight * 0.4)) + "px"; };
+  const crecer = () => { tx.style.height = "auto"; if (!tx.value) return; tx.style.height = Math.min(tx.scrollHeight, 150) + "px"; }; // como WhatsApp: crece hasta unas 6 líneas y después se desplaza adentro
   tx.addEventListener("input", crecer); requestAnimationFrame(crecer);
   const extra = () => mat.filter((m) => elegidos.has(m.id) && m.tipo === "enlace" && !tx.value.includes(m.url)).reduce((n, m) => n + m.url.length + 1, 0);
   // El contador aparece recién cerca del límite de MercadoLibre, para no ocupar lugar
