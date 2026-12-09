@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091454";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091500";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5427,7 +5427,9 @@ VISTAS.fact_config = async () => {
       <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Facturación automática</h2>
           <span style="display:flex;gap:6px;align-items:center"><label class="check" style="margin:0;white-space:nowrap"><input type="checkbox" disabled> Apagada</label><details class="porque"><summary aria-label="Por qué está apagada">?</summary><div>Se prende cuando terminemos las pruebas y el piloto de 5 facturas revisadas una por una. Hasta entonces no se emite nada.</div></details></span></div>
         <p class="peq mut">Cada cobro de Mercado Pago se va a facturar apenas se aprueba, con la fecha del día. Lo dudoso queda en «Para revisar».</p>
-        <label class="et" for="fVen">Qué vende</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
+        <label class="et" for="fVen">Qué vende</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}
+        <label class="et" for="fRen">Descripción en la factura</label><input id="fRen" maxlength="120" value="${esc(o.renglon ?? "")}" placeholder="Producto de ${esc(String(e.razon_social ?? "").replace(/\.$/, "").replace(/S\.R\.L$/i, "SRL"))}">
+        <p class="peq mut" style="margin:4px 0 0">El renglón de cada comprobante. Vacío: «Producto de ${esc(String(e.razon_social ?? "").replace(/\.$/, "").replace(/S\.R\.L$/i, "SRL"))}». Un cliente con su propia descripción (Reglas › Por cliente) usa la suya.</p></div>
       <div class="panel"><h2>Devoluciones y contracargos</h2><p class="peq mut">Se detectan en los movimientos de Mercado Pago. La ley pide la nota de crédito dentro de los 15 días corridos.</p>
         ${radio("fNc", o.nc, [["automatica", "Nota de crédito automática", "Por el monto exacto devuelto (total o parcial), apenas Mercado Pago informa la devolución."], ["aprobacion", "Pedir aprobación", "Queda en «Para revisar», con aviso cuando faltan 3 días para el día 15."]])}</div>
       <div class="panel"><h2>Transferencias recibidas</h2>
@@ -5443,7 +5445,7 @@ VISTAS.fact_config = async () => {
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
-      que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
+      que_vende: $("#fVen").value, renglon: $("#fRen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
     if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
   };
 };
