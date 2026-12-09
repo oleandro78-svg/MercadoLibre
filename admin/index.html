@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091229";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091349";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1262,6 +1262,9 @@ input.sim-aj{width:110px;text-align:right;padding:6px 8px}.sim-aj-cam input.sim-
 .sim-busca button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:10px;padding:8px;font:inherit;cursor:pointer}
 .fact-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}.fact-col{display:flex;flex-direction:column;gap:14px}.fact-col .panel{margin:0}
 .fact-franja{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--mut)}
+.rg-tabs{display:flex;gap:4px;border-bottom:1px solid var(--linea);margin:0 0 10px}.rg-tabs button{border:0;background:none;padding:10px 14px;font:inherit;font-size:14px;color:var(--piz);border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px}.rg-tabs button[aria-selected="true"]{color:var(--pino);font-weight:600;border-bottom-color:var(--pino)}.rg-tabs span{background:var(--sup2);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;margin-left:4px}
+.rg-orden{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.rg-orden span{border:1px solid var(--linea);border-radius:999px;padding:3px 10px;background:var(--sup)}.rg-orden span.on{border-color:var(--pino);color:var(--pino);font-weight:600}
+.rg-chip{border:1px solid var(--linea);background:var(--sup);color:var(--tinta);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.rg-chip[aria-pressed="true"]{border-color:var(--pino);color:var(--pino);font-weight:600}.rg-paus td{opacity:.7}
 .fact-ord{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;white-space:nowrap}.fact-ord:hover{text-decoration:underline}
 .fact-tj{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.fact-tj .fact-t{margin:0!important;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;cursor:pointer}.fact-t .t{font-weight:600;font-size:14px}.fact-t .v{font-size:28px;font-weight:700}.fact-t .x{font-size:13px;color:var(--piz)}.fact-t.err .v{color:var(--ladrillo)}
 .fact-comp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linea)}.fact-comp>div{flex:1;min-width:0}.fact-comp b{display:block}.fact-comp.off b{color:var(--mut)}
@@ -2790,7 +2793,7 @@ VISTAS.misnotif = async () => {
 };
 
 // ---------- Equipo → Actividad (registro de lo que hizo cada persona) ----------
-const ACT_MOD = { preguntas: ["Preguntas", "m-p"], ventas: ["Ventas", "m-v"], despacho: ["Despacho", "m-d"], reclamos: ["Reclamos", "m-r"], devoluciones: ["Devoluciones", "m-r"], retiros_full: ["Retiros Full", "m-r"], notas: ["Notas", "m-s"], conocimiento: ["Conocimiento", "m-s"], calendario: ["Calendario", "m-s"], equipo: ["Equipo", "m-s"], chat: ["Chat", "m-s"], configuracion: ["Configuración", "m-s"], app: ["App", "m-s"] };
+const ACT_MOD = { preguntas: ["Preguntas", "m-p"], ventas: ["Ventas", "m-v"], despacho: ["Despacho", "m-d"], reclamos: ["Reclamos", "m-r"], devoluciones: ["Devoluciones", "m-r"], retiros_full: ["Retiros Full", "m-r"], notas: ["Notas", "m-s"], conocimiento: ["Conocimiento", "m-s"], calendario: ["Calendario", "m-s"], equipo: ["Equipo", "m-s"], chat: ["Chat", "m-s"], configuracion: ["Configuración", "m-s"], facturacion: ["Facturación", "m-s"], rentabilidad: ["Rentabilidad", "m-s"], app: ["App", "m-s"] };
 const ACT_PER = [["hoy", "Hoy"], ["ayer", "Ayer"], ["7d", "Últimos 7 días"], ["30d", "Últimos 30 días"]];
 const colorDe = (lista, id) => PALETA[Math.max(0, lista.findIndex((x) => x.id === id)) % PALETA.length];
 const avAct = (p, c) => `<span class="av-m" style="width:32px;height:32px;background:${c}22;color:${c};box-shadow:inset 0 0 0 2px ${c}" aria-hidden="true">${esc(iniciales(p?.nombre ?? "?"))}</span>`;
@@ -4383,7 +4386,10 @@ function factFilas(k, l0) {
     const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
     return `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${id}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
       <td>${d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}</td>
-      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></td></tr>`; }).join("")}</tbody></table>${mas}`;
+      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+        ${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
+          : d?.hacer === "aprobar" && !d.limite ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
+        <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div></td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_emitidas") return factEmitidasTabla(todas, n);
   return `<table class="tabla apilable"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td><div><b>${factFecha(r.fecha)}</b></div><div class="mut peq">${esc(String(r.ref_externa ?? r.operacion ?? "").replace(/^Op\.\s*/, ""))}</div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>${mas}`;
 }
@@ -4799,6 +4805,9 @@ async function factVista(k, op = {}) {
     if ($("#fMed")) $("#fMed").onchange = (e) => { S.factFil.medio = e.target.value; S.factVer = 300; pintar(); };
     $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = (e) => { e.preventDefault(); ir(b.dataset.ir); });
     $("#main").querySelectorAll("[data-frec]").forEach((b) => b.onclick = () => { const f = st.filas.find((x) => String(x.ref_externa) === b.dataset.frec); if (f) factReceptor(f, emp, async (otra) => { if (otra) { await evaluarReglas().catch(() => {}); } pintar(); if (S.factCache[clave]) S.factCache[clave].filas = st.filas; }); });
+    const reevaluar = async () => { await evaluarReglas().catch(() => {}); pintar(); if (S.factCache[clave]) S.factCache[clave].filas = st.filas; };
+    $("#main").querySelectorAll("[data-fdec]").forEach((b) => b.onclick = () => { const f = st.filas.find((x) => String(x.ref_externa) === b.dataset.fdec); if (f) factDecidir(f, b.dataset.h, emp, reevaluar); });
+    $("#main").querySelectorAll("[data-fdes]").forEach((b) => b.onclick = async () => { b.disabled = true; if (await seguro(() => api("fact_decidir", { cliente_id: emp, ref: b.dataset.fdes, hacer: null }))) { aviso("Decisión deshecha"); await reevaluar(); } else b.disabled = false; });
     $("#main").querySelectorAll("[data-fagr],[data-fquit]").forEach((b) => b.onclick = async () => {
       const id = b.dataset.fagr ?? b.dataset.fquit, quitar = !!b.dataset.fquit;
       if (!quitar && !confirm("¿Mandar este cobro a «Por emitir»? Revisá antes que no lo haya facturado otro sistema.")) return;
@@ -4919,6 +4928,45 @@ function factReceptor(f, emp, listo) {
     });
   };
 }
+// «Facturar» o «No facturar» un cobro que esperaba aprobación, con la opción de dejarlo como regla para ese cliente
+function factDecidir(f, hacer, emp, listo) {
+  document.getElementById("factDec")?.remove();
+  const doc = String(f.r?.doc ?? ""), nom = f.receptor?.nombre && f.receptor.nombre !== "Consumidor final" ? f.receptor.nombre : "";
+  const quien = nom || (doc ? (doc.length === 11 ? `CUIT o CUIL ${cuitTxt(doc)}` : `DNI ${doc}`) : "");
+  const trf = f.medio === "Transferencia", gen = !!f.dec?.regla;
+  const tope = Math.ceil(Number(f.total) / 100000) * 100000;
+  // Marcadas de entrada: las que repiten lo que se está haciendo. Sin marcar: las que fijan un dato nuevo (un monto).
+  const op = !doc ? null : hacer === "no_facturar" ? { tipo: "no_facturar", txt: `No facturar nunca lo que manda ${esc(quien)}`, on: true }
+    : trf ? { tipo: "sin_aprobar", txt: `Facturar sus transferencias sin pedir aprobación`, on: true }
+    : gen ? { tipo: "monto_max", txt: `${esc(quien)} puede pagar hasta $ <input id="fdMonto" inputmode="decimal" aria-label="Monto máximo" style="width:130px;display:inline-block" value="${esc(num(tope))}"> sin pedir aprobación`, on: false } : null;
+  const d = document.createElement("div"); d.id = "factDec";
+  d.innerHTML = `<style>#factDec{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}#factDec .c{background:var(--sup);color:var(--tinta);border-radius:14px;padding:22px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:14px}#factDec .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--sup2);border-radius:10px;padding:12px 14px;font-size:14px}#factDec fieldset{border:1px solid var(--linea);border-radius:10px;padding:10px 14px;margin:0;display:flex;flex-direction:column;gap:6px}#factDec legend{font-weight:600;font-size:14px;padding:0 4px}</style>
+    <div class="c" role="dialog" aria-modal="true" aria-labelledby="fdT"><h2 id="fdT" style="margin:0;font-size:20px">${hacer === "emitir" ? (trf ? "Facturar esta transferencia" : "Facturar este cobro") : trf ? "Esta transferencia no es una venta" : "No facturar este cobro"}</h2>
+    <div class="dl"><span class="mut">Cobro</span><span>${esc(factFecha(f.fecha))} · ${esc(f.medio ?? "")} · ${esc(f.ref_externa)}</span><span class="mut">${trf ? "Mandó" : "Pagó"}</span><span>${esc(quien || "Sin datos del pagador")}</span>${hacer === "emitir" && f.tipo_propuesto ? `<span class="mut">Sale</span><span>${esc(factLetraTxt(f.tipo_propuesto))}</span>` : ""}<span class="mut">Importe</span><span><b>${factPesos(f.total)}</b></span><span class="mut">Esperaba por</span><span>${esc(f.dec?.motivo ?? "")}</span></div>
+    ${op ? `<fieldset><legend>Para los próximos cobros de ${esc(quien)}</legend><label class="check" style="align-items:flex-start;flex-wrap:wrap"><input type="checkbox" id="fdReg"${op.on ? " checked" : ""}> <span>${op.txt}</span></label><div class="peq mut">Se guarda en Reglas › Por cliente. Los límites legales se siguen aplicando.</div></fieldset>`
+      : !doc ? `<div class="peq mut">Mercado Pago no informa quién pagó este cobro: la decisión vale solo para este cobro.</div>` : ""}
+    ${hacer === "emitir" ? `<div class="peq mut">Mientras dure la etapa de pruebas no se emite nada: queda marcado para facturar.</div>` : ""}
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn pri" data-ok>${hacer === "emitir" ? "Facturar" : "No facturar"}</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-x]")) d.remove(); };
+  d.addEventListener("keydown", (e) => { if (e.key === "Escape") d.remove(); });
+  setTimeout(() => d.querySelector("[data-ok]").focus(), 50);
+  d.querySelector("[data-ok]").onclick = async (e) => {
+    let regla = null;
+    if (op && d.querySelector("#fdReg")?.checked) {
+      regla = { doc, nombre: nom || null, tipo: op.tipo, valor: {} };
+      if (op.tipo === "monto_max") { const m = nAR(d.querySelector("#fdMonto").value.replace(/[^\d.,]/g, "")); if (!(m > 0)) { aviso("Escribí el monto máximo"); return; } regla.valor = { monto: m }; }
+    }
+    e.target.disabled = true;
+    const r = await seguro(() => api("fact_decidir", { cliente_id: emp, ref: f.ref_externa, hacer, regla })); if (!r) { e.target.disabled = false; return; }
+    d.remove(); S.factCache = {}; await listo();
+    avisoDeshacer(`${hacer === "emitir" ? "Marcado para facturar" : "No se factura"}${r.regla_id ? ` · Regla creada para ${quien}` : ""}`, async () => {
+      if (!await seguro(() => api("fact_decidir", { cliente_id: emp, ref: f.ref_externa, hacer: null, borrar_regla: r.regla_id }))) return;
+      S.factCache = {}; await listo(); aviso("Deshecho");
+    });
+  };
+}
+const factLetraTxt = (t) => /^[ABCE]$/.test(String(t)) ? `Factura ${t}` : String(t ?? "");
 VISTAS.fact_cobros = (op) => factVista("fact_cobros", op);
 // QR para descargar un comprobante emitido (factura, nota de crédito o nota de débito) desde el celular del comprador
 async function factQR(id, titulo) {
@@ -5001,6 +5049,7 @@ VISTAS.fact_reglas = async () => {
   const r = await seguro(() => api("fact_reglas", { cliente_id: emp })); if (!r || S.tab !== "fact_reglas") return;
   S.factReglas = r;
   if (S.factReglaEd) return rgEditor();
+  if (S.rgTab === "cli") return rgClientes(r, d, emp);
   const l = r.reglas ?? [], p = r.params;
   const filas = l.map((g, i) => `<tr><td class="n mut"><b>${i + 1}</b></td>
       <td><div><b>${esc(g.nombre)}</b></div><div class="mut peq">${esc(RG_APLICA[g.aplica] ?? "")}${(g.condiciones ?? []).length ? " · " + esc(g.condiciones.map(rgCondTxt).join(" · ")) : " · todos"}</div>${g.origen === "receptor" ? `<div class="mut peq">Creada al cambiar a quién se facturaba${g.created_at ? ` el ${ddmm(String(g.created_at).slice(0, 10))}` : ""}</div>` : ""}${g.aplica !== "cobro" ? `<div class="mut peq">Se aplica cuando el facturador emita las notas de crédito.</div>` : ""}</td>
@@ -5012,8 +5061,9 @@ VISTAS.fact_reglas = async () => {
         <button type="button" class="btn lin chico" data-rged="${i}">Editar</button>
         <button type="button" class="btn lin chico" data-rgact="${i}">${g.activa ? "Pausar" : "Activar"}</button>
         <button type="button" class="btn lin chico" data-rgbor="${i}">Borrar</button></div></td></tr>`).join("");
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Reglas</h1><p>Cada cobro se compara con las reglas de arriba hacia abajo y se aplica la primera que coincide. Si ninguna coincide, se factura según Configuración.</p></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Reglas</h1><p>Cada cobro se compara con las reglas de arriba hacia abajo y se aplica la primera que coincide. Antes se aplican las reglas del cliente. Si ninguna coincide, se factura según Configuración.</p></div>
       <div><button type="button" class="btn pri" id="rgNueva">Nueva regla</button></div></div>
+    ${rgTabs(r)}
     ${factPruebas(d)}
     <div class="panel"><h2 style="margin:0 0 6px;font-size:16px">Límites legales · se aplican siempre, antes que tus reglas</h2>
       <ul style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px">
@@ -5026,6 +5076,7 @@ VISTAS.fact_reglas = async () => {
       </ul></div>
     ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto"><table class="tabla apilable"><thead><tr><th>Orden</th><th>Si…</th><th>Entonces…</th><th>Estado</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Acciones</span></th></tr></thead><tbody>${filas}</tbody></table></div>` : `<div class="panel vacio">Todavía no hay reglas: todo se factura según Configuración.</div>`}
     <div class="panel peq">Sin regla que coincida: ${r.que_vende === "ambos" ? "como la empresa vende productos y servicios, el cobro va a «Para aprobar»" : `se factura como ${r.que_vende === "servicios" ? "servicios" : "productos"}, según la condición del comprador en ARCA`}. Las transferencias ${r.transferencias === "nunca" ? "no se facturan" : r.transferencias === "siempre" ? "se facturan siempre" : "van a «Para aprobar»"} (Configuración).</div>`;
+  enlazarRgTabs();
   const ordenar = async (i, j) => { const ids = l.map((x) => x.id); [ids[i], ids[j]] = [ids[j], ids[i]]; if (await seguro(() => api("fact_reglas_orden", { cliente_id: emp, ids }))) { S.factCache = {}; VISTAS.fact_reglas(); } };
   $("#rgNueva").onclick = () => { S.factReglaEd = { regla: { nombre: "", aplica: "cobro", condiciones: [{ campo: "monto", op: "mayor", valor: "" }], accion: { hacer: "emitir", clase: "segun_comprador" } } }; rgEditor(); };
   $("#main").querySelectorAll("[data-rgsub]").forEach((b) => b.onclick = () => ordenar(+b.dataset.rgsub, +b.dataset.rgsub - 1));
@@ -5034,6 +5085,117 @@ VISTAS.fact_reglas = async () => {
   $("#main").querySelectorAll("[data-rgact]").forEach((b) => b.onclick = async () => { const g = l[+b.dataset.rgact]; if (await seguro(() => api("fact_regla_guardar", { cliente_id: emp, regla: { id: g.id }, activa: !g.activa }))) { S.factCache = {}; VISTAS.fact_reglas(); } });
   $("#main").querySelectorAll("[data-rgbor]").forEach((b) => b.onclick = async () => { const g = l[+b.dataset.rgbor]; if (!confirm(`¿Borrar la regla «${g.nombre}»? No se puede deshacer.`)) return; if (await seguro(() => api("fact_regla_borrar", { cliente_id: emp, id: g.id }))) { S.factCache = {}; aviso("Regla borrada"); VISTAS.fact_reglas(); } });
 };
+// ---------- Reglas por cliente (por su CUIT, CUIL o DNI) ----------
+const rgTabs = (r) => `<div class="rg-tabs" role="tablist" aria-label="Tipo de regla"><button type="button" role="tab" data-rgtab="gen" aria-selected="${S.rgTab !== "cli"}">Generales <span>${num((r.reglas ?? []).length)}</span></button><button type="button" role="tab" data-rgtab="cli" aria-selected="${S.rgTab === "cli"}">Por cliente <span>${num((r.clientes ?? []).length)}</span></button></div>
+  <div class="rg-orden peq"><b>Cómo se aplican:</b> <span>1. Límites legales</span> → <span${S.rgTab === "cli" ? ' class="on"' : ""}>2. Regla del cliente</span> → <span${S.rgTab !== "cli" ? ' class="on"' : ""}>3. Reglas generales</span> → <span>4. Configuración</span></div>`;
+const enlazarRgTabs = () => $("#main").querySelectorAll("[data-rgtab]").forEach((b) => b.onclick = () => { S.rgTab = b.dataset.rgtab; VISTAS.fact_reglas(); });
+const RC_TIPO = { sin_aprobar: "Facturar sin aprobar", no_facturar: "No facturar", otra_razon: "Facturar a otra razón social", descripcion: "Descripción fija", monto_max: "Monto sin aprobar" };
+function rcQue(c) {
+  const v = c.valor ?? {};
+  if (c.tipo === "sin_aprobar") return "Sus transferencias se facturan sin pedir aprobación";
+  if (c.tipo === "no_facturar") return "No se factura nunca (no es venta)";
+  if (c.tipo === "otra_razon") return `Se factura a ${v.nombre ?? "otra razón social"} (CUIT ${cuitTxt(v.cuit)})`;
+  if (c.tipo === "descripcion") return `Renglón «${v.renglon ?? ""}»${v.concepto ? ` · ${v.concepto}` : ""}`;
+  if (c.tipo === "monto_max") return `Puede pagar hasta ${rgPesos(v.monto)} sin pedir aprobación`;
+  return c.tipo;
+}
+const rcDoc = (d) => d.length === 11 ? `${/^(20|23|24|27)/.test(d) ? "CUIL" : "CUIT"} ${cuitTxt(d)}` : `DNI ${Number(d).toLocaleString("es-AR")}`;
+const rcBusq = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function rgClientes(r, d, emp) {
+  const F = S.rcFil ??= { q: "", est: "", tipo: "" }; S.rcVer ??= 50;
+  const todas = r.clientes ?? [];
+  const pintar = () => {
+    const qd = F.q.replace(/\D/g, ""), qt = rcBusq(F.q.trim());
+    const pasa = (c) => (!F.est || (F.est === "act") === (c.activa !== false))
+      && (!qt || rcBusq(c.nombre).includes(qt) || (qd.length >= 3 && (c.doc.includes(qd) || (c.doc.length === 11 && qd.length <= 8 && c.doc.slice(2, 10).replace(/^0+/, "").includes(qd.replace(/^0+/, ""))))) || (c.tipo === "otra_razon" && rcBusq(c.valor?.nombre).includes(qt)));
+    const base = todas.filter(pasa), l = base.filter((c) => !F.tipo || c.tipo === F.tipo);
+    // Agrupadas por cliente, el que tuvo un cambio más reciente primero
+    const grupos = new Map(); for (const c of l) (grupos.get(c.doc) ?? grupos.set(c.doc, []).get(c.doc)).push(c);
+    const gs = [...grupos.values()]; let n = 0; const ver = [];
+    for (const g of gs) { if (n >= S.rcVer) break; ver.push(g); n += g.length; }
+    const cnt = (t) => base.filter((c) => !t || c.tipo === t).length;
+    const chips = [["", "Todas"], ...Object.entries(RC_TIPO)].map(([k, t]) => `<button type="button" class="rg-chip" data-rct="${k}" aria-pressed="${F.tipo === k}">${t} · ${num(cnt(k))}</button>`).join("");
+    const btn = (t, attrs, rojo) => `<button type="button" class="btn lin chico"${rojo ? ' style="color:var(--ladrillo)"' : ""} ${attrs}>${t}</button>`;
+    const filas = ver.map((g) => g.map((c, i) => `<tr${c.activa === false ? ' class="rg-paus"' : ""}>${i ? "" : `<td rowspan="${g.length}"><div><b>${esc(c.nombre || g.find((x) => x.nombre)?.nombre || "Sin nombre en ARCA")}</b></div><div class="mut peq">${esc(rcDoc(c.doc))}</div>${g.length > 1 ? `<div class="mut peq">${g.length} reglas</div>` : ""}</td>`}
+      <td>${c.activa === false ? `<span class="chip" style="margin-right:6px">Pausada</span>` : ""}${esc(rcQue(c))}</td>
+      <td class="peq mut">${esc(ddmm(String(c.created_at).slice(0, 10)))} · ${esc(c.origen ?? "")}</td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">${btn(c.activa === false ? "Activar" : "Pausar", `data-rca="${c.id}"`)}${btn("Borrar", `data-rcb="${c.id}"`, true)}</div></td></tr>`).join("")).join("");
+    $("#main").innerHTML = `<div class="cabecera"><div><h1>Reglas</h1><p>Las reglas de cada cliente se crean al decidir algo sobre un cobro suyo (facturar, marcar que no se factura, cambiar a quién se factura) o a mano. Se aplican antes que las reglas generales.</p></div>
+        <div><button type="button" class="btn pri" id="rcNueva">Nueva regla de cliente</button></div></div>
+      ${rgTabs(r)}
+      ${factPruebas(d)}
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+          <label class="peq" style="flex:1 1 300px;display:flex;flex-direction:column;gap:4px">Buscar<input type="search" id="rcQ" placeholder="Nombre, razón social, CUIT, CUIL o DNI" value="${esc(F.q)}"></label>
+          <label class="peq" style="display:flex;flex-direction:column;gap:4px">Estado<select id="rcEst" style="width:auto"><option value="">Activas y pausadas</option><option value="act"${F.est === "act" ? " selected" : ""}>Solo activas</option><option value="pau"${F.est === "pau" ? " selected" : ""}>Solo pausadas</option></select></label></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Qué hace la regla">${chips}</div></div>
+      ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto"><table class="tabla apilable"><thead><tr><th>Cliente</th><th>Qué hace</th><th>De dónde salió</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Acciones</span></th></tr></thead><tbody>${filas}</tbody></table>
+        <div class="peq mut" style="padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span>Mostrando ${num(n)} de ${num(l.length)} ${l.length === 1 ? "regla" : "reglas"} · primero las que cambiaron hace menos</span>${n < l.length ? `<button type="button" class="btn lin chico" id="rcMas">Ver 50 más</button>` : ""}</div></div>`
+        : `<div class="panel vacio">${todas.length ? "Ninguna regla coincide con la búsqueda." : "Todavía no hay reglas de clientes. Se crean al decidir sobre un cobro en «Por emitir» (por ejemplo, al facturar una transferencia), al cambiar a quién se factura o con «Nueva regla de cliente»."}</div>`}
+      <p class="peq mut" style="margin:0">Los límites legales (consumidor final sin documento desde ${rgPesos(r.params.tope_cf)}, Factura de Crédito Electrónica, mismo pagador e importe en 10 minutos) se aplican antes que cualquier regla de cliente. El nombre se lee de ARCA.</p>`;
+    enlazarRgTabs();
+    const q = $("#rcQ"); q.oninput = () => { F.q = q.value; S.rcVer = 50; const p0 = q.selectionStart; pintar(); const q2 = $("#rcQ"); q2.focus(); try { q2.setSelectionRange(p0, p0); } catch { /* */ } };
+    $("#rcEst").onchange = (e) => { F.est = e.target.value; S.rcVer = 50; pintar(); };
+    $("#main").querySelectorAll("[data-rct]").forEach((b) => b.onclick = () => { F.tipo = b.dataset.rct; S.rcVer = 50; pintar(); });
+    if ($("#rcMas")) $("#rcMas").onclick = () => { S.rcVer += 50; pintar(); };
+    $("#rcNueva").onclick = () => rcNueva(emp);
+    $("#main").querySelectorAll("[data-rca]").forEach((b) => b.onclick = async () => { const c = todas.find((x) => x.id === b.dataset.rca); b.disabled = true; if (await seguro(() => api("fact_rcli_estado", { cliente_id: emp, id: c.id, activa: c.activa === false }))) { c.activa = c.activa === false; S.factCache = {}; pintar(); } else b.disabled = false; });
+    $("#main").querySelectorAll("[data-rcb]").forEach((b) => b.onclick = async () => { const c = todas.find((x) => x.id === b.dataset.rcb); if (!confirm(`¿Borrar la regla de ${c.nombre || rcDoc(c.doc)}: «${rcQue(c)}»?`)) return; if (await seguro(() => api("fact_rcli_borrar", { cliente_id: emp, id: c.id }))) { todas.splice(todas.indexOf(c), 1); S.factCache = {}; aviso("Regla borrada"); pintar(); } });
+  };
+  pintar();
+}
+// Nueva regla de cliente: el cliente se elige por su número (el nombre sale de ARCA y no se escribe)
+function rcNueva(emp) {
+  document.getElementById("rcDlg")?.remove();
+  const d = document.createElement("div"); d.id = "rcDlg";
+  d.innerHTML = `<style>#rcDlg{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}#rcDlg .c{background:var(--sup);color:var(--tinta);border-radius:14px;padding:22px;width:560px;max-width:100%;display:flex;flex-direction:column;gap:12px}#rcDlg .fijo{background:var(--sup2);border-radius:8px;padding:10px 12px;color:var(--piz);font-size:14px;min-height:20px}</style>
+    <div class="c" role="dialog" aria-modal="true" aria-labelledby="rcT"><h2 id="rcT" style="margin:0;font-size:20px">Nueva regla de cliente</h2>
+    <div><label class="et" for="rcDoc">CUIT, CUIL o DNI del cliente</label><input id="rcDoc" inputmode="numeric" autocomplete="off" placeholder="20-12345678-9"></div>
+    <div><span class="et">Nombre según ARCA</span><div class="fijo" id="rcNom" aria-live="polite">—</div></div>
+    <div><label class="et" for="rcTipo">Qué hace</label><select id="rcTipo">${Object.entries({ sin_aprobar: "Facturar sus transferencias sin pedir aprobación", no_facturar: "No facturar nunca (no es venta)", otra_razon: "Facturar a otra razón social", descripcion: "Usar siempre una descripción", monto_max: "Puede pagar hasta un monto sin pedir aprobación" }).map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></div>
+    <div id="rcExtra" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="peq mut">Los límites legales se siguen aplicando.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn pri" data-ok disabled>Guardar</button></div></div>`;
+  document.body.appendChild(d);
+  const doc = d.querySelector("#rcDoc"), nomB = d.querySelector("#rcNom"), tipo = d.querySelector("#rcTipo"), ex = d.querySelector("#rcExtra"), ok = d.querySelector("[data-ok]");
+  let cli = null, otra = null, ultimo = "";
+  const listo = () => { ok.disabled = !cli || (tipo.value === "otra_razon" && !otra); };
+  const extra = () => {
+    otra = null;
+    ex.innerHTML = tipo.value === "otra_razon" ? `<div><label class="et" for="rcCuit">CUIT a quien se factura</label><input id="rcCuit" inputmode="numeric" autocomplete="off" placeholder="30-12345678-9"></div><div id="rcCuitN" class="peq" aria-live="polite"></div>`
+      : tipo.value === "descripcion" ? `<div><label class="et" for="rcRen">Descripción del renglón</label><input id="rcRen" maxlength="120" placeholder="Servicio de instalación"></div><div><label class="et" for="rcCon">Concepto</label><select id="rcCon"><option value="">Según Configuración</option><option value="productos">Productos</option><option value="servicios">Servicios</option></select></div>`
+      : tipo.value === "monto_max" ? `<div><label class="et" for="rcMon">Monto máximo sin pedir aprobación</label><input id="rcMon" inputmode="decimal" placeholder="$ 3.000.000"></div>` : "";
+    const ci = ex.querySelector("#rcCuit"); let ult2 = "";
+    if (ci) ci.oninput = async () => { const c = ci.value.replace(/\D/g, ""), b = ex.querySelector("#rcCuitN"); otra = null; listo(); if (c.length !== 11) { b.textContent = c ? "Faltan números: el CUIT tiene 11." : ""; return; } if (c === ult2) return; ult2 = c; b.innerHTML = buscandoTxt("Consultando ARCA");
+      try { const p = ((await api("fact_padron", { cliente_id: emp, ids: [c] })).personas ?? [])[0]; if (ci.value.replace(/\D/g, "") !== c) return; if (!p?.nombre) { b.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; } otra = { cuit: c, nombre: p.nombre, condicion: p.condicion ?? null }; b.innerHTML = `<b>${esc(p.nombre)}</b>`; listo(); } catch (e) { b.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; ult2 = ""; } };
+    listo();
+  };
+  tipo.onchange = extra; extra();
+  doc.oninput = async () => {
+    const c = doc.value.replace(/\D/g, ""); cli = null; listo();
+    if (!(c.length === 11 || c.length === 7 || c.length === 8)) { nomB.textContent = c.length > 11 ? "Sobran números." : "—"; ultimo = ""; return; }
+    if (c === ultimo) return; ultimo = c; nomB.innerHTML = buscandoTxt("Consultando ARCA");
+    try {
+      const ps = ((await api("fact_padron", { cliente_id: emp, ids: c.length === 11 ? [c] : fnCuilesDeDni(c) })).personas ?? []).filter((p) => p.nombre);
+      if (doc.value.replace(/\D/g, "") !== c) return;
+      const p = ps.find((x) => x.estado === "ACTIVO") ?? ps[0];
+      if (!p && c.length === 11) { nomB.innerHTML = `<span style="color:var(--ladrillo)">Ese CUIT no figura en ARCA.</span>`; return; }
+      cli = { doc: c, nombre: p?.nombre ?? null }; nomB.textContent = p?.nombre ?? "No figura en ARCA: la regla se guarda con el DNI"; listo();
+    } catch (e) { nomB.innerHTML = `<span style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</span>`; ultimo = ""; }
+  };
+  setTimeout(() => doc.focus(), 50);
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-x]")) d.remove(); };
+  d.addEventListener("keydown", (e) => { if (e.key === "Escape") d.remove(); });
+  ok.onclick = async () => {
+    const t = tipo.value; let valor = {};
+    if (t === "otra_razon") valor = otra;
+    if (t === "descripcion") { valor = { renglon: ex.querySelector("#rcRen").value.trim(), concepto: ex.querySelector("#rcCon").value || null }; if (!valor.renglon) { aviso("Escribí la descripción del renglón"); return; } }
+    if (t === "monto_max") { const m = nAR(ex.querySelector("#rcMon").value.replace(/[^\d.,]/g, "")); if (!(m > 0)) { aviso("Escribí el monto máximo"); return; } valor = { monto: m }; }
+    ok.disabled = true;
+    const r = await seguro(() => api("fact_rcli_guardar", { cliente_id: emp, doc: cli.doc, nombre: cli.nombre, tipo: t, valor })); if (!r) { listo(); return; }
+    d.remove(); S.factCache = {}; aviso("Regla creada"); S.rgTab = "cli"; VISTAS.fact_reglas();
+  };
+}
 // Editor de una regla («Si…» y «Entonces…») con «Probar con los últimos 90 días»
 function rgEditor() {
   const E = S.factReglaEd, R = S.factReglas, g = E.regla, a = g.accion ??= {}, dev = g.aplica !== "cobro";
@@ -5057,7 +5219,7 @@ function rgEditor() {
     return "";
   };
   const conds = (g.condiciones ?? []).map((c, i) => `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${i ? `<span class="peq mut" style="width:16px">y</span>` : ""}${sel(`rgC${i}`, c.campo, Object.entries(campos), 'aria-label="Condición"')}${valor(c, i)}<button type="button" class="btn lin chico" data-rgq="${i}">Quitar</button></div>`).join("");
-  const hacer = (dev ? ["nc_auto", "aprobar", "esperar"] : ["emitir", "aprobar", "no_facturar", "esperar"]).map((h) => `<label class="check"><input type="radio" name="rgH" value="${h}"${a.hacer === h ? " checked" : ""}> ${RG_HACER[h]}${h === "esperar" ? ` <input id="rgDias" inputmode="numeric" aria-label="Días de espera" class="rg-dias" value="${esc(a.dias ?? 3)}"> días` : ""}</label>`).join("");
+  const hacer = (dev ? ["nc_auto", "aprobar", "esperar"] : ["emitir", "aprobar", "no_facturar"]).map((h) => `<label class="check"><input type="radio" name="rgH" value="${h}"${a.hacer === h ? " checked" : ""}> ${RG_HACER[h]}${h === "esperar" ? ` <input id="rgDias" inputmode="numeric" aria-label="Días de espera" class="rg-dias" value="${esc(a.dias ?? 3)}"> días` : ""}</label>`).join("");
   const letraTxt = R.emisor_ri ? "La letra la arma el facturador: A si el comprador es Responsable Inscripto o monotributista, B si es consumidor final o exento." : "La letra la arma el facturador: esta empresa emite C.";
   const porque = [!R.puede.fce && R.porque.fce ? `Factura de Crédito Electrónica: ${R.porque.fce}` : "", !R.puede.exportacion && R.porque.exportacion ? `Exportación: ${R.porque.exportacion}` : ""].filter(Boolean);
   $("#main").innerHTML = `<div class="cabecera"><div><p class="peq"><a href="#" id="rgVolver">Reglas</a> › ${E.n ? `Regla ${E.n}` : "Nueva regla"}</p><h1>${esc(g.nombre || "Nueva regla")}</h1></div></div>
