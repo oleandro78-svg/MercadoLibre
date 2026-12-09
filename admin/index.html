@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091623";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091632";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5403,7 +5403,7 @@ async function rgProbar(g) {
 }
 VISTAS.fact_config = async () => {
   const d = await factEstado(); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
-  const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0];
+  const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0], em = e.empresa ?? {};
   const sel = (id, v, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(v) === k ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   const radio = (n, v, ops) => ops.map(([k, t, x]) => `<label class="check fact-radio"><input type="radio" name="${n}" value="${k}" ${v === k ? "checked" : ""}><span><b>${t}</b><span class="peq mut" style="display:block">${x}</span></span></label>`).join("");
   const fecha = (f) => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : "";
@@ -5416,6 +5416,16 @@ VISTAS.fact_config = async () => {
         <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fIb">Ingresos Brutos</label><input id="fIb" value="${esc(e.iibb ?? "")}"></div><div><label class="et" for="fIn">Inicio de actividades</label><input id="fIn" type="date" value="${esc(e.inicio_actividades ?? "")}"></div></div>
         <p class="peq mut">Ingresos Brutos e inicio de actividades no salen del padrón de ARCA: se cargan una vez.</p></div>
+      <div class="panel"><h2>Contacto de la empresa</h2>
+        <div class="fila"><div><label class="et" for="fTel">Teléfono o WhatsApp</label><input id="fTel" value="${esc(em.telefono ?? "")}" maxlength="40"></div><div><label class="et" for="fMail">Correo de la empresa</label><input id="fMail" type="email" value="${esc(em.correo ?? "")}"></div></div>
+        <div class="fila"><div><label class="et" for="fWeb">Sitio web</label><input id="fWeb" value="${esc(em.web ?? "")}" placeholder="tutienda.com.ar"></div><div><label class="et" for="fCto">Persona de contacto</label><input id="fCto" value="${esc(em.contacto ?? "")}"></div></div>
+        <label class="check"><input type="checkbox" id="fEnc" ${em.en_encabezado ? "checked" : ""}> Poner teléfono y correo en el encabezado de la factura, como Facturante</label></div>
+      <div class="panel"><h2>Cobros por transferencia</h2>
+        <div class="fila"><div><label class="et" for="fCbu">CBU o CVU</label><input id="fCbu" inputmode="numeric" maxlength="22" value="${esc(em.cbu ?? "")}"></div><div><label class="et" for="fAli">Alias</label><input id="fAli" value="${esc(em.alias ?? "")}" maxlength="40"></div></div>
+        <p class="peq mut">Para la Factura de Crédito Electrónica MiPyME y, si lo agregás en el diseño, para que el cliente te transfiera.</p></div>
+      <div class="panel"><h2>Leyenda fija</h2>
+        <label class="et" for="fLey">Texto</label><textarea id="fLey" rows="2" maxlength="300" placeholder="Por ejemplo: Cambios dentro de los 30 días con este comprobante.">${esc(em.leyenda ?? "")}</textarea>
+        <div class="et">Aparece en</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px">${[["A", "Facturas A"], ["B", "Facturas B"], ["C", "Facturas C"], ["NC", "Notas de crédito"], ["ND", "Notas de débito"]].map(([k, t]) => `<label class="check" style="margin:0"><input type="checkbox" name="fLeyEn" value="${k}" ${(em.leyenda_en ?? ["A", "B", "C"]).includes(k) ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
       <div class="panel"><h2>Comprobantes que emite</h2><p class="peq mut">Están todos. Los que no corresponden a ${esc(e.razon_social)} quedan apagados: tocá el «?» para ver por qué.</p>
         ${d.comprobantes.map((c) => `<div class="fact-comp ${c.ok ? "" : "off"}"><input type="checkbox" ${c.ok ? "checked disabled" : ""} data-comp="${c.k}" aria-label="${esc(c.nombre)}" ${c.ok ? "" : `data-porque="${esc(c.porque ?? "")}"`}>
           <div><b>${esc(c.nombre)}</b><span class="peq mut">${esc(c.detalle)}</span></div>${c.porque ? `<details class="porque"><summary aria-label="Por qué no se puede">?</summary><div>${esc(c.porque)}</div></details>` : ""}</div>`).join("")}
@@ -5471,7 +5481,8 @@ VISTAS.fact_config = async () => {
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
   $("#fGuardar").onclick = async () => {
-    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value };
+    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
+      empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
@@ -5485,11 +5496,15 @@ VISTAS.fact_config = async () => {
 const DIS_ZONAS = [[297, 66, 566, 182], [272, 66, 322, 114], [30, 119, 297, 182], [30, 184, 566, 259], [30, 259, 566, 502], [30, 549, 566, 667], [30, 669, 566, 786], [265, 789, 330, 808]];
 const DIS_COLORES = [[null, "Gris (como ahora)"], ["#0E5C63", "Verde petróleo"], ["#1E3F66", "Azul"], ["#7A2E3A", "Bordó"], ["#3D3D3D", "Grafito"], ["#B5651D", "Cobre"], ["#2F6B2F", "Verde"]];
 const DIS_TAM = [[7, "Muy chico"], [8.5, "Chico"], [11, "Normal"], [14, "Grande"], [18, "Título"]];
+const DIS_VARS = [["{factura}", "N.º de factura", "0019-00000123"], ["{cobro}", "N.º de cobro de Mercado Pago", "123456789012"], ["{venta_ml}", "N.º de venta de MercadoLibre", "2000001234567890"], ["{cuit_cliente}", "CUIT o DNI del cliente", "20123456786"], ["{total}", "Total", "24900.00"], ["{fecha}", "Fecha", "2026-12-04"], ["{cuit_empresa}", "CUIT de la empresa", ""]];
+const DIS_DATOS = [["telefono", "Teléfono"], ["correo", "Correo"], ["web", "Sitio web"], ["cbu", "CBU y alias"], ["contacto", "Persona de contacto"]];
 const DIS_ORIGINAL = { color: null, logo: null, els: [{ k: "nombre", x: 40, y: 76, s: 14, b: true, col: "#14202A" }] };
 async function factDiseno() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const r = await seguro(() => api("fact_diseno", { cliente_id: emp }, 30_000)); if (!r) return;
-  const E = r.emisor, H = 841.89;
+  const E = r.emisor, EM = r.empresa ?? {}, H = 841.89;
+  const ejemplo = (t, url) => DIS_VARS.reduce((a, [k, , v]) => a.split(k).join(url ? encodeURIComponent(v || String(E.cuit ?? "")) : (v || String(E.cuit ?? ""))), String(t ?? ""));
+  const datoTxt = (c) => c === "telefono" ? (EM.telefono ? `Tel.: ${EM.telefono}` : "") : c === "cbu" ? [EM.cbu ? `CBU/CVU: ${EM.cbu}` : "", EM.alias ? `Alias: ${EM.alias}` : ""].filter(Boolean).join(" - ") : String(EM[c] ?? "");
   let st = JSON.parse(JSON.stringify(r.diseno ?? DIS_ORIGINAL)), sel = null, hist = [], cambios = false, n = 1;
   document.getElementById("disEd")?.remove();
   const d = document.createElement("div"); d.id = "disEd";
@@ -5524,12 +5539,17 @@ async function factDiseno() {
  <div class="dis-g">
   <aside class="dis-t">
    <div><h3>Agregar</h3><div class="dis-fila" style="margin-top:6px"><button class="btn lin chico" id="disTxt">Texto</button><button class="btn lin chico" id="disLink">Enlace</button><label class="btn lin chico" style="margin:0">Logo<input type="file" id="disLogo" accept="image/png,image/jpeg,image/svg+xml" hidden></label></div>
+    <select id="disDato" aria-label="Agregar un dato de la empresa" style="margin-top:6px;width:100%"><option value="">Dato de la empresa…</option>${DIS_DATOS.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select>
     <p class="peq mut" style="margin:6px 0 0">Logo: PNG, JPG o SVG de hasta 300 KB.</p><p class="peq" id="disLogoErr" style="color:var(--ladrillo);margin:4px 0 0" hidden></p></div>
    <div><h3>Color de la factura</h3><div class="dis-fila" id="disSw" style="margin-top:6px"></div><p class="peq mut" style="margin:4px 0 0">Va en la barra de los renglones y en los textos que elijas.</p></div>
    <div id="disSel" hidden style="border-top:1px solid var(--linea);padding-top:10px;display:flex;flex-direction:column;gap:8px">
     <h3 id="disSelTit"></h3>
     <label class="et" for="disT" id="disTL" style="margin:0">Texto</label><textarea id="disT" rows="2" maxlength="300"></textarea>
-    <label class="et" for="disU" id="disUL" style="margin:0">Dirección del enlace</label><input id="disU" type="url" placeholder="https://">
+    <label class="et" for="disU" id="disUL" style="margin:0">Dirección del enlace</label><input id="disU" type="text" inputmode="url" placeholder="https://">
+    <div id="disVars"><div class="peq mut" style="margin-bottom:4px">Agregar un dato de cada factura (va donde está el cursor):</div><div class="dis-fila">${DIS_VARS.map(([k, t]) => `<button type="button" class="btn lin chico" data-var="${k}" style="font-size:12px;padding:3px 8px">${t}</button>`).join("")}</div>
+     <div class="peq" id="disEj" style="margin-top:6px;background:var(--sup2);border-radius:8px;padding:6px 8px;word-break:break-all"></div></div>
+    <div id="disDatoInfo" class="peq mut"></div>
+    <label class="et" for="disEn" id="disEnL" style="margin:0">Aparece en</label><select id="disEn"><option value="todos">Todos los comprobantes</option><option value="facturas">Solo facturas</option><option value="nc">Solo notas de crédito</option><option value="nd">Solo notas de débito</option></select>
     <div class="dis-fila" id="disFmt"><select id="disS" aria-label="Tamaño">${DIS_TAM.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
      <select id="disC" aria-label="Color del texto"><option value="#14202A">Negro</option><option value="#55636E">Gris</option><option value="accent">Color de la factura</option></select>
      <button class="btn lin chico" id="disB" aria-pressed="false"><b>N</b> Negrita</button></div>
@@ -5553,6 +5573,8 @@ async function factDiseno() {
     let h = caja(30, 660, 535.28, 115) + `<div class="dis-tx" style="left:272px;top:${H - 775}px;width:50px;height:47px;border:1px solid #000;box-sizing:border-box;background:#fff"></div>` + txt(272, 748, 26, 1, "A", "width:50px;text-align:center") + txt(272, 734, 6.5, 1, "COD. 001", "width:50px;text-align:center")
       + `<div class="dis-tx" style="left:297px;top:${H - 728}px;height:68px;border-left:.8px solid #BFC7CC"></div>`
       + txt(40, 712, 8, 1, "Razón social: ") + txt(95, 712, 8, 0, E.razon_social) + txt(40, 699, 8, 0, `Domicilio comercial: ${E.domicilio_comercial ?? ""}`) + txt(40, 672, 8, 1, "Condición frente al IVA: ") + txt(142, 672, 8, 0, E.condicion_iva ?? "")
+      + (EM.en_encabezado && (EM.telefono || EM.correo) ? txt(40, 681, 7.5, 0, [EM.telefono ? `Tel.: ${EM.telefono}` : "", EM.correo ? `Correo: ${EM.correo}` : ""].filter(Boolean).join("  -  "), "color:#596169") : "")
+      + (EM.leyenda && (EM.leyenda_en ?? []).includes("A") ? txt(40, 236, 7.5, 0, String(EM.leyenda).slice(0, 90)) : "")
       + txt(335, 755, 15, 1, "FACTURA") + txt(335, 735, 9, 1, "Punto de venta: 00019") + txt(455, 735, 9, 1, "Comp. Nro: 00000123") + txt(335, 720, 9, 1, `Fecha de emisión: ${fch(new Date().toISOString().slice(0, 10))}`)
       + txt(335, 700, 8.5, 0, `CUIT: ${cuit(E.cuit)}`) + txt(335, 688, 8.5, 0, `Ingresos Brutos: ${E.iibb ?? ""}`) + txt(335, 676, 8.5, 0, `Fecha de inicio de actividades: ${fch(E.inicio_actividades)}`)
       + caja(30, 605, 535.28, 50) + txt(40, 641, 8.5, 1, "CUIT: 20-12345678-6") + txt(200, 641, 8.5, 1, "Apellido y nombre / Razón social: ") + txt(347, 641, 8.5, 0, "CLIENTE DE EJEMPLO")
@@ -5586,7 +5608,7 @@ async function factDiseno() {
     for (const o of st.els) {
       const el = document.createElement("div"); el.className = `dis-el${o === sel ? " on" : ""}${o.k === "link" ? " lnk" : ""}`; el.style.left = `${o.x}px`; el.style.top = `${o.y}px`;
       if (o.k === "logo") { el.style.width = `${o.w}px`; el.style.height = `${o.h}px`; if (st.logo) { const im = new Image(); im.src = st.logo; im.alt = "Logo"; el.append(im); } }
-      else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.k === "link" ? "#0563C1" : o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.t; }
+      else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.k === "link" ? "#0563C1" : o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.k === "dato" ? (datoTxt(o.campo) || `(${(DIS_DATOS.find(([k]) => k === o.campo) ?? [, "dato"])[1]} sin cargar)`) : ejemplo(o.t); if (o.k === "dato" && !datoTxt(o.campo)) el.style.color = "#B0B8BF"; }
       capa.append(el); if (o.k !== "logo") medir(el, o);
       el.addEventListener("pointerdown", (ev) => arrastrar(ev, el, o));
     }
@@ -5594,7 +5616,9 @@ async function factDiseno() {
   };
   const panel = () => {
     const o = sel; $d("#disSel").hidden = !o; $d("#disAyuda").hidden = !!o; if (!o) return;
-    $d("#disSelTit").textContent = o.k === "logo" ? "Logo" : o.k === "link" ? "Enlace" : o.k === "nombre" ? "Nombre de la empresa" : "Texto";
+    $d("#disSelTit").textContent = o.k === "logo" ? "Logo" : o.k === "link" ? "Enlace" : o.k === "nombre" ? "Nombre de la empresa" : o.k === "dato" ? `Dato de la empresa: ${(DIS_DATOS.find(([k]) => k === o.campo) ?? [, ""])[1]}` : "Texto";
+    $d("#disVars").hidden = !(o.k === "txt" || o.k === "link"); $d("#disEn").hidden = $d("#disEnL").hidden = o.k === "logo" || o.k === "nombre"; if (!$d("#disEn").hidden) $d("#disEn").value = o.en ?? "todos";
+    $d("#disDatoInfo").hidden = o.k !== "dato"; $d("#disDatoInfo").textContent = o.k === "dato" ? "Sale lo cargado en Configuración (Contacto de la empresa o Cobros por transferencia) y se actualiza solo si lo cambiás." : ""; ejemploTxt();
     const tx = o.k === "txt" || o.k === "link";
     $d("#disT").hidden = $d("#disTL").hidden = !tx; $d("#disU").hidden = $d("#disUL").hidden = o.k !== "link"; $d("#disFmt").hidden = o.k === "logo"; $d("#disLg").hidden = o.k !== "logo";
     if (tx) $d("#disT").value = o.t; if (o.k === "link") $d("#disU").value = o.u ?? "";
@@ -5616,7 +5640,16 @@ async function factDiseno() {
   };
   // Lugar libre para lo nuevo: entre los renglones y los totales, arriba de todo o al pie
   const libre = (w, h) => { for (const [x, y0, y1] of [[40, 506, 546], [40, 14, 64], [40, 790, 830], [340, 506, 546], [340, 14, 64], [340, 790, 830]]) for (let y = y0; y + h <= y1 + 0.5; y += 4) { const o = { x, y, w, h }; if (!choca(o) && !st.els.some((e) => o.x < e.x + e.w && o.x + o.w > e.x && o.y < e.y + e.h && o.y + o.h > e.y)) return o; } return { x: 40, y: 506 }; };
-  const nuevo = (o) => { snap(); const p = libre(o.k === "logo" ? o.w : 160, o.k === "logo" ? o.h : o.s * 1.2); Object.assign(o, { x: p.x, y: p.y }); st.els.push(o); sel = o; pintar(); if (o.k !== "logo") { $d("#disT").focus(); $d("#disT").select(); } };
+  const nuevo = (o) => { snap(); const p = libre(o.k === "logo" ? o.w : 160, o.k === "logo" ? o.h : o.s * 1.2); Object.assign(o, { x: p.x, y: p.y }); st.els.push(o); sel = o; pintar(); if (o.k === "txt" || o.k === "link") { $d("#disT").focus(); $d("#disT").select(); } };
+  const ejemploTxt = () => { const o = sel, x = $d("#disEj"); if (!x || !o || !(o.k === "txt" || o.k === "link")) return; const t = ejemplo(o.t), u = o.k === "link" ? ejemplo(o.u, true) : "";
+    x.textContent = ""; const b = document.createElement("b"); b.textContent = t; x.append("En una factura: ", b); if (u) { x.append(document.createElement("br")); const a = document.createElement("span"); a.style.color = "#0563C1"; a.textContent = u; x.append(a); } };
+  let ultCampo = null; $d("#disT").addEventListener("focus", () => ultCampo = $d("#disT")); $d("#disU").addEventListener("focus", () => ultCampo = $d("#disU"));
+  d.querySelectorAll("[data-var]").forEach((bt) => { bt.onmousedown = (ev) => ev.preventDefault(); bt.onclick = () => {
+    if (!sel) return; const c = ultCampo && !ultCampo.hidden ? ultCampo : sel.k === "link" ? $d("#disU") : $d("#disT"), k = bt.dataset.var;
+    const i = c.selectionStart ?? c.value.length, j = c.selectionEnd ?? i; snap(); c.value = c.value.slice(0, i) + k + c.value.slice(j); c.focus(); c.setSelectionRange(i + k.length, i + k.length);
+    if (c === $d("#disU")) sel.u = c.value; else sel.t = c.value; pintar(); }; });
+  $d("#disEn").onchange = (e) => { if (!sel) return; snap(); sel.en = e.target.value; };
+  $d("#disDato").onchange = (e) => { const c = e.target.value; e.target.value = ""; if (!c) return; nuevo({ k: "dato", campo: c, s: 8.5, b: false, col: "#14202A" }); if (!datoTxt(c)) aviso("Ese dato todavía no está cargado: cargalo en Configuración para que salga en la factura"); };
   $d("#disTxt").onclick = () => nuevo({ k: "txt", t: "Escribí tu texto", s: 8.5, b: false, col: "#14202A" });
   $d("#disLink").onclick = () => nuevo({ k: "link", t: "Nuestra tienda", u: "https://", s: 8.5, b: false, col: "accent" });
   $d("#disLogo").onchange = (ev) => {
@@ -5641,9 +5674,10 @@ async function factDiseno() {
     lector.readAsDataURL(f);
   };
   $d("#disT").addEventListener("focus", () => snap());
-  $d("#disT").oninput = (e) => { if (!sel) return; sel.t = e.target.value; const el = capa.querySelector(".dis-el.on"); if (el) { el.textContent = sel.t; medir(el, sel); el.classList.toggle("mal", choca(sel)); } };
+  $d("#disT").oninput = (e) => { if (!(sel?.k === "txt" || sel?.k === "link")) return; sel.t = e.target.value; const el = capa.querySelector(".dis-el.on"); if (el) { el.textContent = ejemplo(sel.t); medir(el, sel); el.classList.toggle("mal", choca(sel)); } ejemploTxt(); };
+  $d("#disU").oninput = (e) => { if (sel?.k !== "link") return; sel.u = e.target.value; ejemploTxt(); };
   $d("#disT").onblur = () => { if (sel && !String(sel.t ?? "").trim()) { sel.t = "Texto"; } pintar(); };
-  $d("#disU").onchange = (e) => { if (!sel) return; snap(); let u = e.target.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = `https://${u}`; sel.u = u; e.target.value = u; };
+  $d("#disU").onchange = (e) => { if (sel?.k !== "link") return; snap(); let u = e.target.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = `https://${u}`; sel.u = u; e.target.value = u; };
   $d("#disS").onchange = (e) => { if (!sel) return; snap(); sel.s = Number(e.target.value); pintar(); if (choca(sel)) aviso("Con ese tamaño queda encima de los datos de ARCA: movelo antes de guardar"); };
   $d("#disC").onchange = (e) => { if (!sel) return; snap(); sel.col = e.target.value; pintar(); };
   $d("#disB").onclick = () => { if (!sel) return; snap(); sel.b = !sel.b; pintar(); };
@@ -5656,7 +5690,7 @@ async function factDiseno() {
   const paraGuardar = () => {
     const malo = st.els.find(choca); if (malo) { sel = malo; pintar(); throw new Error("Hay un elemento encima de los datos que pide ARCA (marcado en rojo): movelo a un lugar libre"); }
     const sinUrl = st.els.find((e) => e.k === "link" && !/^https?:\/\/\S{3,}$/.test(e.u ?? "")); if (sinUrl) { sel = sinUrl; pintar(); throw new Error(`Falta la dirección del enlace «${sinUrl.t}»`); }
-    return { color: st.color, logo: st.logo, els: st.els.map(({ k, x, y, w, h, t, u, s, b, col }) => ({ k, x, y, w, h, t, u, s, b, col })) };
+    return { color: st.color, logo: st.logo, els: st.els.map(({ k, x, y, w, h, t, u, s, b, col, campo, en }) => ({ k, x, y, w, h, t: k === "txt" || k === "link" ? t : undefined, u: k === "link" ? u : undefined, s, b, col, campo: k === "dato" ? campo : undefined, en })) };
   };
   const cerrar = () => { d.remove(); removeEventListener("resize", escala); document.removeEventListener("keydown", tecla); };
   const tecla = (e) => { if (e.key === "Escape" && !e.target.closest("textarea,input")) $d("#disCerrar").click(); };
