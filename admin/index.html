@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612090222";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612090235";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -197,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fx-prod{margin-top:8px;display:grid;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px}.fx-prod input[type=search]{width:100%}.fx-prod .lnk{justify-self:start}
 #mOrd svg{width:15px;height:15px;vertical-align:-3px}
 .ds-fila{display:flex;gap:6px 18px;flex-wrap:wrap}.ds-fila .m-fil{margin-top:0}
-.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.rt-n{display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}.rt-n input{width:72px!important;flex:none;text-align:center;padding:6px}.rt-calc{display:flex;align-items:center;gap:14px;margin-top:4px}.rt-calc>div{display:flex;flex-direction:column;gap:3px}.rt-giro{width:26px;height:26px;flex:none;border-radius:50%;border:3px solid var(--cielo-2);border-top-color:var(--cielo);animation:rtgiro .8s linear infinite}@keyframes rtgiro{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rt-giro{animation-duration:2.4s}}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
+.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.rt-n{display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}.rt-n input{width:72px!important;flex:none;text-align:center;padding:6px}.espera-caja{display:flex;align-items:center;gap:14px;margin-top:4px}.espera-caja>div{display:flex;flex-direction:column;gap:3px}.giro{display:inline-block;width:26px;height:26px;flex:none;border-radius:50%;border:3px solid var(--cielo-2);border-top-color:var(--cielo);animation:giro .8s linear infinite}.giro-ch{width:14px;height:14px;border-width:2px;margin-right:7px;vertical-align:-2px}.btn-espera .giro-ch{border-color:currentColor;border-top-color:transparent;opacity:.8}@keyframes giro{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.giro{animation-duration:2.4s}}.seg{font-variant-numeric:tabular-nums}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
 .ds-ord.on{border-color:var(--tinta);background:var(--sup2)}
 .ds-prodm{width:min(440px,calc(100vw - 32px));padding:10px;display:grid;gap:8px}.ds-prodm input[type=search]{width:100%}
 .ds-prodl{max-height:min(360px,55vh);overflow:auto;display:grid;gap:2px}
@@ -4653,13 +4653,13 @@ async function factNuevo() {
   if (R.doc_nro && !R.arca && !R.libre && !F._consultado) { F._consultado = true; consultar(); }
   // PDF: vista previa (sin CAE) o presupuesto. No se guarda nada.
   m.querySelector("#fnPdf").onclick = async (e) => {
-    leer(); const b = e.currentTarget, err = m.querySelector("#fnErr"); b.disabled = true; err.textContent = "";
+    leer(); const b = e.currentTarget, err = m.querySelector("#fnErr"); err.textContent = ""; const listo = botonEspera(b, "Armando el PDF");
     const comprobante = { modo: pres ? "presupuesto" : "previa", clase: pres ? "factura" : F.clase, fecha: F.fecha, punto_venta: F.pv, concepto: F.concepto, serv_desde: F.serv_desde, serv_hasta: F.serv_hasta, vto_pago: F.vto_pago,
       receptor: { doc_nro: R.doc_nro, nombre: R.nombre, condicion: R.condicion, domicilio: R.domicilio }, condicion_venta: F.condicion_venta, orden_compra: F.orden_compra, remito: F.remito, moneda: F.moneda, cotiz: fnNum(F.cotiz) || 1,
       asociado_id: F.asociado_id || null, motivo: F.motivo, validez: F.validez,
       items: F.items.filter((it) => String(it.descripcion).trim() || fnNum(it.precio) > 0).map((it) => ({ codigo: it.codigo, descripcion: it.descripcion, cantidad: fnNum(it.cantidad), precio: fnNum(it.precio), bonif: fnNum(it.bonif) || 0, alicuota: Number(it.alicuota ?? 21) })) };
-    let r; try { r = await api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000); } catch (x) { err.textContent = x.message ?? String(x); b.disabled = false; return; }
-    b.disabled = false; if (!r?.pdf) return;
+    let r; try { r = await api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000); } catch (x) { err.textContent = x.message ?? String(x); listo(); return; }
+    listo(); if (!r?.pdf) return;
     const bin = atob(r.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const nombre = pres ? `Presupuesto_${(R.nombre || "consumidor_final").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, "_")}_${F.fecha}.pdf` : `Vista_previa_${nomTipo.replace(/\s+/g, "_")}.pdf`;
     fnVerPdf(URL.createObjectURL(new Blob([u8], { type: "application/pdf" })), pres ? "Presupuesto" : `Vista previa · ${nomTipo}`, nombre);
@@ -6239,7 +6239,22 @@ function hiloHTML(c) {
       ${p.mar ? `<span class="tags">${p.mar}</span>` : ""}</button></div>`;
 }
 // "Buscando" con tres puntos que se mueven
-const buscandoTxt = (t = "Buscando") => `${t}<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`;
+// Espera: un círculo que gira, el texto y, desde los 3 segundos, cuántos segundos lleva (un reloj común los actualiza)
+const buscandoTxt = (t = "Buscando") => `<span class="espera" data-t0="${Date.now()}"><span class="giro giro-ch" aria-hidden="true"></span>${t}<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><span class="seg"></span></span>`;
+const esperaCaja = (titulo, detalle = "") => `<div class="panel espera-caja espera" role="status" data-t0="${Date.now()}"><span class="giro" aria-hidden="true"></span><div><b>${titulo}</b><span class="mut peq">${detalle}<span class="seg"></span></span></div></div>`;
+// En un botón: lo apaga y muestra el círculo, el texto y los segundos; devuelve la función que lo deja como estaba
+function botonEspera(b, texto) {
+  if (!b) return () => {};
+  const antes = b.innerHTML; b.disabled = true; b.classList.add("btn-espera");
+  b.innerHTML = `<span class="espera" data-t0="${Date.now()}"><span class="giro giro-ch" aria-hidden="true"></span>${esc(texto)}<span class="seg"></span></span>`;
+  return (otro) => { b.disabled = false; b.classList.remove("btn-espera"); if (otro != null) b.textContent = otro; else b.innerHTML = antes; };
+}
+setInterval(() => {
+  for (const e of document.querySelectorAll(".espera[data-t0]")) {
+    const sg = Math.round((Date.now() - Number(e.dataset.t0)) / 1000), x = e.querySelector(".seg");
+    if (x) x.textContent = sg >= 3 ? ` · ${sg} s` : "";
+  }
+}, 1000);
 // Pie de la lista: carga la página siguiente al llegar abajo y, al final, permite buscar conversaciones en ventas anteriores
 function pieHilos(emp, r) {
   const admin = S.rol !== "operador";
@@ -6486,7 +6501,7 @@ function ponerBus(k, q) { const i = $(`#bm_${k}`); if (!i) return; i.value = q; 
 function escanearBus(k, emp) {
   escanear("Escanear la etiqueta del envío", (c) => { let x = String(c ?? "").trim(); try { const j = JSON.parse(x); x = String(j.id ?? x); } catch {} ponerBus(k, x.replace(/[^0-9A-Za-z]/g, "")); },
     async (f) => {
-      const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Leyendo la etiqueta…</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven.</p></div>`);
+      const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>${buscandoTxt("Leyendo la etiqueta")}</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven.</p></div>`);
       const img = await achicar(f, 2000);
       const r = await seguro(() => api("venta_leer_etiqueta", { cliente_id: emp, imagen: img.datos, tipo: img.tipo }));
       espera.remove();
@@ -6515,7 +6530,7 @@ async function ventaPorCodigo(emp, codigo) {
   ventaEncontrada(emp, r, k.replace(/[^0-9A-Za-z]/g, ""));
 }
 async function ventaPorFoto(emp, file) {
-  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Leyendo la etiqueta…</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven y pruebo cada uno.</p></div>`);
+  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>${buscandoTxt("Leyendo la etiqueta")}</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven y pruebo cada uno.</p></div>`);
   const img = await achicar(file, 2000);
   const r = await seguro(() => api("venta_leer_etiqueta", { cliente_id: emp, imagen: img.datos, tipo: img.tipo }));
   espera.remove();
@@ -9101,7 +9116,7 @@ async function buscarEtiqueta(codigo, modo) {
 }
 const limpiarCod = (c) => String(c ?? "").trim().replace(/[^0-9A-Za-z{}":,]/g, "");
 async function leerEtiquetaFoto(file, modo) {
-  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>Leyendo la etiqueta…</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven y pruebo cada uno.</p></div>`);
+  const espera = abrirHoja(`<div style="padding:28px 8px;text-align:center"><p style="margin:0 0 6px"><b>${buscandoTxt("Leyendo la etiqueta")}</b></p><p class="peq" style="margin:0">Busco los números y nombres que se ven y pruebo cada uno.</p></div>`);
   const img = await achicar(file, 2000);
   const r = await seguro(() => api("devolucion_leer_etiqueta", { cliente_id: empRec(), imagen: img.datos, tipo: img.tipo }));
   espera.remove();
@@ -11128,12 +11143,9 @@ VISTAS.rentabilidad = async () => {
   const { desde, hasta } = rangoPer();
   const f = rentFil();
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1></div></div>${modoRent()}
-    <div class="panel rt-calc" role="status"><span class="rt-giro" aria-hidden="true"></span><div><b>${S.rentUlt ? `Midiendo cada publicación con sus últimas ${S.rentUlt} ventas` : `Calculando ${esc(nombrePer())}`}</b><span class="mut peq" id="rtSeg">Trayendo ventas, cobros, cargos y costos. Puede tardar unos segundos.</span></div></div>`;
+    ${esperaCaja(S.rentUlt ? `Midiendo cada publicación con sus últimas ${S.rentUlt} ventas` : `Calculando ${esc(nombrePer())}`, "Trayendo ventas, cobros, cargos y costos. Puede tardar unos segundos")}`;
   enlazarModoRent();
-  const t0 = Date.now(); clearInterval(S.rtSegT);
-  S.rtSegT = setInterval(() => { const e = $("#rtSeg"); if (!e) return clearInterval(S.rtSegT); const sg = Math.round((Date.now() - t0) / 1000); if (sg >= 3) e.textContent = `Trayendo ventas, cobros, cargos y costos · ${sg} s`; }, 1000);
   const d = await seguro(() => rApi("rent_tablero", S.rentUlt ? { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas } : { desde, hasta, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000));
-  clearInterval(S.rtSegT);
   if (!d || S.tab !== "rentabilidad") return;
   if (d.sin_cuentas) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad</h1></div></div><div class="vacio"><b>No hay cuentas de MercadoLibre conectadas</b></div>`; return; }
   S.rentD = d; if (d.cuentas.length > 1 || f.cuentas.length) await rentCuentas();
@@ -11351,7 +11363,7 @@ function cargarFlexRent() {
   };
   const leer = async (arch) => {
     nombre = arch.name;
-    cu.innerHTML = `<p class="mut">Leyendo ${esc(arch.name)}…</p>`;
+    cu.innerHTML = `<p class="mut">${buscandoTxt(`Leyendo ${esc(arch.name)}`)}</p>`;
     try {
       const X = await xlsxLib();
       const wb = X.read(await arch.arrayBuffer(), { type: "array", raw: false, cellText: false });
@@ -11377,8 +11389,8 @@ function cargarFlexRent() {
     cu.querySelector("#fxRev").onclick = async (e) => {
       const d = datos(); if (!d.length) { aviso("No hay filas para revisar"); return; }
       if (d.length > 5000) { aviso("La planilla tiene más de 5.000 filas: dividila en partes"); return; }
-      e.target.disabled = true; e.target.textContent = "Buscando las ventas…";
-      const r = await seguro(() => rApi("rent_flex_previa", { filas: d }, 120_000));
+      const listo = botonEspera(e.target, "Buscando las ventas");
+      const r = await seguro(() => rApi("rent_flex_previa", { filas: d }, 120_000)); listo();
       e.target.disabled = false; e.target.textContent = "Buscar las ventas";
       if (!r) return;
       previa = r.filas.map((x) => ({ ...x, reemplazar: true })); filtro = "todas"; pasoPrevia();
@@ -11460,7 +11472,7 @@ const pzS = (n) => n == null ? "—" : (n < 0 ? "−" : "") + pesos0(Math.abs(n)
 const pubCel = (t, th, sub) => `<div class="gx-pub">${foto(th)}<div><b>${esc(t ?? "")}</b>${sub ? `<div class="mut peq">${sub}</div>` : ""}</div></div>`;
 // En el celular las tablas se ven como fichas: cada dato con el nombre de su columna
 function gxFichas() { $("#main").querySelectorAll("table.gx-t").forEach((t) => { const cab = [...t.querySelectorAll("tr:first-child th")].map((th) => th.textContent.trim()); t.querySelectorAll("tr").forEach((tr, i) => { if (!i) return; [...tr.children].forEach((td, j) => { if (j > 0 && cab[j]) td.dataset.l = cab[j]; }); }); }); }
-const cargandoGx = (t, p) => { $("#main").innerHTML = `<div class="cabecera"><div><h1>${t}</h1><p>${p}</p></div></div><div class="panel vacio">${buscandoTxt("Calculando")}</div>`; };
+const cargandoGx = (t, p) => { $("#main").innerHTML = `<div class="cabecera"><div><h1>${t}</h1><p>${p}</p></div></div>${esperaCaja("Calculando", "Trayendo ventas, cobros, cargos y costos. Puede tardar un rato")}`; };
 
 // 1. Precios para revisar
 VISTAS.rent_precios = async (forzar) => {
@@ -11481,7 +11493,7 @@ function pintarPrecios(r) {
   $("#gxRe").onclick = () => VISTAS.rent_precios(true);
   $("#gxObj").onclick = async () => {
     const v = cajon(`<div class="cab"><h2>Margen que buscás</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxM">Margen sobre el precio sin IVA (%)</label><input id="gxM" inputmode="decimal" value="${esc(String(r.objetivo).replace(".", ","))}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxMG">Guardar</button></div>`);
-    v.querySelector("#gxMG").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Calculando…"; const x = await seguro(() => rApi("rent_margen_objetivo", { margen: nAR(v.querySelector("#gxM").value) }, 180_000)); if (!x) { e.target.disabled = false; e.target.textContent = "Guardar"; return; } v.remove(); pintarPrecios(x); };
+    v.querySelector("#gxMG").onclick = async (e) => { const listo = botonEspera(e.target, "Calculando"); const x = await seguro(() => rApi("rent_margen_objetivo", { margen: nAR(v.querySelector("#gxM").value) }, 180_000)); if (!x) { listo("Guardar"); return; } v.remove(); pintarPrecios(x); };
   };
   $("#main").querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => { S.sim = { modo: "precio", item_id: b.dataset.sim }; ir("rent_simulador"); });
 }
@@ -11697,9 +11709,9 @@ async function opConversacion(x) {
     v.querySelector("#rcvOk").onclick = async (e) => {
       const texto = v.querySelector("#rcvT").value.trim();
       if (!texto) return aviso("Escribí la respuesta");
-      e.target.disabled = true; e.target.textContent = "Enviando…";
+      const listo = botonEspera(e.target, "Enviando");
       const y = await seguro(() => rApi("rent_recupero_responder", { claim_id: x.claim_id, texto, archivos }, 60_000));
-      if (!y) { e.target.disabled = false; e.target.textContent = "Probar de nuevo"; return; }
+      if (!y) { listo("Probar de nuevo"); return; }
       v.remove(); aviso("Mensaje enviado a MercadoLibre"); VISTAS.oportunidades();
     };
   };
@@ -12071,7 +12083,7 @@ VISTAS.rent_productos = async () => {
   $("#rpBus").oninput = () => { S.rentProdFil = $("#rpBus").value; clearTimeout(S.rpT); S.rpT = setTimeout(() => { VISTAS.rent_productos().then(() => { const b = $("#rpBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
   $("#rpPub").querySelectorAll("button").forEach((b) => b.onclick = () => { S.rentProdPub = b.dataset.v; VISTAS.rent_productos(); });
   $("#rpNuevo").onclick = () => editarProducto(null, () => VISTAS.rent_productos());
-  $("#rpStock").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Leyendo el stock…"; const x = await seguro(() => rApi("rent_stock_leer", {}, 120_000)); if (x) { aviso(`Stock leído: ${num(x.productos)} productos`); VISTAS.rent_productos(); } else { e.target.disabled = false; e.target.textContent = "Actualizar stock de MercadoLibre"; } };
+  $("#rpStock").onclick = async (e) => { botonEspera(e.target, "Leyendo el stock"); const x = await seguro(() => rApi("rent_stock_leer", {}, 120_000)); if (x) { aviso(`Stock leído: ${num(x.productos)} productos`); VISTAS.rent_productos(); } else { e.target.disabled = false; e.target.textContent = "Actualizar stock de MercadoLibre"; } };
   $("#main").querySelectorAll("[data-rpe]").forEach((b) => b.onclick = () => editarProducto(r.productos.find((p) => String(p.id) === b.dataset.rpe), () => VISTAS.rent_productos()));
 };
 function editarProducto(p, alGuardar, nombre = "") {
@@ -12589,7 +12601,7 @@ function pintarCompra() {
     const fs = [...e.target.files]; e.target.value = ""; if (!fs.length) return;
     const est = $("#rcDocsE"); const msgs = [];
     for (const [n, f] of fs.entries()) {
-      est.textContent = `Leyendo ${n + 1} de ${fs.length}: ${f.name}…`;
+      est.innerHTML = buscandoTxt(`Leyendo ${n + 1} de ${fs.length}: ${esc(f.name)}`);
       try { msgs.push(await leerComprobante(c, f)); } catch (err) { msgs.push(`${f.name}: ${err.message}`); d.documentos.push({ nombre: f.name, tipo: "error", aplicado: err.message }); }
     }
     S.rcCalc = null; S.rcSug = null; pintarCompra(); aviso(msgs.length === 1 ? msgs[0] : `${fs.length} archivos leídos`);
