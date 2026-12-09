@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612091659";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612092011";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4418,7 +4418,8 @@ function factFilas(k, l0) {
     const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
     const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
     const sel = d?.hacer === "emitir" && !d.limite && !r.comprobante ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
-    return `<tr><td><div style="display:flex;gap:8px;align-items:flex-start">${sel}<div>${factCobroCel(r, r.ref_externa)}</div></div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
+    const antM = r._estado === "antes" ? `<div style="margin-top:3px"><span class="chip c-mot">Anterior a Mostrador</span> <span class="mut peq">puede estar facturado por otro sistema</span></div>` : "";
+    return `<tr><td><div style="display:flex;gap:8px;align-items:flex-start">${sel}<div>${factCobroCel(r, r.ref_externa)}${antM}</div></div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
       <td>${d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}</td>
       <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
         ${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
@@ -5043,20 +5044,28 @@ async function factEmitir(refs, emp, listo) {
   const cuerpo = d.querySelector("#feCuerpo"), cerrar = () => d.remove();
   d.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
   let plan = [];
-  try { for (let i = 0; i < refs.length; i += 25) plan.push(...(await api("fact_emitir_previa", { cliente_id: emp, refs: refs.slice(i, i + 25) }, 150_000)).plan); }
+  let ini = null;
+  try { for (let i = 0; i < refs.length; i += 25) { const r = await api("fact_emitir_previa", { cliente_id: emp, refs: refs.slice(i, i + 25) }, 150_000); plan.push(...r.plan); ini = r.inicio ?? ini; } }
   catch (e) { cuerpo.innerHTML = `<p style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</p><button type="button" class="btn lin" data-x>Cerrar</button>`; cuerpo.querySelector("[data-x]").onclick = cerrar; return; }
   const si = plan.filter((x) => x.emitir).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.fecha_cobro).localeCompare(String(b.fecha_cobro))), no = plan.filter((x) => !x.emitir);
   const fd = (x) => String(x ?? "").split("-").reverse().join("/");
+  const ant = si.filter((x) => x.anterior); // anteriores a Mostrador: hay que confirmarlos
   const recT = (r) => `${esc(r.nombre || "Consumidor final")}${r.doc_nro ? `<div class="mut fact-dato">${esc(r.doc_tipo ?? "")} ${esc(r.doc_nro.length === 11 ? cuitTxt(r.doc_nro) : r.doc_nro)}</div>` : ""}`;
   const suma = si.reduce((a, x) => a + Number(x.total), 0), porT = {}; for (const x of si) porT[x.tipo_nombre] = (porT[x.tipo_nombre] ?? 0) + 1;
   cuerpo.innerHTML = `${si.length ? `<p style="margin:0;font-size:14px">Se van a emitir <b>${num(si.length)}</b> ${si.length === 1 ? "comprobante" : "comprobantes"} por <b>${factPesos(suma)}</b> (${Object.entries(porT).map(([t, n]) => `${t}: ${n}`).join(" · ")}) en el punto de venta ${esc(String(si[0].pv).padStart(5, "0"))}, en este orden. No se pueden borrar: si alguno sale mal, se anula con una nota de crédito.</p>
     <div style="overflow-x:auto;border:1px solid var(--linea);border-radius:10px"><table class="tabla fact-t"><thead><tr><th>Cobro</th><th>Comprobante</th><th>Fecha</th><th>A nombre de</th><th>Renglón</th><th class="n">Neto</th><th class="n">IVA</th><th class="n">Total</th></tr></thead><tbody>
     ${si.map((x) => `<tr><td><div style="white-space:nowrap">${esc(factFecha(x.fecha_cobro).replace(",", ""))}</div><div class="mut fact-dato">${esc(x.ref)}</div></td><td style="white-space:nowrap"><b>${esc(x.tipo_nombre)}</b>${x.receptor?.condicion === "monotributo" ? `<div class="mut peq">leyenda Ley 27.618</div>` : ""}</td><td style="white-space:nowrap">${fd(x.fecha)}${x.fecha_motivo ? `<div class="mut peq" style="white-space:normal;max-width:180px">${esc(x.fecha_motivo.replace(/^Fecha [^:]+: /, ""))}</div>` : ""}</td><td>${recT(x.receptor)}</td><td class="peq">${esc(x.descripcion)}</td><td class="n" style="white-space:nowrap">${factPesos(x.neto)}</td><td class="n" style="white-space:nowrap">${factPesos(x.iva)}</td><td class="n" style="white-space:nowrap"><b>${factPesos(x.total)}</b></td></tr>`).join("")}</tbody></table></div>` : `<p style="margin:0">Ninguno de los cobros elegidos se puede emitir.</p>`}
     ${no.length ? `<details${si.length ? "" : " open"}><summary class="peq"><b>${num(no.length)}</b> no se ${no.length === 1 ? "emite" : "emiten"}</summary><ul class="peq" style="margin:6px 0 0;padding-left:18px">${no.map((x) => `<li>${esc(x.ref)}: ${esc(x.motivo)}</li>`).join("")}</ul></details>` : ""}
+    ${ant.length ? `<div style="background:var(--ambar-2);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+      <div><b>${ant.length === 1 ? "1 cobro es anterior" : `${num(ant.length)} cobros son anteriores`} al ${esc(fd(ini))}</b>, el día en que esta empresa empezó a facturar con Mostrador. ${ant.length === 1 ? "Puede" : "Pueden"} estar facturado${ant.length === 1 ? "" : "s"} con otro sistema o en la página de ARCA, y Mostrador no lo puede comprobar.</div>
+      <div class="peq">${ant.slice(0, 20).map((x) => `${esc(factFecha(x.fecha_cobro).replace(",", ""))} · ${esc(x.ref)} · ${factPesos(x.total)}`).join("<br>")}${ant.length > 20 ? `<br>y ${num(ant.length - 20)} más` : ""}</div>
+      <label class="check" style="margin:0"><input type="checkbox" id="feAnt"> <span>Confirmo que ${ant.length === 1 ? "ese cobro no está facturado" : "esos cobros no están facturados"} por otro sistema.</span></label></div>` : ""}
     <div id="feRes" aria-live="polite"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn lin" data-x>Cancelar</button>${si.length ? `<button type="button" class="btn pri" data-ok>Emitir ${num(si.length)} en ARCA</button>` : ""}</div>`;
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn lin" data-x>Cancelar</button>${ant.length && si.length > ant.length ? `<button type="button" class="btn lin" data-sacar>Sacar ${ant.length === 1 ? "ese cobro" : "esos cobros"} y emitir ${si.length - ant.length === 1 ? "el otro" : `los otros ${num(si.length - ant.length)}`}</button>` : ""}${si.length ? `<button type="button" class="btn pri" data-ok${ant.length ? " disabled" : ""}>Emitir ${num(si.length)} en ARCA</button>` : ""}</div>`;
   cuerpo.querySelector("[data-x]").onclick = cerrar;
   const ok = cuerpo.querySelector("[data-ok]"); if (!ok) return;
+  cuerpo.querySelector("#feAnt")?.addEventListener("change", (e) => { ok.disabled = !e.target.checked; });
+  cuerpo.querySelector("[data-sacar]")?.addEventListener("click", () => { const fuera = new Set(ant.map((x) => String(x.ref))); cerrar(); factEmitir(refs.filter((r) => !fuera.has(String(r))), emp, listo); });
   ok.onclick = async () => {
     if (!confirm(`¿Emitir ${si.length} ${si.length === 1 ? "comprobante" : "comprobantes"} en ARCA por ${factPesos(suma)}? No se puede deshacer.`)) return;
     ok.disabled = true; cuerpo.querySelector("[data-x]").disabled = true;
@@ -5066,7 +5075,7 @@ async function factEmitir(refs, emp, listo) {
     for (let i = 0; i < orden.length; i += tam) {
       caja.innerHTML = esperaCaja(`Emitiendo ${num(Math.min(i + tam, orden.length))} de ${num(orden.length)}`, "No cierres la app hasta que termine");
       try {
-        const r = await api("fact_emitir", { cliente_id: emp, refs: orden.slice(i, i + tam), confirmado: true }, 290_000);
+        const r = await api("fact_emitir", { cliente_id: emp, refs: orden.slice(i, i + tam), confirmado: true, confirmo_anteriores: ant.map((x) => x.ref) }, 290_000);
         for (const x of r.resultados ?? []) (x.ok ? hechos : fallas).push(x);
         if ((r.resultados ?? []).some((x) => !x.ok && /No se sabe si se emitió/.test(x.error ?? ""))) break;
       } catch (e) { fallas.push({ ref: "", error: e.message ?? String(e) }); break; }
@@ -5438,6 +5447,10 @@ VISTAS.fact_config = async () => {
         <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fIb">Ingresos Brutos</label><input id="fIb" value="${esc(e.iibb ?? "")}"></div><div><label class="et" for="fIn">Inicio de actividades</label><input id="fIn" type="date" value="${esc(e.inicio_actividades ?? "")}"></div></div>
         <p class="peq mut">Ingresos Brutos e inicio de actividades no salen del padrón de ARCA: se cargan una vez.</p></div>
+      <div class="panel"><h2>Inicio con Mostrador</h2>
+        <label class="et" for="fDesde">Facturar con Mostrador desde</label><input id="fDesde" type="date" value="${esc(e.facturar_desde_cargado ?? e.facturar_desde ?? "")}">
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="fApag" ${e.sistema_anterior?.apagado ? "checked" : ""}> <span>Ya apagué la facturación automática del sistema anterior desde esa fecha.</span></label>
+        <p class="peq mut" style="margin:4px 0 0">Desde ese día factura solo Mostrador. Si el sistema anterior sigue facturando los cobros de Mercado Pago, se van a facturar dos veces. Hasta marcarlo no se puede emitir. Los cobros anteriores se pueden facturar igual, confirmando cada vez que no están facturados.</p></div>
       <div class="panel"><h2>Contacto de la empresa</h2>
         <div class="fila"><div><label class="et" for="fTel">Teléfono o WhatsApp</label><input id="fTel" value="${esc(em.telefono ?? "")}" maxlength="40"></div><div><label class="et" for="fMail">Correo de la empresa</label><input id="fMail" type="email" value="${esc(em.correo ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fWeb">Sitio web</label><input id="fWeb" value="${esc(em.web ?? "")}" placeholder="tutienda.com.ar"></div><div><label class="et" for="fCto">Persona de contacto</label><input id="fCto" value="${esc(em.contacto ?? "")}"></div></div>
@@ -5503,7 +5516,7 @@ VISTAS.fact_config = async () => {
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
   $("#fGuardar").onclick = async () => {
-    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
+    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value, facturar_desde: $("#fDesde").value, sistema_anterior_apagado: $("#fApag").checked,
       empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
