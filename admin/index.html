@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091528";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091535";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4462,7 +4462,18 @@ function factSelBarra() {
 async function factDescargar(ids) {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const r = await seguro(() => api("fact_enlace", { cliente_id: emp, ids })); if (!r?.url) return;
-  const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  // Se baja el archivo directo (sin abrir otra pestaña) con el nombre del comprobante
+  const url = r.url + "&d=1";
+  try {
+    const resp = await fetch(url); if (!resp.ok) throw new Error(String(resp.status));
+    const nom = (resp.headers.get("content-disposition") ?? "").match(/filename="([^"]+)"/)?.[1] ?? (ids.length > 1 ? "comprobantes.zip" : "comprobante.pdf");
+    const blob = await resp.blob(), obj = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = obj; a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(obj), 60_000);
+    aviso(`Descargado: ${nom}`);
+  } catch {
+    const a = document.createElement("a"); a.href = url; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  }
 }
 document.addEventListener("change", (e) => {
   const c = e.target.closest?.("[data-fsel],[data-fselall]"); if (!c || S.tab !== "fact_emitidas") return;
