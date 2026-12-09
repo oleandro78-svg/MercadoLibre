@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612082148";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612090143";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -197,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fx-prod{margin-top:8px;display:grid;gap:8px;border:1px solid var(--linea);border-radius:12px;padding:8px}.fx-prod input[type=search]{width:100%}.fx-prod .lnk{justify-self:start}
 #mOrd svg{width:15px;height:15px;vertical-align:-3px}
 .ds-fila{display:flex;gap:6px 18px;flex-wrap:wrap}.ds-fila .m-fil{margin-top:0}
-.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
+.ds-grupo{margin:10px 0 0;font-size:14px;color:var(--piz)}.rt-modo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}.rt-n{display:inline-flex;align-items:center;gap:6px;font-size:14px}.rt-seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden}.rt-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.rt-seg button+button{border-left:1px solid var(--linea)}.rt-seg button[aria-pressed="true"]{background:var(--cielo-2);color:var(--cielo)}.rt-seg input{width:56px;height:26px;padding:0 4px;font-size:14px}.rt-pocas{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--ambar-2);color:var(--ambar-t);white-space:nowrap}.ds-cant{font-weight:400;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:6px;background:var(--cielo-2);color:var(--cielo)}
 .ds-ord.on{border-color:var(--tinta);background:var(--sup2)}
 .ds-prodm{width:min(440px,calc(100vw - 32px));padding:10px;display:grid;gap:8px}.ds-prodm input[type=search]{width:100%}
 .ds-prodl{max-height:min(360px,55vh);overflow:auto;display:grid;gap:2px}
@@ -11124,10 +11124,12 @@ function abrirFiltrosRent() {
 }
 VISTAS.rentabilidad = async () => {
   if (sinEmpRent("Rentabilidad")) return;
+  if (!S.rentPerIni) { S.rentPerIni = true; S.per = "mes"; } // la primera vez, el mes en curso
   const { desde, hasta } = rangoPer();
   const f = rentFil();
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p>Calculando ${esc(nombrePer())}…</p></div></div>`;
-  const d = await seguro(() => rApi("rent_tablero", { desde, hasta, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000));
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p>${S.rentUlt ? `Midiendo cada publicación con sus últimas ${S.rentUlt} ventas…` : `Calculando ${esc(nombrePer())}…`}</p></div></div>${modoRent()}`;
+  enlazarModoRent();
+  const d = await seguro(() => rApi("rent_tablero", S.rentUlt ? { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas } : { desde, hasta, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000));
   if (!d || S.tab !== "rentabilidad") return;
   if (d.sin_cuentas) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad</h1></div></div><div class="vacio"><b>No hay cuentas de MercadoLibre conectadas</b></div>`; return; }
   S.rentD = d; if (d.cuentas.length > 1 || f.cuentas.length) await rentCuentas();
@@ -11155,7 +11157,14 @@ function panelEnvioRent(filas) {
     <tr class="rt-tot"><td><b>Total</b></td><td>${num(Math.round(tot.ventas))}</td>${col(tot.venta)}${col(tot.devoluciones)}${col(tot.cargos)}${col(tot.envios)}${col(tot.flex)}${col(tot.publicidad)}${col(tot.factura)}${col(tot.impuestos)}${col(tot.costo)}<td class="${signo(tot.ganancia)}"><b>${pz0(tot.ganancia)}</b></td><td>${mg(tot) == null ? "—" : String(mg(tot)).replace(".", ",") + "%"}</td></tr>
     </table></div>${sinTxt ? `<p class="mut peq" style="margin:8px 0 0">De publicaciones sin ventas en el período (no se pueden asignar a un tipo de envío): ${sinTxt}.</p>` : ""}</div>`;
 }
+// Una sola elección arriba: por período (con totales del negocio) o por las últimas ventas de cada publicación (por unidad)
+const modoRent = () => `<div class="rt-modo"><span class="rt-seg" role="group" aria-label="Cómo medir"><button type="button" data-rtm="per" aria-pressed="${!S.rentUlt}">Por período</button><button type="button" data-rtm="ult" aria-pressed="${!!S.rentUlt}">Últimas ventas de cada publicación</button></span>${S.rentUlt ? `<label class="rt-n">Las últimas <input type="number" id="rtN" min="5" max="200" step="5" value="${S.rentUlt}" aria-label="Cantidad de ventas"> de cada una</label>` : ""}</div>`;
+function enlazarModoRent() {
+  $("#main").querySelectorAll("[data-rtm]").forEach((b) => b.onclick = () => { const u = b.dataset.rtm === "ult"; if (u === !!S.rentUlt) return; S.rentUlt = u ? S.rentUltN ?? 30 : null; VISTAS.rentabilidad(); });
+  if ($("#rtN")) $("#rtN").onchange = () => { const n = Math.min(200, Math.max(5, Math.round(Number($("#rtN").value)) || 30)); S.rentUltN = n; S.rentUlt = n; VISTAS.rentabilidad(); };
+}
 function pintarRent() {
+  if (S.rentUlt) return pintarRentUlt();
   const d = S.rentD, f = rentFil();
   const nf = cantFil(f), local = f.categorias.length || f.sel.length || f.margen.t !== "todos" || f.pub !== "todas";
   const filas = local ? filtrarRent(d.filas, f) : d.filas;
@@ -11175,6 +11184,7 @@ function pintarRent() {
     </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p><span class="rt-pc">Lo que dejó cada publicación: ventas, cargos, envíos, publicidad, impuestos y costo del producto. Período: ${esc(nombrePer())}. </span>Montos sin IVA${d.cuentas.some((c) => c.condicion_iva !== "ri") ? " (salvo razones sociales que no son responsables inscriptas)" : ""}.</p></div>
       <div class="rt-acc rt-pc">${selPeriodo()}<button class="btn lin" type="button" id="rtFlex">Cargar costos de mensajería</button><button class="btn lin" type="button" id="rtFil">Filtros${nf ? ` <span class="rt-fn">${nf}</span>` : ""}</button></div></div>
+    ${modoRent()}
     <div class="rt-cel rt-barra"><button type="button" class="rt-per" id="rtPer" aria-haspopup="dialog">${icoBarra("calendario")}<span><small>Período</small><b>${esc(S.per === "fechas" ? nombrePer().replace(/^del /, "") : (PERIODOS.find(([k]) => k === S.per)?.[1] ?? nombrePer()))}</b></span><i aria-hidden="true">▾</i></button><button type="button" class="rt-fbt" id="rtFil2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<em>${nf}</em>` : ""}</button></div>
     ${chipsRent(d, f)}
     ${hist.length ? `<p class="rt-nota">Se está trayendo el historial de ventas desde MercadoLibre${hist[0].hasta ? ` (va por las del ${new Date(String(hist[0].hasta).length === 10 ? hist[0].hasta + "T12:00:00" : hist[0].hasta).toLocaleDateString("es-AR")})` : ""}. Hasta que termine, los números de este período pueden estar incompletos.</p>` : ""}
@@ -11194,8 +11204,7 @@ function pintarRent() {
     </div>
     <div class="rt-cel" style="margin-top:10px"><button class="btn lin chico" type="button" id="rtFlex2">Cargar costos de mensajería</button></div>
     ${t.a_cobrar || t.estimadas ? `<p class="mut peq" style="margin:10px 0 0">${t.a_cobrar ? `${num(t.a_cobrar)} ventas todavía no se liberaron: se usan los montos del reporte de liquidaciones de Mercado Pago. ` : ""}${t.estimadas ? `${num(t.estimadas)} ventas todavía no figuran en Mercado Pago: se usa lo que dice la venta.` : ""}${t.retenido ? ` Hay ${pz0(t.retenido)} retenidos por reclamos.` : ""}</p>` : ""}
-    <div class="rt-modo"><span class="peq mut">Medir cada publicación con</span><span class="rt-seg" role="group" aria-label="Cómo medir cada publicación"><button type="button" data-rtm="per" aria-pressed="${!S.rentUlt}">${esc(nombrePer().replace(/^del /, ""))}</button><button type="button" data-rtm="ult" aria-pressed="${!!S.rentUlt}">Sus últimas <input type="number" id="rtN" min="5" max="200" step="5" value="${S.rentUlt ?? 30}" aria-label="Cantidad de ventas"> ventas</button></span></div>
-    ${S.rentUlt ? tablaUltRent(f) : tablaPerRent()}
+    <div style="margin-top:16px">${tablaPerRent()}</div>
     ${panelEnvioRent(filas)}
     <div class="grilla rt-dos" style="margin-top:16px">
       <div class="panel"><h2>Costos generales</h2><p class="mut peq" style="margin:0 0 8px">De la factura de MercadoLibre, sin venta ni publicación: colecta y almacenamiento de Full, mantenimiento de la tienda y otros. También lo que MercadoLibre cobra o paga por Mercado Pago sin decir de qué venta es (cobros por devoluciones y compensaciones). No se reparten entre publicaciones.</p>
@@ -11221,12 +11230,7 @@ function pintarRent() {
   $("#main").querySelectorAll("[data-rtq]").forEach((b) => b.onclick = () => quitarFilRent(b.dataset.rtq));
   if ($("#rtQT")) $("#rtQT").onclick = () => { const f0 = rentFil(), srv = f0.cuentas.length || f0.logisticas.length; S.rentF = null; if (srv) VISTAS.rentabilidad(); else pintarRent(); };
   if ($("#rtIrComp")) $("#rtIrComp").onclick = () => ir("rent_publicaciones");
-  $("#main").querySelectorAll("[data-rtm]").forEach((b) => b.onclick = (e) => {
-    if (e.target.id === "rtN") return;
-    S.rentUlt = b.dataset.rtm === "ult" ? Math.min(200, Math.max(5, Number($("#rtN").value) || 30)) : null; pintarRent();
-  });
-  if ($("#rtN")) $("#rtN").onchange = () => { S.rentUlt = Math.min(200, Math.max(5, Number($("#rtN").value) || 30)); pintarRent(); };
-  if (S.rentUlt) enlazarUltRent();
+  enlazarModoRent();
   $("#main").querySelectorAll("tr[data-rf]").forEach((tr) => tr.onclick = () => {
     const i = Number(tr.dataset.rf), det = $(`#main tr[data-rd="${i}"]`);
     if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
@@ -11235,30 +11239,35 @@ function pintarRent() {
     det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: filas[i].item_id }; ir("rent_simulador"); });
   });
 }
-// «Sus últimas N ventas»: cada publicación medida con sus N ventas más recientes (hasta un año atrás), por unidad.
-// No depende del período elegido; sí de las cuentas y tipos de envío del filtro.
-function tablaUltRent(f) {
-  const clave = JSON.stringify([S.rentUlt, f.cuentas, f.logisticas]);
-  if (S.rentU?.clave !== clave) {
-    if (S.rentUCargando !== clave) { S.rentUCargando = clave; rApi("rent_tablero", { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas }, 140_000)
-      .then((d) => { S.rentU = { clave, d }; }).catch((e) => { S.rentU = { clave, error: e.message ?? String(e) }; }).finally(() => { S.rentUCargando = null; if (S.tab === "rentabilidad" && S.rentD) pintarRent(); }); }
-    return `<div class="panel" style="margin-top:8px">${buscandoTxt(`Midiendo cada publicación con sus últimas ${S.rentUlt} ventas`)}</div>`;
-  }
-  if (S.rentU.error) return `<div class="panel" style="margin-top:8px"><p style="color:var(--ladrillo)">${esc(S.rentU.error)}</p></div>`;
-  const N = S.rentUlt, local = f.categorias.length || f.sel.length || f.margen.t !== "todos" || f.pub !== "todas";
-  const filas = (local ? filtrarRent(S.rentU.d.filas, f) : S.rentU.d.filas).slice().sort((a, b) => b.venta - a.venta);
+// «Últimas ventas de cada publicación»: cada una medida con sus N ventas más recientes (hasta un año atrás), por unidad.
+// No hay período ni totales del negocio: cada publicación abarca fechas distintas.
+function pintarRentUlt() {
+  const d = S.rentD, f = rentFil(), N = S.rentUlt;
+  const nf = cantFil(f), local = f.categorias.length || f.sel.length || f.margen.t !== "todos" || f.pub !== "todas";
+  const filas = (local ? filtrarRent(d.filas, f) : d.filas).slice().sort((a, b) => b.venta - a.venta);
   S.rentUFilas = filas;
   const pu = (v, u) => u ? pz0(Math.round(v / u)) : "—";
   const col = (v, u) => `<td class="${signo(v)}">${pu(v, u)}</td>`;
   const fch = (x) => x ? new Date(x).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
-  return `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero_ult">
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p><span class="rt-pc">Cada publicación se mide con sus propias ventas más recientes (hasta un año atrás). No hay totales del negocio: cada una abarca fechas distintas. </span>Montos por unidad vendida, sin IVA${d.cuentas.some((c) => c.condicion_iva !== "ri") ? " (salvo razones sociales que no son responsables inscriptas)" : ""}.</p></div>
+      <div class="rt-acc rt-pc"><button class="btn lin" type="button" id="rtFil">Filtros${nf ? ` <span class="rt-fn">${nf}</span>` : ""}</button></div></div>
+    ${modoRent()}
+    <div class="rt-cel rt-barra"><button type="button" class="rt-fbt" id="rtFil2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<em>${nf}</em>` : ""}</button></div>
+    ${chipsRent(d, f)}
+    <div class="panel" style="margin-top:16px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero_ult">
       <tr><th>Publicación</th><th>Ventas medidas</th><th>Desde</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th><th>Ganancia</th><th>Margen</th></tr>
       ${filas.map((x, i) => { const u = x.unidades; return `<tr class="fila-click" data-ru="${i}" tabindex="0"><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${u !== x.medidas ? ` · ${num(u)} unidades` : ""}${x.sin_costo ? ` · <span class="rt-falta">${num(x.sin_costo)} sin costo</span>` : ""}</div></div></div></td>
         <td>${num(x.medidas)}${x.medidas < N ? ` <span class="rt-pocas" title="Tiene menos de ${N} ventas en el último año: se mide con todas las que tiene">pocas</span>` : ""}</td><td>${fch(x.desde_venta)}</td>
         ${col(x.venta, u)}${col(x.devoluciones, u)}${col(x.cargos, u)}${col(x.envios, u)}${col(x.flex, u)}${col(x.publicidad, u)}${col(x.factura, u)}${col(x.impuestos, u)}${col(x.costo, u)}<td class="${signo(x.ganancia)}"><b>${pu(x.ganancia, u)}</b></td><td>${x.margen == null ? "—" : String(x.margen).replace(".", ",") + "%"}</td></tr>
         <tr class="rt-det oculto" data-rud="${i}"><td colspan="14"></td></tr>`; }).join("")}
-    </table></div>${filas.length ? "" : `<div class="vacio"><b>Ninguna publicación cumple los filtros</b></div>`}
-    <p class="mut peq" style="margin:8px 4px 4px">Montos por unidad vendida. «Desde»: la venta más vieja que entra en la cuenta. «Pocas»: tiene menos de ${N} ventas en el último año y se mide con todas las que tiene. Los totales de arriba siguen siendo del período elegido.</p></div>`;
+    </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en el último año"}</b></div>`}
+    <p class="mut peq" style="margin:8px 4px 4px">«Desde»: la venta más vieja que entra en la cuenta. «Pocas»: tiene menos de ${N} ventas en el último año y se mide con todas las que tiene.</p></div>`;
+  enlazarModoRent();
+  $("#rtFil").onclick = abrirFiltrosRent;
+  $("#rtFil2").onclick = abrirFiltrosRent;
+  $("#main").querySelectorAll("[data-rtq]").forEach((b) => b.onclick = () => quitarFilRent(b.dataset.rtq));
+  if ($("#rtQT")) $("#rtQT").onclick = () => { const f0 = rentFil(), srv = f0.cuentas.length || f0.logisticas.length; S.rentF = null; if (srv) VISTAS.rentabilidad(); else pintarRent(); };
+  enlazarUltRent();
 }
 function enlazarUltRent() {
   $("#main").querySelectorAll("tr[data-ru]").forEach((tr) => tr.onclick = () => {
