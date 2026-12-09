@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091452";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091454";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4759,7 +4759,7 @@ async function factVista(k, op = {}) {
   const inicio = d.emisor.facturar_desde, agregados = new Set((d.emisor.agregados ?? []).map(String));
   const tit = cobros ? "Cobros" : "Por emitir";
   const txt = cobros ? "Todo lo que entró por Mercado Pago y qué pasó con cada cobro. Lo que falta facturar está en «Por emitir»."
-    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}. Se va a emitir solo; no hace falta hacer nada.`;
+    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}. Elegí los cobros y tocá «Revisar y emitir»: antes de mandar nada a ARCA se ve cada comprobante.`;
   const cab0 = `<div class="cabecera"><div><h1>${tit}</h1><p>${txt}</p></div></div>${factPruebas(d)}`;
   if (!cobros && !inicio) { $("#main").innerHTML = `${cab0}<div class="panel vacio">Mercado Pago todavía no está conectado.</div>`; return; }
   if (!S.factPer || S.factPer === "inicio") S.factPer = "15";
