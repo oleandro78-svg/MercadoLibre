@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092236";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092241";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -679,6 +679,21 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .m-bus{width:100%;margin-top:12px}.m-bus-fila{display:flex;gap:8px;align-items:flex-end}.m-bus-fila .m-bus{flex:1;min-width:0}.m-esc{flex:none;padding:0 10px;height:42px}.m-esc svg{width:22px;height:22px}
 .m-fil{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .m-fil.fil-preg{margin:0 0 14px;gap:8px}.fil-preg button{font-size:14px;padding:6px 13px}
+/* Preguntas en el celular: solapas como pestañas, sin la frase, buscador arriba, filtros en una línea deslizable y lista de borde a borde (se adapta a cualquier ancho) */
+@media (max-width:960px){
+#main:has(#fEst){padding-top:4px}
+#main:has(#fEst)>.cabecera{display:none}
+#main:has(#fEst)>.subnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:20px;margin:0 -16px 10px;padding:0 16px;border-bottom:1px solid var(--linea)}
+#main:has(#fEst)>.subnav::-webkit-scrollbar{display:none}
+#main:has(#fEst)>.subnav button{flex:none;background:none;border-radius:0;padding:10px 2px 8px;border-bottom:2px solid transparent;color:var(--piz);font-size:15px}
+#main:has(#fEst)>.subnav button.on{background:none;color:var(--tinta);border-bottom-color:var(--tinta)}
+#main:has(#fEst)>.filtros{margin-bottom:10px;flex-wrap:nowrap}
+#main:has(#fEst)>.filtros .buscar{min-width:0}
+#fEst{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px 2px;scroll-padding:0 16px}
+#fEst::-webkit-scrollbar{display:none}
+#fEst button{flex:none;white-space:nowrap}
+#main:has(#fEst)>#lista.panel{margin:0 -16px;border-radius:0;border-left:0;border-right:0;padding:0 12px!important}
+}
 .m-fil button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--sup2);color:var(--piz)}
 .m-fil button.on{background:var(--tinta);color:var(--papel)}
 .m-fil button:focus-visible{outline:2px solid var(--cielo)}
@@ -3518,12 +3533,14 @@ VISTAS.preguntas = async () => {
   const cant = { pendiente_revision: nTe, borrador: nAp };
   const estados = [["pendiente_revision", "Te necesitan"], ["borrador", "Para aprobar"], ["", "Todas"], ["respondida", "Respondidas"], ["simulada", "Simuladas"], ["comparar", "A mano vs. bot"], ["error", "Con error"], ["prueba", "Pruebas"]];
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Preguntas</h1><p>Todo lo que entró, con lo que respondió el bot o una persona.</p></div></div>
+    <div class="filtros">${S.res.cuentas.length > 1 ? `<select id="fCta" style="width:auto">${optsCuentas(f.cuenta_id, "Todas las cuentas")}</select>` : ""}
+      <input type="search" enterkeyhint="search" class="buscar" id="fBus" value="${esc(f.buscar)}" placeholder="Buscar en preguntas, respuestas o publicaciones"></div>
     <div class="m-fil fil-preg" id="fEst" role="group" aria-label="Estado">${estados.map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === f.estado}" class="${k === f.estado ? "on" : ""}">${t}${cant[k] ? ` · ${cant[k]}` : ""}</button>`).join("")}</div>
     ${S.pregAviso ? `<div class="fx-act" style="margin:0 0 10px"><button type="button" id="fAviso" aria-label="Ver todas las preguntas">Las ${S.pregAviso.length} preguntas de la notificación <span aria-hidden="true">×</span></button></div>` : ""}
-    <div class="filtros">${S.res.cuentas.length > 1 ? `<select id="fCta" style="width:auto">${optsCuentas(f.cuenta_id, "Todas las cuentas")}</select>` : ""}
-      <input class="buscar" id="fBus" value="${esc(f.buscar)}" placeholder="Buscar en preguntas, respuestas o publicaciones (Enter)"></div>
     <div class="panel" style="padding:6px 16px" id="lista"><p class="mut">Cargando…</p></div>
     ${resumenPreguntas()}`;
+  // En el celular los filtros van en una línea que se desliza: el elegido queda a la vista
+  $("#fEst .on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("#fEst").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.pregAviso = null; f.estado = b.dataset.e; f.desde = 0; VISTAS.preguntas(); };
   if ($("#fAviso")) $("#fAviso").onclick = () => { S.pregAviso = null; VISTAS.preguntas(); };
   if ($("#fCta")) $("#fCta").onchange = () => { f.cuenta_id = $("#fCta").value; f.desde = 0; VISTAS.preguntas(); };
