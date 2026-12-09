@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091425";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091436";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4717,7 +4717,17 @@ const factLista = (k) => async () => {
       <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"], [7, "la última semana"], [15, "los últimos 15 días"], [30, "el último mes"], [60, "los últimos 2 meses"], [90, "los últimos 3 meses"], [180, "los últimos 6 meses"], [365, "el último año"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${l.length ? `<div style="width:100%;font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(r.total_pesos)}${(() => { const g = {}; for (const f of l) { const k = f.tipo_propuesto ?? "?"; g[k] ??= [0, 0]; g[k][0]++; g[k][1] += Number(f.total ?? 0); } return Object.keys(g).sort().map((k) => ` · <b>${esc(k)}</b>: ${g[k][0].toLocaleString("es-AR")} (${factPesos(g[k][1])})`).join(""); })()}</div>` : ""}</div>` : "";
   $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${factPruebas(d)}${previa}
-    ${l.length ? `<div class="panel" style="padding:0;overflow-x:auto">${factFilas(k, l)}</div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
+    ${l.length ? `<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label class="peq" style="flex:1 1 260px;display:flex;flex-direction:column;gap:4px">Buscar<input type="search" id="fLQ" placeholder="${k === "fact_emitidas" ? "Comprador, CUIT, DNI, número de comprobante, CAE, operación o importe" : "Comprador, CUIT, DNI, número de operación o importe"}" value="${esc(S.factQ?.[k] ?? "")}"></label></div>
+      <div class="panel" style="padding:0;overflow-x:auto" id="fLTab"></div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
+  // Buscador: filtra lo leído y vuelve a armar solo la tabla
+  const tab = $("#fLTab"), qIn = $("#fLQ");
+  if (tab) {
+    S.factQ ??= {};
+    const filtrar = () => { const q = String(S.factQ[k] ?? "").trim().toLowerCase(), v = q ? l.filter((f) => factBusca(f, q)) : l; S.factUlt = { k, l: v }; S.factVer = 300;
+      tab.innerHTML = v.length ? factFilas(k, v) : `<div class="vacio" style="padding:18px">Ningún resultado para «${esc(String(S.factQ[k]).trim())}».</div>`; };
+    qIn.oninput = () => { S.factQ[k] = qIn.value; filtrar(); };
+    filtrar();
+  }
 };
 // «Por emitir» mientras el motor no guarda los cobros: vista previa leída de Mercado Pago, que se va mostrando a medida
 // que llega (primero los más nuevos) y después se completa con la condición en ARCA. Lo leído queda en memoria de la app.
