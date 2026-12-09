@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091609";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612091623";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5550,7 +5550,7 @@ async function factDiseno() {
   const cuit = (c) => { const x = String(c ?? "").replace(/\D/g, ""); return x.length === 11 ? `${x.slice(0, 2)}-${x.slice(2, 10)}-${x.slice(10)}` : x; };
   const fch = (i) => i ? `${i.slice(8, 10)}/${i.slice(5, 7)}/${i.slice(0, 4)}` : "";
   const fijo = () => {
-    let h = caja(30, 660, 535.28, 115) + `<div class="dis-tx" style="left:272px;top:${H - 775}px;width:50px;height:47px;border:1px solid #000;box-sizing:border-box;background:#fff"></div>` + txt(286, 742, 26, 1, "A") + txt(280, 731, 6.5, 1, "COD. 001")
+    let h = caja(30, 660, 535.28, 115) + `<div class="dis-tx" style="left:272px;top:${H - 775}px;width:50px;height:47px;border:1px solid #000;box-sizing:border-box;background:#fff"></div>` + txt(272, 748, 26, 1, "A", "width:50px;text-align:center") + txt(272, 734, 6.5, 1, "COD. 001", "width:50px;text-align:center")
       + `<div class="dis-tx" style="left:297px;top:${H - 728}px;height:68px;border-left:.8px solid #BFC7CC"></div>`
       + txt(40, 712, 8, 1, "Razón social: ") + txt(95, 712, 8, 0, E.razon_social) + txt(40, 699, 8, 0, `Domicilio comercial: ${E.domicilio_comercial ?? ""}`) + txt(40, 672, 8, 1, "Condición frente al IVA: ") + txt(142, 672, 8, 0, E.condicion_iva ?? "")
       + txt(335, 755, 15, 1, "FACTURA") + txt(335, 735, 9, 1, "Punto de venta: 00019") + txt(455, 735, 9, 1, "Comp. Nro: 00000123") + txt(335, 720, 9, 1, `Fecha de emisión: ${fch(new Date().toISOString().slice(0, 10))}`)
@@ -5586,7 +5586,7 @@ async function factDiseno() {
     for (const o of st.els) {
       const el = document.createElement("div"); el.className = `dis-el${o === sel ? " on" : ""}${o.k === "link" ? " lnk" : ""}`; el.style.left = `${o.x}px`; el.style.top = `${o.y}px`;
       if (o.k === "logo") { el.style.width = `${o.w}px`; el.style.height = `${o.h}px`; if (st.logo) { const im = new Image(); im.src = st.logo; im.alt = "Logo"; el.append(im); } }
-      else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.t; }
+      else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.k === "link" ? "#0563C1" : o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.t; }
       capa.append(el); if (o.k !== "logo") medir(el, o);
       el.addEventListener("pointerdown", (ev) => arrastrar(ev, el, o));
     }
@@ -5598,6 +5598,7 @@ async function factDiseno() {
     const tx = o.k === "txt" || o.k === "link";
     $d("#disT").hidden = $d("#disTL").hidden = !tx; $d("#disU").hidden = $d("#disUL").hidden = o.k !== "link"; $d("#disFmt").hidden = o.k === "logo"; $d("#disLg").hidden = o.k !== "logo";
     if (tx) $d("#disT").value = o.t; if (o.k === "link") $d("#disU").value = o.u ?? "";
+    $d("#disC").hidden = o.k === "link"; // los enlaces van siempre azules y subrayados, como en cualquier documento
     if (o.k !== "logo") { $d("#disS").value = String(o.s); $d("#disC").value = o.col; $d("#disB").setAttribute("aria-pressed", String(!!o.b)); }
   };
   const arrastrar = (ev, el, o) => {
