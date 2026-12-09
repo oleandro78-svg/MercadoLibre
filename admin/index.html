@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092228";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092236";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1190,7 +1190,7 @@ h3 .te{font-size:13px;margin-left:4px}
 @media (max-width:560px){.etq-molde{grid-template-columns:72px minmax(0,1fr) minmax(84px,34%)}}
 .m-fil .ord-der,.ds-barra .ord-der{margin-left:auto}
 /* Ventas: período, filtros y orden van siempre en una sola fila; si la columna es angosta, el orden queda solo con su ícono */
-#mFil{container-type:inline-size}#mFil>.mas-caja,#mFil>#mFx{flex:none}#mFil>.pend-fila,#mFil>.fx-act{flex-basis:100%}
+#mFil{container-type:inline-size}#mFil>.mas-caja,#mFil>#mFx{flex:none}#mFil>.pend-fila,#mFil>.fx-act{flex-basis:100%}#mFil .pend-fila>.fx-act{flex:1 1 auto;flex-basis:auto;margin:0;min-width:0;align-items:center}#mFil .pend-fila{align-items:flex-start;margin-top:4px}#mFil .pend-fila>.tot-res{padding-top:4px}@media (max-width:960px){.m-lista>.m-cab{padding:8px 14px 8px}.m-lista>.m-cab .m-bus{margin-top:0}.m-lista>.m-cab #mFil{margin-top:6px}}
 @container (max-width:400px){#mFil .ord-txt{display:none}#mFil .ord-der{margin-left:auto!important}}
 /* Despacho: período, Filtrar y orden en una sola línea; si no entra, el orden queda solo con su ícono */
 /* En el celular nada puede quedar más ancho que la pantalla: los textos largos (variantes, títulos de MercadoLibre,
@@ -6975,10 +6975,12 @@ async function cargarHilos(emp, mas = false) {
       + `<button type="button" id="mFx" class="fx-bt ${elegidos.length ? "on" : ""}" aria-haspopup="dialog">${ICONO_M.filtro} Filtrar${elegidos.length ? ` · ${elegidos.length}` : ""}</button>`
       + `<span class="mas-caja ord-der"><button type="button" id="mOrd" class="fx-bt" aria-expanded="false" aria-controls="mOrdM" aria-label="Ordenar: ${esc(ordT)}">${ICONO_ORDEN}<span class="ord-txt">${esc(ORDEN_CORTO[S.msjFx.orden] ?? ordT)}</span> <span aria-hidden="true">⌄</span></button>
         <span class="mas-menu oculto" id="mOrdM" role="menu" style="top:calc(100% + 6px);bottom:auto;left:auto;right:0">${ORDEN_MSJ.map(([k, t]) => `<button type="button" role="menuitemradio" data-ord="${k}" aria-checked="${S.msjFx.orden === k}">${t}</button>`).join("")}</span></span>`
+      // En una sola línea: a la izquierda "sin responder" y los filtros elegidos (con ×), a la derecha la cantidad de ventas
       + (() => { const pend = r.pendientes && S.msjFil !== "pendientes" && !S.msjBus, tot = Number(r.total ?? 0);
-          if (!pend && !tot) return "";
-          return `<div class="pend-fila">${pend ? `<button type="button" class="pend-bt" data-pend>${num(r.pendientes)} sin responder <span>· Ver</span></button>` : "<span></span>"}${tot ? `<span class="tot-res" aria-live="polite"><b>${num(tot)}</b> ${tot === 1 ? "venta" : "ventas"}</span>` : ""}</div>`; })()
-      + (elegidos.length ? `<div class="fx-act">${elegidos.map(([k, t]) => `<button type="button" data-qx="${k}" aria-label="Quitar ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("")}</div>` : "");
+          if (!pend && !tot && !elegidos.length) return "";
+          const izq = (pend ? `<button type="button" class="pend-bt" data-pend>${num(r.pendientes)} sin responder <span>· Ver</span></button>` : "")
+            + elegidos.map(([k, t]) => `<button type="button" class="fx-q" data-qx="${k}" aria-label="Quitar ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("");
+          return `<div class="pend-fila"><span class="fx-act">${izq}</span>${tot ? `<span class="tot-res" aria-live="polite"><b>${num(tot)}</b> ${tot === 1 ? "venta" : "ventas"}</span>` : ""}</div>`; })();
     $("#mFil").onclick = (e) => {
       if (e.target.closest("#mFx")) { hojaFiltros(emp); return; }
       if (e.target.closest("#mPer")) { e.stopPropagation(); const m = $("#mPerM"), ab = m.classList.contains("oculto"); m.classList.toggle("oculto", !ab); $("#mPer").setAttribute("aria-expanded", String(ab)); return; }
