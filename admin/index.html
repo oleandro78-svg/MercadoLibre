@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092221";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612092228";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3633,8 +3633,8 @@ async function mejorarTexto(id, tx, caja, btn, acc = "mejorar") {
 // Después de reemplazar el texto (mejorar redacción u otro borrador): solo el botón para deshacer, y avisos si los hay
 function ofrecerVolver(caja, tx, antes, alertas = []) {
   caja.innerHTML = alertas.length ? `<div class="mej-caja">${plegable("Revisá antes de enviar", alertas.map(String))}
-    <button class="btn lin chico" type="button">Volver a mi versión</button></div>` : `<div style="margin-top:8px"><button class="btn lin chico" type="button">Volver a mi versión</button></div>`;
-  caja.querySelector("button").onclick = () => { tx.value = antes; tx.dispatchEvent(new Event("input")); caja.innerHTML = ""; };
+    <button class="btn lin chico" type="button" data-volver>Volver a mi versión</button></div>` : `<div style="margin-top:8px"><button class="btn lin chico" type="button" data-volver>Volver a mi versión</button></div>`;
+  caja.querySelector("[data-volver]").onclick = () => { tx.value = antes; tx.dispatchEvent(new Event("input")); caja.innerHTML = ""; };
 }
 // Aprender de cada edición: si la persona cambió el contenido del borrador, se ofrece guardarlo como corrección
 function ofrecerAprender(id, e) {
@@ -7945,7 +7945,6 @@ function redactarLibre(d) {
   $("#mRed").innerHTML = `
     <div class="mat" id="mSel"></div>
     <label class="oculto-v" for="mTx">Mensaje para el comprador</label>
-    ${c.borrador ? `<span class="tx-ia">${ICONO.varita} Borrador del bot</span>` : ""}
     <div class="wa-comp"><div class="wa-pill wa-pill-izq">
       <button type="button" class="wa-ic" id="mClip" title="Documentación de la publicación" aria-label="Elegir documentación de la publicación">${ICO_CLIP_WA}</button>
       <button type="button" class="wa-ic" id="mOpc" title="Más opciones" aria-label="Más opciones" aria-haspopup="menu">${ICO_MAS_WA}</button>
