@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612092011";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612092216";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7156,17 +7156,21 @@ function tnBloqueEventos(c) {
 // Llegó un mensaje en la conversación abierta: se agrega sin borrar lo que la persona está escribiendo
 async function refrescarConv(id) {
   const tx = $("#mTx");
-  const escribiendo = tx && (tx === document.activeElement || tx.value !== tx.defaultValue);
+  const escribiendo = !!tx && !!tx.value.trim() && tx.value !== tx.defaultValue; // con el cuadro vacío no hay nada que cuidar
+  const antes = new Set((S.msjConv?.mensajes ?? []).map((m) => String(m.id)));
   const d = await api("mensajes_conversacion", { id }).catch(() => null);
   if (!d || S.msjId !== id || S.tab !== "mensajes") return;
+  const nuevos = (d.mensajes ?? []).filter((m) => !antes.has(String(m.id)));
   S.msjConv = d;
   // En otra pestaña de la venta (Reclamo, Dinero, Factura…) no se vuelve a pintar todo: solo se ponen al día los mensajes
   const pest = S.convTab?.[id];
   if (pest && pest !== "chat" && pest !== "venta") { const bur = $("#mBur"); if (bur) { bur.innerHTML = burbujas(d.mensajes); cargarMinis(id); } return; }
   if (!escribiendo) { pintarChat(d); pintarVenta(d); return; }
+  // Mientras escribe, solo se ponen al día los mensajes, y se avisa únicamente si de verdad llegó algo nuevo
+  if (!nuevos.length) return;
   const bur = $("#mBur"); if (!bur) return;
   bur.innerHTML = burbujas(d.mensajes); bur.scrollTop = bur.scrollHeight; cargarMinis(id);
-  aviso("El comprador escribió de nuevo. Lo que estabas escribiendo quedó como estaba.");
+  aviso(nuevos.some((m) => m.de === "comprador") ? "El comprador escribió de nuevo. Lo que estabas escribiendo quedó como estaba." : "Se envió otro mensaje en esta venta. Lo que estabas escribiendo quedó como estaba.");
 }
 function volverLista() { volverSub(volverLista0); }
 function volverLista0() {
@@ -8058,6 +8062,8 @@ function enviarComoWhatsApp({ texto, nombres = [], boton, llamar, alSalir }) {
       pend.appendChild(x);
       return;
     }
+    // El servidor no lo volvió a mandar porque ese mismo mensaje ya había salido hace un momento
+    if (r.repetido) { pend.remove(); aviso("Ese mensaje ya se había enviado hace un momento: no se mandó de nuevo."); alSalir?.(r); return; }
     if (t) { t.innerHTML = TILDE1; t.setAttribute("aria-label", "Enviado"); }
     pend.classList.remove("b-pend");
     alSalir?.(r);
