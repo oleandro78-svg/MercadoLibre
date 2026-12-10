@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101501";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101519";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -288,7 +288,10 @@ tr.fact-eleg{cursor:pointer}tr.fact-elegido td{background:var(--pino-2)}
 #factNC .tot{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:14px;border-top:1px solid var(--linea);padding-top:10px}#factNC .tot:empty{display:none}#factNC .tot .g{font-size:18px;font-weight:700;color:var(--ladrillo)}
 #factNC .aviso{background:var(--ambar-2,#FDF3DF);border-radius:10px;padding:9px 12px;font-size:13px}#factNC .ok{background:var(--pino-2);border-radius:10px;padding:12px 14px;font-size:14px}
 #factNC .pie{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--linea);background:var(--sup2)}
-@media (max-width:560px){#factNC{padding:0}#factNC .c{border-radius:0;min-height:100%}#factNC .seg{grid-template-columns:1fr}#factNC .pie .btn{flex:1 1 auto}}
+#factNC .rh-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}#factNC .rh-c{border-radius:12px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+#factNC .rh-c.anula{background:var(--ladrillo-2)}#factNC .rh-c.nueva{background:var(--pino-2)}#factNC .rh-c .n{font-size:18px;font-weight:700}#factNC .rh-c.anula .n{color:var(--ladrillo)}#factNC .rh-c.nueva .n{color:var(--pino)}
+#factNC #rhDoms{display:flex;flex-direction:column;align-items:flex-start;gap:6px}#factNC #rhDoms .chipb{text-align:left}
+@media (max-width:560px){#factNC .rh-dos{grid-template-columns:1fr}#factNC{padding:0}#factNC .c{border-radius:0;min-height:100%}#factNC .seg{grid-template-columns:1fr}#factNC .pie .btn{flex:1 1 auto}}
 .fact-vivo{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--piz);background:var(--sup);border:1px solid var(--linea);border-radius:999px;padding:3px 11px;margin:6px 0 2px;width:max-content;max-width:100%}
 .fact-vivo i{width:8px;height:8px;border-radius:50%;background:var(--pino);flex:none;animation:factLat 2s infinite}.fact-vivo.off i{background:var(--piz);animation:none}
 @keyframes factLat{0%{box-shadow:0 0 0 0 rgba(13,122,100,.45)}70%{box-shadow:0 0 0 7px rgba(13,122,100,0)}100%{box-shadow:0 0 0 0 rgba(13,122,100,0)}}
@@ -4571,6 +4574,73 @@ document.addEventListener("change", (e) => {
   const k = S.tab; if (!FACT_FF[k] || !e.target.closest?.("#fFilt")) return;
   const t = e.target; if (t.dataset.ffd) { const F = ffEstado(k); F[t.dataset.ffd] = t.value; ffRepintar(k); }
 });
+// ---------- Rehacer una factura a otro nombre (desde Emitidas) ----------
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-frh]"); if (b && !b.dataset.off) { e.preventDefault(); factRehacer(b.dataset.frh); } });
+async function factRehacer(id) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const d = await seguro(() => api("fact_nc_datos", { cliente_id: emp, id })); if (!d) return;
+  const f = d.factura, nro = `${String(f.punto_venta).padStart(5, "0")}-${String(f.numero).padStart(8, "0")}`, rec = f.receptor ?? {};
+  const docTxt = (x) => { const v = String(x ?? ""); return v.length === 11 ? `CUIT ${cuitTxt(v)}` : v ? `DNI ${num(Number(v))}` : ""; };
+  const ahora = `${esc(rec.nombre || "Consumidor final")}${rec.doc_nro ? ` · ${esc(docTxt(rec.doc_nro))}` : ""}`;
+  document.getElementById("factNC")?.remove();
+  const m = document.createElement("div"); m.id = "factNC";
+  m.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="rhT">
+    <div class="cab"><h2 id="rhT">Rehacer la ${esc(f.tipo_nombre)} ${nro} a otro nombre</h2>
+      <div class="fac"><span>Ahora está a</span><span>${ahora}</span><span>Factura</span><span>${esc(fechaDMA(f.fecha))} · CAE ${esc(f.cae ?? "")}</span><span>Total</span><span><b>${factPesos(f.total)}</b> · ${num((f.items ?? []).length)} ${(f.items ?? []).length === 1 ? "artículo" : "artículos"}</span></div></div>
+    <div class="cuerpo">
+      <div><label class="et" for="rhDoc">¿A quién se factura?</label><input id="rhDoc" inputmode="numeric" placeholder="CUIT o CUIL" autocomplete="off"><p class="peq mut" style="margin:6px 0 0">Se consulta a ARCA al escribirlo.</p></div>
+      <div id="rhArca" class="peq"></div>
+      <div id="rhDomBox" hidden><span class="et">Domicilio que va en la factura</span><div class="sub" id="rhDoms"></div></div>
+      <div id="rhSale" hidden><span class="et">Qué sale</span><div class="rh-dos">
+        <div class="rh-c anula"><b>Nota de crédito ${esc(d.letra)}</b><span class="peq">anula la ${esc(f.tipo_nombre)} ${nro}</span><span class="n">− ${factPesos(f.total)}</span><span class="peq mut">a ${esc(rec.nombre || "Consumidor final")}</span></div>
+        <div class="rh-c nueva"><b id="rhLet"></b><span class="peq" id="rhA"></span><span class="n">${factPesos(f.total)}</span><span class="peq mut" id="rhDet"></span></div></div></div>
+      ${rec.doc_nro ? `<label class="check" style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="rhRegla" style="width:auto;margin-top:3px"> <span>Los próximos cobros de quien pagó este (${esc(docTxt(rec.doc_nro))}), facturarlos a este CUIT</span></label>` : ""}
+      <div id="ncErr" class="peq" style="color:var(--ladrillo)"></div>
+    </div>
+    <div class="pie"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn lin" id="rhPdf" disabled>Ver cómo queda (PDF)</button><button type="button" class="btn pri" id="rhOk" disabled>Emitir los dos</button></div></div>`;
+  document.body.appendChild(m);
+  const $m = (q) => m.querySelector(q), cerrar = () => m.remove();
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-x]")) cerrar(); });
+  m.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+  let prev = null, dom = "", t, pedido = 0;
+  const consultar = async () => {
+    const doc = $m("#rhDoc").value.replace(/\D/g, ""), yo = ++pedido; prev = null; $m("#rhOk").disabled = $m("#rhPdf").disabled = true; $m("#rhSale").hidden = true; $m("#rhDomBox").hidden = true; $m("#ncErr").textContent = "";
+    if (doc.length !== 11) { $m("#rhArca").innerHTML = doc ? `<span class="mut">Escribí los 11 números del CUIT o CUIL.</span>` : ""; return; }
+    $m("#rhArca").innerHTML = buscandoTxt("Consultando ARCA");
+    try {
+      const r = await api("fact_rehacer_previa", { cliente_id: emp, id, doc, domicilio: dom }); if (yo !== pedido) return;
+      prev = r; const n = r.nueva, cond = { responsable_inscripto: "Responsable Inscripto", monotributo: "Monotributista", exento: "Exento", consumidor_final: "Consumidor final" }[n.condicion] ?? n.condicion;
+      $m("#rhArca").innerHTML = `<div class="fac" style="margin:0"><span>Nombre</span><span><b>${esc(n.receptor.nombre)}</b></span><span>Condición</span><span>${esc(cond)} · <b style="color:var(--pino)">sale ${esc(n.tipo_nombre)}</b></span></div>`;
+      $m("#rhLet").textContent = n.tipo_nombre; $m("#rhA").textContent = `a ${n.receptor.nombre}`;
+      $m("#rhDet").textContent = n.L === "A" ? `neto ${factPesos(n.neto)} + IVA ${factPesos(n.iva)}` : n.L === "B" ? `IVA incluido (${factPesos(n.iva)})` : "";
+      $m("#rhSale").hidden = false; $m("#rhOk").disabled = $m("#rhPdf").disabled = false;
+      if (!dom) { try { const x = await api("fact_domicilios", { cliente_id: emp, id: doc }); if (yo !== pedido) return; const l = x.domicilios ?? [];
+        if (l.length) { dom = (l.find((y) => y.tipos.includes("fiscal")) ?? l[0]).texto; $m("#rhDoms").innerHTML = l.map((y) => `<button type="button" class="chipb" aria-pressed="${y.texto === dom}" data-dom="${esc(y.texto)}">${esc(y.texto)}${y.tipos.length ? ` <span class="mut">(${esc(y.tipos.join(", "))})</span>` : ""}</button>`).join(""); $m("#rhDomBox").hidden = false; } } catch { /* queda el del padrón */ } }
+      else $m("#rhDomBox").hidden = false;
+    } catch (x) { if (yo !== pedido) return; $m("#rhArca").innerHTML = ""; $m("#ncErr").textContent = x.message ?? String(x); }
+  };
+  $m("#rhDoc").addEventListener("input", () => { dom = ""; $m("#rhDoms").innerHTML = ""; clearTimeout(t); t = setTimeout(consultar, 350); });
+  $m("#rhDoms").addEventListener("click", (e) => { const b = e.target.closest("[data-dom]"); if (!b) return; dom = b.dataset.dom; m.querySelectorAll("[data-dom]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  $m("#rhPdf").onclick = async (e) => {
+    if (!prev) return; const b = e.currentTarget, listo = botonEspera(b, "Armando el PDF"), n = prev.nueva;
+    const comprobante = { modo: "previa", clase: "factura", fecha: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), punto_venta: f.punto_venta, concepto: f.concepto ?? 1,
+      receptor: { doc_nro: n.receptor.doc_nro, nombre: n.receptor.nombre, condicion: n.condicion, domicilio: dom || n.receptor.domicilio || "" }, motivo: `Reemplaza a la ${f.tipo_nombre} ${nro}`,
+      items: (n.items ?? []).map((it) => ({ descripcion: it.descripcion, cantidad: Number(it.cantidad), precio: Number(it.precio), bonif: 0, alicuota: Number(it.alicuota ?? 21) })) };
+    try { const r = await api("fact_pdf_previo", { cliente_id: emp, comprobante }, 70_000); listo(); if (!r?.pdf) return;
+      const bin = atob(r.pdf), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      fnVerPdf(URL.createObjectURL(new Blob([u8], { type: "application/pdf" })), `Vista previa · ${n.tipo_nombre}`, `Vista_previa_${n.tipo_nombre.replace(/\s+/g, "_")}.pdf`);
+    } catch (x) { listo(); $m("#ncErr").textContent = x.message ?? String(x); }
+  };
+  $m("#rhOk").onclick = async () => {
+    if (!prev) return; const b = $m("#rhOk"), x = $m("[data-x]"); b.disabled = true; x.disabled = true; b.textContent = "Emitiendo en ARCA…";
+    let r; try { r = await api("fact_rehacer", { cliente_id: emp, id, doc: prev.nueva.receptor.doc_nro, domicilio: dom, regla: !!$m("#rhRegla")?.checked }, 200_000); } catch (e) { r = { ok: false, error: e.message ?? String(e) }; }
+    x.disabled = false; x.textContent = "Cerrar";
+    if (r.ok) { b.remove(); $m("#rhPdf").remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Listo</b><div>${esc(r.nc)} anula la ${esc(f.tipo_nombre)} ${nro}.</div><div>${esc(r.nueva)} · CAE ${esc(r.cae)}</div>${r.regla ? `<div class="peq" style="margin-top:6px">Se creó la regla para los próximos cobros.</div>` : r.regla_error ? `<div class="peq" style="margin-top:6px;color:var(--ladrillo)">No se pudo crear la regla: ${esc(r.regla_error)}</div>` : ""}</div>`; }
+    else { b.textContent = "Emitir los dos"; b.disabled = !!r.nc; $m("#ncErr").textContent = r.error ?? "No se pudo emitir"; }
+    x.onclick = () => { cerrar(); if (S.tab === "fact_emitidas") VISTAS.fact_emitidas(); };
+  };
+  setTimeout(() => $m("#rhDoc").focus(), 30);
+}
 // ---------- Nota de crédito de una factura (desde Emitidas) ----------
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-fnc]"); if (b && !b.dataset.off) { e.preventDefault(); factNotaCredito(b.dataset.fnc); } });
 async function factNotaCredito(id) {
@@ -4973,14 +5043,14 @@ function factEmitidasTabla(todas, n) {
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
     const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
       ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
-        factIc("nombre", "Rehacer a otro nombre", "", anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
+        factIc("nombre", "Rehacer a otro nombre", `data-frh="${id}"`, anulada || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     const nuevo = factEsNuevo(r);
     return `<tr class="${hijo ? "fact-hijo" : ""}${nuevo ? " fact-nuevo" : ""}"><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}
         <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}</td>
       <td style="white-space:nowrap">${factFechaEmitida(r)}</td><td>${factRecep(r)}</td>
       <td>${origen ? `<div>${origen}</div>${op ? `<div class="mut peq fact-dato">${esc(op)}${factCopiar(op, "Copiar número de operación de Mercado Pago")}</div>` : ""}` : ""}</td>
-      <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${et === "Anulada en parte" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
+      <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${et === "Rehecha" ? (() => { const n = hijos.find((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? "")); return n ? `<div class="mut peq">ahora es la ${esc(String(n.tipo_nombre ?? "").replace(/^Factura /, ""))} ${String(n.punto_venta).padStart(5, "0")}-${String(n.numero ?? "").padStart(8, "0")}</div>` : ""; })() : ""}${et === "Anulada en parte" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
       <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div class="fact-acc">${acc}</div></td></tr>`;
   };
   const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 2, d: -1 };
