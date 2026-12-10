@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101904";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101916";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -729,6 +729,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .nav button.off{opacity:.5}
 .p-dueno .nav .nav-g{color:#7E93A6}
 .nav .nav-g:first-child{padding-top:0}
+.nav-sep{height:10px}.nav-sep:first-child{display:none}
 .nav-sub{display:flex;flex-direction:column;gap:1px;padding:2px 0 6px 18px}
 .nav .nav-sub button{padding:6px 10px;font-size:14px}
 .nav .nav-sub button.on{background:var(--sup2);color:var(--tinta);font-weight:600}
@@ -1528,6 +1529,65 @@ body.verificando #ingreso{visibility:hidden}
   .nh-it{padding:11px 14px 11px 18px}
 }
 @media (min-width:961px){.barra-movil .nh-camp{display:none}}
+/* Listas del facturador en el celular: encabezado como Preguntas y una línea por comprobante */
+.fcel,.ff-mas,.fn-fab{display:none}
+.ff-der{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ff-vivo{width:9px;height:9px;border-radius:50%;background:var(--pino);flex:none}.ff-vivo.mal{background:var(--ambar)}
+@media (max-width:720px){
+  #main:has(#fFilt)>.cabecera{display:none}
+  #main:has(#fFilt){padding-top:4px}
+  #main:has(#fFilt)>.subnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:20px;margin:0 -16px 6px;padding:0 16px;border-bottom:1px solid var(--linea)}
+  #main:has(#fFilt)>.subnav::-webkit-scrollbar{display:none}
+  #main:has(#fFilt)>.subnav button{flex:none;background:none;border-radius:0;padding:10px 2px 8px;border-bottom:2px solid transparent;color:var(--piz);font-size:15px}
+  #main:has(#fFilt)>.subnav button.on{background:none;color:var(--tinta);border-bottom-color:var(--tinta)}
+  #fFilt.ff{background:none;border:0;box-shadow:none;padding:6px 0 4px;gap:8px}
+  #fFilt .ff-1{flex-wrap:nowrap}.ff-bus{flex:1 1 auto}
+  #fFilt .ff-act{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#fFilt .ff-act::-webkit-scrollbar{display:none}#fFilt .ff-ch{flex:none;white-space:nowrap}
+  #fFilt .ff-res{border-top:0;padding-top:0;flex-wrap:nowrap;font-size:13px}#fFilt .ff-res>span:first-child{min-width:0}
+  #fFilt .ff-desc{display:none}
+  .ff-mas{display:block;position:relative}.ff-mas summary{list-style:none;cursor:pointer;border:1px solid var(--linea);background:var(--sup);border-radius:8px;width:34px;height:30px;display:grid;place-items:center;font-size:18px;line-height:1}
+  .ff-mas summary::-webkit-details-marker{display:none}
+  .ff-mas>div{position:absolute;right:0;top:36px;z-index:30;background:var(--sup);border:1px solid var(--linea);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.15);padding:6px;width:max-content;max-width:calc(100vw - 32px)}
+  .ff-mas>div button{all:unset;display:block;cursor:pointer;padding:10px 12px;border-radius:8px;font-size:14px}.ff-mas>div button:hover{background:var(--sup2)}
+  #fLTab.panel{margin:0 -16px;border-radius:0;border-left:0;border-right:0;overflow:visible!important}
+  #fLTab .fact-escr{display:none}
+  .fcel{display:block}
+  .fcel-cab,.fcel-it{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.25fr) auto;gap:8px;align-items:center;padding:0 12px}
+  .fcel-cab{font-size:11.5px;color:var(--piz);font-weight:600;padding-top:7px;padding-bottom:7px;background:var(--sup2);border-bottom:1px solid var(--linea)}
+  .fcel-cab .n{text-align:right}
+  .fcel-it{padding-top:9px;padding-bottom:9px;border-bottom:1px solid var(--linea);cursor:pointer}
+  .fcel-it.ab{background:var(--sup2)}.fcel-it.hijo{background:color-mix(in srgb,var(--sup2) 50%,var(--sup))}
+  .fcel-it input,.fcel-cab input{width:18px;height:18px;margin:0}
+  .fcel-it .c1 b{font-size:13.5px;white-space:nowrap}.fcel-it .c1 small,.fcel-it .c2 small{display:block;font-size:12px;color:var(--piz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fcel-it .c1 .fact-tag{margin-left:4px}
+  .fcel-it .c2{font-size:13px;min-width:0}.fcel-it .c2>span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+  .fcel-it .c2 .chip{font-size:11px;padding:1px 7px;margin-top:2px;white-space:nowrap}
+  .fcel-it .c3{text-align:right;font-size:13.5px;font-weight:600;white-space:nowrap}
+  .fcel-det{background:var(--sup2);border-bottom:1px solid var(--linea);padding:4px 12px 12px 42px;font-size:13px}.fcel-det[hidden]{display:none}
+  .fcel-det dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:2px 0 10px}.fcel-det dt{color:var(--piz)}.fcel-det dd{margin:0;overflow-wrap:anywhere}
+  .fcel-acc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .fcel-ac{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--linea);background:var(--sup);border-radius:10px;padding:7px 2px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:var(--tinta);line-height:1.2}
+  .fcel-ac.off{opacity:.4;cursor:not-allowed;width:auto;height:auto}
+  .fn-fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:35;width:56px;height:56px;border-radius:50%;border:0;background:var(--pino);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+  body.con-barra .fn-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+/* Dinero a recuperar en el celular: una línea por caso, el detalle se abre tocándola */
+.op-res,.op-cab{display:none}
+@media (max-width:720px){
+  #opCuerpo .op-cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) auto;gap:8px;padding:7px 14px;font-size:11.5px;font-weight:600;color:var(--piz);background:var(--sup2);border-bottom:1px solid var(--linea)}
+  #opCuerpo .op-cab .n{text-align:right}
+  #opCuerpo .op-caso{padding:0;border-top:0;border-bottom:1px solid var(--linea)}
+  #opCuerpo .op-caso>:not(.op-res){display:none}
+  #opCuerpo .op-caso.ab>div:first-of-type{display:block;background:var(--sup2);padding:6px 14px 12px}
+  #opCuerpo .op-caso>div:first-of-type>:nth-child(-n+2){padding-right:0}
+  #opCuerpo .op-caso.ab>div:first-of-type>.op-t{display:none}
+  .op-res{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) auto;gap:8px;align-items:center;padding:10px 14px}
+  .op-caso.ab>.op-res{background:var(--sup2)}
+  .op-res .c2{min-width:0;font-size:13px}.op-res .c2 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+  .op-res .c2 small{display:block;color:var(--piz);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .op-res .ch-op{margin:0;font-size:11px;padding:1px 7px;white-space:nowrap}
+  .op-res .c3{font-weight:700;font-size:13.5px;white-space:nowrap;text-align:right}
+}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -2222,7 +2282,7 @@ function armarNav() {
     : k === "equipo" ? (esOp() ? (vistasPermitidas().has("chat") ? S.chatN ?? 0 : 0) + (vistasPermitidas().has("calendario") ? C.calendario ?? 0 : 0) : (S.chatN ?? 0) + (C.calendario ?? 0)) : 0;
   // Ventas nuevas (desde la última vez que se abrió Ventas): aparte, en verde
   const nuevas = (k) => k === "mensajes" ? (C.ventas_nuevas ?? 0) : 0;
-  const boton = (t, off) => { if (t[0] === "#") return `<div class="nav-g">${t[1]}</div>`; const n = off ? 0 : cuenta(t[0]); return `<button data-t="${off ? "no_incluido" : t[0]}" ${!off && SUBTABS[t[0]] && !(S.rol === "admin" && !S.soporte) ? "data-sec" : ""} data-mod="${t[3] ?? ""}" class="${t[0] === S.tab || (t[0] === seccionDe(S.tab) && !(S.rol === "admin" && !S.soporte)) || (off && S.tab === "no_incluido" && S.noMod === t[3]) ? "on" : ""} ${off ? "off" : ""}">${t[1]}${off ? `<i class="no-inc">No incluido</i>` : ""}${!off && nuevas(t[0]) ? `<span class="cuenta-nueva" title="Ventas nuevas">${nuevas(t[0])} ${nuevas(t[0]) === 1 ? "nueva" : "nuevas"}</span>` : ""}${t[0] === "devoluciones" && !off && C.reclamos && mods.has("reclamos") ? `<span class="cuenta-n rojo" aria-label="${C.reclamos} reclamos para responder">${C.reclamos}</span>` : n ? `<span class="cuenta-n">${n}</span>` : ""}</button>`; };
+  const boton = (t, off) => { if (t[0] === "#") return `<div class="nav-sep" aria-hidden="true"></div>`; const n = off ? 0 : cuenta(t[0]); return `<button data-t="${off ? "no_incluido" : t[0]}" ${!off && SUBTABS[t[0]] && !(S.rol === "admin" && !S.soporte) ? "data-sec" : ""} data-mod="${t[3] ?? ""}" class="${t[0] === S.tab || (t[0] === seccionDe(S.tab) && !(S.rol === "admin" && !S.soporte)) || (off && S.tab === "no_incluido" && S.noMod === t[3]) ? "on" : ""} ${off ? "off" : ""}">${t[1]}${off ? `<i class="no-inc">No incluido</i>` : ""}${!off && nuevas(t[0]) ? `<span class="cuenta-nueva" title="Ventas nuevas">${nuevas(t[0])} ${nuevas(t[0]) === 1 ? "nueva" : "nuevas"}</span>` : ""}${t[0] === "devoluciones" && !off && C.reclamos && mods.has("reclamos") ? `<span class="cuenta-n rojo" aria-label="${C.reclamos} reclamos para responder">${C.reclamos}</span>` : n ? `<span class="cuenta-n">${n}</span>` : ""}</button>`; };
   let html;
   if (S.rol === "admin" && !S.soporte) html = TABS_APP.map((t) => t[0] === "-" ? `<div class="sep"></div>` : boton(t)).join("");
   else if (esOp()) {
@@ -4617,7 +4677,8 @@ function factFiltrosHTML(k, l, v) {
       ${dims.map((dim) => `<div class="ff-f${ab === dim ? " abierto" : ""}" data-ffdim="${dim}"><button type="button" class="ff-b${enUso(dim) ? " on" : ""}" aria-expanded="${ab === dim}">${FF_T[dim]}${etq(dim)} ▾</button><div class="ff-menu">${grupo(dim)}</div></div>`).join("")}
       <button type="button" class="ff-b ff-cel${act.length ? " on" : ""}" data-ffhoja>Filtros${act.length ? ` <small>(${act.length})</small>` : ""}</button></div>
     ${act.length ? `<div class="ff-act">${act.map(([dim, val, t]) => `<span class="ff-ch">${esc(t)}<button type="button" data-ffx="${dim}" data-v="${esc(val)}" aria-label="Quitar ${esc(t)}">×</button></span>`).join("")}${act.length > 1 ? `<button type="button" class="ff-limpiar" data-fflimpiar>Limpiar todo</button>` : ""}</div>` : ""}
-    <div class="ff-res"><span><b>${num(v.length)}</b> ${v.length === 1 ? nom[0] : nom[1]}${v.length !== l.length ? ` de ${num(l.length)}` : ""} · <b>${factPesos(suma)}</b></span>${k === "fact_emitidas" && v.length ? `<span class="ff-desc"><button type="button" class="btn lin chico" data-ffzip>Descargar los PDF de estos</button><button type="button" class="btn lin chico" data-ffxls>Excel de estos</button></span>` : ""}</div>
+    <div class="ff-res"><span><b>${num(v.length)}</b> ${v.length === 1 ? nom[0] : nom[1]}${v.length !== l.length ? ` de ${num(l.length)}` : ""} · <b>${factPesos(suma)}</b></span><span class="ff-der"><span class="ff-vivo" hidden></span>${k === "fact_emitidas" && v.length ? `<span class="ff-desc"><button type="button" class="btn lin chico" data-ffzip>Descargar los PDF de estos</button><button type="button" class="btn lin chico" data-ffxls>Excel de estos</button></span>
+      <details class="ff-mas"><summary aria-label="Más opciones">⋯</summary><div><button type="button" data-ffzip>Descargar los PDF de estos ${num(v.length)}</button><button type="button" data-ffxls>Excel de estos ${num(v.length)}</button></div></details>` : ""}</span></div>
     <div class="ff-hoja"${S.factFFHoja === k ? "" : " hidden"}><div class="h"><h3>Filtros</h3>${dims.map((dim) => `<div class="g"><b>${FF_T[dim]}</b>${grupo(dim)}</div>`).join("")}<div class="pie"><button type="button" class="btn lin" data-fflimpiar>Limpiar</button><button type="button" class="btn pri" data-ffhojax>Ver ${num(v.length)}</button></div></div></div>
   </div>`;
 }
@@ -4802,6 +4863,7 @@ const FACT_VIVO_TABS = new Set(["facturacion", "fact_por_emitir", "fact_revisar"
 function factIndicador(txt, ok) {
   if (txt) S.factVivoInd = { txt, ok };
   ({ txt, ok } = S.factVivoInd ?? {}); if (!txt) return;
+  document.querySelectorAll(".ff-vivo").forEach((p) => { p.hidden = false; p.className = `ff-vivo${ok === false ? " mal" : ""}`; p.title = txt; p.setAttribute("aria-label", txt); });
   const cab = document.querySelector("#main .cabecera"); if (!cab || !FACT_VIVO_TABS.has(S.tab)) return;
   let x = document.getElementById("factVivoInd");
   if (!x || !cab.contains(x)) { x = document.createElement("span"); x.id = "factVivoInd"; x.className = "fact-vivo"; x.setAttribute("aria-live", "polite"); (cab.querySelector("h1") ?? cab).insertAdjacentElement("afterend", x); }
@@ -5126,11 +5188,43 @@ function factEmitidasTabla(todas, n) {
       <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${et === "Rehecha" ? (() => { const n = hijos.find((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? "")); return n ? `<div class="mut peq">ahora es la ${esc(String(n.tipo_nombre ?? "").replace(/^Factura /, ""))} ${String(n.punto_venta).padStart(5, "0")}-${String(n.numero ?? "").padStart(8, "0")}</div>` : ""; })() : ""}${et === "Anulada en parte" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
       <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div class="fact-acc">${acc}</div></td></tr>`;
   };
+  // Celular: una línea por comprobante (comprobante, comprador, importe); el resto se abre tocándola
+  const corto = (t) => { const L = /([ABCEM])$/.exec(String(t ?? ""))?.[1] ?? ""; return FACT_NC.test(t ?? "") ? `NC ${L}` : FACT_ND.test(t ?? "") ? `ND ${L}` : String(t ?? "").replace(/^Factura /, ""); };
+  const filaCel = (r, hijo) => {
+    const nro = `${String(r.punto_venta ?? r.pv ?? "").padStart(5, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, hijos = porPadreEst.get(r.id) ?? [];
+    const [et, col] = factEstadoComp(r, hijos), id = esc(r.id ?? ""), tit = `${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${nro}`;
+    const anulada = et === "Anulada" || et === "Rehecha" ? "Ya está anulada: usá el comprobante nuevo" : "";
+    const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
+    const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
+    const b = (k, t, attrs, off = "") => `<button type="button" class="fcel-ac${off ? " off fact-ic" : ""}" ${off ? `aria-disabled="true" data-off="${esc(off)}"` : attrs}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI[k]}</svg><span>${t}</span></button>`;
+    const acc = [b("bajar", "Descargar", `data-fdesc="${id}"`), b("qr", "QR", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
+      ...(esNota ? [] : [b("copia", "Otra igual", `data-fotra="${id}"`), b("presu", "Presupuesto", `data-fpres="${id}"`), b("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada), b("cargo", "Sumar cargo", "", anulada || pruebas),
+        b("nombre", "Otro nombre", `data-frh="${id}"`, anulada || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), b("fce", "Crédito MiPyME", "", anulada || pruebas)])].join("");
+    const x = r.receptor ?? r, nom = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit || x?.doc_nro ? "Sin nombre" : "Consumidor final");
+    const dig = String(x?.cuit ?? x?.doc_nro ?? x?.documento ?? x?.dni ?? "").replace(/\D/g, ""), doc = dig.length === 11 ? cuitTxt(dig) : dig;
+    const hora = r.origen === "Mostrador" && r.created_at ? fechaHoraAR(r.created_at).hora : "";
+    const nuevo = factEsNuevo(r), sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
+    const ahora = et === "Rehecha" ? hijos.find((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? "")) : null;
+    const dd = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : "";
+    return `<div class="fcel-it${hijo ? " hijo" : ""}${nuevo ? " fact-nuevo" : ""}" data-fcab="${id}">${sel}
+        <span class="c1"><b>${hijo ? "↳ " : ""}${esc(corto(r.tipo_nombre ?? r.tipo))} ${esc(String(Number(r.numero ?? 0) || r.numero || ""))}</b>${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}<small>${esc(fechaDMA(r.fecha).slice(0, 5))}${hora ? ` · ${esc(hora)}` : ""}</small></span>
+        <span class="c2"><span>${esc(nom)}</span>${et && et !== "Vigente" ? `<span class="chip ${col}">${et}</span>` : doc ? `<small>${esc(doc)}</small>` : ""}</span>
+        <span class="c3">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</span></div>
+      <div class="fcel-det" data-fcdet="${id}" hidden><dl>${dd("Comprobante", `${esc(r.tipo_nombre ?? r.tipo ?? "")} ${esc(nro)}${factCopiar(nro, "Copiar número")}`)}${dd("Fecha", factFechaEmitida(r).replace(/<div class="mut peq">/, " · ").replace("</div>", ""))}${dd("CAE", r.cae ? `${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}` : "")}
+        ${dd(dig.length === 11 ? "CUIT" : "Documento", doc ? `${esc(doc)}${factCopiar(dig, "Copiar")}` : "")}${dd(origen || "Cobro", op ? `${esc(op)}${factCopiar(op, "Copiar número de operación")}` : "")}${dd("Estado", `${esc(et || "Vigente")}${ahora ? ` · ahora es la ${esc(String(ahora.tipo_nombre ?? "").replace(/^Factura /, ""))} ${esc(String(ahora.numero ?? ""))}` : ""}`)}${dd("Nota", esc(factMotivoEmitida(r.motivo)))}</dl>
+        <div class="fcel-acc">${acc}</div></div>`;
+  };
+  const cel = `<div class="fcel"><div class="fcel-cab"><input type="checkbox" data-fselall aria-label="Seleccionar todos"><span>Comprobante</span><span>Comprador</span><span class="n">Importe</span></div>${l.map((r) => filaCel(r, false) + (porPadre.get(r.id) ?? []).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((h) => filaCel(h, true)).join("")).join("")}</div>`;
   const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 2, d: -1 };
   const th = FACT_COLS.emitidas.map(([t], i) => i === 0 ? `<th><input type="checkbox" data-fselall aria-label="Seleccionar todos los de la página"></th>` : !t ? `<th>Acciones</th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
   const mas = raices.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, raices.length - n)} más (de ${raices.length.toLocaleString("es-AR")})</button></p>` : "";
-  return `${factSelBarra()}<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => fila(r, false) + (porPadre.get(r.id) ?? []).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((h) => fila(h, true)).join("")).join("")}</tbody></table>${mas}`;
+  return `${factSelBarra()}${cel}<table class="tabla apilable fact-t fact-escr"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => fila(r, false) + (porPadre.get(r.id) ?? []).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((h) => fila(h, true)).join("")).join("")}</tbody></table>${mas}`;
 }
+document.addEventListener("click", (e) => {
+  const it = e.target.closest?.(".fcel-it[data-fcab]"); if (!it || e.target.closest("input,button,a")) return;
+  const d = it.nextElementSibling; if (!d?.classList.contains("fcel-det")) return;
+  d.hidden = !d.hidden; it.classList.toggle("ab", !d.hidden);
+});
 function factSelBarra() {
   const n = S.factSel?.size ?? 0;
   return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
@@ -5405,7 +5499,7 @@ const factLista = (k) => async () => {
       <div style="font-size:14px"><b>Vista previa desde Mercado Pago.</b> Se lee en el momento y no se guarda nada.${r.arca ? " La condición de cada comprador se consulta a ARCA en el mismo momento." : ""} Todavía no marca lo que ya facturó Facturante.${r.aviso ? ` <span style="color:var(--ladrillo)">${esc(r.aviso)}</span>` : ""}</div>
       <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"], [7, "la última semana"], [15, "los últimos 15 días"], [30, "el último mes"], [60, "los últimos 2 meses"], [90, "los últimos 3 meses"], [180, "los últimos 6 meses"], [365, "el último año"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${l.length ? `<div style="width:100%;font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(r.total_pesos)}${(() => { const g = {}; for (const f of l) { const k = f.tipo_propuesto ?? "?"; g[k] ??= [0, 0]; g[k][0]++; g[k][1] += Number(f.total ?? 0); } return Object.keys(g).sort().map((k) => ` · <b>${esc(k)}</b>: ${g[k][0].toLocaleString("es-AR")} (${factPesos(g[k][1])})`).join(""); })()}</div>` : ""}</div>` : "";
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${factPruebas(d)}${previa}
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${k === "fact_emitidas" ? `<button type="button" class="fn-fab" data-fnuevo aria-label="Nuevo comprobante">+</button>` : ""}${factPruebas(d)}${previa}
     ${l.length ? `<div id="fFiltCaja"></div>
       <div class="panel" style="padding:0;overflow-x:auto" id="fLTab"></div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
   // Buscador: filtra lo leído y vuelve a armar solo la tabla
@@ -6847,6 +6941,8 @@ function ponerSubtabs() {
     : `<nav class="subnav" aria-label="Pantallas de esta sección">${sec.map(bot).join("")}</nav>`;
   const mcab = $("#main .m-cab"), cab = $("#main .cabecera");
   if (mcab) mcab.insertAdjacentHTML("afterbegin", html); else if (cab) cab.insertAdjacentHTML("beforebegin", html); else return;
+  // En el celular las solapas se deslizan: que se vea la abierta
+  { const nv = $("#main .subnav"), on = nv?.querySelector("button.on"); if (nv && on && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40); }
   $("#main .subnav").onclick = (e) => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== S.tab) ir(b.dataset.st); };
 }
 new MutationObserver(() => ponerSubtabs()).observe(document.getElementById("main"), { childList: true });
@@ -13111,6 +13207,10 @@ function opRecuperar(rec, recl = []) {
   const plazo = (c) => c.vence ? `<span class="ch-op r">Vence ${cuandoPlazo(c.vence).toLowerCase()} · plazo de MercadoLibre para este caso</span>`
     : `<span class="ch-op g">MercadoLibre no informa plazo: conviene reclamarlo ya</span>`;
   const T = { disputa: "Devolución revisada en contra", perdida: "Devolución que no te llegó" };
+  // Celular: una línea por caso (caso, plazo o estado, monto); el detalle se abre tocándola
+  const venceCorto = (c) => { if (!c.vence) return ["Sin plazo", "g"]; const d = Math.ceil((new Date(c.vence) - Date.now()) / 86400000); return d <= 0 ? ["Hoy", "r"] : d === 1 ? ["Mañana", "r"] : [`en ${d} días`, d <= 2 ? "r" : d <= 5 ? "a" : "g"]; };
+  const res = (tit, tipo, [t, cl], monto) => `<button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(tit || tipo)}</b><small>${esc(tit ? tipo : "")}</small></span><span><span class="ch-op ${cl}">${esc(t)}</span></span><span class="c3">${monto}</span></button>`;
+  const cabCel = (a, b) => `<div class="op-cab"><span>Caso</span><span>${a}</span><span class="n">${b}</span></div>`;
   const dm = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" }) : "";
   const activos = recl.filter((x) => x.estado === "esperando" || x.estado === "responder").sort((a, b) => Number(b.estado === "responder") - Number(a.estado === "responder"));
   const cerrados = recl.filter((x) => ["recuperado", "rechazado", "descartado"].includes(x.estado)).sort((a, b) => String(b.marcado_at ?? b.recuperado_at ?? b.reclamado_at).localeCompare(String(a.marcado_at ?? a.recuperado_at ?? a.reclamado_at)));
@@ -13119,7 +13219,7 @@ function opRecuperar(rec, recl = []) {
     : x.estado === "rechazado" ? `<span class="ch-op r">${x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador"}</span>`
     : `<span class="ch-op g">${x.habiles_sin_novedad ? `Sin novedades hace ${num(x.habiles_sin_novedad)} ${x.habiles_sin_novedad === 1 ? "día hábil" : "días hábiles"}` : "Esperando respuesta de MercadoLibre"}</span>${x.via === "ayuda" ? `<span class="ch-op g">Todavía no entró la plata en Mercado Pago</span>` : ""}`;
   const ultRec = (x) => !x.ult_msj?.texto ? "" : `<div class="peq" style="margin-top:6px"><b>${x.ult_msj.de === "mediator" ? "MercadoLibre" : "Anotado"}, ${dm(x.ult_msj.at)}:</b> ${x.ult_msj.de === "mediator" ? `«${esc(x.ult_msj.texto.slice(0, 300))}${x.ult_msj.texto.length > 300 ? "…" : ""}»` : esc(x.ult_msj.texto)}</div>`;
-  const filaRec = (x, i) => `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+  const filaRec = (x, i) => `<div class="op-caso">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "responder" ? ["Te toca responder", "a"] : ["Esperando", "g"], pz0(x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
       <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
       ${ultRec(x)}<div>${chipRec(x)}</div>
       ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
@@ -13134,7 +13234,7 @@ function opRecuperar(rec, recl = []) {
   const barra = `<div class="m-fil desl" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
     <div class="op-tot op-tot3"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
   const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
-  const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+  const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "recuperado" ? ["Recuperado", "v"] : x.estado === "rechazado" ? ["Rechazado", "r"] : ["No se reclama", "g"], pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
       <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
       <div><span class="ch-op ${x.estado === "recuperado" ? "v" : x.estado === "rechazado" ? "r" : "g"}">${cerrTxt(x)}</span></div>
       ${x.sin_credito ? `<div class="mut peq" style="margin-top:4px">La app no encontró el crédito en Mercado Pago con el número de la venta.</div>` : ""}
@@ -13145,7 +13245,7 @@ function opRecuperar(rec, recl = []) {
       <p>El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
       <p>«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p></details>
     ${rec.length ? `<div class="panel op-panel">
-      ${rec.map((c, i) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
+      ${cabCel("Vence", "Monto")}${rec.map((c, i) => `<div class="op-caso">${res(c.titulo, T[c.tipo] ?? "Caso", venceCorto(c), c.monto != null ? pz0(c.monto) : "—")}<div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
         <div class="mut peq">Venta #${etqCp(c.venta || c.orden_id || "", "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
@@ -13156,9 +13256,9 @@ function opRecuperar(rec, recl = []) {
       : `<div class="panel vacio"><b>No hay casos nuevos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
 `;
   const RECL = `    <details class="op-ayuda"><summary>ⓘ Cómo se siguen</summary><p>La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p></details>
-    ${activos.length ? `<div class="panel op-panel">${activos.map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
+    ${activos.length ? `<div class="panel op-panel">${cabCel("Estado", "Monto")}${activos.map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
       : `<div class="panel vacio"><b>No hay reclamos esperando respuesta</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
-  const CERR = cerrados.length ? `<div class="panel op-panel">${cerrados.map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
+  const CERR = cerrados.length ? `<div class="panel op-panel">${cabCel("Resultado", "Monto")}${cerrados.map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
   $("#opCuerpo").innerHTML = barra + (fil === "reclamados" ? RECL : fil === "cerrados" ? CERR : PARA);
   $("#recFil").onclick = (e) => { const t = e.target.closest("[data-rf]"); if (!t) return; S.recFiltro = t.dataset.rf; opRecuperar(rec, recl); };
   const cuerpo = $("#opCuerpo");
@@ -13279,6 +13379,7 @@ async function rcvMinis(claim, v) {
     }));
   }
 }
+document.addEventListener("click", (e) => { const b = e.target.closest?.(".op-res"); if (!b) return; const c = b.closest(".op-caso"); c.classList.toggle("ab"); b.setAttribute("aria-expanded", c.classList.contains("ab")); });
 async function opConversacion(x) {
   const v = cajon(`<div class="cajon-cab"><h2>Reclamo · ${esc((x.titulo ?? "").slice(0, 50))}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div id="rcvC"><p class="mut">${buscandoTxt("Leyendo el reclamo en MercadoLibre")}</p></div>`);
   const r = await seguro(() => rApi("rent_recupero_conversacion", { claim_id: x.claim_id }, 30_000));
