@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101840";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101849";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -12301,7 +12301,7 @@ function nhPintar() {
     const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
     const c = NH_TIPO[x.tipo] ?? "chat", hora = new Date(x.at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NH_IC[c]}</svg></span>
-      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id || x.plataforma ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc([x.cliente ?? clienteYo(x.cliente_id)?.nombre, x.plataforma, x.cuenta].filter(Boolean).join(" · "))}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
+      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id || x.plataforma ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc((x.cuenta ? [x.plataforma, x.cuenta] : [x.cliente ?? clienteYo(x.cliente_id)?.nombre, x.plataforma]).filter(Boolean).join(" · "))}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
       <span class="nh-hr">${hora}</span></button>`;
   }
   $("#nhLista").innerHTML = h;
