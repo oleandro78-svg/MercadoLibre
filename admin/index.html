@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101332";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101337";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -243,6 +243,10 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .cir-n{position:absolute;left:-42px;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sup);border:2px solid var(--linea);color:var(--piz)}
 .cir-paso.ob .cir-n{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}.cir-paso.op .cir-n{border:2px dashed var(--tinta);color:var(--tinta)}.cir-paso.ap .cir-t b{color:var(--piz)}
 .cir-est{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--sup2);color:var(--piz)}.cir-paso.ob .cir-est{background:var(--tinta);color:var(--papel)}.cir-paso.op .cir-est{background:none;border:1px dashed var(--tinta);color:var(--tinta)}
+.fecha-ar{position:relative;display:inline-flex;align-items:center;width:100%;max-width:100%}.fecha-ar input[type="text"]{width:100%;padding-right:38px}
+.fecha-ar-bot{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--piz);padding:6px;cursor:pointer;line-height:0;border-radius:6px}.fecha-ar-bot:hover{color:var(--tinta)}
+.fecha-ar-sel{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.fact-hist td{background:var(--sup2)}.fact-hist-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px}.fact-hist-l .peq{color:var(--piz);margin-top:2px}
 .fa-panel{display:flex;flex-direction:column;gap:12px;border-width:2px;margin-bottom:16px}.fa-panel.on{border-color:var(--pino)}.fa-panel.off{border-color:var(--ladrillo);background:var(--ladrillo-2)}
 .fa-fila{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.fa-panel h2{margin:0;font-size:19px}
 .fa-est{font-weight:700;font-size:15px;margin-top:2px}.fa-panel.on .fa-est{color:var(--pino)}.fa-panel.off .fa-est{color:var(--ladrillo)}
@@ -4410,6 +4414,32 @@ const filaPlan = (n, v) => `<div class="plan-f" style="margin-top:10px;display:g
 
 // ================= FACTURACIÓN (etapa de pruebas: desde la app no se emite nada) =================
 const factPruebas = (d) => d?.automatica === false ? `<div class="fa-aviso"><b>La facturación automática está apagada.</b> Los cobros se emiten a mano desde «Por emitir».${S.tab === "fact_config" ? "" : ` <a href="#" data-faprender>Prenderla</a>`}</div>` : "";
+// Fechas: el campo de fecha del navegador se muestra según el idioma del equipo (a veces mm/dd/aaaa). En toda la app
+// se reemplaza por un campo dd/mm/aaaa con su calendario; para el código, .value sigue siendo aaaa-mm-dd.
+const VALOR_INPUT = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+function fechaArg(inp) {
+  if (inp.dataset.fechaAr) return; inp.dataset.fechaAr = "1";
+  const iso = VALOR_INPUT.get.call(inp), aDMA = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v ?? ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+  const aISO = (t) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(t ?? "").trim()); if (!m) return ""; const d = m[1].padStart(2, "0"), mm = m[2].padStart(2, "0"), x = new Date(`${m[3]}-${mm}-${d}T12:00:00`);
+    return !isNaN(x) && x.getDate() === Number(d) ? `${m[3]}-${mm}-${d}` : ""; };
+  const sel = document.createElement("input"); sel.type = "date"; sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true"); sel.className = "fecha-ar-sel";
+  if (inp.min) sel.min = inp.min; if (inp.max) sel.max = inp.max;
+  inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "dd/mm/aaaa"; inp.maxLength = 10; inp.autocomplete = "off";
+  Object.defineProperty(inp, "value", { configurable: true, get() { const t = VALOR_INPUT.get.call(this); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : aISO(t); }, set(v) { VALOR_INPUT.set.call(this, aDMA(String(v ?? "")) || String(v ?? "")); } });
+  VALOR_INPUT.set.call(inp, aDMA(iso));
+  inp.addEventListener("input", (e) => { if (e.inputType?.startsWith("delete")) return; let t = VALOR_INPUT.get.call(inp).replace(/[^\d]/g, "").slice(0, 8);
+    if (t.length > 4) t = `${t.slice(0, 2)}/${t.slice(2, 4)}/${t.slice(4)}`; else if (t.length > 2) t = `${t.slice(0, 2)}/${t.slice(2)}`; VALOR_INPUT.set.call(inp, t); });
+  const caja = document.createElement("span"); caja.className = "fecha-ar";
+  inp.parentNode.insertBefore(caja, inp); caja.appendChild(inp); caja.appendChild(sel);
+  const bot = document.createElement("button"); bot.type = "button"; bot.className = "fecha-ar-bot"; bot.setAttribute("aria-label", "Elegir en el calendario");
+  bot.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`;
+  caja.appendChild(bot);
+  bot.onclick = () => { sel.value = inp.value || ""; try { sel.showPicker(); } catch { sel.focus(); sel.click(); } };
+  sel.addEventListener("change", () => { inp.value = sel.value; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); });
+}
+new MutationObserver(() => document.querySelectorAll('input[type="date"]:not(.fecha-ar-sel)').forEach(fechaArg)).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-fhist]"); if (!b) return; const f = document.querySelector(`[data-fhistf="${b.dataset.fhist}"]`); if (!f) return;
+  f.hidden = !f.hidden; b.setAttribute("aria-expanded", String(!f.hidden)); const n = f.querySelectorAll("li").length; b.textContent = f.hidden ? `Ver ${n === 1 ? "el intento" : `los ${n} intentos`}` : "Ocultar los intentos"; });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-faprender]"); if (a) { e.preventDefault(); ir("fact_config"); } });
 // Panel del interruptor (Facturación › Configuración, arriba de todo)
 function factInterruptor(d) {
@@ -4516,7 +4546,7 @@ async function factMono(vueltas = 0) {
 const FACT_LISTAS = {
   fact_por_emitir: { lista: "por_emitir", tit: "Por emitir", txt: "Cobros que ya se van a facturar: no hace falta hacer nada.", vacio: "No hay cobros esperando para facturar." },
   fact_revisar: { lista: "para_aprobar", tit: "Para aprobar", txt: "No se emiten solas: cada una espera tu decisión.", vacio: "No hay nada esperando tu aprobación." },
-  fact_error: { lista: "con_error", tit: "Con error", txt: "Comprobantes que ARCA rechazó o que salieron con un dato mal. Desde acá se corrigen y se vuelven a facturar.", vacio: "No hay comprobantes con error." },
+  fact_error: { lista: "con_error", tit: "Con error", txt: "Cobros que ARCA rechazó en todos los reintentos, o en los que no se sabe si se emitió. Tocá «Ver los intentos» para ver cada uno y lo que dijo ARCA.", vacio: "No hay comprobantes con error." },
   fact_emitidas: { lista: "emitidas", tit: "Emitidas", txt: "Facturas y notas de crédito que ya tienen CAE de ARCA.", vacio: "Todavía no hay comprobantes emitidos por Mostrador." },
 };
 const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="chip" style="white-space:nowrap">${esc(x)}</span>` : ""; };
@@ -4581,6 +4611,12 @@ function factFilas(k, l0) {
           : d?.hacer === "aprobar" && !d.limite ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
         <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div></td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_emitidas") return factEmitidasTabla(todas, n);
+  if (k === "fact_error") return `<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r, i) => { const h = r.historial ?? [], ok = r.cae === null && r.estado;
+    const que = ok ? (r.estado === "error" ? "No se sabe si se emitió" : `ARCA lo rechazó${r.intentos > 1 ? ` ${r.intentos} veces` : ""}`) : (r.motivo ?? r.observaciones ?? r.estado ?? "");
+    const ver = h.length ? `<button type="button" class="btn lin chico" data-fhist="${i}" aria-expanded="false" style="margin-top:6px">Ver ${h.length === 1 ? "el intento" : `los ${h.length} intentos`}</button>` : "";
+    const det = h.length ? `<tr class="fact-hist" data-fhistf="${i}" hidden><td colspan="6"><ol class="fact-hist-l">${h.map((x) => { const e = fechaHoraAR(x.at);
+      return `<li><b>${esc(e.dia)} ${esc(e.hora)}</b> · ${esc(x.estado === "error" ? "Sin respuesta clara de ARCA: no se sabe si se emitió" : "Rechazado por ARCA")}${x.tipo_nombre ? ` · ${esc(x.tipo_nombre)}` : ""}<div class="peq">${x.observaciones ? `ARCA: ${esc(x.observaciones)}` : "ARCA no dio el motivo"}</div></li>`; }).join("")}</ol></td></tr>` : "";
+    return `<tr><td>${factCobroCel(r, r.ref_externa ?? r.operacion)}</td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td style="color:var(--ladrillo)">${esc(que)}${r.observaciones ? `<div class="peq" style="color:var(--tinta)">ARCA: ${esc(r.observaciones)}</div>` : ""}${ver}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>${det}`; }).join("")}</tbody></table>${mas}`;
   return `<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => `<tr><td>${factCobroCel(r, r.ref_externa ?? r.operacion)}</td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td>${factLetra(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo)}</td><td${k === "fact_error" ? ' style="color:var(--ladrillo)"' : ""}>${k === "fact_error" && r.cae === null && r.estado ? `${esc(r.estado === "error" ? "No se sabe si se emitió" : `ARCA lo rechazó${r.intentos > 1 ? ` ${r.intentos} veces` : ""}`)}${r.observaciones ? `<div class="peq" style="color:var(--tinta)">ARCA: ${esc(r.observaciones)}</div>` : ""}` : esc(r.motivo ?? r.observaciones ?? r.estado ?? "")}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td></tr>`).join("")}</tbody></table>${mas}`;
 }
 // ---------- Emitidas: cada comprobante con sus acciones y, debajo, los que se hicieron sobre él ----------
@@ -4604,6 +4640,22 @@ function factEstadoComp(r, hijos) {
   if (hijos.some((h) => FACT_ND.test(h.tipo_nombre ?? ""))) return ["Con un cargo sumado", "c-mot"];
   return ["Vigente", "c-ok"];
 }
+// Fecha del comprobante (dd/mm/aaaa) y, si lo emitió Mostrador, la hora en que salió (y el día, si fue otro)
+const fechaDMA = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+const fechaHoraAR = (t) => { const d = new Date(t); if (isNaN(d)) return ""; const p = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d), g = (k) => p.find((x) => x.type === k)?.value ?? "";
+  return { dia: `${g("day")}/${g("month")}/${g("year")}`, hora: `${g("hour")}:${g("minute")}` }; };
+function factFechaEmitida(r) {
+  const f = fechaDMA(r.fecha);
+  if (r.origen !== "Mostrador" || !r.created_at) return esc(f);
+  const e = fechaHoraAR(r.created_at);
+  return e.dia === f ? `${esc(f)} ${esc(e.hora)}` : `${esc(f)}<div class="mut peq">emitida el ${esc(e.dia)} ${esc(e.hora)}</div>`;
+}
+// En «Emitidas» no se muestra el ajuste de fecha por la última factura del punto de venta
+function factMotivoEmitida(m) {
+  if (!m) return "";
+  const t = String(m).replace(/ y no puede ser anterior a la última factura del punto de venta/, "").replace(/^Fecha [\d/]+: no puede ser anterior a la última factura del punto de venta$/, "");
+  return t.trim();
+}
 function factEmitidasTabla(todas, n) {
   S.factSel ??= new Set();
   const porPadre = new Map(); for (const r of todas) if (r.asociado_id) (porPadre.get(r.asociado_id) ?? porPadre.set(r.asociado_id, []).get(r.asociado_id)).push(r);
@@ -4621,8 +4673,8 @@ function factEmitidasTabla(todas, n) {
         factIc("nombre", "Rehacer a otro nombre", "", anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     return `<tr${hijo ? ' class="fact-hijo"' : ""}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>
-        <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${r.motivo ? `<div class="mut peq">${esc(r.motivo)}</div>` : ""}</td>
-      <td style="white-space:nowrap">${String(r.fecha ?? "").length <= 10 ? factFecha(`${r.fecha}T12:00:00-03:00`).split(",")[0] : factFecha(r.fecha)}</td><td>${factRecep(r)}</td>
+        <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}</td>
+      <td style="white-space:nowrap">${factFechaEmitida(r)}</td><td>${factRecep(r)}</td>
       <td>${origen ? `<div>${origen}</div>${op ? `<div class="mut peq fact-dato">${esc(op)}${factCopiar(op, "Copiar número de operación de Mercado Pago")}</div>` : ""}` : ""}</td>
       <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}</td>
       <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div class="fact-acc">${acc}</div></td></tr>`;
