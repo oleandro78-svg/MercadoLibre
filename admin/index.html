@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101311";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101332";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -243,6 +243,19 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .cir-n{position:absolute;left:-42px;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sup);border:2px solid var(--linea);color:var(--piz)}
 .cir-paso.ob .cir-n{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}.cir-paso.op .cir-n{border:2px dashed var(--tinta);color:var(--tinta)}.cir-paso.ap .cir-t b{color:var(--piz)}
 .cir-est{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--sup2);color:var(--piz)}.cir-paso.ob .cir-est{background:var(--tinta);color:var(--papel)}.cir-paso.op .cir-est{background:none;border:1px dashed var(--tinta);color:var(--tinta)}
+.fa-panel{display:flex;flex-direction:column;gap:12px;border-width:2px;margin-bottom:16px}.fa-panel.on{border-color:var(--pino)}.fa-panel.off{border-color:var(--ladrillo);background:var(--ladrillo-2)}
+.fa-fila{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.fa-panel h2{margin:0;font-size:19px}
+.fa-est{font-weight:700;font-size:15px;margin-top:2px}.fa-panel.on .fa-est{color:var(--pino)}.fa-panel.off .fa-est{color:var(--ladrillo)}
+.fa-sw{position:relative;width:96px;height:48px;border-radius:999px;border:0;cursor:pointer;flex:none;padding:0;transition:background .2s}
+.fa-sw::after{content:"";position:absolute;top:5px;left:5px;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.fa-sw[aria-checked="true"]{background:var(--pino)}.fa-sw[aria-checked="true"]::after{transform:translateX(48px)}.fa-sw[aria-checked="false"]{background:var(--ladrillo)}
+.fa-sw span{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:#fff}.fa-sw[aria-checked="true"] span{left:13px}.fa-sw[aria-checked="false"] span{right:11px}
+.fa-sw:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}.fa-sw:disabled{opacity:.6}
+.fa-txt{margin:0;font-size:14px}.fa-datos{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--linea);padding-top:12px}.fa-datos b{display:block;font-size:20px}
+.fa-aviso{background:var(--ladrillo-2);color:var(--tinta);border:1px solid var(--ladrillo);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}.fa-aviso a{color:inherit}
+#faConf{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
+#faConf .c{background:var(--sup);color:var(--tinta);border-radius:14px;padding:20px;width:460px;max-width:100%;display:flex;flex-direction:column;gap:12px}#faConf h2{margin:0;font-size:19px}#faConf ul{margin:0;padding-left:18px;font-size:14px}
+#faConf .bots{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.btn.rojo{background:var(--ladrillo);border-color:var(--ladrillo);color:#fff}
 .cir-flecha{color:var(--piz);font-size:15px;transition:transform .15s}.cir-t.abierto .cir-flecha{transform:rotate(180deg)}.cir-t[disabled] .cir-flecha{visibility:hidden}
 .vt{position:relative;padding:2px 0 0 30px;margin-bottom:6px}.vt-p{position:relative;padding:0 0 15px;font-size:13.5px}.vt-p::before{content:"";position:absolute;left:-21px;top:18px;bottom:0;width:2px;background:var(--linea)}.vt-p:last-child::before{display:none}.vt-p.ok::before{background:var(--pino)}
 .vt-i{position:absolute;left:-30px;top:0;width:20px;height:20px;border-radius:50%;background:var(--sup);border:2px solid var(--linea);display:grid;place-items:center;font-size:11px;color:#fff}.vt-p.ok .vt-i{background:var(--pino);border-color:var(--pino)}
@@ -4396,7 +4409,40 @@ VISTAS.planes = async () => {
 const filaPlan = (n, v) => `<div class="plan-f" style="margin-top:10px;display:grid;grid-template-columns:1fr 70px auto auto;gap:10px;align-items:center"><input class="pN" aria-label="Nombre del plan" placeholder="Nombre del plan" value="${esc(n)}"><input type="number" min="0" class="pV" aria-label="Operadores" value="${v}"><span class="n mut peq">operadores</span><button class="btn pel chico n" data-quitar>Quitar</button></div>`;
 
 // ================= FACTURACIÓN (etapa de pruebas: desde la app no se emite nada) =================
-const factPruebas = (d) => d?.automatica === false ? `<div class="estado e-mot" style="margin:0 0 14px;padding:10px 14px;border-radius:10px;display:block">La facturación automática está apagada: los cobros se emiten a mano desde «Por emitir». Se prende en Configuración.</div>` : "";
+const factPruebas = (d) => d?.automatica === false ? `<div class="fa-aviso"><b>La facturación automática está apagada.</b> Los cobros se emiten a mano desde «Por emitir».${S.tab === "fact_config" ? "" : ` <a href="#" data-faprender>Prenderla</a>`}</div>` : "";
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-faprender]"); if (a) { e.preventDefault(); ir("fact_config"); } });
+// Panel del interruptor (Facturación › Configuración, arriba de todo)
+function factInterruptor(d) {
+  const on = d.automatica !== false, c = d.automatica_cambio, h = d.hoy ?? {};
+  const hora = (t) => t ? new Date(t).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "—";
+  const cuando = c?.at ? `${new Date(c.at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })} a las ${hora(c.at)}` : "";
+  const quien = c && !c.prendida ? ` Apagada${c.nombre ? ` por ${esc(c.nombre)}` : ""}${cuando ? ` el ${cuando}` : ""}.` : "";
+  const datos = on ? [[num(h.facturas ?? 0), "facturas hoy"], [h.ultima ? hora(h.ultima) : "—", "última factura"], [num(d.conteos?.con_error ?? 0), "con error"]]
+    : [[d.conteos?.por_emitir == null ? "—" : num(d.conteos.por_emitir), "cobros esperando"]];
+  return `<div class="panel fa-panel ${on ? "on" : "off"}" id="faPanel">
+    <div class="fa-fila"><div><h2>Facturación automática</h2><div class="fa-est">${on ? "Prendida" : "Apagada · no se factura nada solo"}</div></div>
+      <button type="button" class="fa-sw" role="switch" aria-checked="${on}" aria-label="Facturación automática" id="faSw"><span>${on ? "SÍ" : "NO"}</span></button></div>
+    <p class="fa-txt">${on ? "Cada cobro de Mercado Pago se factura en ARCA apenas entra. Lo dudoso queda en «Por emitir» para que lo decidas." : `Los cobros se juntan en «Por emitir» y se emiten a mano con «Revisar y emitir».${quien}`}</p>
+    <div class="fa-datos">${datos.map(([v, t]) => `<span><b>${esc(String(v))}</b><span class="mut">${t}</span></span>`).join("")}</div></div>`;
+}
+function factInterruptorAcciones(d, listo) {
+  const b = document.getElementById("faSw"); if (!b) return;
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const cambiar = async (prender) => { b.disabled = true; const r = await seguro(() => api("fact_auto", { cliente_id: emp, prender })); b.disabled = false; if (!r) return; aviso(prender ? "Facturación automática prendida" : "Facturación automática apagada"); await listo(); };
+  b.onclick = () => {
+    if (d.automatica === false) return cambiar(true);
+    document.getElementById("faConf")?.remove();
+    const m = document.createElement("div"); m.id = "faConf";
+    m.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="faCt"><h2 id="faCt">¿Apagar la facturación automática?</h2>
+      <ul><li>Los cobros nuevos no se facturan solos: quedan en «Por emitir».</li><li>Lo que ARCA rechazó tampoco se vuelve a mandar hasta que la prendas.</li><li>Lo ya emitido no cambia.</li></ul>
+      <div class="bots"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn rojo" data-ok>Apagar</button></div></div>`;
+    document.body.appendChild(m);
+    m.onclick = (e) => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); };
+    m.addEventListener("keydown", (e) => { if (e.key === "Escape") m.remove(); });
+    m.querySelector("[data-ok]").onclick = () => { m.remove(); cambiar(false); };
+    setTimeout(() => m.querySelector("[data-x]").focus(), 30);
+  };
+}
 async function factEstado() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const d = await seguro(() => api("fact_estado", { cliente_id: emp }));
@@ -4407,7 +4453,7 @@ function factFranja(d) {
   const mp = d.mp?.[0], a = d.arca;
   return `<div class="panel fact-franja"><div>${mp?.conectada ? `<span class="chip c-ok">Mercado Pago conectado</span> desde el ${fechaLarga(mp.autorizada_at)}` : `<span class="chip c-mot">Mercado Pago sin conectar</span>`}</div>
     <div>${a.conectado ? `<span class="chip c-ok">ARCA conectado</span> punto de venta ${a.punto_venta}${a.vence ? ` · certificado hasta el ${fechaLarga(a.vence)}` : ""}` : `<span class="chip c-mot">ARCA sin conectar</span>`}</div>
-    <div><span class="chip">Facturación automática: apagada</span> se prende al terminar las pruebas</div></div>`;
+    <div>${d.automatica === false ? `<span class="chip c-mot">Facturación automática apagada</span> <a href="#" data-faprender>Prenderla</a>` : `<span class="chip c-ok">Facturación automática prendida</span> cada cobro se factura apenas entra`}</div></div>`;
 }
 const factSinEmisor = () => { $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1></div></div><div class="panel vacio">Esta empresa todavía no tiene cargados los datos para facturar. Lo prepara Mostrador.</div>`; };
 // Cuántas hay en cada lista (se muestran en el menú)
@@ -5549,7 +5595,7 @@ VISTAS.fact_config = async () => {
   const radio = (n, v, ops) => ops.map(([k, t, x]) => `<label class="check fact-radio"><input type="radio" name="${n}" value="${k}" ${v === k ? "checked" : ""}><span><b>${t}</b><span class="peq mut" style="display:block">${x}</span></span></label>`).join("");
   const fecha = (f) => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : "";
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1><p>Datos de la factura, conexiones y reglas: qué comprobantes, cuándo hacer la nota de crédito y qué hacer con las transferencias.</p></div></div>
-    ${factPruebas(d)}
+    ${factInterruptor(d)}
     <div class="fact-cols">
     <div class="fact-col">
       <div class="panel"><h2>Datos del emisor</h2>
@@ -5583,13 +5629,11 @@ VISTAS.fact_config = async () => {
     </div>
     <div class="fact-col">
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">ARCA</h2>${a.conectado ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
-        <p class="peq mut">${a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el ${fecha(a.vence)}` : ""}` : "Sin certificado"}${a.punto_venta ? ` · punto de venta ${a.punto_venta}${a.nombre_pv ? ` «${esc(a.nombre_pv)}»` : ""}` : ""}</p></div>
+        <p class="peq mut">${a.delegacion ? "Emite con el servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el ${fecha(a.vence)}` : ""}` : "Sin certificado"}${a.punto_venta ? ` · punto de venta ${a.punto_venta}${a.nombre_pv ? ` «${esc(a.nombre_pv)}»` : ""}` : ""}</p></div>
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">Mercado Pago</h2>${mp?.conectada ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
         <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p></div>
-      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Facturación automática</h2>
-          <span style="display:flex;gap:6px;align-items:center"><label class="check" style="margin:0;white-space:nowrap"><input type="checkbox" disabled> Apagada</label><details class="porque"><summary aria-label="Por qué está apagada">?</summary><div>Se prende cuando terminemos las pruebas y el piloto de 5 facturas revisadas una por una. Hasta entonces no se emite nada.</div></details></span></div>
-        <p class="peq mut">Cada cobro de Mercado Pago se va a facturar apenas se aprueba, con la fecha del día. Lo dudoso queda en «Para revisar».</p>
-        <label class="et" for="fVen">Qué vende</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
+      <div class="panel"><h2>Qué vende</h2>
+        <label class="et" for="fVen">Productos o servicios</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
       <div class="panel" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Cómo se ve la factura</h2><p class="peq mut" style="margin:4px 0 0">Logo, color, textos y enlaces de ${esc(e.razon_social)}. Lo que pide ARCA no se puede cambiar.</p></div><button class="btn lin" id="fDiseno" type="button">Diseñar la factura</button></div>
       <div class="panel" style="grid-column:1/-1"><h2>Descripción en la factura</h2><p class="peq mut" style="margin:0 0 6px">El renglón de cada comprobante, según de dónde viene el cobro. Un cliente con su propia descripción (Reglas › Por cliente) usa la suya.</p>
         ${[["ml", "Ventas de MercadoLibre", "Cobros de una venta de MercadoLibre de esta empresa"], ["qr", "Cobros con QR", ""], ["point", "Cobros con Point", ""], ["trf", "Transferencias", ""], ["link", "Link de pago y pagos online", ""]].map(([k, t, sub]) => `<div class="fact-desc" data-fdk="${k}"${k === "ml" ? " hidden" : ""}><div><b>${t}</b><div class="peq mut" data-fdn="${k}">${sub}</div></div><div>
@@ -5621,6 +5665,7 @@ VISTAS.fact_config = async () => {
   });
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
+  factInterruptorAcciones(d, () => VISTAS.fact_config());
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
       empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
