@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101704";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101719";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -247,10 +247,10 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fecha-ar-bot{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--piz);padding:6px;cursor:pointer;line-height:0;border-radius:6px}.fecha-ar-bot:hover{color:var(--tinta)}
 .fecha-ar-sel{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .fact-embar .t{font-size:15px}.fact-embar.activa{background:var(--pino-2);border-color:var(--pino)}
-.fact-atajos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;margin:-6px 0 10px}
+.fact-atajos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;flex:1 0 100%;padding-top:10px;border-top:1px solid var(--linea)}
 .fact-atajos button{font:inherit;font-size:13px;border:1px solid var(--linea);border-radius:999px;padding:4px 11px;background:var(--sup);color:var(--tinta);cursor:pointer}
 tr.fact-eleg{cursor:pointer}tr.fact-elegido td{background:var(--pino-2)}
-@media (max-width:720px){body:has(.fact-embar.activa) #main{padding-bottom:120px}.fact-embar.activa{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border-radius:0;border-width:1px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12)}.fact-embar.activa .btn{flex:1 1 auto}}
+@media (max-width:720px){body:has(.fact-embar.activa) #main{padding-bottom:120px}.fact-embar.activa{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border-radius:0;border-width:1px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.12)}.fact-embar.activa .btn{flex:1 1 auto}.fact-embar.activa .fact-atajos{display:none}}
 .ff{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .ff-1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ff-bus{flex:1 1 260px;position:relative;min-width:0}.ff-bus input{width:100%;box-sizing:border-box;padding-left:36px}.ff-bus svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--piz);pointer-events:none}
@@ -5436,8 +5436,8 @@ async function factVista(k, op = {}) {
       const nA = eleg.filter((f) => f.tipo_propuesto === "A").length, nB = eleg.filter((f) => f.tipo_propuesto === "B").length, nC = eleg.filter((f) => f.tipo_propuesto === "C").length;
       const trf = listos.filter((f) => f.dec?.hacer === "aprobar"), letras = [...new Set(listos.map((f) => f.tipo_propuesto).filter((x) => /^[ABC]$/.test(x ?? "")))].sort();
       cab += `<div class="panel fact-embar${eleg.length ? " activa" : ""}" id="fEmBar"><span class="t">${eleg.length ? `<b>${num(eleg.length)}</b> ${eleg.length === 1 ? "cobro elegido" : "cobros elegidos"} · <b>${factPesos(tot)}</b> <span class="mut peq">${[[nA, "A"], [nB, "B"], [nC, "C"]].filter(([n]) => n).map(([n, x]) => `· ${n} ${x}`).join(" ")}</span>` : `Ningún cobro elegido · <span class="mut">${num(listos.length)} se pueden emitir ahora</span>`}</span>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${eleg.length ? `<button type="button" class="ff-limpiar" id="fEmNinguno">Quitar la elección</button>` : ""}<button type="button" class="btn pri chico" id="fEmitir"${eleg.length ? "" : " disabled"}>Revisar y emitir${eleg.length ? ` ${num(eleg.length)}` : ""}</button></span></div>
-        ${listos.length ? `<div class="fact-atajos"><span class="mut">Elegir:</span><button type="button" data-fat="todos">Todos (${num(listos.length)})</button>${trf.length ? `<button type="button" data-fat="trf">Las transferencias (${num(trf.length)})</button>` : ""}${letras.length > 1 ? letras.map((x) => `<button type="button" data-fat="${x}">Solo Factura ${x}</button>`).join("") : ""}</div>` : ""}`;
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${eleg.length ? `<button type="button" class="ff-limpiar" id="fEmNinguno">Quitar la elección</button>` : ""}<button type="button" class="btn pri chico" id="fEmitir"${eleg.length ? "" : " disabled"}>Revisar y emitir${eleg.length ? ` ${num(eleg.length)}` : ""}</button></span>${trf.length || letras.length > 1 ? `<div class="fact-atajos"><span class="mut">Elegir solo:</span>${trf.length ? `<button type="button" data-fat="trf">Las transferencias (${num(trf.length)})</button>` : ""}${letras.length > 1 ? letras.map((x) => `<button type="button" data-fat="${x}">Factura ${x} (${num(listos.filter((f) => f.tipo_propuesto === x).length)})</button>`).join("") : ""}</div>` : ""}</div>
+`;
     }
     const tabla = l.length ? factFilas(k, l).replace("</tbody></table>", `${grises}</tbody></table>`) : st.cargando ? `<table class="tabla"><tbody>${grises}</tbody></table>` : "";
     const foco = document.activeElement?.id, pos = document.activeElement?.selectionStart;
@@ -5464,7 +5464,7 @@ async function factVista(k, op = {}) {
     };
     const todo = $("#fEmTodo"); if (todo) { const n = elegibles.filter((f) => S.factEm?.has(String(f.ref_externa))).length; todo.checked = n > 0 && n === elegibles.length; todo.indeterminate = n > 0 && n < elegibles.length;
       todo.onclick = (e) => { e.preventDefault(); S.factEm ??= new Set(); if (elegibles.some((f) => S.factEm.has(String(f.ref_externa)))) S.factEm = new Set(); else elegibles.forEach((f) => S.factEm.add(String(f.ref_externa))); pintar(); }; }
-    $("#main").querySelectorAll("[data-fat]").forEach((b) => b.onclick = () => { S.factEm ??= new Set(); const t = b.dataset.fat;
+    $("#main").querySelectorAll("[data-fat]").forEach((b) => b.onclick = () => { S.factEm = new Set(); const t = b.dataset.fat;
       elegibles.filter((f) => t === "todos" || (t === "trf" ? f.dec?.hacer === "aprobar" : f.tipo_propuesto === t)).forEach((f) => S.factEm.add(String(f.ref_externa))); pintar(); });
     if ($("#fEmNinguno")) $("#fEmNinguno").onclick = () => { S.factEm = new Set(); pintar(); };
     if ($("#fEmitir")) $("#fEmitir").onclick = () => { const apr = st.filas.filter((f) => f.dec?.hacer === "aprobar" && S.factEm.has(String(f.ref_externa))).map((f) => String(f.ref_externa));
