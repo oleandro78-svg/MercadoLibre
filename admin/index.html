@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101820";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101840";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2146,7 +2146,7 @@ function subtabsAgrupadas(sec, l) {
 }
 function pintarSubNav() {
   const nav = $("#nav"); if (!nav) return;
-  nav.querySelector(".nav-sub")?.remove();
+  nav.querySelectorAll(".nav-sub").forEach((x) => x.remove());
   if (S.rol === "admin" && !S.soporte) return;
   // La sección que se despliega: la que la persona abrió en el menú, o la de la pantalla actual
   nav.querySelectorAll("button.abre").forEach((x) => x.classList.remove("abre"));
@@ -2339,7 +2339,7 @@ function pasoAtras() {
 function pasoHist() {
   try { if (history.state?.ov) { S.ovAbierto = false; history.replaceState({ nav: S.pila.length }, "", location.href); } else history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
 }
-const hayEncima = () => !!document.querySelector(".velo, #fnVisor, #riel.abierto");
+const hayEncima = () => !!document.querySelector(".velo, #fnVisor, #riel.abierto, #nhPanel");
 // Botones «‹» de una pantalla interna: si se llegó con un paso del historial, se vuelve por el historial
 function volverSub(sino) { const l = S.pila.at(-1); if (l?.auto && l.tab === S.tab && history.state?.nav) history.back(); else sino(); }
 function pintarVolver() {
@@ -2365,7 +2365,7 @@ function pedirVolver() { if (history.state?.nav && S.pila.at(-1) && !S.pila.at(-
 // En la primera pantalla pide tocar otra vez para salir.
 addEventListener("popstate", (e) => {
   if (S.ignorarPop) { S.ignorarPop = false; return; }
-  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); $("#riel")?.classList.remove("abierto"); return; }
+  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); if ($("#nhPanel")) nhCerrar(); $("#riel")?.classList.remove("abierto"); return; }
   if (S.pila.length) { volverLugar(); return; }
   if (e.state?.base) {
     if (Date.now() - (S.salirAt ?? 0) < 2500) { history.back(); return; }
@@ -12301,7 +12301,7 @@ function nhPintar() {
     const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
     const c = NH_TIPO[x.tipo] ?? "chat", hora = new Date(x.at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NH_IC[c]}</svg></span>
-      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id && (varias || (S.yo?.clientes ?? []).length > 1) ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc(x.cliente ?? clienteYo(x.cliente_id)?.nombre ?? "")}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
+      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id || x.plataforma ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc([x.cliente ?? clienteYo(x.cliente_id)?.nombre, x.plataforma, x.cuenta].filter(Boolean).join(" · "))}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
       <span class="nh-hr">${hora}</span></button>`;
   }
   $("#nhLista").innerHTML = h;
@@ -12325,14 +12325,15 @@ function nhAbrir() {
     if (e.target.closest("[data-nhcerrar]")) return nhCerrar();
     const sg = e.target.closest("#nhSeg button"); if (sg) { S.nh.v = sg.dataset.v; nhPintar(); return; }
     if (e.target.closest("#nhLim")) { S.nh.cu = S.nh.ti = ""; nhPintar(); return; }
-    if (e.target.closest("#nhConf")) { nhCerrar(); ir("misnotif"); return; }
+    if (e.target.closest("#nhConf")) { nhCerrar(); setTimeout(() => ir("misnotif"), 180); return; }
     if (e.target.closest("#nhTodas")) { (S.nh.items ?? []).forEach((x) => x.leida = true); S.nh.n = 0; nhBadge(); nhPintar(); seguro(() => api("notif_hist_leer", { todas: true })); return; }
     const it = e.target.closest("[data-nhid]"); if (!it) return;
     const x = (S.nh.items ?? []).find((y) => String(y.id) === it.dataset.nhid); if (!x) return;
     if (!x.leida) { x.leida = true; S.nh.n = Math.max(0, (S.nh.n ?? 1) - 1); nhBadge(); api("notif_hist_leer", { ids: [x.id] }).catch(() => {}); }
     nhCerrar();
     const h = String(x.url ?? "").includes("#") ? String(x.url).slice(String(x.url).indexOf("#")) : "";
-    if (!h || !abrirDesdeEnlace(h)) aviso("Eso ya no está disponible en la app");
+    // Después de que el botón Atrás descarte el paso del panel, se abre lo avisado
+    setTimeout(() => { if (!h || !abrirDesdeEnlace(h)) aviso("Eso ya no está disponible en la app"); }, 180);
   };
   caja.onchange = (e) => { if (e.target.id === "nhCu") { S.nh.cu = e.target.value; nhPintar(); } if (e.target.id === "nhTi") { S.nh.ti = e.target.value; nhPintar(); } };
   nhPintar(); nhCargar();
