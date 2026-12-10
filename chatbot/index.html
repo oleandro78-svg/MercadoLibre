@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101346";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101413";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -246,6 +246,15 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .fecha-ar{position:relative;display:inline-flex;align-items:center;width:100%;max-width:100%}.fecha-ar input[type="text"]{width:100%;padding-right:38px}
 .fecha-ar-bot{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--piz);padding:6px;cursor:pointer;line-height:0;border-radius:6px}.fecha-ar-bot:hover{color:var(--tinta)}
 .fecha-ar-sel{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.fact-vivo{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--piz);background:var(--sup);border:1px solid var(--linea);border-radius:999px;padding:3px 11px;margin:6px 0 2px;width:max-content;max-width:100%}
+.fact-vivo i{width:8px;height:8px;border-radius:50%;background:var(--pino);flex:none;animation:factLat 2s infinite}.fact-vivo.off i{background:var(--piz);animation:none}
+@keyframes factLat{0%{box-shadow:0 0 0 0 rgba(13,122,100,.45)}70%{box-shadow:0 0 0 7px rgba(13,122,100,0)}100%{box-shadow:0 0 0 0 rgba(13,122,100,0)}}
+tr.fact-nuevo td{background:var(--pino-2);transition:background .8s}.fact-tag{margin-left:6px;font-size:11px;font-weight:700;color:var(--pino);vertical-align:middle}
+tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-size:12px;color:var(--piz);margin-top:4px}
+.chip.c-em{background:var(--cielo-2);color:var(--cielo)}
+.fact-giro{width:16px;height:16px;border:2px solid var(--cielo-2);border-top-color:var(--cielo);border-radius:50%;animation:factGiro .8s linear infinite;flex:none;margin-top:2px;display:inline-block}
+@keyframes factGiro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fact-vivo i,.fact-giro{animation:none}}
 .fact-hist td{background:var(--sup2)}.fact-hist-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px}.fact-hist-l .peq{color:var(--piz);margin-top:2px}
 .fa-panel{display:flex;flex-direction:column;gap:12px;border-width:2px;margin-bottom:16px}.fa-panel.on{border-color:var(--pino)}.fa-panel.off{border-color:var(--ladrillo);background:var(--ladrillo-2)}
 .fa-fila{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.fa-panel h2{margin:0;font-size:19px}
@@ -4413,6 +4422,51 @@ VISTAS.planes = async () => {
 const filaPlan = (n, v) => `<div class="plan-f" style="margin-top:10px;display:grid;grid-template-columns:1fr 70px auto auto;gap:10px;align-items:center"><input class="pN" aria-label="Nombre del plan" placeholder="Nombre del plan" value="${esc(n)}"><input type="number" min="0" class="pV" aria-label="Operadores" value="${v}"><span class="n mut peq">operadores</span><button class="btn pel chico n" data-quitar>Quitar</button></div>`;
 
 // ================= FACTURACIÓN (etapa de pruebas: desde la app no se emite nada) =================
+// ---------- Listas del facturador en vivo ----------
+// Cada 8 segundos (con la pantalla visible y en una lista del facturador) se pregunta al servidor si cambió algo.
+const factClave = (r) => String(r.id ?? r.ref_externa ?? "");
+function factEsNuevo(r) { const t = r._nuevo || S.factNuevoAt?.[factClave(r)] || 0; return t && Date.now() - t < 12_000; }
+function factMarcarNuevos(k, l) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id, ant = S.factVistos?.[k];
+  S.factNuevoAt ??= {};
+  if (ant && ant.emp === emp) { let hay = false; for (const r of l) if (!ant.ids.has(factClave(r))) { S.factNuevoAt[factClave(r)] = Date.now(); hay = true; }
+    if (hay) setTimeout(() => { if (S.tab === k && S.factUlt?.k === k) { const caja = document.querySelector("#main table.fact-t")?.parentElement; if (caja && !factHayVentana()) caja.innerHTML = factFilas(k, S.factUlt.l); } }, 12_500); }
+  (S.factVistos ??= {})[k] = { emp, ids: new Set(l.map(factClave)) };
+}
+// No se repinta mientras hay una ventana abierta o se está escribiendo en la pantalla (se hace en la vuelta siguiente)
+const factHayVentana = () => !!document.querySelector("#factEm,#factDec,#factRec,#faConf") || !!S.factNuevo || (document.activeElement?.matches?.("#main input:not([type=checkbox]),#main textarea,#main select") ?? false);
+const FACT_VIVO_TABS = new Set(["facturacion", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas"]);
+function factIndicador(txt, ok) {
+  if (txt) S.factVivoInd = { txt, ok };
+  ({ txt, ok } = S.factVivoInd ?? {}); if (!txt) return;
+  const cab = document.querySelector("#main .cabecera"); if (!cab || !FACT_VIVO_TABS.has(S.tab)) return;
+  let x = document.getElementById("factVivoInd");
+  if (!x || !cab.contains(x)) { x = document.createElement("span"); x.id = "factVivoInd"; x.className = "fact-vivo"; x.setAttribute("aria-live", "polite"); (cab.querySelector("h1") ?? cab).insertAdjacentElement("afterend", x); }
+  x.classList.toggle("off", !ok); x.innerHTML = `<i></i><span>${esc(txt)}</span>`;
+}
+async function factLatido() {
+  if (!FACT_VIVO_TABS.has(S.tab) || document.visibilityState !== "visible" || S.factLatiendo) return;
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id; if (!emp) return;
+  S.factLatiendo = true;
+  try {
+    const v = await api("fact_vivo", { cliente_id: emp }, 15_000);
+    S.factVivoOk = Date.now();
+    const clave = `${emp}|${S.tab}`, cambio = S.factFirma?.clave === clave && S.factFirma.v !== v.firma;
+    const primera = S.factFirma?.clave !== clave;
+    S.factFirma = { clave, v: v.firma };
+    if (S.tab === "fact_por_emitir" && S.factVivoPE?.k === S.tab && S.factVivoPE.emp === emp) await S.factVivoPE.al(v, cambio);
+    else if (cambio && !primera && !factHayVentana()) { const y = window.scrollY; S.factEstado = null; await VISTAS[S.tab]?.(); window.scrollTo(0, y); }
+    factIndicador("Al día · se actualiza solo", true);
+  } catch {
+    const h = S.factVivoOk ? new Date(S.factVivoOk).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
+    factIndicador(`Sin conexión${h ? ` · última actualización ${h}` : ""}`, false);
+  } finally { S.factLatiendo = false; }
+}
+setInterval(factLatido, 8_000);
+// Si la pantalla se vuelve a dibujar, el indicador vuelve enseguida (sin esperar la próxima consulta)
+{ const vigilar = () => { const m = document.getElementById("main"); if (m) new MutationObserver(() => { if (FACT_VIVO_TABS.has(S.tab) && !document.getElementById("factVivoInd")) factIndicador(); }).observe(m, { childList: true }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigilar); else vigilar(); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") factLatido(); });
 const factPruebas = (d) => d?.automatica === false ? `<div class="fa-aviso"><b>La facturación automática está apagada.</b> Los cobros se emiten a mano desde «Por emitir».${S.tab === "fact_config" ? "" : ` <a href="#" data-faprender>Prenderla</a>`}</div>` : "";
 // Fechas: el campo de fecha del navegador se muestra según el idioma del equipo (a veces mm/dd/aaaa). En toda la app
 // se reemplaza por un campo dd/mm/aaaa con su calendario; para el código, .value sigue siendo aaaa-mm-dd.
@@ -4553,7 +4607,8 @@ const factLetra = (t) => { const x = String(t ?? ""); return x ? `<span class="c
 const factPesos = (v) => v === null || v === undefined || v === "" ? "" : "$ " + Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 // Fecha y hora de Argentina: «4-dic, 10:55» (con el año si no es el actual)
-const factFecha = (v) => { if (!v) return ""; const t = new Date(new Date(v).getTime() - 3 * 3600_000); const y = t.getUTCFullYear(), hoy = new Date(Date.now() - 3 * 3600_000).getUTCFullYear(); return `${t.getUTCDate()}-${MESES_C[t.getUTCMonth()]}${y !== hoy ? `-${y}` : ""}, ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`; };
+// Fecha y hora de un cobro: dd/mm/aaaa, HH:MM (hora de Argentina)
+const factFecha = (v) => { if (!v) return ""; const t = new Date(new Date(v).getTime() - 3 * 3600_000); if (isNaN(t)) return ""; const d2 = (n) => String(n).padStart(2, "0"); return `${d2(t.getUTCDate())}/${d2(t.getUTCMonth() + 1)}/${t.getUTCFullYear()}, ${d2(t.getUTCHours())}:${d2(t.getUTCMinutes())}`; };
 // Fechas escritas como dd/mm/aaaa (no dependen del idioma del navegador)
 const ddmm = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
 const deDdmm = (t) => { const m = String(t ?? "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null; const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; const d = new Date(`${iso}T12:00:00Z`); return isNaN(d) || d.toISOString().slice(0, 10) !== iso ? null : iso; };
@@ -4608,14 +4663,15 @@ function factFilas(k, l0) {
   if (k === "fact_por_emitir" && cols === FACT_COLS.por_emitir) return `<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const d = r.dec, id = esc(String(r.ref_externa ?? ""));
     const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
     const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
-    const sel = (d?.hacer === "emitir" || d?.hacer === "aprobar") && !d.limite && !r.comprobante ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
+    const emi = r._emitiendo, nuevo = factEsNuevo(r);
+    const sel = emi ? `<span class="fact-giro" role="img" aria-label="Emitiendo"></span>` : (d?.hacer === "emitir" || d?.hacer === "aprobar") && !d.limite && !r.comprobante ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
     const antM = r._estado === "antes" ? `<div style="margin-top:3px"><span class="chip c-mot">Anterior a Mostrador</span> <span class="mut peq">puede estar facturado por otro sistema</span></div>` : "";
-    return `<tr><td><div style="display:flex;gap:8px;align-items:flex-start">${sel}<div>${factCobroCel(r, r.ref_externa)}${antM}</div></div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
-      <td>${d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}${factFallo(r)}</td>
-      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+    return `<tr class="${emi ? "fact-emitiendo" : ""}${nuevo ? " fact-nuevo" : ""}"><td><div style="display:flex;gap:8px;align-items:flex-start">${sel}<div>${factCobroCel(r, r.ref_externa)}${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}${antM}</div></div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
+      <td>${emi ? `<span class="chip c-em" style="white-space:nowrap">Emitiendo en ARCA…</span><div class="fact-bloq">Se está emitiendo: no se puede cancelar</div>` : d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}${factFallo(r)}</td>
+      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${emi ? "" : `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
         ${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
           : d?.hacer === "aprobar" && !d.limite ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
-        <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div></td></tr>`; }).join("")}</tbody></table>${mas}`;
+        <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div>`}</td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_emitidas") return factEmitidasTabla(todas, n);
   if (k === "fact_error") return `<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r, i) => { const h = r.historial ?? [], ok = r.cae === null && r.estado;
     const que = ok ? (r.estado === "error" ? "No se sabe si se emitió" : `ARCA lo rechazó${r.intentos > 1 ? ` ${r.intentos} veces` : ""}`) : (r.motivo ?? r.observaciones ?? r.estado ?? "");
@@ -4678,7 +4734,8 @@ function factEmitidasTabla(todas, n) {
       ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Devolver (total o parte)", "", anulada || pruebas), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
         factIc("nombre", "Rehacer a otro nombre", "", anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
-    return `<tr${hijo ? ' class="fact-hijo"' : ""}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>
+    const nuevo = factEsNuevo(r);
+    return `<tr class="${hijo ? "fact-hijo" : ""}${nuevo ? " fact-nuevo" : ""}"><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}
         <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}</td>
       <td style="white-space:nowrap">${factFechaEmitida(r)}</td><td>${factRecep(r)}</td>
       <td>${origen ? `<div>${origen}</div>${op ? `<div class="mut peq fact-dato">${esc(op)}${factCopiar(op, "Copiar número de operación de Mercado Pago")}</div>` : ""}` : ""}</td>
@@ -4957,6 +5014,7 @@ const factLista = (k) => async () => {
     r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 200 })); if (!r || S.tab !== k) return;
   }
   const l = r.filas ?? [];
+  factMarcarNuevos(k, l);
   S.factUlt = { k, l }; S.factVer = 300;
   if (k === "fact_emitidas" && S.factNuevo) return; // se abrió «Nuevo comprobante» mientras cargaba la lista
   const previa = r.previa ? `<div class="panel" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between">
@@ -5005,7 +5063,7 @@ async function factVista(k, op = {}) {
   const inicio = d.emisor.facturar_desde, agregados = new Set((d.emisor.agregados ?? []).map(String));
   const tit = cobros ? "Cobros" : "Por emitir";
   const txt = cobros ? "Todo lo que entró por Mercado Pago y qué pasó con cada cobro. Lo que falta facturar está en «Por emitir»."
-    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}. Elegí los cobros y tocá «Revisar y emitir»: antes de mandar nada a ARCA se ve cada comprobante.`;
+    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}.${d.automatica === false ? " Elegí los cobros y tocá «Revisar y emitir»: antes de mandar nada a ARCA se ve cada comprobante." : " Con la facturación automática prendida, cada cobro sale solo apenas entra: acá quedan los que esperan una decisión, y podés emitir antes alguno con «Revisar y emitir»."}`;
   const cab0 = `<div class="cabecera"><div><h1>${tit}</h1><p>${txt}</p></div></div>${factPruebas(d)}`;
   if (!cobros && !inicio) { $("#main").innerHTML = `${cab0}<div class="panel vacio">Mercado Pago todavía no está conectado.</div>`; return; }
   if (!S.factPer || S.factPer === "inicio") S.factPer = "15";
@@ -5108,6 +5166,39 @@ async function factVista(k, op = {}) {
       for (const f of lote) { const x = m.get(String(f.ref_externa)); if (x) { f.dec = x; if (x.tipo) f.tipo_propuesto = x.tipo; } }
     }
   };
+  // En vivo: lo que se está emitiendo queda bloqueado, lo facturado sale de la lista y los cobros nuevos de hoy entran
+  if (!cobros) S.factVivoPE = { k, emp, al: async (v, cambio) => {
+    if (S.tab !== k || st.cargando) return;
+    const env = new Set(v.enviando ?? []), hechos = new Set(v.facturados ?? []);
+    let cambia = false;
+    for (const f of st.filas) { const e = env.has(String(f.ref_externa)); if (!!f._emitiendo !== e) { f._emitiendo = e; cambia = true; } if (e) S.factEm?.delete(String(f.ref_externa)); }
+    const antes = st.filas.length;
+    st.filas = st.filas.filter((f) => !hechos.has(String(f.ref_externa)) || f._emitiendo);
+    if (st.filas.length !== antes) { cambia = true; for (const r of hechos) S.factEm?.delete(r); }
+    // Cobros nuevos: al cambiar algo y, si no, una vez por minuto
+    if (cambio || Date.now() - (st.nuevosAt ?? 0) > 60_000) {
+      st.nuevosAt = Date.now();
+      try {
+        const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", desde_fecha: hoyAR(), hasta_fecha: hoyAR(), sin_arca: true });
+        if (S.tab !== k) return;
+        const ya = new Set(st.filas.map((f) => String(f.ref_externa))), nuevos = [];
+        for (const f of x.filas ?? []) {
+          const id = String(f.ref_externa);
+          if (f.comprobante) { if (ya.has(id)) { st.filas = st.filas.filter((g) => String(g.ref_externa) !== id); S.factEm?.delete(id); cambia = true; } continue; }
+          if (ya.has(id) || hechos.has(id)) continue;
+          estado(f); f._nuevo = Date.now(); f._emitiendo = env.has(id); st.filas.push(f); nuevos.push(f); cambia = true;
+        }
+        if (nuevos.length) {
+          const docs = [...new Set(nuevos.filter((f) => f.doc && f.condicion === "Consultando ARCA").map((f) => f.doc))];
+          if (docs.length) { try { const r = await api("fact_padron", { cliente_id: emp, ids: docs }); const m = new Map((r.personas ?? []).map((p) => [String(p.id), p])); for (const f of nuevos) if (f.doc) { factAplicarPadron(f, m.get(f.doc), emiteC); delete f.doc; } } catch { /* queda sin consultar */ } }
+          for (const f of nuevos) if (f.condicion === "Consultando ARCA") { f.condicion = "Sin consultar"; f.motivo = "Sin consultar en ARCA"; }
+          try { const r = await api("fact_reglas_evaluar", { cliente_id: emp, filas: nuevos.map(factFilaRegla) }); const m = new Map((r.resultados ?? []).map((y) => [String(y.ref), y])); for (const f of nuevos) { const y = m.get(String(f.ref_externa)); if (y) { f.dec = y; if (y.tipo) f.tipo_propuesto = y.tipo; } } } catch { /* sin reglas */ }
+          setTimeout(() => { if (S.tab === k) pintar(); }, 12_500);
+        }
+      } catch { /* la próxima vuelta */ }
+    }
+    if (cambia) { if (S.factCache[clave]) S.factCache[clave].filas = st.filas; if (!factHayVentana()) pintar(); }
+  } };
   // Ya leído en esta sesión: se muestra al instante
   const c = S.factCache[clave];
   if (c && !op.forzar) { Object.assign(st, { filas: c.filas, cargando: false, leido: c.t, aviso: c.aviso, parado: c.parado }); st.filas.forEach(estado); S.factVer = 300; return pintar(); }
