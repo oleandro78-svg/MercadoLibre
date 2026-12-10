@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101719";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101820";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1478,6 +1478,56 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
 body.verificando #ingreso{visibility:hidden}
 .fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
+/* Historial de notificaciones (la campana) */
+.perfil-fila{display:flex;gap:8px;align-items:center}.perfil-fila .perfil{flex:1;min-width:0}
+.nh-camp{position:relative;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}
+.nh-camp:hover{background:var(--sup2)}.nh-camp.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.nh-camp .bd{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--sup);line-height:1}
+.nh-camp .bd[hidden]{display:none}
+.p-dueno .nh-camp{background:#1E3140;border-color:#1E3140;color:#E6EBF0}
+.barra-movil .nh-camp{width:36px;height:36px}
+.nav > button[data-sec]::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin-left:auto;opacity:.55;flex:none;transition:transform .15s}
+.nav > button[data-sec]:has(.cuenta-n,.cuenta-nueva)::after{margin-left:8px}
+.nav > button[data-sec].abre::after{transform:rotate(45deg)}
+.nh-velo{position:fixed;inset:0;z-index:70;background:rgba(10,16,22,.25)}
+.nh{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100%;z-index:71;background:var(--sup);border-left:1px solid var(--linea);box-shadow:-10px 0 30px rgba(0,0,0,.12);display:flex;flex-direction:column;--nh-uva:#7A4BB0;--nh-uva-2:#F0E8FA}
+:root[data-theme="dark"] .nh{--nh-uva:#B894E6;--nh-uva-2:#2A2040}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nh{--nh-uva:#B894E6;--nh-uva-2:#2A2040}}
+.nh-h{padding:14px 18px 10px;border-bottom:1px solid var(--linea);padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.nh-t{display:flex;align-items:center;gap:6px}.nh-t h2{margin:0;font-size:20px;flex:1}
+.nh-x{border:0;background:none;cursor:pointer;width:36px;height:36px;border-radius:8px;font-size:22px;line-height:1;color:var(--piz);padding:0}
+.nh-x:hover{background:var(--sup2)}.nh-vol{display:none}
+.nh-seg{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden;margin-top:10px}
+.nh-seg button{border:0;background:var(--sup);color:var(--tinta);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.nh-seg button.on{background:var(--tinta);color:var(--papel)}
+.nh-fil{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.nh-fil select{font:inherit;font-size:13px;border:1px solid var(--linea);border-radius:999px;padding:5px 10px;background:var(--sup);color:var(--tinta);max-width:100%}
+.nh-lnk{border:0;background:none;color:var(--pino);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px 0}
+.nh-acc{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--piz)}
+.nh-l{overflow-y:auto;flex:1;min-height:0}
+.nh-dia{position:sticky;top:0;background:var(--sup2);font-size:12px;font-weight:600;color:var(--piz);padding:6px 18px;z-index:1}
+.nh-it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding:12px 18px;border-bottom:1px solid var(--linea);cursor:pointer;position:relative;text-align:left;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit}
+.nh-it:hover{background:var(--sup2)}
+.nh-it.nl{background:color-mix(in srgb,var(--cielo-2) 60%,var(--sup))}
+.nh-it.nl::before{content:"";position:absolute;left:6px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--cielo);transform:translateY(-50%)}
+.nh-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center}.nh-ic svg{width:19px;height:19px}
+.nh-venta{background:var(--pino-2);color:var(--pino)}.nh-preg{background:var(--cielo-2);color:var(--cielo)}.nh-recl{background:var(--ladrillo-2);color:var(--ladrillo)}
+.nh-desp{background:var(--ambar-2);color:var(--ambar-t)}.nh-fact{background:var(--nh-uva-2);color:var(--nh-uva)}.nh-chat,.nh-rent{background:var(--sup2);color:var(--piz)}
+.nh-it b{display:block;font-size:14px;line-height:1.3}
+.nh-cu{font-size:13px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.nh-me{display:flex;gap:5px;align-items:center;margin-top:5px;font-size:12px;color:var(--piz);font-weight:600}
+.nh-me i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.nh-ret{font-size:12px;color:var(--ambar-t);margin-top:4px}
+.nh-hr{font-size:12px;color:var(--piz);white-space:nowrap}
+.nh-vacia{padding:40px 24px;text-align:center;color:var(--piz)}
+.nh-p{border-top:1px solid var(--linea);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--piz);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (max-width:960px){
+  #nhCamp1{display:none}
+  .nh{width:100%;border-left:0;box-shadow:none}.nh-velo{display:none}
+  .nh-vol{display:grid;place-items:center}.nh-cerrar{display:none}
+  .nh-it{padding:11px 14px 11px 18px}
+}
+@media (min-width:961px){.barra-movil .nh-camp{display:none}}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -1537,7 +1587,7 @@ body.verificando #ingreso{visibility:hidden}
 <!-- ============ APLICACIÓN ============ -->
 <div class="app oculto" id="app">
   <aside class="riel" id="riel">
-    <div id="perfil" class="perfil" role="status"></div>
+    <div class="perfil-fila"><div id="perfil" class="perfil" role="status"></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button></div>
     <select id="selEmp" class="oculto" aria-label="Cliente"></select>
     <div id="soporte" class="soporte oculto" role="status"></div>
     <nav class="nav" id="nav"></nav>
@@ -1550,7 +1600,7 @@ body.verificando #ingreso{visibility:hidden}
   </aside>
   <div class="riel-velo" id="rielVelo" aria-hidden="true"></div>
   <div>
-    <div class="barra-movil"><button class="btn lin chico" id="abrirRiel" type="button">Menú</button><b>Mostrador</b><span></span></div>
+    <div class="barra-movil"><button class="btn lin chico" id="abrirRiel" type="button">Menú</button><b>Mostrador</b><button class="nh-camp" id="nhCamp2" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button></div>
     <div class="volver-nav" id="volverNav" hidden><button type="button" class="btn lin chico" id="volverBtn"></button></div>
     <main class="contenido" id="main"></main>
     <nav class="barra-inf" id="barraInf" aria-label="Secciones" hidden></nav>
@@ -2098,11 +2148,14 @@ function pintarSubNav() {
   const nav = $("#nav"); if (!nav) return;
   nav.querySelector(".nav-sub")?.remove();
   if (S.rol === "admin" && !S.soporte) return;
-  const secK = seccionDe(S.tab), bt = nav.querySelector(`button[data-sec][data-t="${secK}"]`); if (!bt) return;
+  // La sección que se despliega: la que la persona abrió en el menú, o la de la pantalla actual
+  nav.querySelectorAll("button.abre").forEach((x) => x.classList.remove("abre"));
+  const secK = S.navAbre != null ? S.navAbre : seccionDe(S.tab), bt = secK && nav.querySelector(`button[data-sec][data-t="${secK}"]`); if (!bt) return;
   const ok = vistasPermitidas(), l = subtabsDe(secK).filter(([k]) => ok.has(k)); if (l.length < 2) return;
   const C = S.cont ?? {}, n = (k) => k === "chat" ? (S.chatN ?? 0) : k === "calendario" ? (C.calendario ?? 0) : k === "rent_revisiones" ? (S.revN ?? 0) : k === "preguntas" || k === "bandeja" ? pendientesTotal() : (S.factN?.[k] ?? 0);
   const boton = ([k, t]) => `<button type="button" data-t="${k}" class="${k === S.tab ? "on" : ""}">${t}${n(k) ? `<span class="cuenta-n">${n(k)}</span>` : ""}</button>`;
   const gr = subtabsAgrupadas(secK, l);
+  bt.classList.add("abre");
   bt.insertAdjacentHTML("afterend", `<div class="nav-sub">${gr ? gr.map((g) => `<div class="nav-sub-g">${esc(confTitulo(g.n))}</div>${g.items.map(boton).join("")}`).join("") : l.map(boton).join("")}</div>`);
 }
 // Celular: barra de abajo con las cuatro secciones de todos los días y "Más" con el resto
@@ -2118,7 +2171,7 @@ const ICONOS_BARRA = {
 const icoBarra = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS_BARRA[k] ?? ICONOS_BARRA.mas}</svg>`;
 function pintarBarraInf(tot) {
   const bar = $("#barraInf"); if (!bar) return;
-  const prin = [...$("#nav").querySelectorAll(":scope > button")].filter((b) => !b.classList.contains("off") && b.dataset.t !== "no_incluido");
+  const prin = [...$("#nav").querySelectorAll(":scope > button[data-t]")].filter((b) => !b.classList.contains("off") && b.dataset.t !== "no_incluido");
   if (S.rol === "admin" && !S.soporte || prin.length < 5) { bar.hidden = true; document.body.classList.remove("con-barra"); return; }
   const pref = ["hoy", "bandeja", "preguntas", "mensajes", "despacho", "devoluciones", "chat"];
   const en = pref.map((k) => prin.find((b) => b.dataset.t === k)).filter(Boolean).slice(0, 4);
@@ -2131,7 +2184,7 @@ function pintarBarraInf(tot) {
   bar.onclick = (e) => {
     const b = e.target.closest("button[data-bt]"); if (!b) return;
     if (b.dataset.bt === "mas") return abrirMas();
-    $("#nav").querySelector(`:scope > button[data-t="${b.dataset.bt}"]`)?.click();
+    navIr($("#nav").querySelector(`:scope > button[data-t="${b.dataset.bt}"]`));
   };
   marcarBarraInf();
 }
@@ -2143,15 +2196,21 @@ function marcarBarraInf() {
 }
 function abrirMas() {
   const enBarra = [...$("#barraInf").querySelectorAll("button[data-bt]")].map((b) => b.dataset.bt);
-  const l = [...$("#nav").querySelectorAll(":scope > button")].filter((b) => !enBarra.includes(b.dataset.t) && !(b.dataset.t === "hoy" && enBarra.includes("preguntas")));
+  const l = [...$("#nav").querySelectorAll(":scope > button[data-t]")].filter((b) => !enBarra.includes(b.dataset.t) && !(b.dataset.t === "hoy" && enBarra.includes("preguntas")));
   const v = abrirHoja(`<div class="cajon-cab"><h2>Más</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
     <div class="mas-g">${l.map((b) => { const n = Number(b.querySelector(".cuenta-n")?.textContent) || 0; return `<button type="button" data-ir="${b.dataset.t}" class="${b.classList.contains("off") ? "off" : ""}">${n ? `<em>${n}</em>` : ""}${icoBarra(b.dataset.t)}<span>${esc(b.childNodes[0].textContent)}</span></button>`; }).join("")}</div>
     <button class="btn lin" type="button" id="masMenu" style="width:100%;margin-top:14px">Menú completo</button>`);
   v.onclick = (e) => {
     const b = e.target.closest("[data-ir]"), cerrar = () => v.querySelector("[data-cerrar]")?.click();
-    if (b) { cerrar(); $("#nav").querySelector(`:scope > button[data-t="${b.dataset.ir}"]`)?.click(); }
+    if (b) { cerrar(); navIr($("#nav").querySelector(`:scope > button[data-t="${b.dataset.ir}"]`)); }
     else if (e.target.closest("#masMenu")) { cerrar(); $("#riel").classList.add("abierto"); }
   };
+}
+function navIr(b) {
+  if (!b?.dataset.t) return;
+  S.navAbre = null;
+  S.pila = S.pila.map((x) => ({ ...x, auto: true })); S.hojaVolver = false; if (b.dataset.t === "no_incluido") S.noMod = b.dataset.mod; if (b.dataset.t === "devoluciones") { S.pvRec = null; } S.msjAviso = null; S.pregAviso = null;
+  const ok = b.hasAttribute("data-sec") ? vistasPermitidas() : null; ir(ok ? (subtabsDe(b.dataset.t).find(([k]) => ok.has(k))?.[0] ?? b.dataset.t) : b.dataset.t); $("#riel").classList.remove("abierto");
 }
 function armarNav() {
   try { rtSincronizar(); } catch {}
@@ -2180,15 +2239,24 @@ function armarNav() {
     const l = TABS.filter((t) => t[4] !== "op" && !(t[3] && !mods.has(t[3])) && !(sinML && t[0] === "hoy"));
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
   }
+  // Notificaciones (la campana): primero en el menú, con las que no se leyeron de todos los negocios
+  html = `<button type="button" data-nh class="nav-nh">Notificaciones${S.nh?.n ? `<span class="cuenta-n rojo">${S.nh.n > 99 ? "99+" : S.nh.n}</span>` : ""}</button>` + html;
   $("#nav").innerHTML = html;
   pintarSubNav();
+  if (!S.nhPedido) { S.nhPedido = true; nhContar(); setInterval(() => { if (!document.hidden) nhContar(); }, 300_000); }
   // Total en el botón "Menú" (celular): todo lo que espera en las secciones visibles
   // (Inicio repite las preguntas: si está la sección Preguntas, no se cuentan dos veces)
   const conPreg = !!$("#nav button[data-t='preguntas'] .cuenta-n");
-  const tot = [...$("#nav").querySelectorAll("button")].filter((bt) => !bt.closest(".nav-sub") && !(conPreg && ["hoy", "bandeja"].includes(bt.dataset.t)))
+  const tot = [...$("#nav").querySelectorAll("button[data-t]")].filter((bt) => !bt.closest(".nav-sub") && !(conPreg && ["hoy", "bandeja"].includes(bt.dataset.t)))
     .reduce((x, bt) => x + (Number(bt.querySelector(".cuenta-n")?.textContent) || 0), 0) + (C.ventas_nuevas && $("#nav .cuenta-nueva") ? C.ventas_nuevas : 0);
   const bm = $("#abrirRiel"); if (bm) { bm.querySelector(".cuenta-n")?.remove(); if (tot) bm.insertAdjacentHTML("beforeend", `<span class="cuenta-n" aria-label="${tot} pendientes">${tot > 99 ? "99+" : tot}</span>`); }
-  $("#nav").onclick = (e) => { const b = e.target.closest("button"); if (b?.dataset.t) { S.pila = S.pila.map((x) => ({ ...x, auto: true })); S.hojaVolver = false; if (b.dataset.t === "no_incluido") S.noMod = b.dataset.mod; if (b.dataset.t === "devoluciones") { S.pvRec = null; } S.msjAviso = null; S.pregAviso = null; const ok = b.hasAttribute("data-sec") ? vistasPermitidas() : null; ir(ok ? (subtabsDe(b.dataset.t).find(([k]) => ok.has(k))?.[0] ?? b.dataset.t) : b.dataset.t); $("#riel").classList.remove("abierto"); } };
+  $("#nav").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-nh")) { $("#riel").classList.remove("abierto"); nhAbrir(); return; }
+    // Una sección con varias pantallas se despliega en el menú (no abre la primera); otro toque la pliega
+    if (b.hasAttribute("data-sec") && !b.closest(".nav-sub")) { const ok = vistasPermitidas(); if (subtabsDe(b.dataset.t).filter(([k]) => ok.has(k)).length >= 2) { const ab = S.navAbre != null ? S.navAbre : seccionDe(S.tab); S.navAbre = ab === b.dataset.t ? "" : b.dataset.t; pintarSubNav(); return; } }
+    navIr(b);
+  };
   pintarBarraInf(tot);
   pintarPerfil();
   bannerReclamos();
@@ -2318,6 +2386,7 @@ function medirAlto() { const h = window.visualViewport?.height ?? innerHeight; d
 medirAlto(); window.visualViewport?.addEventListener("resize", medirAlto); addEventListener("resize", medirAlto);
 document.addEventListener("click", (e) => { if (e.target.closest("#volverBtn")) pedirVolver(); });
 function ir(t) {
+  S.navAbre = null;
   if (esOp()) S.rol = VISTAS_ELEV.has(t) ? "cliente" : "operador";
   // Historial para el botón Atrás: un paso de base (salir pide confirmación) y uno por cada cambio de pantalla
   if (!S.guardia) { S.guardia = true; try { history.replaceState({ base: 1 }, "", location.href); history.pushState({ guardia: 1 }, "", location.href); } catch {} }
@@ -2890,6 +2959,7 @@ VISTAS.misnotif = async () => {
     if (ve("despacho", ["despacho"])) x.push(`<section class="panel nf-mod"><h2>Despacho</h2>${tog("despacho", "Ventas para despachar", "Cada venta Flex, Turbo o de colecta, o el resumen del día")}${tog("despacho_etiqueta", "Falta imprimir la etiqueta", "Antes del horario límite de MercadoLibre, si la etiqueta no se imprimió")}${!conVentas && mods.has("mensajes") ? tog("venta_cancelada", "Venta cancelada") + tog("pago_problema", "Problema con un pago", "Contracargo, reclamo o devolución de un pago que estaba acreditado") : ""}</section>`);
     if (ve(["mensajes", "devoluciones"], ["mensajes", "pv_reclamos"])) x.push(`<section class="panel nf-mod"><h2>Reclamos</h2>${tog("venta_reclamo", "Reclamo o mediación")}</section>`);
     if (ve("devoluciones", ["pv_devoluciones"])) x.push(`<section class="panel nf-mod"><h2>Devoluciones</h2>${tog("devolucion", "Devoluciones para revisar")}${r.admin ? tog("devolucion_aprobar", "Revisiones para aprobar") : ""}</section>`);
+    if (ve("facturacion", ["facturacion"]) && r.admin) x.push(`<section class="panel nf-mod"><h2>Facturación</h2>${tog("facturacion", "Facturas que no salieron y cambios en la facturación automática", "Cuando ARCA rechaza un cobro todas las veces, cuando no se sabe si salió una factura, o cuando alguien prende o apaga la facturación automática")}</section>`);
     if (ve("devoluciones", ["pv_retiros"])) x.push(`<section class="panel nf-mod"><h2>Retiros Full</h2>${tog("retiro_full", "Devoluciones no aptas en el depósito de Full")}</section>`);
     return x;
   };
@@ -9405,6 +9475,7 @@ setInterval(() => {
 }, 60000);
 function rtEvento(ev, p) {
   const yo = S.yo?.usuario?.id;
+  if (ev === "notif_hist") { rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 600); return; }
   if (ev === "facturacion") { factEnVivo(p); return; }
   if (ev === "chat") {
     if (S.tab === "chat") { if (S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(true), 30); rtLuego("chatl", cargarChats, 300); }
@@ -12174,6 +12245,100 @@ function fotosDespacho(env) {
     if (ok) { v.remove(); aviso("Fotos guardadas en la venta"); if (S.tab === "despacho") VISTAS.despacho(); else S.refrescarLinea?.(); }
   };
 }
+
+// ---------- Notificaciones (la campana): todo lo que la app le avisó a la persona, de todos sus negocios (90 días) ----------
+const NH_TIPO = { venta_nueva: "venta", venta_mensaje: "venta", venta_cancelada: "venta", pago_problema: "venta", pregunta: "preg",
+  venta_reclamo: "recl", devolucion: "recl", devolucion_aprobar: "recl", retiro_full: "recl", despacho: "desp", despacho_etiqueta: "desp",
+  facturacion: "fact", chat: "chat", nota_mencion: "chat", nota_asignado: "chat", cal_invitacion: "chat", cal_recordatorio: "chat", rentabilidad: "rent" };
+const NH_CAT = { venta: "Ventas", preg: "Preguntas", recl: "Reclamos y devoluciones", desp: "Despacho", fact: "Facturación", chat: "Chat, notas y calendario", rent: "Rentabilidad" };
+const NH_IC = { venta: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  preg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><path d="M12 14.4h.01"/>',
+  recl: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/>',
+  desp: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5"/><path d="M12 12v9"/>',
+  fact: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  chat: '<path d="M5 5h14v10H10l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
+  rent: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>' };
+const NH_RET = { no_molestar: "No te llegó al celular: estabas en No molestar.", horario: "No te llegó al celular: fuera de tu horario.", turno: "No te llegó al celular: fuera de tu turno." };
+const NH_COLORES = ["#0D7A64", "#2E5BD0", "#7A4BB0", "#B5651D", "#BF3F2A", "#2B8A9E"];
+S.nh = { n: 0, items: null, v: "todas", cu: "", ti: "" };
+function nhBadge() {
+  const n = S.nh.n ?? 0, txt = n > 99 ? "99+" : String(n);
+  document.querySelectorAll(".nh-camp .bd").forEach((b) => { b.textContent = txt; b.hidden = !n; });
+  document.querySelectorAll(".nh-camp").forEach((b) => b.setAttribute("aria-label", n ? `Notificaciones: ${n} sin leer` : "Notificaciones"));
+  const it = $("#nav button[data-nh]"); if (it) { it.querySelector(".cuenta-n")?.remove(); if (n) it.insertAdjacentHTML("beforeend", `<span class="cuenta-n rojo">${txt}</span>`); }
+}
+async function nhContar() { try { const r = await api("notif_hist", { solo_n: true }); S.nh.n = r.no_leidas ?? 0; nhBadge(); } catch {} }
+async function nhCargar() {
+  try { const r = await api("notif_hist", {}); S.nh.items = r.items ?? []; S.nh.n = r.no_leidas ?? 0; nhBadge(); nhPintar(); }
+  catch (e) { const l = $("#nhLista"); if (l && !S.nh.items) l.innerHTML = `<div class="nh-vacia">No se pudieron leer las notificaciones. ${esc(e.message ?? "")}</div>`; }
+}
+function nhColor(id) { const c = clienteYo(id)?.color; if (c) return c; const ids = [...new Set((S.nh.items ?? []).map((x) => x.cliente_id).filter(Boolean))].sort(); return NH_COLORES[Math.max(0, ids.indexOf(id)) % NH_COLORES.length]; }
+function nhDia(iso) {
+  const d = new Date(iso), k = (x) => `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")}/${x.getFullYear()}`;
+  const hoy = new Date(), ayer = new Date(Date.now() - 86400_000);
+  return k(d) === k(hoy) ? "Hoy" : k(d) === k(ayer) ? `Ayer · ${k(d)}` : k(d);
+}
+function nhPintar() {
+  const caja = $("#nhPanel"); if (!caja) return;
+  const st = S.nh, items = st.items ?? [], n = items.filter((x) => !x.leida).length;
+  const cuentas = [...new Map(items.filter((x) => x.cliente_id).map((x) => [x.cliente_id, x.cliente ?? clienteYo(x.cliente_id)?.nombre ?? "Negocio"])).entries()];
+  const cats = [...new Set(items.map((x) => NH_TIPO[x.tipo] ?? "chat"))];
+  if (st.cu && !cuentas.some(([k]) => k === st.cu)) st.cu = "";
+  const l = items.filter((x) => (st.v !== "nl" || !x.leida) && (!st.cu || x.cliente_id === st.cu) && (!st.ti || (NH_TIPO[x.tipo] ?? "chat") === st.ti));
+  $("#nhSegNl").textContent = `Sin leer (${n})`;
+  $("#nhSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === st.v));
+  $("#nhFil").innerHTML = `${cuentas.length > 1 ? `<select id="nhCu" aria-label="Cuenta"><option value="">Todas las cuentas</option>${cuentas.map(([k, t]) => `<option value="${esc(k)}"${k === st.cu ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}
+    ${cats.length > 1 ? `<select id="nhTi" aria-label="Tipo"><option value="">Todos los tipos</option>${Object.entries(NH_CAT).filter(([k]) => cats.includes(k)).map(([k, t]) => `<option value="${k}"${k === st.ti ? " selected" : ""}>${t}</option>`).join("")}</select>` : ""}
+    ${st.cu || st.ti ? `<button type="button" class="nh-lnk" id="nhLim">Quitar filtros</button>` : ""}`;
+  $("#nhFil").hidden = cuentas.length < 2 && cats.length < 2;
+  $("#nhCnt").textContent = st.items == null ? "Leyendo…" : l.length === 1 ? "1 notificación" : `${l.length.toLocaleString("es-AR")} notificaciones`;
+  $("#nhTodas").hidden = !n;
+  if (st.items == null) return;
+  if (!l.length) { $("#nhLista").innerHTML = `<div class="nh-vacia">${!items.length ? "Todavía no hay notificaciones. Acá van a quedar todas las que te mande la app, de todas tus cuentas." : st.v === "nl" ? "Leíste todo. Las anteriores siguen en «Todas»." : "No hay notificaciones con estos filtros."}</div>`; return; }
+  let h = "", dia = "";
+  const varias = cuentas.length > 1;
+  for (const x of l) {
+    const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
+    const c = NH_TIPO[x.tipo] ?? "chat", hora = new Date(x.at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NH_IC[c]}</svg></span>
+      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id && (varias || (S.yo?.clientes ?? []).length > 1) ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc(x.cliente ?? clienteYo(x.cliente_id)?.nombre ?? "")}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
+      <span class="nh-hr">${hora}</span></button>`;
+  }
+  $("#nhLista").innerHTML = h;
+}
+function nhCerrar() { $("#nhPanel")?.remove(); $("#nhVelo")?.remove(); document.querySelectorAll(".nh-camp").forEach((b) => b.classList.remove("on")); document.removeEventListener("keydown", nhTecla); }
+function nhTecla(e) { if (e.key === "Escape") nhCerrar(); }
+function nhAbrir() {
+  if ($("#nhPanel")) { nhCerrar(); return; }
+  document.body.insertAdjacentHTML("beforeend", `<div class="nh-velo" id="nhVelo"></div><section class="nh" id="nhPanel" role="dialog" aria-label="Notificaciones">
+    <div class="nh-h"><div class="nh-t"><button type="button" class="nh-x nh-vol" data-nhcerrar aria-label="Volver">←</button><h2>Notificaciones</h2><button type="button" class="nh-x nh-cerrar" data-nhcerrar aria-label="Cerrar">×</button></div>
+      <div class="nh-seg" id="nhSeg"><button type="button" data-v="todas">Todas</button><button type="button" data-v="nl" id="nhSegNl">Sin leer</button></div>
+      <div class="nh-fil" id="nhFil"></div>
+      <div class="nh-acc"><span id="nhCnt">Leyendo…</span><button type="button" class="nh-lnk" id="nhTodas" hidden>Marcar todas como leídas</button></div></div>
+    <div class="nh-l" id="nhLista"></div>
+    <div class="nh-p"><span>Se guardan los últimos 90 días.</span><button type="button" class="nh-lnk" style="font-size:12px" id="nhConf">Elegir qué notificaciones me llegan</button></div></section>`);
+  document.querySelectorAll(".nh-camp").forEach((b) => b.classList.add("on"));
+  document.addEventListener("keydown", nhTecla);
+  const caja = $("#nhPanel");
+  $("#nhVelo").onclick = nhCerrar;
+  caja.onclick = async (e) => {
+    if (e.target.closest("[data-nhcerrar]")) return nhCerrar();
+    const sg = e.target.closest("#nhSeg button"); if (sg) { S.nh.v = sg.dataset.v; nhPintar(); return; }
+    if (e.target.closest("#nhLim")) { S.nh.cu = S.nh.ti = ""; nhPintar(); return; }
+    if (e.target.closest("#nhConf")) { nhCerrar(); ir("misnotif"); return; }
+    if (e.target.closest("#nhTodas")) { (S.nh.items ?? []).forEach((x) => x.leida = true); S.nh.n = 0; nhBadge(); nhPintar(); seguro(() => api("notif_hist_leer", { todas: true })); return; }
+    const it = e.target.closest("[data-nhid]"); if (!it) return;
+    const x = (S.nh.items ?? []).find((y) => String(y.id) === it.dataset.nhid); if (!x) return;
+    if (!x.leida) { x.leida = true; S.nh.n = Math.max(0, (S.nh.n ?? 1) - 1); nhBadge(); api("notif_hist_leer", { ids: [x.id] }).catch(() => {}); }
+    nhCerrar();
+    const h = String(x.url ?? "").includes("#") ? String(x.url).slice(String(x.url).indexOf("#")) : "";
+    if (!h || !abrirDesdeEnlace(h)) aviso("Eso ya no está disponible en la app");
+  };
+  caja.onchange = (e) => { if (e.target.id === "nhCu") { S.nh.cu = e.target.value; nhPintar(); } if (e.target.id === "nhTi") { S.nh.ti = e.target.value; nhPintar(); } };
+  nhPintar(); nhCargar();
+}
+document.addEventListener("click", (e) => { if (e.target.closest(".nh-camp")) nhAbrir(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.rol) nhContar(); });
 
 function abrirDesdeEnlace(h) {
   // Las notificaciones traen al final "?e=<cliente>": de qué cliente es lo avisado (para abrirlo en ese cliente)
