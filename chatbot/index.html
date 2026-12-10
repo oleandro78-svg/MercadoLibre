@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612102104";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612102120";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1664,7 +1664,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .eq-plan button.on{background:var(--pino-2);border-color:var(--pino);color:var(--pino-t);font-weight:600}
 .eq-blq{margin-top:18px;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
 .eq-blq>h3{margin:0;padding:11px 16px;font-size:16px;background:var(--sup2)}
-.eq-emps>p{margin:10px 16px 4px}.eq-emp{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid var(--linea)}.eq-emp>span:first-child{display:grid;min-width:0}.eq-emp small{color:var(--tinta-3,#8A96A3);font-size:12px}
+.eq-cli{margin:0 0 2px!important;font-weight:600;color:var(--tinta)!important}.eq-emps>p{margin:10px 16px 4px}.eq-emp{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid var(--linea)}.eq-emp>span:first-child{display:grid;min-width:0}.eq-emp small{color:var(--tinta-3,#8A96A3);font-size:12px}
 .eq-seg button[disabled]{opacity:.45;cursor:default}.eq-ctas-e{font-weight:600;font-size:12px;margin-top:4px;color:var(--tinta-2,inherit)}
 .eq-ley{display:grid;gap:4px;padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--piz)}.eq-ley b{color:var(--tinta)}
 .eq-ar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)}.eq-ar-t{grid-column:1/-1}
@@ -1937,8 +1937,9 @@ async function api(accion, datos = {}, espera = 40_000) {
     const { data } = await sb.auth.getSession();
     if (!data?.session) { if (S.rol) { aviso("La sesión venció. Volvé a entrar."); salir(); } throw new Error("Tenés que entrar de nuevo"); }
     h.authorization = "Bearer " + data.session.access_token;
-    if (S.clienteId) h["x-cliente-id"] = S.clienteId;
+    if (datos.__cli) h["x-cliente-id"] = datos.__cli; else if (S.clienteId) h["x-cliente-id"] = S.clienteId;
   }
+  if ("__cli" in datos) { datos = { ...datos }; delete datos.__cli; }
   // Nunca se espera para siempre: si el servidor no contesta en 40 segundos, se corta con un error claro
   const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), espera);
   let r;
@@ -2958,16 +2959,23 @@ const EQ_PERFILES = {
 const EQ_DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const eqHorTxt = (h) => { if (!h?.length) return "Sin horario"; const g = new Map(); for (const x of h) { const k = `${x.desde.replace(":00", "")} a ${x.hasta.replace(":00", "")}`; g.set(k, [...(g.get(k) ?? []), x.dia]); }
   return [...g].map(([k, d]) => { d.sort(); const seguidos = d.every((x, i) => i === 0 || x === d[i - 1] + 1); return `${d.length > 2 && seguidos ? `${EQ_DIAS[d[0] - 1]} a ${EQ_DIAS[d.at(-1) - 1].toLowerCase()}` : d.map((x) => EQ_DIAS[x - 1]).join(", ")} ${k}`; }).join(" · "); };
+// El equipo es del cliente (todas sus empresas): se arma desde una empresa que administra, la elegida arriba o la primera
+function empEquipo() {
+  if (S.rol === "admin") return S.empSel || null;
+  const yo = S.yo?.clientes ?? [];
+  return (S.clienteId && clienteYo(S.clienteId)?.rol === "admin" ? S.clienteId : yo.find((x) => x.rol === "admin")?.id) || S.clienteId || null;
+}
 VISTAS.equipo = async () => {
-  const emp = S.rol === "admin" ? S.empSel : (S.clienteId || null);
+  const emp = empEquipo();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Elegí un cliente arriba a la izquierda para ver y sumar a su equipo.</p></div></div>`; return; }
   if (!$("#eqApp")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1></div></div><p class="mut">${buscandoTxt("Leyendo el equipo")}</p>`;
-  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp }))]);
+  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp, todo_cliente: true, __cli: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp, __cli: emp }))]);
   if (!r || !f || S.tab !== "equipo") return;
   let k = 0; for (const m of r.miembros) m.color = m.estado === "baja" ? "#8A96A3" : PALETA[k++ % PALETA.length];
   S.eq = { emp, r, f, sel: S.eq?.emp === emp ? S.eq.sel : null, cambios: null, abierta: null };
   eqPintar();
 };
+function eqEmpsTxt(p) { const es = S.eq.f.empresas ?? []; if (es.length < 2) return ""; const n = es.filter((e) => p.en?.[e.id]); return n.length === es.length ? " · Todas las empresas" : ` · ${esc(n.map((e) => e.nombre.replace(/\s+S\.?R\.?L\.?|\s+S\.?A\.?$/i, "")).join(", "))}`; }
 function eqPersona(uid) { const { r, f } = S.eq; const m = r.miembros.find((x) => x.usuario_id === uid); const p = f.personas.find((x) => x.usuario_id === uid); return m && p ? { m, p } : null; }
 function eqPintar() {
   const { r, f } = S.eq, vivos = r.miembros.filter((m) => m.estado !== "baja" && f.personas.some((p) => p.usuario_id === m.usuario_id)), bajas = r.miembros.filter((m) => m.estado === "baja");
@@ -2975,12 +2983,12 @@ function eqPintar() {
   const ini = (m) => esc(iniciales(m.nombre || m.email));
   const fila = (m) => { const p = f.personas.find((x) => x.usuario_id === m.usuario_id), cel = S.eq.sel === m.usuario_id;
     return `<button type="button" class="eq-per${cel ? " on" : ""}" data-eqp="${esc(m.usuario_id)}"><span class="eq-av" style="background:${m.color}">${ini(m)}</span><span style="min-width:0"><b>${esc(m.vos ? `${m.nombre || m.email} (vos)` : m.nombre || m.email)}</b>
-      <small>${m.estado === "invitado" ? "Invitado: todavía no entró" : p.rol === "admin" ? "Administrador" : esc(p.plantilla || "Operador")} · ${esc(eqHorTxt(p.horario))}</small></span></button>`; };
+      <small>${m.estado === "invitado" ? "Invitado: todavía no entró" : p.rol === "admin" ? "Administrador" : esc(p.plantilla || "Operador")}${eqEmpsTxt(p)} · ${esc(eqHorTxt(p.horario))}</small></span></button>`; };
   const lista = `<div class="eq-lis"><div class="eq-lis-l">${vivos.map(fila).join("")}</div>
     <button type="button" class="eq-sumar" id="eqSumar"${libres ? "" : " disabled"}>+ Sumar una persona${libres ? "" : " (llegaste al límite del plan)"}</button>
     ${bajas.length ? `<details class="eq-bajas"><summary>Dadas de baja (${bajas.length})</summary>${bajas.map((m) => `<div class="eq-baja"><span>${esc(m.nombre || m.email)}</span><button type="button" class="enlace" data-eqre="${m.id}">Volver a sumar</button></div>`).join("")}</details>` : ""}
     <p class="mut peq eq-avz">Casos especiales (asignar por categoría o publicación, notificaciones de todo el negocio): <button type="button" class="enlace" data-ir="asignaciones">Asignaciones</button> · <button type="button" class="enlace" data-ir="notificaciones">Notificaciones del negocio</button></p></div>`;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Tocá una persona para ver y cambiar qué puede hacer, qué le llega y cuándo trabaja. ${(S.eq.f.empresas ?? []).length > 1 ? "Vale para todas las empresas y cuentas del cliente" : "Vale para todas las cuentas del negocio"}, salvo que elijas algunas.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1>${(S.eq.f.empresas ?? []).length > 1 ? `<p class="eq-cli">${esc(S.eq.f.cliente_nombre || "Cliente")} · todas sus empresas</p>` : ""}<p>Tocá una persona para ver y cambiar qué puede hacer, qué le llega y cuándo trabaja. ${(S.eq.f.empresas ?? []).length > 1 ? "Vale para todas las empresas y cuentas del cliente, sea cual sea la elegida arriba" : "Vale para todas las cuentas del negocio"}, salvo que elijas algunas.</p></div></div>
     <div class="eq-app${S.eq.sel ? " ficha" : ""}" id="eqApp">${lista}<div class="eq-fic" id="eqFic">${S.eq.sel ? eqFicha() : `<div class="eq-vacia">Elegí una persona de la lista.</div>`}</div></div>`;
   const m = $("#main");
   $("#eqSumar").onclick = () => sumarPersona(S.eq.emp, libres);
@@ -3026,7 +3034,7 @@ function eqFicha() {
       ${multi ? "" : `<span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>`}
       <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
     ${multi ? `<section class="eq-blq eq-emps"><h3>En qué empresas trabaja</h3><p class="mut peq">Esta ficha vale para todas las empresas del cliente. En cada una elegís si está y con qué rol.</p>${emps.map((e) => { const r = c.en[e.id] ?? null, no = vos || !e.administra;
-        return `<div class="eq-emp"><span><b>${esc(e.nombre)}</b>${e.administra ? "" : `<small>No la administrás</small>`}</span><span class="eq-seg">${[[null, "No está"], ["operador", "Operador"], ["admin", "Administrador"]].map(([v, t]) => `<button type="button" class="${r === v ? "on" : ""}" data-eqen="${esc(e.id)}" data-v="${v ?? ""}"${no || (e.esta && !v) ? " disabled" : ""}>${t}</button>`).join("")}</span></div>`; }).join("")}</section>` : ""}
+        return `<div class="eq-emp"><span><b>${esc(e.nombre)}</b>${e.administra ? "" : `<small>No la administrás</small>`}</span><span class="eq-seg">${[[null, "No está"], ["operador", "Operador"], ["admin", "Administrador"]].map(([v, t]) => `<button type="button" class="${r === v ? "on" : ""}" data-eqen="${esc(e.id)}" data-v="${v ?? ""}"${no ? " disabled" : ""}>${t}</button>`).join("")}</span></div>`; }).join("")}</section>` : ""}
     ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador ve y hace todo, en todas las cuentas${multi ? " de las empresas donde lo es" : ""}. Igual se elige qué le llega y en qué horario.</p>`
       : `<div class="eq-plan"><span>Empezar con un perfil:</span>${Object.keys(EQ_PERFILES).map((n) => `<button type="button" class="${c.plantilla === n ? "on" : ""}" data-eqplan="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="${c.plantilla ? "" : "on"}" data-eqplan="">A medida</button></div>
         <p class="mut peq" style="margin:6px 0 0">${c.plantilla ? `<b>${esc(c.plantilla)}:</b> ${esc(EQ_PERFILES[c.plantilla]?.txt ?? "")} Pone los niveles de abajo de una vez; si cambiás alguno, pasa a «A medida».` : "Cada nivel está elegido a mano. Un perfil los pone todos de una vez."}</p>`}
@@ -3050,7 +3058,7 @@ async function eqClic(e) {
   if (!t.closest(".menu-p")) document.querySelectorAll(".eq-acc[open]").forEach((o) => o.open = false);
   const pe = t.closest("[data-eqp]"); if (pe) { if (S.eq.cambios?.sucio && S.eq.cambios.uid !== pe.dataset.eqp && !confirm("Hay cambios sin guardar en esta persona. ¿Descartarlos?")) return; S.eq.sel = pe.dataset.eqp; S.eq.cambios = null; S.eq.abierta = null; eqPintar(); return; }
   if (t.closest("[data-eqvol]")) { if (c?.sucio && !confirm("Hay cambios sin guardar. ¿Descartarlos?")) return; S.eq.sel = null; S.eq.cambios = null; eqPintar(); return; }
-  const re = t.closest("[data-eqre]"); if (re) { if (await seguro(() => api("miembro_reactivar", { id: Number(re.dataset.eqre) }))) { aviso("Volvió al equipo"); VISTAS.equipo(); } return; }
+  const re = t.closest("[data-eqre]"); if (re) { if (await seguro(() => api("miembro_reactivar", { id: Number(re.dataset.eqre), __cli: S.eq.r.miembros.find((x) => x.id === Number(re.dataset.eqre))?.cliente_id ?? S.eq.emp }))) { aviso("Volvió al equipo"); VISTAS.equipo(); } return; }
   if (!c) return;
   const { f } = S.eq, A = (k) => f.areas.find((a) => a.k === k);
   const nv = t.closest("[data-eqniv]"); if (nv && !nv.disabled) { const a = A(nv.dataset.eqniv), n = Number(nv.dataset.v); c.niveles[a.k] = n; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, n)) c.opciones.add(o); if (n < 2) c.tareas[a.k] = false; c.plantilla = null; eqSucio(); return; }
@@ -3060,21 +3068,22 @@ async function eqClic(e) {
     for (const a of f.areas) { const v = EQ_PERFILES[n].n[a.k] ?? 0; c.niveles[a.k] = v; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, v)) c.opciones.add(o); c.tareas[a.k] = v >= 2 && !!a.llega; }
     c.plantilla = n; eqSucio(); return; }
   const ro = t.closest("[data-eqrol]"); if (ro && !ro.disabled) { c.rol = ro.dataset.eqrol; c.en[S.eq.emp] = c.rol; eqSucio(); return; }
-  const en = t.closest("[data-eqen]"); if (en && !en.disabled) { c.en[en.dataset.eqen] = en.dataset.v || null; if (en.dataset.eqen === S.eq.emp && en.dataset.v) c.rol = en.dataset.v; eqSucio(); return; }
+  const en = t.closest("[data-eqen]"); if (en && !en.disabled) { if (!en.dataset.v && Object.entries(c.en).filter(([k, v]) => v && k !== en.dataset.eqen).length === 0) return aviso("Tiene que estar en al menos una empresa. Para sacarla del todo usá «Dar de baja» (en «Más»).");
+    c.en[en.dataset.eqen] = en.dataset.v || null; if (en.dataset.eqen === S.eq.emp && en.dataset.v) c.rol = en.dataset.v; eqSucio(); return; }
   const di = t.closest("[data-eqdia]"); if (di) { const d = Number(di.dataset.eqdia), i = c.horario.findIndex((x) => x.dia === d);
     if (i >= 0) c.horario.splice(i, 1); else { const ant = c.horario[0]; c.horario.push({ dia: d, desde: ant?.desde ?? "09:00", hasta: ant?.hasta ?? "18:00" }); c.horario.sort((p, q) => p.dia - q.dia); } eqSucio(); return; }
-  const ax = t.closest("[data-eqausx]"); if (ax) { if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, usuario_id: c.uid, quitar: Number(ax.dataset.eqausx) }))) { aviso("Ausencia quitada"); eqRecargar(); } return; }
+  const ax = t.closest("[data-eqausx]"); if (ax) { if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, quitar: Number(ax.dataset.eqausx) }))) { aviso("Ausencia quitada"); eqRecargar(); } return; }
   if (t.closest("[data-eqaus]")) { const d = $("#eqAusD").value, h = $("#eqAusH").value || d; if (!d) return aviso("Elegí desde qué día");
-    if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, usuario_id: c.uid, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
+    if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
   const ac = t.closest("[data-eqa]"); if (ac) { const { m } = eqPersona(S.eq.sel), quien = m.nombre || m.email; ac.closest("details")?.removeAttribute("open");
-    if (ac.dataset.eqa === "nombre") { const nuevo = prompt(`Nombre de ${m.email}:`, m.nombre ?? ""); if (nuevo?.trim() && nuevo.trim() !== m.nombre && await seguro(() => api("miembro_cambiar", { id: m.id, nombre: nuevo.trim() }))) { aviso("Nombre cambiado"); VISTAS.equipo(); } }
-    else if (ac.dataset.eqa === "codigo") { const x = await seguro(() => api("miembro_codigo", { id: m.id })); if (x) mostrarCodigo(quien, x.email, x.codigo, m.estado === "invitado"); }
-    else if (ac.dataset.eqa === "probar") probarAvisos(S.eq.emp, m);
-    else if (ac.dataset.eqa === "baja") { if (!confirm(`¿Dar de baja a ${quien}? Desde ese momento deja de ver todo lo de tu negocio. Lo que ya hizo queda en el historial.`)) return; if (await seguro(() => api("miembro_baja", { id: m.id }))) { aviso(`${quien} quedó dado de baja`); S.eq.sel = null; VISTAS.equipo(); } }
+    if (ac.dataset.eqa === "nombre") { const nuevo = prompt(`Nombre de ${m.email}:`, m.nombre ?? ""); if (nuevo?.trim() && nuevo.trim() !== m.nombre && await seguro(() => api("miembro_cambiar", { id: m.id, nombre: nuevo.trim(), __cli: m.cliente_id }))) { aviso("Nombre cambiado"); VISTAS.equipo(); } }
+    else if (ac.dataset.eqa === "codigo") { const x = await seguro(() => api("miembro_codigo", { id: m.id, __cli: m.cliente_id })); if (x) mostrarCodigo(quien, x.email, x.codigo, m.estado === "invitado"); }
+    else if (ac.dataset.eqa === "probar") probarAvisos(m.cliente_id ?? S.eq.emp, m);
+    else if (ac.dataset.eqa === "baja") { if (!confirm(`¿Dar de baja a ${quien}? Desde ese momento deja de ver todo lo de tu negocio. Lo que ya hizo queda en el historial.`)) return; if (await seguro(() => api("miembro_baja", { id: m.id, __cli: m.cliente_id }))) { aviso(`${quien} quedó dado de baja`); S.eq.sel = null; VISTAS.equipo(); } }
     return; }
   const gu = t.closest("[data-eqguardar]"); if (gu) {
     const listo = botonEspera(gu, "Guardando");
-    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
     if (!y) { listo("Guardar cambios"); return; }
     aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
 }
@@ -3092,11 +3101,11 @@ function eqInput(e) {
   if (t.dataset.eqh) { const x = c.horario.find((y) => y.dia === Number(t.dataset.eqh)); if (x && t.value) { x[t.dataset.c] = t.value; if (e.type === "change") eqSucio(); else { c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } } } return; }
   if (t.dataset.eqfact) { if (t.type === "checkbox" && e.type !== "change") return; c.fact[t.dataset.eqfact] = t.type === "checkbox" ? t.checked : t.value.replace(/\D/g, ""); c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } }
 }
-async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", { cliente_id: S.eq.emp })); if (!f) return; S.eq.f = f; S.eq.cambios = null; eqPintar(); }
+async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", { cliente_id: S.eq.emp, __cli: S.eq.emp })); if (!f) return; S.eq.f = f; S.eq.cambios = null; eqPintar(); }
 // Cobertura: quién atiende cada parte cada día (sale de las asignaciones)
 VISTAS.cobertura = async () => {
-  const emp = S.rol === "admin" ? S.empSel : (S.clienteId || null);
-  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp }))]);
+  const emp = empEquipo();
+  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp, __cli: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp, __cli: emp }))]);
   if (!r || !f || S.tab !== "cobertura") return;
   let k = 0; for (const m of r.miembros) m.color = m.estado === "baja" ? "#8A96A3" : PALETA[k++ % PALETA.length];
   const porMiembro = new Map(r.miembros.map((m) => [Number(m.id), m]));
@@ -3112,7 +3121,7 @@ VISTAS.cobertura = async () => {
 };
 
 async function probarAvisos(emp, m) {
-  const x = await seguro(() => api("push_prueba_equipo", { cliente_id: emp, miembro_id: m?.id ?? null })); if (!x) return;
+  const x = await seguro(() => api("push_prueba_equipo", { cliente_id: emp, __cli: emp, miembro_id: m?.id ?? null })); if (!x) return;
   const lista = (a) => a.map(esc).join(", ").replace(/, ([^,]*)$/, " y $1");
   if (m) return aviso(x.recibieron.length ? `Aviso de prueba enviado a ${m.nombre || m.email}` : `${m.nombre || m.email} no tiene avisos activados`);
   cajon(`<div class="cajon-cab"><div><h2>Notificación de prueba</h2></div><button class="btn lin chico" data-cerrar>Cerrar</button></div>
@@ -3725,7 +3734,7 @@ function sumarPersona(emp, libres) {
   $("#sOk", v).onclick = async () => {
     const email = $("#sEm", v).value.trim(), nombre = $("#sNom", v).value.trim();
     if (!email) return aviso("Escribí el email");
-    const r = await seguro(() => api("miembro_invitar", { cliente_id: emp, email, nombre, rol: $("#sRol", v).value }));
+    const r = await seguro(() => api("miembro_invitar", { cliente_id: emp, __cli: emp, email, nombre, rol: $("#sRol", v).value }));
     if (!r) return;
     v.remove(); VISTAS.equipo();
     if (r.nuevo) mostrarCodigo(nombre || email, r.email, r.codigo, true);
@@ -15012,7 +15021,7 @@ function leerDespacho(t) {
 function vistasPermitidas() {
   const mods = modsActuales();
   let l;
-  if (esOp()) l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []);
+  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0])];
   l.push("misnotif");
