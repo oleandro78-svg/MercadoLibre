@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101927";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101937";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1600,6 +1600,24 @@ body.verificando #ingreso{visibility:hidden}
   .op-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:4px 0 10px;font-size:13px}.op-dl dt{color:var(--piz)}.op-dl dd{margin:0}
   .fcel-it.ab{border-left:4px solid var(--tinta);padding-left:8px}.fcel-det:not([hidden]){border-left:4px solid var(--tinta);padding-left:38px;border-bottom:2px solid var(--piz)}
 }
+.nh-sub{display:block;font-size:12px;color:var(--piz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh-cu i{font-style:normal;font-weight:600}
+.nh-nro{position:absolute;bottom:-5px;right:-6px;background:var(--tinta);color:var(--papel);font-size:10px;font-weight:700;border-radius:999px;min-width:17px;height:17px;display:grid;place-items:center;border:2px solid var(--sup);padding:0 3px}
+.nh-ic{position:relative}
+.nh-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.nh-fl{width:8px;height:8px;border-right:1.8px solid var(--piz);border-bottom:1.8px solid var(--piz);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+.nh-g.ab .nh-fl{transform:rotate(-135deg);margin-top:4px}
+.nh-g.nl>.nh-gh{background:color-mix(in srgb,var(--cielo-2) 60%,var(--sup))}
+.nh-g.nl>.nh-gh::before{content:"";position:absolute;left:6px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--cielo);transform:translateY(-50%)}
+.nh-g.ab{border-left:4px solid var(--tinta);border-bottom:2px solid var(--piz)}.nh-g.ab>.nh-gh{background:var(--sup2);border-bottom:0}
+.nh-rama{background:var(--sup2);padding:2px 14px 12px 34px}
+.nh-ev{position:relative;padding:8px 0 8px 20px;border-left:2px solid var(--linea);margin-left:4px}
+.nh-ev:last-of-type{border-left-color:transparent}
+.nh-ev::before{content:"";position:absolute;left:-7px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--sup);border:2px solid var(--piz)}
+.nh-ev.r::before{border-color:var(--ladrillo)}.nh-ev.nl::before{background:var(--cielo);border-color:var(--cielo)}.nh-ev.r.nl::before{background:var(--ladrillo);border-color:var(--ladrillo)}
+.nh-ev b{display:block;font-size:13.5px}.nh-ev>span{display:block;font-size:12.5px;overflow-wrap:anywhere}.nh-ev small{display:block;font-size:12px;color:var(--piz);margin-top:2px}
+.nh-abrir{border:1px solid var(--linea);background:var(--sup);color:var(--tinta);border-radius:8px;padding:4px 12px;font:inherit;font-size:12px;font-weight:600;margin-top:6px;cursor:pointer}
+.nh-ir{margin:6px 0 0 24px;border:0;background:var(--tinta);color:var(--papel);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -12405,14 +12423,29 @@ function nhPintar() {
   $("#nhTodas").hidden = !n;
   if (st.items == null) return;
   if (!l.length) { $("#nhLista").innerHTML = `<div class="nh-vacia">${!items.length ? "Todavía no hay notificaciones. Acá van a quedar todas las que te mande la app, de todas tus cuentas." : st.v === "nl" ? "Leíste todo. Las anteriores siguen en «Todas»." : "No hay notificaciones con estos filtros."}</div>`; return; }
+  // Agrupadas: todo lo de una venta, de una publicación, de un cobro o de un chat en una sola línea; se abre como un árbol
+  const grupos = new Map();
+  for (const x of l) { const k = x.grupo || `id:${x.id}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); }
   let h = "", dia = "";
-  const varias = cuentas.length > 1;
-  for (const x of l) {
+  const icono = (c) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NH_IC[c]}</svg>`;
+  const hora = (at) => new Date(at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const empresa = (x) => x.cliente_id ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc(x.cliente ?? clienteYo(x.cliente_id)?.nombre ?? "")}</span>` : "";
+  const ret = (x) => x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : "";
+  for (const [k, g] of grupos) {
+    const x = g[0], c = NH_TIPO[x.tipo] ?? "chat";
     const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
-    const c = NH_TIPO[x.tipo] ?? "chat", hora = new Date(x.at).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-    h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NH_IC[c]}</svg></span>
-      <span style="min-width:0"><b>${esc(x.titulo)}</b>${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${x.cliente_id ? `<span class="nh-me"><i style="background:${esc(nhColor(x.cliente_id))}"></i>${esc(x.cliente ?? clienteYo(x.cliente_id)?.nombre ?? "")}</span>` : ""}${x.retenida && NH_RET[x.retenida] ? `<span class="nh-ret">${NH_RET[x.retenida]}</span>` : ""}</span>
-      <span class="nh-hr">${hora}</span></button>`;
+    if (g.length === 1) {
+      h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}">${icono(c)}</span>
+        <span style="min-width:0">${x.asunto ? `<b>${esc(x.titulo)}</b><span class="nh-sub">${esc([x.asunto, x.asunto_sub].filter(Boolean).join(" · "))}</span>` : `<b>${esc(x.titulo)}</b>`}${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${empresa(x)}${ret(x)}</span>
+        <span class="nh-hr">${hora(x.at)}</span></button>`;
+      continue;
+    }
+    const ab = S.nh.abierto === k, nl = g.some((y) => !y.leida);
+    h += `<div class="nh-g${nl ? " nl" : ""}${ab ? " ab" : ""}"><button type="button" class="nh-it nh-gh" data-nhg="${esc(k)}" aria-expanded="${ab}"><span class="nh-ic nh-${c}">${icono(c)}<span class="nh-nro">${g.length}</span></span>
+        <span style="min-width:0"><b>${esc(x.asunto ?? x.titulo)}</b>${x.asunto_sub ? `<span class="nh-sub">${esc(x.asunto_sub)}</span>` : ""}<span class="nh-cu"><i>${esc(x.titulo)}${x.cuerpo ? ":" : ""}</i> ${esc(x.cuerpo ?? "")}</span>${empresa(x)}</span>
+        <span class="nh-der"><span class="nh-hr">${hora(x.at)}</span><span class="nh-fl"></span></span></button>
+      ${ab ? `<div class="nh-rama">${g.map((y) => { const dy = nhDia(y.at); return `<div class="nh-ev${y.leida ? "" : " nl"}${/reclamo|devoluci|no salió|no se sabe|cancelada|problema/i.test(y.titulo) ? " r" : ""}"><b>${esc(y.titulo)}</b>${y.cuerpo ? `<span>${esc(y.cuerpo)}</span>` : ""}<small>${dy === dia ? "" : `${esc(dy)} · `}${hora(y.at)}</small>${ret(y)}<button type="button" class="nh-abrir" data-nhid="${y.id}">Ver</button></div>`; }).join("")}
+        <button type="button" class="nh-ir" data-nhid="${x.id}">${/^conv:|^orden:/.test(k) ? "Abrir la venta" : /^item:/.test(k) ? "Ver las preguntas" : /^fact:/.test(k) ? "Ver en «Con error»" : /^chat:/.test(k) ? "Abrir el chat" : "Abrir"}</button></div>` : ""}</div>`;
   }
   $("#nhLista").innerHTML = h;
 }
@@ -12437,6 +12470,11 @@ function nhAbrir() {
     if (e.target.closest("#nhLim")) { S.nh.cu = S.nh.ti = ""; nhPintar(); return; }
     if (e.target.closest("#nhConf")) { nhCerrar(); setTimeout(() => ir("misnotif"), 180); return; }
     if (e.target.closest("#nhTodas")) { (S.nh.items ?? []).forEach((x) => x.leida = true); S.nh.n = 0; nhBadge(); nhPintar(); seguro(() => api("notif_hist_leer", { todas: true })); return; }
+    const gh = e.target.closest("[data-nhg]");
+    if (gh) { const k = gh.dataset.nhg; S.nh.abierto = S.nh.abierto === k ? null : k;
+      if (S.nh.abierto) { const ids = (S.nh.items ?? []).filter((y) => (y.grupo || `id:${y.id}`) === k && !y.leida).map((y) => { y.leida = true; return y.id; });
+        if (ids.length) { S.nh.n = Math.max(0, (S.nh.n ?? 0) - ids.length); nhBadge(); api("notif_hist_leer", { ids }).catch(() => {}); } }
+      const st = $("#nhLista").scrollTop; nhPintar(); $("#nhLista").scrollTop = st; return; }
     const it = e.target.closest("[data-nhid]"); if (!it) return;
     const x = (S.nh.items ?? []).find((y) => String(y.id) === it.dataset.nhid); if (!x) return;
     if (!x.leida) { x.leida = true; S.nh.n = Math.max(0, (S.nh.n ?? 1) - 1); nhBadge(); api("notif_hist_leer", { ids: [x.id] }).catch(() => {}); }
