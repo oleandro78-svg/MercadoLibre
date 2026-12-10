@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101519";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101704";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4069,12 +4069,15 @@ async function cfgLotes() {
     <p class="peq mut" style="margin:4px 0 0">De 1 a 100. Si ARCA rechaza alguno del lote, ese y los que siguen se mandan de a uno.</p>
     <label class="check fact-radio" style="margin-top:10px"><input type="checkbox" id="lotP" ${c.paralelo ? "checked" : ""}><span><b>Mandar a ARCA los distintos tipos de comprobante al mismo tiempo</b><span class="peq mut" style="display:block">Por ejemplo, las Facturas A, las B y las notas de crédito salen a la vez, cada una con su numeración. Los lotes de un mismo tipo van siempre uno detrás del otro.</span></span></label>
     <div class="peq" id="lotCalc" style="background:var(--sup2);border-radius:8px;padding:8px 10px;margin-top:8px"></div>
+    <label class="et" for="revS" style="margin-top:14px">Buscar cobros nuevos en Mercado Pago cada</label>
+    <div style="display:flex;gap:8px;align-items:center"><input type="number" id="revS" min="10" max="300" step="10" value="${c.revisar ?? 30}" style="width:90px"> <span>segundos</span></div>
+    <p class="peq mut" style="margin:4px 0 0">De 10 a 300. Vale para todas las empresas con la facturación automática prendida: es lo máximo que tarda un cobro en facturarse. La revisión completa de cada minuto sigue igual, como respaldo.</p>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" id="lotG">Guardar</button></div>`;
   const n = $("#lotN"), r = $("#lotR"), p = $("#lotP");
   const calc = () => { const v = Math.max(1, Math.min(100, Math.round(+n.value || 1))), b = Math.ceil(400 / v), a = Math.ceil(40 / v);
     $("#lotCalc").innerHTML = `Ejemplo con 440 cobros (400 Facturas B y 40 A): <b>${num(p.checked ? Math.max(a, b) : a + b)} ${p.checked ? "tandas" : "pedidos"} a ARCA</b>${p.checked ? ` (${num(a + b)} pedidos, A y B a la vez)` : ", uno detrás del otro"}, en vez de 440 de a uno.`; };
   r.oninput = () => { n.value = r.value; calc(); }; n.oninput = () => { r.value = n.value; calc(); }; p.onchange = calc; calc();
-  $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked })); listo(); if (x) { S.factLote = x.tam; aviso(`Guardado: ${x.tam} por lote`); } };
+  $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked, revisar: Number($("#revS").value) })); listo(); if (x) { S.factLote = x.tam; aviso(`Guardado: ${x.tam} por lote · cobros cada ${x.revisar} segundos`); } };
 }
 VISTAS.config = async () => {
   const r = S.res, adm = S.rol === "admin";
