@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102120";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102253";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1573,6 +1573,7 @@ body.verificando #ingreso{visibility:hidden}
 }
 /* Dinero a recuperar en el celular: una línea por caso, el detalle se abre tocándola */
 .op-res,.op-cab{display:none}
+.op-caso.op-marca{animation:opMarca 2.5s ease-out}@keyframes opMarca{0%,40%{box-shadow:inset 0 0 0 2px var(--pino,#2a7)}100%{box-shadow:none}}
 @media (max-width:720px){
   #opCuerpo .op-cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) auto;gap:8px;padding:7px 14px;font-size:11.5px;font-weight:600;color:var(--piz);background:var(--sup2);border-bottom:1px solid var(--linea)}
   #opCuerpo .op-cab .n{text-align:right}
@@ -10386,7 +10387,7 @@ VISTAS.calendario = async () => {
   const hoy = new Date(); S.calMes = S.calMes ?? new Date(hoy.getFullYear(), hoy.getMonth(), 1);
   const m0 = S.calMes, ini = new Date(m0); ini.setDate(1 - ((m0.getDay() + 6) % 7));
   const fin = new Date(ini); fin.setDate(ini.getDate() + 42);
-  const r = await seguro(() => api("cal_lista", { cliente_id: emp, desde: ini.toISOString(), hasta: new Date(Math.max(fin, Date.now() + 62 * 86400000)).toISOString() }));
+  const r = await seguro(() => api("cal_lista", { cliente_id: emp, desde: ini.toISOString(), hasta: new Date(Math.max(fin, Date.now() + 62 * 86400000)).toISOString(), abrir: S.calAbrir || undefined }));
   if (!r || S.tab !== "calendario") return;
   S.calDatos = r;
   const porDia = new Map(); for (const e of r.eventos) { const k = ymd(new Date(e.inicio)); porDia.set(k, [...(porDia.get(k) ?? []), e]); }
@@ -10415,7 +10416,7 @@ VISTAS.calendario = async () => {
     // Fuera de la grilla (la lista de próximos) cada evento abre directo
     const ev = e.target.closest("[data-ev]"); if (ev) editarEvento(r.eventos.find((x) => x.id === Number(ev.dataset.ev)));
   };
-  if (S.calAbrir) { const e = r.eventos.find((x) => x.id === S.calAbrir); S.calAbrir = null; if (e) editarEvento(e); }
+  if (S.calAbrir) { const e = r.eventos.find((x) => x.id === S.calAbrir) ?? (r.abrir?.id === S.calAbrir ? r.abrir : null); S.calAbrir = null; if (e) editarEvento(e); else aviso("Ese evento ya no está en el calendario"); }
 };
 function verDia(d, evs) {
   const v = abrirHoja(`<div class="cajon-cab"><h2>${d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
@@ -12864,6 +12865,8 @@ function abrirDesdeEnlace(h) {
   if (/^#despacho\/hoy$/.test(t) && S.rol) { S.dsF = { plazo: "hoy", tipos: [], etiqueta: "todas", productos: [], mio: null, orden: S.dsF?.orden ?? "plazo" }; ir("despacho"); return true; }
   const mm = t.match(/#mensajes\/(\d+)/), mp = t.match(/#pregunta\/(\d+)/), mv = t.replace(/^#reclamos$/, "#devoluciones").match(/^#([a-z_]+)$/), mr = t.match(/#(?:devoluciones|reclamos)\/(\d+)/); // "reclamos": enlaces viejos
   if (!S.rol) return false;
+  const mop = t.match(/^#oportunidades\/recupero\/(\d+)/);
+  if (mop) { if (!vistasPermitidas().has("oportunidades")) return false; S.opTab = "recuperar"; S.opAbrirRec = mop[1]; ir("oportunidades"); return true; }
   const mch = t.match(/#chat\/(\d+)/), mca = t.match(/#calendario\/(\d+)/);
   if (mch) { S.chatId = Number(mch[1]); S.chatCitas = false; ir("chat"); return true; }
   if (mca) { S.calAbrir = Number(mca[1]); ir("calendario"); return true; }
@@ -13592,6 +13595,10 @@ VISTAS.oportunidades = async (recalcular) => {
   if (S.opTab === "recuperar") opRecuperar(rec, r.reclamados ?? []); else if (S.opTab === "envio") opEnvio(env); else opUmbral(r.umbral);
 };
 function opRecuperar(rec, recl = []) {
+  // Desde una notificación: se abre la solapa donde está ese reclamo
+  const abrirRec = S.opAbrirRec ? String(S.opAbrirRec) : null; S.opAbrirRec = null;
+  const xAb = abrirRec ? recl.find((x) => String(x.claim_id) === abrirRec) : null;
+  if (abrirRec) S.recFiltro = xAb ? (xAb.estado === "esperando" || xAb.estado === "responder" ? "reclamados" : "cerrados") : rec.some((c) => String(c.claim_id) === abrirRec) ? "para" : (S.recFiltro ?? "para");
   const total = rec.reduce((s, c) => s + (Number(c.monto) || 0), 0);
   const plazo = (c) => c.vence ? `<span class="ch-op r">Vence ${cuandoPlazo(c.vence).toLowerCase()} · plazo de MercadoLibre para este caso</span>`
     : `<span class="ch-op g">MercadoLibre no informa plazo: conviene reclamarlo ya</span>`;
@@ -13614,7 +13621,7 @@ function opRecuperar(rec, recl = []) {
     : x.estado === "rechazado" ? `<span class="ch-op r">${x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador"}</span>`
     : `<span class="ch-op g">${x.habiles_sin_novedad ? `Sin novedades hace ${num(x.habiles_sin_novedad)} ${x.habiles_sin_novedad === 1 ? "día hábil" : "días hábiles"}` : "Esperando respuesta de MercadoLibre"}</span>${x.via === "ayuda" ? `<span class="ch-op g">Todavía no entró la plata en Mercado Pago</span>` : ""}`;
   const ultRec = (x) => !x.ult_msj?.texto ? "" : `<div class="peq" style="margin-top:6px"><b>${x.ult_msj.de === "mediator" ? "MercadoLibre" : "Anotado"}, ${dm(x.ult_msj.at)}:</b> ${x.ult_msj.de === "mediator" ? `«${esc(x.ult_msj.texto.slice(0, 300))}${x.ult_msj.texto.length > 300 ? "…" : ""}»` : esc(x.ult_msj.texto)}</div>`;
-  const filaRec = (x, i) => `<div class="op-caso">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "responder" ? ["Te toca responder", "a"] : ["Esperando", "g"], pz0(x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+  const filaRec = (x, i) => `<div class="op-caso" data-claim="${esc(x.claim_id)}">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "responder" ? ["Te toca responder", "a"] : ["Esperando", "g"], pz0(x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
       <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
       ${ultRec(x)}<div>${chipRec(x)}</div>
       ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
@@ -13629,7 +13636,7 @@ function opRecuperar(rec, recl = []) {
   const barra = `<div class="m-fil desl" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
     <div class="op-tot op-tot3"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
   const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
-  const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "recuperado" ? ["Recuperado", "v"] : x.estado === "rechazado" ? ["Rechazado", "r"] : ["No se reclama", "g"], pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
+  const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso" data-claim="${esc(x.claim_id)}">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "recuperado" ? ["Recuperado", "v"] : x.estado === "rechazado" ? ["Rechazado", "r"] : ["No se reclama", "g"], pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
       <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
       <div><span class="ch-op ${x.estado === "recuperado" ? "v" : x.estado === "rechazado" ? "r" : "g"}">${cerrTxt(x)}</span></div>
       ${x.sin_credito ? `<div class="mut peq" style="margin-top:4px">La app no encontró el crédito en Mercado Pago con el número de la venta.</div>` : ""}
@@ -13640,7 +13647,7 @@ function opRecuperar(rec, recl = []) {
       <p>El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
       <p>«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p></details>
     ${rec.length ? `<div class="panel op-panel">
-      ${cabCel("Vence", "Monto")}${ord(rec, venceMs).map((c) => [c, rec.indexOf(c)]).map(([c, i]) => `<div class="op-caso">${res(c.titulo, T[c.tipo] ?? "Caso", venceCorto(c), c.monto != null ? pz0(c.monto) : "—")}<div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
+      ${cabCel("Vence", "Monto")}${ord(rec, venceMs).map((c) => [c, rec.indexOf(c)]).map(([c, i]) => `<div class="op-caso" data-claim="${esc(c.claim_id)}">${res(c.titulo, T[c.tipo] ?? "Caso", venceCorto(c), c.monto != null ? pz0(c.monto) : "—")}<div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
         <div class="mut peq">Venta #${etqCp(c.venta || c.orden_id || "", "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
@@ -13656,6 +13663,14 @@ function opRecuperar(rec, recl = []) {
   const CERR = cerrados.length ? `<div class="panel op-panel">${cabCel("Resultado", "Monto")}${ord(cerrados, (x) => x.estado).map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
   $("#opCuerpo").innerHTML = barra + (fil === "reclamados" ? RECL : fil === "cerrados" ? CERR : PARA);
   $("#recFil").onclick = (e) => { const t = e.target.closest("[data-rf]"); if (!t) return; S.recFiltro = t.dataset.rf; opRecuperar(rec, recl); };
+  if (abrirRec) setTimeout(() => {
+    const c = $("#opCuerpo")?.querySelector(`.op-caso[data-claim="${CSS.escape(abrirRec)}"]`);
+    if (!c) return aviso("Ese reclamo ya no está en Oportunidades");
+    c.parentElement.querySelectorAll(".op-caso.ab").forEach((x) => x.classList.remove("ab")); c.classList.add("ab"); c.querySelector(".op-res")?.setAttribute("aria-expanded", "true");
+    c.scrollIntoView({ block: "center" }); c.classList.add("op-marca"); setTimeout(() => c.classList.remove("op-marca"), 2500);
+    // Reclamo hecho desde la app y todavía abierto: se abre directo la conversación con MercadoLibre
+    if (xAb && xAb.via === "app" && (xAb.estado === "esperando" || xAb.estado === "responder")) opConversacion(xAb);
+  }, 60);
   $("#opCuerpo").querySelectorAll("[data-opord]").forEach((b) => b.onclick = () => { const k = b.dataset.opord; S.opOrd = S.opOrd?.k === k ? (S.opOrd.d > 0 ? { k, d: -1 } : null) : { k, d: k === "monto" ? -1 : 1 }; opRecuperar(rec, recl); });
   const cuerpo = $("#opCuerpo");
   cuerpo.querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
