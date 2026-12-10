@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101340";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101346";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4574,16 +4574,22 @@ const factBusca = (f, q) => {
 };
 const factNom = (r) => { const x = r?.receptor ?? r; return String(x?.nombre || x?.razon_social || x?.receptor_nombre || "").toLowerCase(); };
 const FACT_EST = { mostrador: ["Facturado por Mostrador", "c-ok"], sin: ["Sin facturar", "c-mot"], antes: ["Antes de Mostrador", ""], no: ["No es venta", ""] };
+// Para ordenar: fechas como momento (no como texto) y, en los comprobantes, día + hora de emisión + número
+const factMs = (t) => { const x = Date.parse(t ?? ""); return isNaN(x) ? 0 : x; };
+const factMomento = (r) => `${String(r.fecha ?? "").slice(0, 10)}|${r.created_at ? new Date(r.created_at).toISOString() : ""}|${String(r.numero ?? "").padStart(10, "0")}`;
 const FACT_COLS = {
-  cobros: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Importe", (r) => Number(r.total ?? 0)], ["Estado", (r) => String(r._estado ?? "")], ["", () => 0]],
-  emitidas: [["", () => 0], ["Comprobante", (r) => `${String(r.tipo_nombre ?? "")} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", (r) => r.fecha ?? ""], ["Comprador", factNom], ["Cobro", (r) => String(r.ref_externa ?? "")], ["Estado", (r) => String(r.estado ?? "")], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
-  por_emitir: [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? "")], ["Qué va a pasar", (r) => String(r.dec?.estado ?? "") + String(r.motivo ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
-  otras: (k) => [["Cobro", (r) => r.fecha ?? ""], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo ?? "")], [k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó", (r) => String(r.motivo ?? r.observaciones ?? r.estado ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)]],
+  cobros: [["Cobro", (r) => factMs(r.fecha)], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Importe", (r) => Number(r.total ?? 0)], ["Estado", (r) => String(r._estado ?? "")], ["", () => 0]],
+  emitidas: [["", () => 0], ["Comprobante", (r) => `${String(r.tipo_nombre ?? "")} ${String(r.punto_venta ?? r.pv ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`], ["Fecha", factMomento], ["Comprador", factNom], ["Cobro", (r) => String(r.ref_externa ?? "")], ["Estado", (r) => String(r.estado ?? "")], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
+  por_emitir: [["Cobro", (r) => factMs(r.fecha)], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? "")], ["Qué va a pasar", (r) => String(r.dec?.estado ?? "") + String(r.motivo ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)], ["", () => 0]],
+  otras: (k) => [["Cobro", (r) => r.created_at ? factMomento(r) : factMs(r.fecha)], ["Medio", (r) => String(r.medio ?? "")], ["Comprador", factNom], ["Factura", (r) => String(r.tipo_propuesto ?? r.tipo_nombre ?? r.tipo ?? "")], [k === "fact_por_emitir" ? "Condición en ARCA" : k === "fact_revisar" ? "Por qué espera" : "Qué pasó", (r) => String(r.motivo ?? r.observaciones ?? r.estado ?? "").toLowerCase()], ["Importe", (r) => Number(r.total ?? 0)]],
 };
 function factOrdenar(k, l) {
-  const cols = k === "fact_emitidas" ? FACT_COLS.emitidas : k === "fact_cobros" ? FACT_COLS.cobros : k === "fact_por_emitir" && S.factRepintar?.k === "fact_por_emitir" ? FACT_COLS.por_emitir : FACT_COLS.otras(k), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
+  const cols = k === "fact_emitidas" ? FACT_COLS.emitidas : k === "fact_cobros" ? FACT_COLS.cobros : k === "fact_por_emitir" && S.factRepintar?.k === "fact_por_emitir" ? FACT_COLS.por_emitir : FACT_COLS.otras(k), o = (S.factOrd ??= {})[k] ?? { c: k === "fact_emitidas" ? 2 : 0, d: -1 };
   const f = cols[o.c]?.[1] ?? cols[0][1];
-  return { cols, o, l: [...l].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "es")) * o.d; }) };
+  const cmp = (x, y) => typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es", { numeric: true });
+  // Si empatan, el más nuevo primero (o el más viejo, si se ordena de menor a mayor)
+  const desempate = (r) => r.created_at ? new Date(r.created_at).getTime() : factMs(r.fecha);
+  return { cols, o, l: [...l].sort((a, b) => (cmp(f(a), f(b)) || desempate(a) - desempate(b)) * o.d) };
 }
 // Intentos que ARCA rechazó en un cobro: cuántos van, qué dijo y cuándo se vuelve a mandar
 function factFallo(r) {
@@ -4679,7 +4685,7 @@ function factEmitidasTabla(todas, n) {
       <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}</td>
       <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div class="fact-acc">${acc}</div></td></tr>`;
   };
-  const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 0, d: -1 };
+  const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 2, d: -1 };
   const th = FACT_COLS.emitidas.map(([t], i) => i === 0 ? `<th><input type="checkbox" data-fselall aria-label="Seleccionar todos los de la página"></th>` : !t ? `<th>Acciones</th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
   const mas = raices.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, raices.length - n)} más (de ${raices.length.toLocaleString("es-AR")})</button></p>` : "";
   return `${factSelBarra()}<table class="tabla apilable fact-t"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => fila(r, false) + (porPadre.get(r.id) ?? []).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map((h) => fila(h, true)).join("")).join("")}</tbody></table>${mas}`;
@@ -5326,7 +5332,7 @@ document.addEventListener("click", (e) => {
   if (m && S.factUlt?.k === S.tab && S.factRepintar?.k === S.tab) { S.factVer = (S.factVer ?? 300) + 300; S.factRepintar.f(); return; }
   if (m && S.factUlt?.k === S.tab) { S.factVer = (S.factVer ?? 300) + 300; const caja = m.closest("table, p")?.parentElement; if (caja) caja.innerHTML = factFilas(S.tab, S.factUlt.l); return; }
   const b = e.target.closest?.(".fact-ord"); if (!b || !S.factUlt || S.factUlt.k !== S.tab) return;
-  const k = S.tab, i = Number(b.dataset.ord), o = (S.factOrd ??= {})[k] ?? { c: 0, d: -1 };
+  const k = S.tab, i = Number(b.dataset.ord), o = (S.factOrd ??= {})[k] ?? { c: k === "fact_emitidas" ? 2 : 0, d: -1 };
   S.factOrd[k] = { c: i, d: o.c === i ? -o.d : (i === 0 ? -1 : 1) };
   if (S.factRepintar?.k === k) return S.factRepintar.f();
   const caja = b.closest("table")?.parentElement; if (caja) caja.innerHTML = factFilas(k, S.factUlt.l);
