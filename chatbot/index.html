@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612100059";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612100202";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -11593,9 +11593,10 @@ function abrirDesdeEnlace(h) {
   const [t, q] = String(h || "").split("?"), deE = new URLSearchParams(q ?? "").get("e") || "";
   // Dueño de la app: las pantallas por cliente (Rentabilidad, Facturación…) quedan en el cliente del aviso
   if (deE && S.rol === "admin") S.empSel = deE;
-  // Persona de varios negocios mirando uno solo (administrador u operador): si el aviso es de otro de sus negocios,
+  // Persona de varios negocios (administrador u operador): si el aviso es de otro negocio que el que está mirando,
   // pasa a ese (como si lo eligiera arriba) y después abre lo avisado
-  if (deE && S.modo === "usuario" && !comoDueno() && S.clienteId && S.clienteId !== deE && clienteYo(deE)) {
+  // (también desde "Todos mis negocios": el aviso dice de qué negocio es y se abre ahí)
+  if (deE && S.modo === "usuario" && !comoDueno() && S.clienteId !== deE && clienteYo(deE)) {
     elegirCliente(deE); S.filtros.cuenta_id = ""; S.confCta = ""; S.msjEmp = deE;
     (async () => { await recargar(); armarSelector(); armarNav(); if (!abrirDesdeEnlace(t)) ir(inicio()); })();
     return true;
