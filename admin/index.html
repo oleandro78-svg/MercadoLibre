@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101432";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101439";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4466,7 +4466,6 @@ async function factNotaCredito(id) {
       <div><label class="et" for="ncMot">Motivo</label><select id="ncMot">${MOTIVOS.map((x) => `<option>${x}</option>`).join("")}</select>
         <input id="ncOtro" type="text" maxlength="120" placeholder="Escribí el motivo" style="margin-top:6px" hidden><p class="peq mut" style="margin:6px 0 0">Sale impreso en la nota de crédito.</p></div>
       <div class="tot" aria-live="polite" id="ncTot"></div>
-      <div class="aviso">La nota de crédito no devuelve el dinero. Si todavía no lo hiciste, la devolución se hace en Mercado Pago.</div>
       <div id="ncErr" class="peq" style="color:var(--ladrillo)"></div>
     </div>
     <div class="pie"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn lin" id="ncPdf">Ver cómo queda (PDF)</button><button type="button" class="btn rojo" id="ncOk">Emitir nota de crédito</button></div></div>`;
@@ -4781,11 +4780,11 @@ const factIc = (k, t, attrs = "", off = "") => `<button type="button" class="btn
 const factCopiar = (v, t) => v ? `<button type="button" class="fact-cp" data-copiar="${esc(v)}" data-tip="${esc(t)}" aria-label="${esc(t)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg></button>` : "";
 const FACT_NC = /cr[eé]dito|^NC/i, FACT_ND = /d[eé]bito|^ND/i;
 function factEstadoComp(r, hijos) {
-  if (FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "")) return ["", ""];
+  if (FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "")) return ["Vigente", "c-ok"];
   const nc = hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0);
   if (hijos.some((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? ""))) return ["Rehecha", ""];
   if (nc && nc >= Math.abs(Number(r.total ?? 0)) - 0.005) return ["Anulada", "c-urg"];
-  if (nc) return ["Con nota de crédito", "c-mot"];
+  if (nc) return ["Anulada en parte", "c-mot"];
   if (hijos.some((h) => FACT_ND.test(h.tipo_nombre ?? ""))) return ["Con un cargo sumado", "c-mot"];
   return ["Vigente", "c-ok"];
 }
@@ -4818,7 +4817,7 @@ function factEmitidasTabla(todas, n) {
     const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
     const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
-      ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Devolver (total o parte)", `data-fnc="${id}"`, anulada), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
+      ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
         factIc("nombre", "Rehacer a otro nombre", "", anulada || pruebas), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     const nuevo = factEsNuevo(r);
@@ -4826,7 +4825,7 @@ function factEmitidasTabla(todas, n) {
         <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}</td>
       <td style="white-space:nowrap">${factFechaEmitida(r)}</td><td>${factRecep(r)}</td>
       <td>${origen ? `<div>${origen}</div>${op ? `<div class="mut peq fact-dato">${esc(op)}${factCopiar(op, "Copiar número de operación de Mercado Pago")}</div>` : ""}` : ""}</td>
-      <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${et === "Con nota de crédito" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
+      <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${et === "Anulada en parte" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
       <td class="n" style="white-space:nowrap">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</td><td><div class="fact-acc">${acc}</div></td></tr>`;
   };
   const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 2, d: -1 };
