@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102024";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102041";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1589,6 +1589,7 @@ body.verificando #ingreso{visibility:hidden}
   .op-res .c3{font-weight:700;font-size:13.5px;white-space:nowrap;text-align:right}
 }
 .solo-cel{display:none}
+body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-totales .ff-res b:last-child{display:none!important}
 @media (max-width:720px){
   .solo-cel{display:block}.solo-compu{display:none!important}
   #opCuerpo .op-cab button{all:unset;cursor:pointer;font:inherit}#opCuerpo .op-cab button.n{text-align:right}
@@ -1640,6 +1641,68 @@ body.verificando #ingreso{visibility:hidden}
   #main>.subnav:not(.subnav-g) button.on{background:none;color:var(--tinta);border-bottom-color:var(--tinta)}
   #main:has(>.subnav)>.cabecera h1{display:none}
   #main:has(>.subnav){padding-top:4px}
+}
+/* Equipo en un solo lugar */
+.eq-app{display:grid;align-items:start;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--linea);border-radius:var(--r-l);background:var(--sup);min-height:560px;overflow:hidden}
+.eq-lis{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-width:0;align-self:stretch}
+.eq-per{all:unset;box-sizing:border-box;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--linea);cursor:pointer;width:100%}
+.eq-per:hover{background:var(--sup2)}.eq-per.on{background:var(--sup2);box-shadow:inset 4px 0 0 var(--tinta)}
+.eq-per b{display:block;font-size:14.5px}.eq-per small{display:block;font-size:12.5px;color:var(--piz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}.eq-av.g{width:52px;height:52px;font-size:18px}
+.eq-sumar{all:unset;box-sizing:border-box;margin:12px 16px;border:1px dashed var(--linea);border-radius:10px;padding:10px;cursor:pointer;color:var(--pino);font-weight:600;text-align:center}
+.eq-sumar:disabled{color:var(--piz);cursor:not-allowed}
+.eq-bajas{margin:0 16px 10px;font-size:13px}.eq-bajas summary{cursor:pointer;color:var(--piz)}.eq-baja{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.eq-avz{margin:6px 16px 14px}
+.eq-fic{padding:18px 22px;min-width:0}.eq-vacia{color:var(--piz);padding:40px 0;text-align:center}
+.eq-vol{display:none;margin-bottom:12px}
+.eq-fh{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.eq-fh h2{margin:0;font-size:21px}
+.eq-seg{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.eq-seg button{all:unset;cursor:pointer;padding:6px 12px;font-size:13px;background:var(--sup)}.eq-seg button.on{background:var(--tinta);color:var(--papel)}.eq-seg button:disabled{cursor:not-allowed;opacity:.7}
+.eq-acc{position:relative}.eq-acc .menu-l{right:0;left:auto}
+.eq-plan{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13px}.eq-plan span{color:var(--piz)}
+.eq-plan button{all:unset;cursor:pointer;border:1px solid var(--linea);border-radius:999px;padding:5px 12px;font-size:13px;background:var(--sup)}
+.eq-plan button.on{background:var(--pino-2);border-color:var(--pino);color:var(--pino-t);font-weight:600}
+.eq-blq{margin-top:18px;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.eq-blq>h3{margin:0;padding:11px 16px;font-size:16px;background:var(--sup2)}
+.eq-ley{display:grid;gap:4px;padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--piz)}.eq-ley b{color:var(--tinta)}
+.eq-ar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)}.eq-ar-t{grid-column:1/-1}
+.eq-ar:first-of-type{border-top:0}
+.eq-ar-t b{font-size:14.5px}.eq-ar-t small{display:block;font-size:12.5px;color:var(--piz)}
+.eq-exp{display:inline-block;font-size:12.5px;margin-top:4px;background:var(--sup2);border-radius:8px;padding:4px 8px}
+.eq-mas{display:block;font-size:12.5px;margin-top:4px}
+.eq-niv{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.eq-niv button{all:unset;cursor:pointer;padding:5px 10px;font-size:12.5px;white-space:nowrap;border-left:1px solid var(--linea);background:var(--sup)}
+.eq-niv button:first-child{border-left:0}.eq-niv button.on{background:var(--tinta);color:var(--papel)}.eq-niv button.on.no{background:var(--sup2);color:var(--piz)}.eq-niv button:disabled{cursor:default}
+.eq-tar{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--piz);line-height:1.3;cursor:pointer}
+.eq-sw{all:unset;cursor:pointer;width:34px;height:20px;border-radius:999px;background:var(--linea);position:relative;flex:none}
+.eq-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.eq-sw.on{background:var(--pino)}.eq-sw.on::after{left:16px}.eq-sw.off{opacity:.35;cursor:not-allowed}
+.eq-det{grid-column:1/-1;background:var(--sup2);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px;font-size:13.5px}
+.eq-det label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.eq-det input[type=checkbox]{margin-top:3px;accent-color:var(--pino)}
+.eq-ctas,.eq-lim{grid-column:1/-1;display:grid;gap:6px;border-top:1px solid var(--linea);padding-top:8px}
+.eq-lim input:not([type]){width:120px;margin-left:4px}
+.eq-sem{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:12px 16px}
+.eq-dia{border:1px solid var(--linea);border-radius:10px;padding:6px;text-align:center;font-size:12.5px;display:grid;gap:4px;background:var(--sup)}
+.eq-dia.on{background:var(--pino-2);border-color:var(--pino)}
+.eq-dia>button{all:unset;cursor:pointer;display:grid}.eq-dia small{color:var(--piz)}
+.eq-dia span{display:grid;gap:3px}.eq-dia input{font-size:12px;padding:3px;min-width:0;width:100%}
+.eq-aus{padding:0 16px 12px;display:grid;gap:6px;font-size:13.5px}
+.eq-aus-i{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
+.eq-aus-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.eq-aus-f>*{flex:1 1 150px;min-width:0}.eq-aus-f>button{flex:0 0 auto}
+.eq-llega{padding:12px 16px;display:grid;gap:6px;font-size:14px}.eq-llega ul{margin:0;padding-left:18px}
+.eq-pie{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px -22px -18px;padding:12px 22px;border-top:1px solid var(--linea);background:var(--sup);font-size:13.5px;color:var(--piz)}
+.eq-pie.sucio{background:var(--ambar-2);color:var(--ambar-t)}
+.eq-cob td,.eq-cob th{vertical-align:top;font-size:12.5px}.eq-cel{display:flex;flex-wrap:wrap;gap:3px}
+.eq-cel i{font-style:normal;color:#fff;border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.eq-hueco{background:var(--ladrillo-2);color:var(--ladrillo);font-weight:600}
+.fact-ped{border-color:var(--ambar)}.fact-ped h2{margin:0 0 8px;font-size:16px}
+.fact-ped-i{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linea)}.fact-ped-b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:820px){
+  .eq-app{grid-template-columns:1fr;border-radius:0;margin:0 -16px;max-width:none;border-left:0;border-right:0}
+  .eq-app.ficha .eq-lis{display:none}.eq-app:not(.ficha) .eq-fic{display:none}
+  .eq-lis{border-right:0}.eq-vol{display:inline-flex}.eq-fic{padding:14px 16px}
+  .eq-ar{grid-template-columns:1fr;row-gap:8px}.eq-niv{display:flex;width:100%}.eq-niv button{flex:1;text-align:center;padding:6px 4px}
+  .eq-pie{margin:16px -16px -14px;padding:12px 16px;bottom:var(--barra-alto,0px)}
 }
 </style>
 <script src="../chatbot/skins/skins.js"></script>
@@ -2211,23 +2274,24 @@ const SUBTABS = {
   facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_reglas", "Reglas"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
-  equipo: [["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["equipo", "Personas"], ["asignaciones", "Asignaciones"], ["permisos", "Permisos"], ["notificaciones", "Notificaciones"], ["actividad", "Actividad"]],
+  equipo: [["equipo", "Personas"], ["cobertura", "Cobertura"], ["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["actividad", "Actividad"]],
   cuentas: [["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"], ["cuentas", "Cuentas de MercadoLibre"], ["tiendanube", "Tiendanube"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"]],
 };
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
 const esOp = () => S.rolReal === "operador";
 const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === "preguntas" ? ["bandeja", t] : [k, t]);
-const PADRE_OP = { dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", msj_dinero: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
+const PADRE_OP = { fact_desc: "fact_ver", fact_totales: "fact_ver", fact_aprobar: "fact_ver", fact_emitir: "fact_ver", fact_receptor: "fact_ver", fact_mandar: "fact_ver", fact_manual: "fact_ver", fact_nc: "fact_ver", fact_rehacer: "fact_ver", dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", msj_dinero: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
   merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia",
   op_recuperar: "oportunidades", op_envio: "oportunidades", op_umbral: "oportunidades" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
   numeros: ["numeros"], oportunidades: ["oportunidades"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
-  chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos"],
+  chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "cobertura", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos", "equipo", "cobertura"],
+  fact_ver: ["facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas"],
   conocimiento: ["conocimiento"], material: ["material"], config_negocio: ["config", "cuentas", "tiendanube"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
-const VISTAS_ELEV = new Set(["tiendanube", "hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "asignaciones", "notificaciones", "actividad", "permisos", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
-const OPC_ELEV = ["hoy", "oportunidades", "op_recuperar", "op_envio", "op_umbral", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso"];
+const VISTAS_ELEV = new Set(["tiendanube", "hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "cobertura", "asignaciones", "notificaciones", "actividad", "permisos", "facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
+const OPC_ELEV = ["hoy", "oportunidades", "op_recuperar", "op_envio", "op_umbral", "rentabilidad", "merc_compras", "merc_productos", "merc_publicaciones", "merc_revisiones", "desempeno", "equipo_admin", "permisos", "config_negocio", "config_despacho", "correo", "fiscal", "uso", "fact_ver"];
 function opsOp() {
   const es = S.clienteId ? [clienteYo(S.clienteId)].filter(Boolean) : (S.yo?.clientes ?? []);
   const raw = new Set(es.flatMap((e) => e.rol === "admin" ? [] : (e.permisos ?? [])));
@@ -2760,7 +2824,7 @@ function aparatoHTML(d, propio, esEste) {
     <button class="x" type="button" data-a="quitarDisp" data-disp="${d.id}" aria-label="Quitar ${TIPO_AP[d.tipo] ?? "dispositivo"} ${esc(d.sistema)}${propio ? "" : " de esta persona"}" title="Quitar">×</button></div>`;
 }
 
-VISTAS.equipo = async () => {
+VISTAS.equipo_lista = async () => {
   const emp = S.rol === "admin" ? S.empSel : null;
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Elegí un cliente arriba a la izquierda para ver y sumar a su equipo.</p></div></div>`; return; }
   const [r, sub] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp })), suscripcionActual().catch(() => null)]);
@@ -2879,6 +2943,161 @@ VISTAS.equipo = async () => {
     }
   };
 };
+// ================= EQUIPO EN UN SOLO LUGAR =================
+// La ficha de cada persona: qué puede hacer (un nivel por parte de la app), qué le llega, en qué cuentas,
+// cuándo trabaja, ausencias y los límites de Facturación. Por debajo arma Permisos y Asignaciones.
+const EQ_NIV = ["Sin acceso", "Solo mira", "", "Todo"];
+const EQ_PERFILES = {
+  Mostrador: { txt: "Atiende preguntas, ventas y facturación del día; mira despacho y posventa.", n: { preg: 2, vta: 2, desp: 1, pv: 1, fact: 2, opor: 0, rent: 0, chat: 2, eq: 0, conf: 0 } },
+  "Depósito": { txt: "Despacha, gestiona devoluciones y mira ventas y stock.", n: { preg: 0, vta: 1, desp: 2, pv: 2, fact: 0, opor: 0, rent: 1, chat: 2, eq: 0, conf: 0 } },
+  "Administración": { txt: "Facturación completa, posventa y oportunidades; mira el equipo.", n: { preg: 1, vta: 2, desp: 1, pv: 3, fact: 3, opor: 2, rent: 2, chat: 2, eq: 1, conf: 0 } },
+  Contador: { txt: "Solo mira facturación y números. No cambia nada.", n: { preg: 0, vta: 0, desp: 0, pv: 0, fact: 1, opor: 0, rent: 1, chat: 0, eq: 0, conf: 0 } },
+};
+const EQ_DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const eqHorTxt = (h) => { if (!h?.length) return "Sin horario"; const g = new Map(); for (const x of h) { const k = `${x.desde.replace(":00", "")} a ${x.hasta.replace(":00", "")}`; g.set(k, [...(g.get(k) ?? []), x.dia]); }
+  return [...g].map(([k, d]) => { d.sort(); const seguidos = d.every((x, i) => i === 0 || x === d[i - 1] + 1); return `${d.length > 2 && seguidos ? `${EQ_DIAS[d[0] - 1]} a ${EQ_DIAS[d.at(-1) - 1].toLowerCase()}` : d.map((x) => EQ_DIAS[x - 1]).join(", ")} ${k}`; }).join(" · "); };
+VISTAS.equipo = async () => {
+  const emp = S.rol === "admin" ? S.empSel : (S.clienteId || null);
+  if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Elegí un cliente arriba a la izquierda para ver y sumar a su equipo.</p></div></div>`; return; }
+  if (!$("#eqApp")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1></div></div><p class="mut">${buscandoTxt("Leyendo el equipo")}</p>`;
+  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp }))]);
+  if (!r || !f || S.tab !== "equipo") return;
+  let k = 0; for (const m of r.miembros) m.color = m.estado === "baja" ? "#8A96A3" : PALETA[k++ % PALETA.length];
+  S.eq = { emp, r, f, sel: S.eq?.emp === emp ? S.eq.sel : null, cambios: null, abierta: null };
+  eqPintar();
+};
+function eqPersona(uid) { const { r, f } = S.eq; const m = r.miembros.find((x) => x.usuario_id === uid); const p = f.personas.find((x) => x.usuario_id === uid); return m && p ? { m, p } : null; }
+function eqPintar() {
+  const { r, f } = S.eq, vivos = r.miembros.filter((m) => m.estado !== "baja" && f.personas.some((p) => p.usuario_id === m.usuario_id)), bajas = r.miembros.filter((m) => m.estado === "baja");
+  const libres = Math.max(0, r.limite - r.usados);
+  const ini = (m) => esc(iniciales(m.nombre || m.email));
+  const fila = (m) => { const p = f.personas.find((x) => x.usuario_id === m.usuario_id), cel = S.eq.sel === m.usuario_id;
+    return `<button type="button" class="eq-per${cel ? " on" : ""}" data-eqp="${esc(m.usuario_id)}"><span class="eq-av" style="background:${m.color}">${ini(m)}</span><span style="min-width:0"><b>${esc(m.vos ? `${m.nombre || m.email} (vos)` : m.nombre || m.email)}</b>
+      <small>${m.estado === "invitado" ? "Invitado: todavía no entró" : p.rol === "admin" ? "Administrador" : esc(p.plantilla || "Operador")} · ${esc(eqHorTxt(p.horario))}</small></span></button>`; };
+  const lista = `<div class="eq-lis"><div class="eq-lis-l">${vivos.map(fila).join("")}</div>
+    <button type="button" class="eq-sumar" id="eqSumar"${libres ? "" : " disabled"}>+ Sumar una persona${libres ? "" : " (llegaste al límite del plan)"}</button>
+    ${bajas.length ? `<details class="eq-bajas"><summary>Dadas de baja (${bajas.length})</summary>${bajas.map((m) => `<div class="eq-baja"><span>${esc(m.nombre || m.email)}</span><button type="button" class="enlace" data-eqre="${m.id}">Volver a sumar</button></div>`).join("")}</details>` : ""}
+    <p class="mut peq eq-avz">Casos especiales (asignar por categoría o publicación, notificaciones de todo el negocio): <button type="button" class="enlace" data-ir="asignaciones">Asignaciones</button> · <button type="button" class="enlace" data-ir="notificaciones">Notificaciones del negocio</button></p></div>`;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Tocá una persona para ver y cambiar qué puede hacer, qué le llega y cuándo trabaja. Vale para todas las cuentas del negocio, salvo que elijas algunas.</p></div></div>
+    <div class="eq-app${S.eq.sel ? " ficha" : ""}" id="eqApp">${lista}<div class="eq-fic" id="eqFic">${S.eq.sel ? eqFicha() : `<div class="eq-vacia">Elegí una persona de la lista.</div>`}</div></div>`;
+  const m = $("#main");
+  $("#eqSumar").onclick = () => sumarPersona(S.eq.emp, libres);
+  m.querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
+  m.onclick = eqClic; m.oninput = eqInput; m.onchange = eqInput;
+}
+// Estado de la ficha mientras se edita (se guarda con «Guardar cambios»)
+function eqEstado() {
+  const { p } = eqPersona(S.eq.sel);
+  if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})),
+    opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, plantilla: p.plantilla, sucio: false };
+  return S.eq.cambios;
+}
+function eqOpsDeNivel(a, n) { return a.ops.filter((o) => n > 0 && o[2] <= Math.max(1, n)).map((o) => o[0]); }
+function eqFicha() {
+  const x = eqPersona(S.eq.sel); if (!x) return "";
+  const { m, p } = x, c = eqEstado(), { f } = S.eq, adm = c.rol === "admin", vos = m.vos;
+  const cuentas = f.cuentas ?? [];
+  const area = (a) => {
+    const n = adm ? 3 : (c.niveles[a.k] ?? 0), ab = S.eq.abierta === a.k, verbo = a.verbo;
+    const exp = adm ? "Ve y hace todo." : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
+    const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa en su horario.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
+    const sel = c.cuentas[a.k], ctxt = !a.cuentas || cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
+    return `<div class="eq-ar"><div class="eq-ar-t"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small><span class="eq-exp">${esc(exp)}${tarea}</span>
+        ${!adm && n > 0 ? `<button type="button" class="enlace eq-mas" data-eqmas="${a.k}">${ab ? "Menos opciones" : `Más opciones${ctxt ? ` · ${esc(ctxt)}` : ""}`}</button>` : ""}</div>
+      <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
+      ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && (adm || n >= 2) ? " on" : ""}${!adm && n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
+      ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
+        ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${cuentas.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(q.canal)} · ${esc(q.nombre)}</label>`).join("")}</div>` : ""}
+        ${a.k === "fact" ? `<div class="eq-lim"><label>Puede emitir y hacer notas de crédito hasta $ <input data-eqfact="tope" inputmode="numeric" placeholder="sin tope" value="${c.fact.tope ? esc(String(c.fact.tope)) : ""}"></label>
+          <label><input type="checkbox" data-eqfact="nc_doble"${c.fact.nc_doble ? " checked" : ""}> Las notas de crédito y las facturas rehechas las confirma un administrador</label>
+          <label><input type="checkbox" data-eqfact="solo_b"${c.fact.solo_b ? " checked" : ""}> Solo Factura B (las A las hace un administrador)</label></div>` : ""}</div>` : ""}</div>`;
+  };
+  const hor = c.horario, h = (d) => hor.find((y) => y.dia === d);
+  const llega = adm ? ["Todo lo de su negocio, según sus notificaciones."] : f.areas.filter((a) => a.llega && c.tareas[a.k] && (c.niveles[a.k] ?? 0) >= 2).map((a) => a.llega);
+  const disp = (m.dispositivos ?? []).length;
+  return `<button type="button" class="btn lin chico eq-vol" data-eqvol>‹ Equipo</button>
+    <div class="eq-fh"><span class="eq-av g" style="background:${m.color}">${esc(iniciales(m.nombre || m.email))}</span><div style="flex:1;min-width:180px"><h2>${esc(m.nombre || m.email)}${vos ? " (vos)" : ""}</h2><p class="mut peq" style="margin:2px 0 0">${esc(m.email ?? "")}${m.estado === "invitado" ? " · Invitado: todavía no entró" : ""} · ${disp ? `Notificaciones activas en ${disp === 1 ? "1 dispositivo" : `${disp} dispositivos`}` : "Sin notificaciones activadas"}</p></div>
+      <span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>
+      <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
+    ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador ve y hace todo, en todas las cuentas. Igual se elige qué le llega y en qué horario.</p>`
+      : `<div class="eq-plan"><span>Empezar con un perfil:</span>${Object.keys(EQ_PERFILES).map((n) => `<button type="button" class="${c.plantilla === n ? "on" : ""}" data-eqplan="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="${c.plantilla ? "" : "on"}" data-eqplan="">A medida</button></div>
+        <p class="mut peq" style="margin:6px 0 0">${c.plantilla ? `<b>${esc(c.plantilla)}:</b> ${esc(EQ_PERFILES[c.plantilla]?.txt ?? "")} Pone los niveles de abajo de una vez; si cambiás alguno, pasa a «A medida».` : "Cada nivel está elegido a mano. Un perfil los pone todos de una vez."}</p>`}
+    <section class="eq-blq"><h3>Qué puede hacer</h3>
+      <div class="eq-ley"><span><b>Los botones</b> dicen qué <b>puede</b> hacer: sin acceso, solo mirar, hacer el trabajo o todo, incluido lo delicado.</span><span><b>El interruptor</b> dice si lo nuevo <b>le llega a esta persona</b> y le avisa. Alguien puede poder responder preguntas y no recibirlas, porque las atiende otro.</span></div>
+      ${f.areas.map(area).join("")}</section>
+    <section class="eq-blq"><h3>Cuándo trabaja</h3>
+      <div class="eq-sem">${EQ_DIAS.map((d, i) => { const x = h(i + 1); return `<div class="eq-dia${x ? " on" : ""}"><button type="button" data-eqdia="${i + 1}"><b>${d}</b>${x ? "" : "<small>No trabaja</small>"}</button>${x ? `<span><input type="time" data-eqh="${i + 1}" data-c="desde" value="${esc(x.desde)}"><input type="time" data-eqh="${i + 1}" data-c="hasta" value="${esc(x.hasta)}"></span>` : ""}</div>`; }).join("")}</div>
+      <p class="mut peq" style="margin:0 16px 10px">${hor.length ? "Fuera de estos horarios no le llegan notificaciones (salvo lo urgente) y lo nuevo pasa a quien esté trabajando." : "Sin horario: le llega todo, a cualquier hora. Tocá los días que trabaja para ponerle horario."}</p>
+      <div class="eq-aus"><b>Ausencias y vacaciones</b>${p.ausencias.length ? p.ausencias.map((a) => `<div class="eq-aus-i"><span>${esc(fechaDMA(a.desde))}${a.hasta !== a.desde ? ` al ${esc(fechaDMA(a.hasta))}` : ""}${a.motivo ? ` · ${esc(a.motivo)}` : ""}</span><button type="button" class="enlace" data-eqausx="${a.id}">Quitar</button></div>`).join("") : `<span class="mut peq">No tiene ausencias cargadas.</span>`}
+        <div class="eq-aus-f"><input type="date" id="eqAusD" aria-label="Desde"><input type="date" id="eqAusH" aria-label="Hasta"><input id="eqAusM" placeholder="Motivo (opcional)" maxlength="60"><button type="button" class="btn lin chico" data-eqaus>Agregar</button></div></div>
+      ${p.especiales.length ? `<div class="eq-aus"><b>Además atiende (casos especiales)</b>${p.especiales.map((e) => `<div class="eq-aus-i"><span>${esc({ preguntas: "Preguntas", mensajes: "Ventas", despacho: "Despacho", reclamos: "Reclamos", devoluciones: "Devoluciones", retiros_full: "Retiros Full" }[e.modulo] ?? e.modulo)}${e.alcance !== "todo" ? ` · ${e.n} ${e.alcance === "categorias" ? "categorías" : "publicaciones"}` : ""}${e.fecha_desde || e.fecha_hasta ? ` · ${esc(fechaDMA(e.fecha_desde) || "…")} al ${esc(fechaDMA(e.fecha_hasta) || "…")}` : ""}</span><button type="button" class="enlace" data-ir="asignaciones">Ver</button></div>`).join("")}</div>` : ""}</section>
+    <section class="eq-blq"><h3>Qué le llega</h3><div class="eq-llega">${llega.length ? `<ul>${llega.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<span class="mut">No le llega ninguna tarea: puede entrar y mirar lo que tiene habilitado.</span>`}
+      ${!adm && llega.length ? `<span class="mut peq">${hor.length ? "Solo en su horario. Lo urgente (un reclamo que vence, una factura que no salió) le llega igual." : "A cualquier hora: no tiene horario."}</span>` : ""}</div></section>
+    <div class="eq-pie${c.sucio ? " sucio" : ""}" id="eqPie"><span>${c.sucio ? "Hay cambios sin guardar" : "Todo guardado"}</span><button type="button" class="btn pri" data-eqguardar${c.sucio ? "" : " disabled"}>Guardar cambios</button></div>`;
+}
+function eqRepintarFicha() { const st = $("#eqFic")?.scrollTop ?? 0, y = scrollY; $("#eqFic").innerHTML = eqFicha(); $("#eqFic").scrollTop = st; scrollTo(0, y); }
+function eqSucio() { const c = S.eq.cambios; c.sucio = true; eqRepintarFicha(); }
+async function eqClic(e) {
+  const t = e.target, c = S.eq.sel ? eqEstado() : null;
+  if (!t.closest(".menu-p")) document.querySelectorAll(".eq-acc[open]").forEach((o) => o.open = false);
+  const pe = t.closest("[data-eqp]"); if (pe) { if (S.eq.cambios?.sucio && S.eq.cambios.uid !== pe.dataset.eqp && !confirm("Hay cambios sin guardar en esta persona. ¿Descartarlos?")) return; S.eq.sel = pe.dataset.eqp; S.eq.cambios = null; S.eq.abierta = null; eqPintar(); return; }
+  if (t.closest("[data-eqvol]")) { if (c?.sucio && !confirm("Hay cambios sin guardar. ¿Descartarlos?")) return; S.eq.sel = null; S.eq.cambios = null; eqPintar(); return; }
+  const re = t.closest("[data-eqre]"); if (re) { if (await seguro(() => api("miembro_reactivar", { id: Number(re.dataset.eqre) }))) { aviso("Volvió al equipo"); VISTAS.equipo(); } return; }
+  if (!c) return;
+  const { f } = S.eq, A = (k) => f.areas.find((a) => a.k === k);
+  const nv = t.closest("[data-eqniv]"); if (nv && !nv.disabled) { const a = A(nv.dataset.eqniv), n = Number(nv.dataset.v); c.niveles[a.k] = n; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, n)) c.opciones.add(o); if (n < 2) c.tareas[a.k] = false; c.plantilla = null; eqSucio(); return; }
+  const ta = t.closest("[data-eqtar]"); if (ta) { if (ta.classList.contains("off")) return aviso("Primero elegí que pueda hacer el trabajo (el tercer botón)"); c.tareas[ta.dataset.eqtar] = !c.tareas[ta.dataset.eqtar]; eqSucio(); return; }
+  const ma = t.closest("[data-eqmas]"); if (ma) { S.eq.abierta = S.eq.abierta === ma.dataset.eqmas ? null : ma.dataset.eqmas; eqRepintarFicha(); return; }
+  const pl = t.closest("[data-eqplan]"); if (pl) { const n = pl.dataset.eqplan; if (!n) { c.plantilla = null; eqSucio(); return; }
+    for (const a of f.areas) { const v = EQ_PERFILES[n].n[a.k] ?? 0; c.niveles[a.k] = v; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, v)) c.opciones.add(o); c.tareas[a.k] = v >= 2 && !!a.llega; }
+    c.plantilla = n; eqSucio(); return; }
+  const ro = t.closest("[data-eqrol]"); if (ro && !ro.disabled) { c.rol = ro.dataset.eqrol; eqSucio(); return; }
+  const di = t.closest("[data-eqdia]"); if (di) { const d = Number(di.dataset.eqdia), i = c.horario.findIndex((x) => x.dia === d);
+    if (i >= 0) c.horario.splice(i, 1); else { const ant = c.horario[0]; c.horario.push({ dia: d, desde: ant?.desde ?? "09:00", hasta: ant?.hasta ?? "18:00" }); c.horario.sort((p, q) => p.dia - q.dia); } eqSucio(); return; }
+  const ax = t.closest("[data-eqausx]"); if (ax) { if (await seguro(() => api("excepcion_borrar", { cliente_id: S.eq.emp, id: Number(ax.dataset.eqausx) }))) { aviso("Ausencia quitada"); eqRecargar(); } return; }
+  if (t.closest("[data-eqaus]")) { const d = $("#eqAusD").value, h = $("#eqAusH").value || d; if (!d) return aviso("Elegí desde qué día");
+    const { m } = eqPersona(S.eq.sel); if (await seguro(() => api("excepcion_guardar", { cliente_id: S.eq.emp, miembro_id: m.id, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
+  const ac = t.closest("[data-eqa]"); if (ac) { const { m } = eqPersona(S.eq.sel), quien = m.nombre || m.email; ac.closest("details")?.removeAttribute("open");
+    if (ac.dataset.eqa === "nombre") { const nuevo = prompt(`Nombre de ${m.email}:`, m.nombre ?? ""); if (nuevo?.trim() && nuevo.trim() !== m.nombre && await seguro(() => api("miembro_cambiar", { id: m.id, nombre: nuevo.trim() }))) { aviso("Nombre cambiado"); VISTAS.equipo(); } }
+    else if (ac.dataset.eqa === "codigo") { const x = await seguro(() => api("miembro_codigo", { id: m.id })); if (x) mostrarCodigo(quien, x.email, x.codigo, m.estado === "invitado"); }
+    else if (ac.dataset.eqa === "probar") probarAvisos(S.eq.emp, m);
+    else if (ac.dataset.eqa === "baja") { if (!confirm(`¿Dar de baja a ${quien}? Desde ese momento deja de ver todo lo de tu negocio. Lo que ya hizo queda en el historial.`)) return; if (await seguro(() => api("miembro_baja", { id: m.id }))) { aviso(`${quien} quedó dado de baja`); S.eq.sel = null; VISTAS.equipo(); } }
+    return; }
+  const gu = t.closest("[data-eqguardar]"); if (gu) {
+    const listo = botonEspera(gu, "Guardando");
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, usuario_id: c.uid, rol: c.rol, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
+    if (!y) { listo("Guardar cambios"); return; }
+    aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
+}
+function eqInput(e) {
+  const t = e.target; if (!S.eq?.sel) return; const c = eqEstado();
+  if (t.dataset.eqop) { if (e.type !== "change") return; t.checked ? c.opciones.add(t.dataset.eqop) : c.opciones.delete(t.dataset.eqop); c.plantilla = null; eqSucio(); return; }
+  if (t.dataset.eqcta) { if (e.type !== "change") return; const k = t.dataset.eqcta, todas = S.eq.f.cuentas.map((q) => q.id);
+    const marcadas = [...document.querySelectorAll(`[data-eqcta="${k}"]:checked`)].map((x) => x.value);
+    if (!marcadas.length) { t.checked = true; return aviso("Tiene que quedar al menos una cuenta"); }
+    c.cuentas[k] = marcadas.length === todas.length ? null : marcadas; eqSucio(); return; }
+  if (t.dataset.eqh) { const x = c.horario.find((y) => y.dia === Number(t.dataset.eqh)); if (x && t.value) { x[t.dataset.c] = t.value; if (e.type === "change") eqSucio(); else { c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } } } return; }
+  if (t.dataset.eqfact) { if (t.type === "checkbox" && e.type !== "change") return; c.fact[t.dataset.eqfact] = t.type === "checkbox" ? t.checked : t.value.replace(/\D/g, ""); c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } }
+}
+async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", { cliente_id: S.eq.emp })); if (!f) return; S.eq.f = f; S.eq.cambios = null; eqPintar(); }
+// Cobertura: quién atiende cada parte cada día (sale de las asignaciones)
+VISTAS.cobertura = async () => {
+  const emp = S.rol === "admin" ? S.empSel : (S.clienteId || null);
+  const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp }))]);
+  if (!r || !f || S.tab !== "cobertura") return;
+  let k = 0; for (const m of r.miembros) m.color = m.estado === "baja" ? "#8A96A3" : PALETA[k++ % PALETA.length];
+  const porMiembro = new Map(r.miembros.map((m) => [Number(m.id), m]));
+  const PARTES = [["preguntas", "Preguntas"], ["mensajes", "Ventas"], ["despacho", "Despacho"], ["reclamos", "Reclamos"], ["devoluciones", "Devoluciones"], ["retiros_full", "Retiros Full"]].filter(([mo]) => f.asignaciones.some((a) => a.modulo === mo) || f.areas.some((a) => a.mod === mo));
+  const hoy = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  const celda = (mo, d) => { const xs = f.asignaciones.filter((a) => a.modulo === mo && (!a.fecha_hasta || a.fecha_hasta >= hoy) && (a.siempre || (a.dias ?? []).includes(d)));
+    const ms = []; for (const a of xs) for (const id of a.miembro_ids ?? []) { const m = porMiembro.get(Number(id)); if (m && m.estado !== "baja") ms.push(`<i style="background:${m.color}" title="${esc(m.nombre || m.email)}">${esc(iniciales(m.nombre || m.email))} ${a.siempre ? "todo el día" : `${esc(a.desde.replace(":00", ""))}–${esc(a.hasta.replace(":00", ""))}`}${a.alcance !== "todo" ? "*" : ""}</i>`); }
+    return ms.length ? `<td><div class="eq-cel">${ms.join("")}</div></td>` : `<td class="eq-hueco">Sin nadie</td>`; };
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cobertura</h1><p>Quién atiende cada parte cada día. En rojo, los días sin nadie: ahí lo nuevo les llega a los administradores. Con * los que atienden solo algunas categorías o publicaciones.</p></div></div>
+    <div class="panel" style="padding:0;overflow-x:auto"><table class="tabla eq-cob"><thead><tr><th>Parte</th>${EQ_DIAS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
+    <tbody>${PARTES.map(([mo, t]) => `<tr><th>${t}</th>${EQ_DIAS.map((_, i) => celda(mo, i + 1)).join("")}</tr>`).join("")}</tbody></table></div>
+    ${f.feriados.length ? `<p class="mut peq">Feriados sin nadie: ${f.feriados.map((x) => `<b>${esc(fechaDMA(x.desde))}</b>`).join(", ")}.</p>` : ""}`;
+};
+
 async function probarAvisos(emp, m) {
   const x = await seguro(() => api("push_prueba_equipo", { cliente_id: emp, miembro_id: m?.id ?? null })); if (!x) return;
   const lista = (a) => a.map(esc).join(", ").replace(/, ([^,]*)$/, " y $1");
@@ -4821,7 +5040,8 @@ async function factRehacer(id) {
     if (!prev) return; const b = $m("#rhOk"), x = $m("[data-x]"); b.disabled = true; x.disabled = true; b.textContent = "Emitiendo en ARCA…";
     let r; try { r = await api("fact_rehacer", { cliente_id: emp, id, doc: prev.nueva.receptor.doc_nro, domicilio: dom, regla: !!$m("#rhRegla")?.checked }, 200_000); } catch (e) { r = { ok: false, error: e.message ?? String(e) }; }
     x.disabled = false; x.textContent = "Cerrar";
-    if (r.ok) { b.remove(); $m("#rhPdf").remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Listo</b><div>${esc(r.nc)} anula la ${esc(f.tipo_nombre)} ${nro}.</div><div>${esc(r.nueva)} · CAE ${esc(r.cae)}</div>${r.regla ? `<div class="peq" style="margin-top:6px">Se creó la regla para los próximos cobros.</div>` : r.regla_error ? `<div class="peq" style="margin-top:6px;color:var(--ladrillo)">No se pudo crear la regla: ${esc(r.regla_error)}</div>` : ""}</div>`; }
+    if (r.pedido) { b.remove(); $m("#rhPdf")?.remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Quedó pedida</b><div>${esc(r.mensaje ?? "La confirma un administrador")}</div></div>`; }
+    else if (r.ok) { b.remove(); $m("#rhPdf").remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Listo</b><div>${esc(r.nc)} anula la ${esc(f.tipo_nombre)} ${nro}.</div><div>${esc(r.nueva)} · CAE ${esc(r.cae)}</div>${r.regla ? `<div class="peq" style="margin-top:6px">Se creó la regla para los próximos cobros.</div>` : r.regla_error ? `<div class="peq" style="margin-top:6px;color:var(--ladrillo)">No se pudo crear la regla: ${esc(r.regla_error)}</div>` : ""}</div>`; }
     else { b.textContent = "Emitir los dos"; b.disabled = !!r.nc; $m("#ncErr").textContent = r.error ?? "No se pudo emitir"; }
     x.onclick = () => { cerrar(); if (S.tab === "fact_emitidas") VISTAS.fact_emitidas(); };
   };
@@ -4892,7 +5112,8 @@ async function factNotaCredito(id) {
     if (!ultima) return; const b = $m("#ncOk"), x = $m("[data-x]"); b.disabled = true; x.disabled = true; b.textContent = "Emitiendo en ARCA…";
     let r; try { r = await api("fact_nc", pedido(), 170_000); } catch (e) { r = { ok: false, error: e.message ?? String(e) }; }
     x.disabled = false; x.textContent = "Cerrar";
-    if (r.ok) { b.remove(); $m("#ncPdf").remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Listo: ${esc(r.comprobante)}</b><div>CAE ${esc(r.cae)} · total ${factPesos(r.total)}</div></div>`; }
+    if (r.pedido) { b.remove(); $m("#ncPdf")?.remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Quedó pedida</b><div>${esc(r.mensaje ?? "La confirma un administrador")}</div></div>`; }
+    else if (r.ok) { b.remove(); $m("#ncPdf").remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Listo: ${esc(r.comprobante)}</b><div>CAE ${esc(r.cae)} · total ${factPesos(r.total)}</div></div>`; }
     else { b.textContent = "Emitir nota de crédito"; b.disabled = false; $m("#ncErr").textContent = r.error ?? "No se pudo emitir"; }
     x.onclick = () => { cerrar(); if (S.tab === "fact_emitidas") VISTAS.fact_emitidas(); };
   };
@@ -5051,7 +5272,7 @@ VISTAS.facturacion = async () => {
     ${/monotribut/i.test(d.emisor.condicion_iva ?? "") ? `<div id="fMono" class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div>` : ""}
     <div class="panel" style="font-size:14px"><b>Cómo pasa un cobro de una lista a otra</b><p class="mut" style="margin:6px 0 0">Cada cobro de Mercado Pago entra en «Por emitir» y, al tener su CAE, pasa a «Emitidas». Si necesita una decisión (factura de crédito MiPyME, monto alto sin datos, transferencia nueva, nota de crédito con aprobación) va a «Para aprobar». Si ARCA la rechaza o se emitió con un dato mal, va a «Con error».</p></div>`;
   $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
-  if ($("#fMono")) factMono();
+  if ($("#fMono")) { if (factPuede("fact_totales")) factMono(); else $("#fMono").closest(".panel")?.remove(); }
 };
 // Medidor de la categoría de monotributo: todos los comprobantes de todos los puntos de venta contra el tope (solo avisa)
 async function factMono(vueltas = 0) {
@@ -5141,8 +5362,11 @@ function factOrdenar(k, l) {
 const factFalloPend = (r) => !!r.fallo && !r.fallo.final;
 // Cobros que se pueden elegir para emitir (las transferencias también: elegirlas es aprobarlas)
 // Con la facturación automática prendida, lo que «se emite solo» está de paso: no se elige ni se toca.
+// Equipo: lo que la persona puede hacer en Facturación (los administradores, todo)
+const factPuede = (o) => !esOp() || opsOp().has(o);
+const FACT_NOPERM = "No lo tenés habilitado (Equipo)";
 const factDePaso = (r) => S.factAuto !== false && r.dec?.hacer === "emitir" && !r.dec.limite && !r.comprobante;
-const factElegible = (r) => (r.dec?.hacer === "aprobar" || (r.dec?.hacer === "emitir" && !factDePaso(r))) && !r.dec.limite && !r.comprobante && !r._emitiendo;
+const factElegible = (r) => factPuede("fact_emitir") && (r.dec?.hacer === "aprobar" || (r.dec?.hacer === "emitir" && !factDePaso(r))) && !r.dec.limite && !r.comprobante && !r._emitiendo;
 // Intentos que ARCA rechazó en un cobro: cuántos van, qué dijo y cuándo se vuelve a mandar
 function factFallo(r) {
   const h = r.fallo; if (!h) return "";
@@ -5180,9 +5404,9 @@ function factCelLista(k, l) {
     const hist = k === "fact_error" && (r.historial ?? []).length ? `<ol class="fact-hist-l">${r.historial.map((y) => { const e = fechaHoraAR(y.at); return `<li><b>${esc(e.dia)} ${esc(e.hora)}</b> · ${esc(y.estado === "error" ? "Sin respuesta clara de ARCA" : "Rechazado por ARCA")}<div class="peq">${y.observaciones ? `ARCA: ${esc(y.observaciones)}` : "ARCA no dio el motivo"}</div></li>`; }).join("")}</ol>` : "";
     // Acciones de cada lista (los mismos botones que en la computadora)
     let acc = "";
-    if (k === "fact_cobros" && r._estado === "antes") acc = r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>`;
+    if (k === "fact_cobros" && r._estado === "antes") acc = r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : (factPuede("fact_emitir") ? `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>` : "");
     if (pe && !emi && !factDePaso(r)) acc = `${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
-      : d?.hacer === "aprobar" && !d.limite ? `<button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button>` : ""}<button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button>`;
+      : d?.hacer === "aprobar" && !d.limite && factPuede("fact_aprobar") ? `<button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button>` : ""}${factPuede("fact_receptor") ? `<button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button>` : ""}`;
     const ab = abierto === id;
     return `<div class="fcel-it${pe ? "" : " sin-sel"}${ab ? " ab" : ""}${emi ? " fact-emitiendo" : ""}${factEsNuevo(r) ? " fact-nuevo" : ""}" data-fcab="${id}" data-fref="${id}">${sel}
         <span class="c1"><b>${esc(fh.dia.slice(0, 5))} ${esc(fh.hora)}</b>${factEsNuevo(r) ? `<span class="fact-tag">NUEVO</span>` : ""}<small>${esc(r.medio ?? "")}</small></span>
@@ -5200,7 +5424,7 @@ function factFilasCompu(k, l0) {
   const n = S.factVer ?? 300, l = todas.slice(0, n), mas = todas.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, todas.length - n)} más (de ${todas.length.toLocaleString("es-AR")})</button></p>` : "";
   const th = cols.map(([t], i) => !t ? `<th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Descargar</span></th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
   if (k === "fact_cobros") return `<table class="tabla apilable fact-t fact-escr"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const e = FACT_EST[r._estado] ?? ["", ""]; const id = esc(String(r.ref_externa ?? ""));
-    const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>`) : "";
+    const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : (factPuede("fact_emitir") ? `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>` : "")) : "";
     return `<tr><td>${factCobroCel(r, r.ref_externa)}</td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><span class="chip ${e[1]}" style="white-space:nowrap">${e[0]}</span><div class="mut peq" style="margin-top:4px">${esc(r._detalle ?? "")}</div></td><td>${acc}</td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_por_emitir" && cols === FACT_COLS.por_emitir) return `<table class="tabla apilable fact-t fact-escr"><thead><tr>${th.replace("<th", `<th style="white-space:nowrap"`).replace(/(<th[^>]*>)/, `$1<input type="checkbox" id="fEmTodo" class="fact-em" aria-label="Elegir todos los que se pueden" style="margin-right:8px;vertical-align:middle">`)}</tr></thead><tbody>${l.map((r) => { const d = r.dec, id = esc(String(r.ref_externa ?? ""));
     const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
@@ -5213,8 +5437,8 @@ function factFilasCompu(k, l0) {
       <td>${emi ? `<span class="chip c-em" style="white-space:nowrap">Emitiendo en ARCA…</span><div class="fact-bloq">Se está emitiendo: no se puede cancelar</div>` : d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>${factDePaso(r) && !factFalloPend(r) ? `<div class="fact-bloq">Sale sola en menos de un minuto</div>` : ""}` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}${factFallo(r)}</td>
       <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${emi || factDePaso(r) ? "" : `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
         ${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
-          : d?.hacer === "aprobar" && !d.limite ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
-        <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div>`}</td></tr>`; }).join("")}</tbody></table>${mas}`;
+          : d?.hacer === "aprobar" && !d.limite && factPuede("fact_aprobar") ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
+        ${factPuede("fact_receptor") ? `<button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button>` : ""}</div>`}</td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_emitidas") return factEmitidasTabla(todas, n);
   if (k === "fact_error") return `<table class="tabla apilable fact-t fact-escr"><thead><tr>${th}</tr></thead><tbody>${l.map((r, i) => { const h = r.historial ?? [], ok = r.cae === null && r.estado;
     const que = ok ? (r.estado === "error" ? "No se sabe si se emitió" : `ARCA lo rechazó${r.intentos > 1 ? ` ${r.intentos} veces` : ""}`) : (r.motivo ?? r.observaciones ?? r.estado ?? "");
@@ -5275,9 +5499,10 @@ function factEmitidasTabla(todas, n) {
     const anulada = et === "Anulada" || et === "Rehecha" ? "Ya está anulada: usá el comprobante nuevo" : "";
     const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
-    const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
-      ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`), factIc("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
-        factIc("nombre", "Rehacer a otro nombre", `data-frh="${id}"`, anulada || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
+    const np = (o) => factPuede(o) ? "" : FACT_NOPERM;
+    const acc = [factIc("bajar", "Descargar", `data-fdesc="${id}"`, np("fact_desc")), factIc("qr", "QR para el comprador", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`, np("fact_mandar")),
+      ...(esNota ? [] : [factIc("copia", "Hacer otra igual", `data-fotra="${id}"`, np("fact_manual")), factIc("presu", "Presupuesto con estos datos", `data-fpres="${id}"`, np("fact_manual")), factIc("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada || np("fact_nc")), factIc("cargo", "Sumar un cargo", "", anulada || pruebas),
+        factIc("nombre", "Rehacer a otro nombre", `data-frh="${id}"`, anulada || np("fact_rehacer") || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     const nuevo = factEsNuevo(r);
     return `<tr class="${hijo ? "fact-hijo" : ""}${nuevo ? " fact-nuevo" : ""}"><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? "↳ " : ""}<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}
@@ -5296,9 +5521,10 @@ function factEmitidasTabla(todas, n) {
     const esNota = FACT_NC.test(r.tipo_nombre ?? "") || FACT_ND.test(r.tipo_nombre ?? "");
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
     const b = (k, t, attrs, off = "") => `<button type="button" class="fcel-ac${off ? " off fact-ic" : ""}" ${off ? `aria-disabled="true" data-off="${esc(off)}"` : attrs}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI[k]}</svg><span>${t}</span></button>`;
-    const acc = [b("bajar", "Descargar", `data-fdesc="${id}"`), b("qr", "QR", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`),
-      ...(esNota ? [] : [b("copia", "Otra igual", `data-fotra="${id}"`), b("presu", "Presupuesto", `data-fpres="${id}"`), b("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada), b("cargo", "Sumar cargo", "", anulada || pruebas),
-        b("nombre", "Otro nombre", `data-frh="${id}"`, anulada || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), b("fce", "Crédito MiPyME", "", anulada || pruebas)])].join("");
+    const np = (o) => factPuede(o) ? "" : FACT_NOPERM;
+    const acc = [b("bajar", "Descargar", `data-fdesc="${id}"`, np("fact_desc")), b("qr", "QR", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`, np("fact_mandar")),
+      ...(esNota ? [] : [b("copia", "Otra igual", `data-fotra="${id}"`, np("fact_manual")), b("presu", "Presupuesto", `data-fpres="${id}"`, np("fact_manual")), b("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada || np("fact_nc")), b("cargo", "Sumar cargo", "", anulada || pruebas),
+        b("nombre", "Otro nombre", `data-frh="${id}"`, anulada || np("fact_rehacer") || (et === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), b("fce", "Crédito MiPyME", "", anulada || pruebas)])].join("");
     const x = r.receptor ?? r, nom = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit || x?.doc_nro ? "Sin nombre" : "Consumidor final");
     const dig = String(x?.cuit ?? x?.doc_nro ?? x?.documento ?? x?.dni ?? "").replace(/\D/g, ""), doc = dig.length === 11 ? cuitTxt(dig) : dig;
     const hora = r.origen === "Mostrador" && r.created_at ? fechaHoraAR(r.created_at).hora : "";
@@ -5601,9 +5827,10 @@ const factLista = (k) => async () => {
       <div style="font-size:14px" class="fact-previa-t"><b>Vista previa desde Mercado Pago.</b> Se lee en el momento y no se guarda nada.${r.arca ? " La condición de cada comprador se consulta a ARCA en el mismo momento." : ""} Todavía no marca lo que ya facturó Facturante.${r.aviso ? ` <span style="color:var(--ladrillo)">${esc(r.aviso)}</span>` : ""}</div>
       <label class="peq" style="display:flex;gap:8px;align-items:center;white-space:nowrap">Cobros de <select id="fDias">${[[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últimos 5 días"], [7, "la última semana"], [15, "los últimos 15 días"], [30, "el último mes"], [60, "los últimos 2 meses"], [90, "los últimos 3 meses"], [180, "los últimos 6 meses"], [365, "el último año"]].map(([v, t]) => `<option value="${v}"${S.factDias === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${l.length ? `<div style="width:100%;font-size:14px">${l.length.toLocaleString("es-AR")} cobros · ${factPesos(r.total_pesos)}${(() => { const g = {}; for (const f of l) { const k = f.tipo_propuesto ?? "?"; g[k] ??= [0, 0]; g[k][0]++; g[k][1] += Number(f.total ?? 0); } return Object.keys(g).sort().map((k) => ` · <b>${esc(k)}</b>: ${g[k][0].toLocaleString("es-AR")} (${factPesos(g[k][1])})`).join(""); })()}</div>` : ""}</div>` : "";
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${k === "fact_emitidas" ? `<button type="button" class="fn-fab" data-fnuevo aria-label="Nuevo comprobante">+</button>` : ""}${factPruebas(d)}${previa}
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1><p>${L.txt}</p></div>${k === "fact_emitidas" && factPuede("fact_manual") ? `<div><button type="button" class="btn pri" data-fnuevo>Nuevo comprobante</button></div>` : ""}</div>${k === "fact_emitidas" && factPuede("fact_manual") ? `<button type="button" class="fn-fab" data-fnuevo aria-label="Nuevo comprobante">+</button>` : ""}${k === "fact_emitidas" && !esOp() ? `<div id="fPedidos"></div>` : ""}${factPruebas(d)}${previa}
     ${l.length ? `<div id="fFiltCaja"></div>
       <div class="panel fact-lista" style="padding:0;overflow-x:auto" id="fLTab"></div>${r.total > l.length ? `<p class="mut peq">Se muestran ${l.length} de ${r.total}.</p>` : ""}` : `<div class="panel vacio">${L.vacio}</div>`}`;
+  if ($("#fPedidos")) factPedidos();
   // Buscador: filtra lo leído y vuelve a armar solo la tabla
   const tab = $("#fLTab"), caja = $("#fFiltCaja");
   if (tab) {
@@ -5634,7 +5861,23 @@ const FACT_DIAS = [[1, "hoy y ayer"], [2, "los últimos 2 días"], [5, "los últ
 // «Cobros» (todo lo cobrado en un período, con su estado) y «Por emitir» (solo lo pendiente desde que la empresa usa
 // Mostrador, más los cobros anteriores que se mandaron a facturar). Mientras el motor no guarda nada, se lee en el momento
 // de Mercado Pago y ARCA, a medida que llega; lo leído queda en memoria de la app mientras está abierta.
+// Pedidos del equipo que esperan a un administrador (Emitidas)
+async function factPedidos() {
+  const caja = $("#fPedidos"); if (!caja) return;
+  let r; try { r = await api("fact_pedidos", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id }); } catch { return; }
+  if (!r?.pedidos?.length || !document.body.contains(caja)) { caja.innerHTML = ""; return; }
+  caja.innerHTML = `<div class="panel fact-ped"><h2>Esperan tu confirmación (${r.pedidos.length})</h2>${r.pedidos.map((p) => `<div class="fact-ped-i"><div><b>${esc(p.resumen ?? "")}</b><div class="mut peq">La pidió ${esc(p.pedido_nombre ?? "alguien del equipo")} el ${esc(fechaHoraAR(p.created_at).dia)} ${esc(fechaHoraAR(p.created_at).hora)}${p.datos?.motivo ? ` · motivo: ${esc(p.datos.motivo)}` : ""}</div></div>
+    <span class="fact-ped-b"><button type="button" class="btn pri chico" data-fped="${p.id}" data-ok="1">Confirmar y emitir</button><button type="button" class="btn lin chico" data-fped="${p.id}" data-ok="0">Rechazar</button></span></div>`).join("")}</div>`;
+  caja.onclick = async (e) => { const b = e.target.closest("[data-fped]"); if (!b) return; const ok = b.dataset.ok === "1";
+    if (!ok && !confirm("¿Rechazar el pedido? No se emite nada.")) return;
+    const listo = botonEspera(b, ok ? "Emitiendo" : "Rechazando");
+    const x = await seguro(() => api("fact_pedido_resolver", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, id: Number(b.dataset.fped), aprobar: ok }, 200_000));
+    if (!x) { listo(ok ? "Confirmar y emitir" : "Rechazar"); return; }
+    aviso(x.resuelto === "rechazado" ? "Pedido rechazado" : x.ok === false ? `No salió: ${x.error ?? ""}` : `Listo: ${x.comprobante ?? x.nc ?? "emitida"}`);
+    VISTAS.fact_emitidas(); };
+}
 async function factVista(k, op = {}) {
+  document.body.classList.toggle("fact-sin-totales", !factPuede("fact_totales"));
   const cobros = k === "fact_cobros", emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const d = await factEstado(); if (!d || S.tab !== k) return; if (!d.emisor) return factSinEmisor();
   factContar(d);
