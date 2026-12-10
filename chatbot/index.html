@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612100241";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612100353";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1019,7 +1019,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .tx-caja{position:relative}.tx-caja textarea{display:block}.tx-caja .cont{display:block;text-align:right;margin-top:3px;font-size:12px;color:var(--piz)}.tx-caja .cont.pasado{color:var(--ladrillo);font-weight:700}
 .tx-ia{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--cielo);margin:0 0 4px}.tx-ia svg{width:14px;height:14px}
 @media (min-width:961px){.redactar #mTx:not(.wa-pill textarea){min-height:190px}}
-.mas-caja{position:relative}.mas-menu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:30;min-width:260px;background:var(--sup);border:1px solid var(--linea);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:grid}
+.mas-caja{position:relative}.mas-menu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:30;min-width:min(260px,calc(100vw - 16px));background:var(--sup);border:1px solid var(--linea);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:grid}
 .mas-menu button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:8px;font-size:14px}.mas-menu button:hover,.mas-menu button:focus-visible{background:var(--sup2)}.mas-menu svg{width:16px;height:16px}
 .redactar .ia{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--cielo);margin-bottom:8px;flex-wrap:wrap}.redactar .ia .mut{font-weight:400}
 .redactar .acciones{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -1782,6 +1782,21 @@ const AV = { vistos: null, timer: null, audio: null };
 const pushPosible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:";
 const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const instalada = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+// Los menús desplegables nunca quedan cortados por el borde de la pantalla: al abrirse, se corren lo justo para entrar
+function encuadrarMenus() {
+  document.querySelectorAll(".mas-menu:not(.oculto)").forEach((m) => {
+    m.style.translate = "";
+    const r = m.getBoundingClientRect(), vw = document.documentElement.clientWidth, b = 8;
+    if (!r.width) return;
+    let dx = 0;
+    if (r.right > vw - b) dx = vw - b - r.right;
+    if (r.left + dx < b) dx = b - r.left;
+    if (dx) m.style.translate = `${Math.round(dx)}px 0`;
+    if (r.width > vw - 2 * b) m.style.maxWidth = `${vw - 2 * b}px`;
+  });
+}
+document.addEventListener("click", () => requestAnimationFrame(encuadrarMenus), true); // en captura: también cuando el botón corta la propagación
+window.addEventListener("resize", () => requestAnimationFrame(encuadrarMenus));
 document.addEventListener("click", () => { try { AV.audio ??= new (window.AudioContext || window.webkitAudioContext)(); AV.audio.resume?.(); } catch {} });
 function sonar() {
   try {
