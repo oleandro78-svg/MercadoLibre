@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101454";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101501";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4683,6 +4683,18 @@ async function factLatido() {
   } finally { S.factLatiendo = false; }
 }
 setInterval(factLatido, 8_000);
+// Aviso al instante del servidor: empezó a emitir (con qué cobros) o terminó. Lo que se está emitiendo se ve al menos
+// un par de segundos aunque ARCA conteste enseguida.
+function factEnVivo(p) {
+  if (!FACT_VIVO_TABS.has(S.tab)) return;
+  if (p.fase === "emitiendo") {
+    S.factEmitDesde = Date.now();
+    if (S.tab === "fact_por_emitir" && S.factVivoPE?.k === S.tab) S.factVivoPE.al({ enviando: p.refs ?? [], facturados: [] }, true);
+    return;
+  }
+  const espera = Math.max(0, 2500 - (Date.now() - (S.factEmitDesde ?? 0)));
+  setTimeout(() => { S.factLatiendo = false; factLatido(); }, espera);
+}
 // Si la pantalla se vuelve a dibujar, el indicador vuelve enseguida (sin esperar la próxima consulta)
 { const vigilar = () => { const m = document.getElementById("main"); if (m) new MutationObserver(() => { if (FACT_VIVO_TABS.has(S.tab) && !document.getElementById("factVivoInd")) factIndicador(); }).observe(m, { childList: true }); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigilar); else vigilar(); }
@@ -4751,6 +4763,7 @@ async function factEstado() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const d = await seguro(() => api("fact_estado", { cliente_id: emp }));
   if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
+  if (d) S.factAuto = d.automatica !== false;
   return d;
 }
 function factFranja(d) {
@@ -4866,8 +4879,11 @@ function factOrdenar(k, l) {
   const desempate = (r) => r.created_at ? new Date(r.created_at).getTime() : factMs(r.fecha);
   return { cols, o, l: [...l].sort((a, b) => (cmp(f(a), f(b)) || desempate(a) - desempate(b)) * o.d) };
 }
+const factFalloPend = (r) => !!r.fallo && !r.fallo.final;
 // Cobros que se pueden elegir para emitir (las transferencias también: elegirlas es aprobarlas)
-const factElegible = (r) => (r.dec?.hacer === "emitir" || r.dec?.hacer === "aprobar") && !r.dec.limite && !r.comprobante && !r._emitiendo;
+// Con la facturación automática prendida, lo que «se emite solo» está de paso: no se elige ni se toca.
+const factDePaso = (r) => S.factAuto !== false && r.dec?.hacer === "emitir" && !r.dec.limite && !r.comprobante;
+const factElegible = (r) => (r.dec?.hacer === "aprobar" || (r.dec?.hacer === "emitir" && !factDePaso(r))) && !r.dec.limite && !r.comprobante && !r._emitiendo;
 // Intentos que ARCA rechazó en un cobro: cuántos van, qué dijo y cuándo se vuelve a mandar
 function factFallo(r) {
   const h = r.fallo; if (!h) return "";
@@ -4886,12 +4902,12 @@ function factFilas(k, l0) {
     const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
     const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
     const emi = r._emitiendo, nuevo = factEsNuevo(r);
-    const sel = emi ? `<span class="fact-giro" role="img" aria-label="Emitiendo"></span>` : (d?.hacer === "emitir" || d?.hacer === "aprobar") && !d.limite && !r.comprobante ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
+    const sel = emi ? `<span class="fact-giro" role="img" aria-label="Emitiendo"></span>` : factElegible(r) ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
     const antM = r._estado === "antes" ? `<div style="margin-top:3px"><span class="chip c-mot">Anterior a Mostrador</span> <span class="mut peq">puede estar facturado por otro sistema</span></div>` : "";
     const elegido = S.factEm?.has(String(r.ref_externa));
     return `<tr data-fref="${id}" class="${emi ? "fact-emitiendo" : ""}${nuevo ? " fact-nuevo" : ""}${elegido ? " fact-elegido" : ""}${factElegible(r) ? " fact-eleg" : ""}"><td><div style="display:flex;gap:8px;align-items:flex-start">${sel}<div>${factCobroCel(r, r.ref_externa)}${nuevo ? `<span class="fact-tag">NUEVO</span>` : ""}${antM}</div></div></td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${comp}</td><td>${factLetra(r.tipo_propuesto)}${d?.concepto === "servicios" ? `<div class="mut peq">servicios</div>` : ""}</td>
-      <td>${emi ? `<span class="chip c-em" style="white-space:nowrap">Emitiendo en ARCA…</span><div class="fact-bloq">Se está emitiendo: no se puede cancelar</div>` : d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}${factFallo(r)}</td>
-      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${emi ? "" : `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+      <td>${emi ? `<span class="chip c-em" style="white-space:nowrap">Emitiendo en ARCA…</span><div class="fact-bloq">Se está emitiendo: no se puede cancelar</div>` : d ? `<span class="chip ${col}" style="white-space:nowrap">${esc(d.estado ?? "")}</span>${factDePaso(r) && !factFalloPend(r) ? `<div class="fact-bloq">Sale sola en menos de un minuto</div>` : ""}` : ""}<div class="peq" style="margin-top:4px${d?.limite ? ";color:var(--ambar-t)" : ""}">${esc(d ? d.motivo ?? "" : r.motivo ?? "")}</div>${r.condicion && d ? `<div class="mut peq">${esc(r.condicion)}</div>` : ""}${factFallo(r)}</td>
+      <td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td>${emi || factDePaso(r) ? "" : `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
         ${d?.decision ? `<button type="button" class="btn lin chico" data-fdes="${id}">Deshacer «${d.decision === "emitir" ? "Facturar" : "No facturar"}»</button>`
           : d?.hacer === "aprobar" && !d.limite ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fdec="${id}" data-h="emitir">Facturar</button><button type="button" class="btn lin chico" data-fdec="${id}" data-h="no_facturar">${r.medio === "Transferencia" ? "No es venta" : "No facturar"}</button></div>` : ""}
         <button type="button" class="btn lin chico" data-frec="${id}">Cambiar a quién se factura</button></div>`}</td></tr>`; }).join("")}</tbody></table>${mas}`;
@@ -5289,7 +5305,7 @@ async function factVista(k, op = {}) {
   const inicio = d.emisor.facturar_desde, agregados = new Set((d.emisor.agregados ?? []).map(String));
   const tit = cobros ? "Cobros" : "Por emitir";
   const txt = cobros ? "Todo lo que entró por Mercado Pago y qué pasó con cada cobro. Lo que falta facturar está en «Por emitir»."
-    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}.${d.automatica === false ? " Elegí los cobros y tocá «Revisar y emitir»: antes de mandar nada a ARCA se ve cada comprobante." : " Con la facturación automática prendida, cada cobro sale solo apenas entra: acá quedan los que esperan una decisión, y podés emitir antes alguno con «Revisar y emitir»."}`;
+    : `Lo que falta facturar${inicio ? ` desde el ${ddmm(inicio)}, cuando ${esc(d.emisor.razon_social ?? "la empresa")} empezó a usar Mostrador` : ""}.${d.automatica === false ? " Elegí los cobros y tocá «Revisar y emitir»: antes de mandar nada a ARCA se ve cada comprobante." : " Con la facturación automática prendida, cada cobro sale solo apenas entra: los que esperan tu decisión se eligen y se emiten con «Revisar y emitir»."}`;
   const cab0 = `<div class="cabecera"><div><h1>${tit}</h1><p>${txt}</p></div></div>${factPruebas(d)}`;
   if (!cobros && !inicio) { $("#main").innerHTML = `${cab0}<div class="panel vacio">Mercado Pago todavía no está conectado.</div>`; return; }
   if (!S.factPer || S.factPer === "inicio") S.factPer = "15";
@@ -5334,7 +5350,7 @@ async function factVista(k, op = {}) {
       cab = `${factFiltrosHTML(k, st.filas, l)}
         <div class="panel" style="display:flex;flex-direction:column;gap:6px">${st.aviso ? `<div class="peq" style="color:var(--ladrillo)">${esc(st.aviso)}</div>` : ""}
         ${l.length ? `<div style="font-size:14px">${Object.keys(g).sort().map((x) => `<b>Factura ${esc(x)}</b>: ${g[x][0].toLocaleString("es-AR")} (${factPesos(g[x][1])})`).join(" · ")}${st.parado ? " · <b>lectura detenida</b>" : ""}</div>` : ""}
-        ${l.some((f) => f.dec) ? `<div style="font-size:14px">${(() => { const e = {}; for (const f of l) if (f.dec) { const x = f.dec.hacer === "esperar" ? "Esperan" : f.dec.hacer === "emitir" ? "Se emiten solos" : f.dec.hacer === "aprobar" ? "Para aprobar" : "No se facturan"; e[x] = (e[x] ?? 0) + 1; } return Object.entries(e).map(([x, n]) => `<b>${x}</b>: ${n.toLocaleString("es-AR")}`).join(" · "); })()} · según las <a href="#" data-ir="fact_reglas">reglas</a> y los límites legales.${d.automatica === false ? " La facturación automática está apagada: se emite con «Revisar y emitir»." : " Lo que dice «Se emiten solos» sale apenas entra el cobro; también se puede emitir antes con «Revisar y emitir»."}</div>` : ""}</div>`;
+        ${l.some((f) => f.dec) ? `<div style="font-size:14px">${(() => { const e = {}; for (const f of l) if (f.dec) { const x = f.dec.hacer === "esperar" ? "Esperan" : f.dec.hacer === "emitir" ? "Se emiten solos" : f.dec.hacer === "aprobar" ? "Para aprobar" : "No se facturan"; e[x] = (e[x] ?? 0) + 1; } return Object.entries(e).map(([x, n]) => `<b>${x}</b>: ${n.toLocaleString("es-AR")}`).join(" · "); })()} · según las <a href="#" data-ir="fact_reglas">reglas</a> y los límites legales.${d.automatica === false ? " La facturación automática está apagada: se emite con «Revisar y emitir»." : " Lo que dice «Se emite solo» sale en menos de un minuto: no hace falta hacer nada."}</div>` : ""}</div>`;
     }
     const pie = !st.cargando ? `<div class="panel peq" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Leído ${factHace(st.leido)}. Mientras la app esté abierta, volver a esta lista no lo lee de nuevo.${cobros ? " «Facturar» en un cobro anterior lo manda a «Por emitir»: antes revisá que no lo haya facturado otro sistema." : ""}</span><button type="button" class="btn lin chico" id="fAct">Actualizar</button></div>` : "";
     const grises = st.cargando ? `<tr aria-hidden="true">${[90, 50, 140, 30, 120, 70].map((w) => `<td><div style="height:12px;width:${w}px;border-radius:4px;background:var(--linea)"></div></td>`).join("")}</tr>`.repeat(3) : "";
@@ -9316,6 +9332,7 @@ setInterval(() => {
 }, 60000);
 function rtEvento(ev, p) {
   const yo = S.yo?.usuario?.id;
+  if (ev === "facturacion") { factEnVivo(p); return; }
   if (ev === "chat") {
     if (S.tab === "chat") { if (S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(true), 30); rtLuego("chatl", cargarChats, 300); }
     if (p.autor_id !== yo && !(S.tab === "chat" && S.chatId === p.chat && !document.hidden)) { sonar(); aviso(p.nuevo ? `${p.autor} te sumó a ${p.grupo}` : p.grupo ? `${p.autor} escribió en ${p.grupo}` : `${p.autor} te escribió`); }
