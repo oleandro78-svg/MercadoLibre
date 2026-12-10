@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101950";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612102021";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2353,7 +2353,6 @@ function armarNav() {
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
   }
   // Notificaciones (la campana): primero en el menú, con las que no se leyeron de todos los negocios
-  html = `<button type="button" data-nh class="nav-nh">Notificaciones${S.nh?.n ? `<span class="cuenta-n rojo">${S.nh.n > 99 ? "99+" : S.nh.n}</span>` : ""}</button>` + html;
   $("#nav").innerHTML = html;
   pintarSubNav();
   if (!S.nhPedido) { S.nhPedido = true; nhContar(); setInterval(() => { if (!document.hidden) nhContar(); }, 300_000); }
