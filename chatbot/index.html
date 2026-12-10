@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612102041";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612102104";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1664,6 +1664,8 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .eq-plan button.on{background:var(--pino-2);border-color:var(--pino);color:var(--pino-t);font-weight:600}
 .eq-blq{margin-top:18px;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
 .eq-blq>h3{margin:0;padding:11px 16px;font-size:16px;background:var(--sup2)}
+.eq-emps>p{margin:10px 16px 4px}.eq-emp{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid var(--linea)}.eq-emp>span:first-child{display:grid;min-width:0}.eq-emp small{color:var(--tinta-3,#8A96A3);font-size:12px}
+.eq-seg button[disabled]{opacity:.45;cursor:default}.eq-ctas-e{font-weight:600;font-size:12px;margin-top:4px;color:var(--tinta-2,inherit)}
 .eq-ley{display:grid;gap:4px;padding:10px 16px;border-bottom:1px solid var(--linea);font-size:12.5px;color:var(--piz)}.eq-ley b{color:var(--tinta)}
 .eq-ar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)}.eq-ar-t{grid-column:1/-1}
 .eq-ar:first-of-type{border-top:0}
@@ -2978,7 +2980,7 @@ function eqPintar() {
     <button type="button" class="eq-sumar" id="eqSumar"${libres ? "" : " disabled"}>+ Sumar una persona${libres ? "" : " (llegaste al límite del plan)"}</button>
     ${bajas.length ? `<details class="eq-bajas"><summary>Dadas de baja (${bajas.length})</summary>${bajas.map((m) => `<div class="eq-baja"><span>${esc(m.nombre || m.email)}</span><button type="button" class="enlace" data-eqre="${m.id}">Volver a sumar</button></div>`).join("")}</details>` : ""}
     <p class="mut peq eq-avz">Casos especiales (asignar por categoría o publicación, notificaciones de todo el negocio): <button type="button" class="enlace" data-ir="asignaciones">Asignaciones</button> · <button type="button" class="enlace" data-ir="notificaciones">Notificaciones del negocio</button></p></div>`;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Tocá una persona para ver y cambiar qué puede hacer, qué le llega y cuándo trabaja. Vale para todas las cuentas del negocio, salvo que elijas algunas.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Tocá una persona para ver y cambiar qué puede hacer, qué le llega y cuándo trabaja. ${(S.eq.f.empresas ?? []).length > 1 ? "Vale para todas las empresas y cuentas del cliente" : "Vale para todas las cuentas del negocio"}, salvo que elijas algunas.</p></div></div>
     <div class="eq-app${S.eq.sel ? " ficha" : ""}" id="eqApp">${lista}<div class="eq-fic" id="eqFic">${S.eq.sel ? eqFicha() : `<div class="eq-vacia">Elegí una persona de la lista.</div>`}</div></div>`;
   const m = $("#main");
   $("#eqSumar").onclick = () => sumarPersona(S.eq.emp, libres);
@@ -2988,26 +2990,30 @@ function eqPintar() {
 // Estado de la ficha mientras se edita (se guarda con «Guardar cambios»)
 function eqEstado() {
   const { p } = eqPersona(S.eq.sel);
-  if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})),
+  if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})), empresas: JSON.parse(JSON.stringify(p.empresas ?? {})), en: { ...(p.en ?? { [S.eq.emp]: p.rol }) },
     opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, plantilla: p.plantilla, sucio: false };
   return S.eq.cambios;
 }
 function eqOpsDeNivel(a, n) { return a.ops.filter((o) => n > 0 && o[2] <= Math.max(1, n)).map((o) => o[0]); }
 function eqFicha() {
   const x = eqPersona(S.eq.sel); if (!x) return "";
-  const { m, p } = x, c = eqEstado(), { f } = S.eq, adm = c.rol === "admin", vos = m.vos;
-  const cuentas = f.cuentas ?? [];
+  const { m, p } = x, c = eqEstado(), { f } = S.eq, vos = m.vos;
+  const emps = f.empresas ?? [], multi = emps.length > 1, susEmps = emps.filter((e) => c.en[e.id]);
+  const adm = susEmps.length ? susEmps.every((e) => c.en[e.id] === "admin") : c.rol === "admin";
+  const cuentas = (f.cuentas ?? []).filter((q) => !q.empresa_id || c.en[q.empresa_id]), nomCta = (q) => `${q.canal} · ${q.nombre}`;
   const area = (a) => {
     const n = adm ? 3 : (c.niveles[a.k] ?? 0), ab = S.eq.abierta === a.k, verbo = a.verbo;
     const exp = adm ? "Ve y hace todo." : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
     const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa en su horario.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
-    const sel = c.cuentas[a.k], ctxt = !a.cuentas || cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
+    const sel = c.cuentas[a.k], selE = c.empresas[a.k], ctxt = a.cuentas ? (cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`)
+      : susEmps.length < 2 ? "" : !selE?.length ? "En todas las empresas" : `Solo en ${selE.map((id) => emps.find((e) => e.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
     return `<div class="eq-ar"><div class="eq-ar-t"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small><span class="eq-exp">${esc(exp)}${tarea}</span>
         ${!adm && n > 0 ? `<button type="button" class="enlace eq-mas" data-eqmas="${a.k}">${ab ? "Menos opciones" : `Más opciones${ctxt ? ` · ${esc(ctxt)}` : ""}`}</button>` : ""}</div>
       <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
       ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && (adm || n >= 2) ? " on" : ""}${!adm && n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
       ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
-        ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${cuentas.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(q.canal)} · ${esc(q.nombre)}</label>`).join("")}</div>` : ""}
+        ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${(susEmps.length > 1 ? susEmps : [null]).map((e) => { const l = cuentas.filter((q) => !e || q.empresa_id === e.id); return l.length ? `${e ? `<small class="eq-ctas-e">${esc(e.nombre)}</small>` : ""}${l.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(nomCta(q))}</label>`).join("")}` : ""; }).join("")}</div>` : ""}
+        ${!a.cuentas && susEmps.length > 1 ? `<div class="eq-ctas"><b>En qué empresas</b>${susEmps.map((e) => `<label><input type="checkbox" data-eqemp="${a.k}" value="${esc(e.id)}"${!selE?.length || selE.includes(e.id) ? " checked" : ""}> ${esc(e.nombre)}</label>`).join("")}</div>` : ""}
         ${a.k === "fact" ? `<div class="eq-lim"><label>Puede emitir y hacer notas de crédito hasta $ <input data-eqfact="tope" inputmode="numeric" placeholder="sin tope" value="${c.fact.tope ? esc(String(c.fact.tope)) : ""}"></label>
           <label><input type="checkbox" data-eqfact="nc_doble"${c.fact.nc_doble ? " checked" : ""}> Las notas de crédito y las facturas rehechas las confirma un administrador</label>
           <label><input type="checkbox" data-eqfact="solo_b"${c.fact.solo_b ? " checked" : ""}> Solo Factura B (las A las hace un administrador)</label></div>` : ""}</div>` : ""}</div>`;
@@ -3017,9 +3023,11 @@ function eqFicha() {
   const disp = (m.dispositivos ?? []).length;
   return `<button type="button" class="btn lin chico eq-vol" data-eqvol>‹ Equipo</button>
     <div class="eq-fh"><span class="eq-av g" style="background:${m.color}">${esc(iniciales(m.nombre || m.email))}</span><div style="flex:1;min-width:180px"><h2>${esc(m.nombre || m.email)}${vos ? " (vos)" : ""}</h2><p class="mut peq" style="margin:2px 0 0">${esc(m.email ?? "")}${m.estado === "invitado" ? " · Invitado: todavía no entró" : ""} · ${disp ? `Notificaciones activas en ${disp === 1 ? "1 dispositivo" : `${disp} dispositivos`}` : "Sin notificaciones activadas"}</p></div>
-      <span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>
+      ${multi ? "" : `<span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>`}
       <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
-    ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador ve y hace todo, en todas las cuentas. Igual se elige qué le llega y en qué horario.</p>`
+    ${multi ? `<section class="eq-blq eq-emps"><h3>En qué empresas trabaja</h3><p class="mut peq">Esta ficha vale para todas las empresas del cliente. En cada una elegís si está y con qué rol.</p>${emps.map((e) => { const r = c.en[e.id] ?? null, no = vos || !e.administra;
+        return `<div class="eq-emp"><span><b>${esc(e.nombre)}</b>${e.administra ? "" : `<small>No la administrás</small>`}</span><span class="eq-seg">${[[null, "No está"], ["operador", "Operador"], ["admin", "Administrador"]].map(([v, t]) => `<button type="button" class="${r === v ? "on" : ""}" data-eqen="${esc(e.id)}" data-v="${v ?? ""}"${no || (e.esta && !v) ? " disabled" : ""}>${t}</button>`).join("")}</span></div>`; }).join("")}</section>` : ""}
+    ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador ve y hace todo, en todas las cuentas${multi ? " de las empresas donde lo es" : ""}. Igual se elige qué le llega y en qué horario.</p>`
       : `<div class="eq-plan"><span>Empezar con un perfil:</span>${Object.keys(EQ_PERFILES).map((n) => `<button type="button" class="${c.plantilla === n ? "on" : ""}" data-eqplan="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="${c.plantilla ? "" : "on"}" data-eqplan="">A medida</button></div>
         <p class="mut peq" style="margin:6px 0 0">${c.plantilla ? `<b>${esc(c.plantilla)}:</b> ${esc(EQ_PERFILES[c.plantilla]?.txt ?? "")} Pone los niveles de abajo de una vez; si cambiás alguno, pasa a «A medida».` : "Cada nivel está elegido a mano. Un perfil los pone todos de una vez."}</p>`}
     <section class="eq-blq"><h3>Qué puede hacer</h3>
@@ -3051,12 +3059,13 @@ async function eqClic(e) {
   const pl = t.closest("[data-eqplan]"); if (pl) { const n = pl.dataset.eqplan; if (!n) { c.plantilla = null; eqSucio(); return; }
     for (const a of f.areas) { const v = EQ_PERFILES[n].n[a.k] ?? 0; c.niveles[a.k] = v; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, v)) c.opciones.add(o); c.tareas[a.k] = v >= 2 && !!a.llega; }
     c.plantilla = n; eqSucio(); return; }
-  const ro = t.closest("[data-eqrol]"); if (ro && !ro.disabled) { c.rol = ro.dataset.eqrol; eqSucio(); return; }
+  const ro = t.closest("[data-eqrol]"); if (ro && !ro.disabled) { c.rol = ro.dataset.eqrol; c.en[S.eq.emp] = c.rol; eqSucio(); return; }
+  const en = t.closest("[data-eqen]"); if (en && !en.disabled) { c.en[en.dataset.eqen] = en.dataset.v || null; if (en.dataset.eqen === S.eq.emp && en.dataset.v) c.rol = en.dataset.v; eqSucio(); return; }
   const di = t.closest("[data-eqdia]"); if (di) { const d = Number(di.dataset.eqdia), i = c.horario.findIndex((x) => x.dia === d);
     if (i >= 0) c.horario.splice(i, 1); else { const ant = c.horario[0]; c.horario.push({ dia: d, desde: ant?.desde ?? "09:00", hasta: ant?.hasta ?? "18:00" }); c.horario.sort((p, q) => p.dia - q.dia); } eqSucio(); return; }
-  const ax = t.closest("[data-eqausx]"); if (ax) { if (await seguro(() => api("excepcion_borrar", { cliente_id: S.eq.emp, id: Number(ax.dataset.eqausx) }))) { aviso("Ausencia quitada"); eqRecargar(); } return; }
+  const ax = t.closest("[data-eqausx]"); if (ax) { if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, usuario_id: c.uid, quitar: Number(ax.dataset.eqausx) }))) { aviso("Ausencia quitada"); eqRecargar(); } return; }
   if (t.closest("[data-eqaus]")) { const d = $("#eqAusD").value, h = $("#eqAusH").value || d; if (!d) return aviso("Elegí desde qué día");
-    const { m } = eqPersona(S.eq.sel); if (await seguro(() => api("excepcion_guardar", { cliente_id: S.eq.emp, miembro_id: m.id, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
+    if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, usuario_id: c.uid, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
   const ac = t.closest("[data-eqa]"); if (ac) { const { m } = eqPersona(S.eq.sel), quien = m.nombre || m.email; ac.closest("details")?.removeAttribute("open");
     if (ac.dataset.eqa === "nombre") { const nuevo = prompt(`Nombre de ${m.email}:`, m.nombre ?? ""); if (nuevo?.trim() && nuevo.trim() !== m.nombre && await seguro(() => api("miembro_cambiar", { id: m.id, nombre: nuevo.trim() }))) { aviso("Nombre cambiado"); VISTAS.equipo(); } }
     else if (ac.dataset.eqa === "codigo") { const x = await seguro(() => api("miembro_codigo", { id: m.id })); if (x) mostrarCodigo(quien, x.email, x.codigo, m.estado === "invitado"); }
@@ -3065,17 +3074,21 @@ async function eqClic(e) {
     return; }
   const gu = t.closest("[data-eqguardar]"); if (gu) {
     const listo = botonEspera(gu, "Guardando");
-    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, usuario_id: c.uid, rol: c.rol, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
     if (!y) { listo("Guardar cambios"); return; }
     aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
 }
 function eqInput(e) {
   const t = e.target; if (!S.eq?.sel) return; const c = eqEstado();
   if (t.dataset.eqop) { if (e.type !== "change") return; t.checked ? c.opciones.add(t.dataset.eqop) : c.opciones.delete(t.dataset.eqop); c.plantilla = null; eqSucio(); return; }
-  if (t.dataset.eqcta) { if (e.type !== "change") return; const k = t.dataset.eqcta, todas = S.eq.f.cuentas.map((q) => q.id);
+  if (t.dataset.eqemp) { if (e.type !== "change") return; const k = t.dataset.eqemp, todas = document.querySelectorAll(`[data-eqemp="${k}"]`).length;
+    const marcadas = [...document.querySelectorAll(`[data-eqemp="${k}"]:checked`)].map((x) => x.value);
+    if (!marcadas.length) { t.checked = true; return aviso("Tiene que quedar al menos una empresa"); }
+    c.empresas[k] = marcadas.length === todas ? null : marcadas; eqSucio(); return; }
+  if (t.dataset.eqcta) { if (e.type !== "change") return; const k = t.dataset.eqcta, todas = document.querySelectorAll(`[data-eqcta="${k}"]`).length;
     const marcadas = [...document.querySelectorAll(`[data-eqcta="${k}"]:checked`)].map((x) => x.value);
     if (!marcadas.length) { t.checked = true; return aviso("Tiene que quedar al menos una cuenta"); }
-    c.cuentas[k] = marcadas.length === todas.length ? null : marcadas; eqSucio(); return; }
+    c.cuentas[k] = marcadas.length === todas ? null : marcadas; eqSucio(); return; }
   if (t.dataset.eqh) { const x = c.horario.find((y) => y.dia === Number(t.dataset.eqh)); if (x && t.value) { x[t.dataset.c] = t.value; if (e.type === "change") eqSucio(); else { c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } } } return; }
   if (t.dataset.eqfact) { if (t.type === "checkbox" && e.type !== "change") return; c.fact[t.dataset.eqfact] = t.type === "checkbox" ? t.checked : t.value.replace(/\D/g, ""); c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } }
 }
