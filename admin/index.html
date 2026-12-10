@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101949";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101950";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4982,6 +4982,8 @@ function fechaArg(inp) {
   sel.addEventListener("change", () => { inp.value = sel.value; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); });
 }
 new MutationObserver(() => document.querySelectorAll('input[type="date"]:not(.fecha-ar-sel)').forEach(fechaArg)).observe(document.documentElement, { childList: true, subtree: true });
+// Los formularios leídos con FormData toman el texto que se ve (dd/mm/aaaa): se pasa a aaaa-mm-dd, como antes
+document.addEventListener("formdata", (e) => { e.target.querySelectorAll?.("input[data-fecha-ar][name]").forEach((i) => e.formData.set(i.name, i.value)); });
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-fhist]"); if (!b) return; const f = document.querySelector(`[data-fhistf="${b.dataset.fhist}"]`); if (!f) return;
   f.hidden = !f.hidden; b.setAttribute("aria-expanded", String(!f.hidden)); const n = f.querySelectorAll("li").length; b.textContent = f.hidden ? `Ver ${n === 1 ? "el intento" : `los ${n} intentos`}` : "Ocultar los intentos"; });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-faprender]"); if (a) { e.preventDefault(); ir("fact_config"); } });
