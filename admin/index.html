@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102021";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102024";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -8614,7 +8614,7 @@ async function panelNotas(caja, origen, ref, alContar) {
   alContar?.(notas.length);
   const porId = new Map(notas.map((n) => [n.id, n]));
   const corregidas = new Set(notas.map((n) => n.corrige_id).filter(Boolean));
-  const fh = (f) => new Date(f).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const fh = (f) => { const e = fechaHoraAR(f); return e ? `${e.dia} ${e.hora}` : ""; };
   const nombres = [...(r.equipo ?? []).map((m) => m.nombre), "Todos"].sort((a, b) => b.length - a.length);
   const citas = (t) => { let h = esc(t); for (const n of nombres) h = h.replace(new RegExp(`@${esc(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "gi"), (x) => `<b class="nt-cita">${x}</b>`); return h; };
   const TIPO = { pregunta: "Preguntó", venta: "Compró", devolucion: "Devolución" };
@@ -8623,10 +8623,10 @@ async function panelNotas(caja, origen, ref, alContar) {
     const c = n.corrige_id ? porId.get(n.corrige_id) : null;
     return `<div class="nt ${n.aqui ? "" : "nt-otra"}" id="nt-${n.id}">
       <div class="nt-cab"><b>${esc(n.autor)}</b><span>${fh(n.fecha)}</span>${donde(n.origen, n.ref, n.ref_txt)}${n.para?.length ? `<span>para ${esc(n.para.join(", "))}</span>` : ""}</div>
-      ${c ? `<div class="nt-ref">Corrige la nota de ${esc(c.autor)} del ${fh(c.fecha)}</div>` : ""}
+      ${c ? `<div class="nt-ref">Responde a la nota de ${esc(c.autor)} del ${fh(c.fecha)}</div>` : ""}
       <div class="nt-tx">${citas(n.texto)}</div>
-      ${corregidas.has(n.id) ? `<div class="peq mut">Tiene una corrección más abajo.</div>` : ""}
-      <div class="nt-pie"><button class="urg-marcar" type="button" data-ncorr="${n.id}">Corregir</button></div></div>`;
+      ${corregidas.has(n.id) ? `<div class="peq mut">Tiene una respuesta más abajo.</div>` : ""}
+      <div class="nt-pie"><button class="urg-marcar" type="button" data-ncorr="${n.id}">Responder</button></div></div>`;
   };
   const rec = r.recorrido ?? [];
   caja.innerHTML = `
@@ -8652,7 +8652,7 @@ async function panelNotas(caja, origen, ref, alContar) {
     }
     const co = e.target.closest("[data-ncorr]"); if (co) {
       const n = porId.get(Number(co.dataset.ncorr)); st.corrige = n.id;
-      ver.hidden = false; ver.innerHTML = `Vas a corregir la nota de ${esc(n.autor)} del ${fh(n.fecha)}. La original queda como está. <button class="urg-marcar" type="button" data-ncorr-no style="padding:0 0 0 6px">No corregir</button>`;
+      ver.hidden = false; ver.innerHTML = `Vas a responder a la nota de ${esc(n.autor)} del ${fh(n.fecha)}. <button class="urg-marcar" type="button" data-ncorr-no style="padding:0 0 0 6px">Cancelar</button>`;
       tx.focus(); return;
     }
     if (e.target.closest("[data-ncorr-no]")) { st.corrige = null; ver.hidden = true; return; }
