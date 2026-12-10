@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101857";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101904";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -918,7 +918,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .mi-resto{padding:14px 16px;font-size:16px;color:var(--wa-meta)}.mi-per+.mi-resto{border-top:1px solid rgba(134,150,160,.2)}
 .b-sis{align-self:center;background:transparent;box-shadow:none;color:var(--piz);font-size:13px;text-align:center}
 .adj-mini{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--papel);flex:0 0 auto}.adj-mini:not([src]){animation:pulso 1.2s ease-in-out infinite}
-.adj-falla{animation:none!important}.adj-t{display:flex;flex-direction:column;min-width:0}.adj-t span:first-child{overflow-wrap:anywhere}.adj-img{padding:6px}
+.rcv-adj{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rcv-adj .adj{margin-top:0}.rcv-adj .adj.adj-img{width:min(180px,calc(50% - 4px))}.adj-falla{animation:none!important}.adj-t{display:flex;flex-direction:column;min-width:0}.adj-t span:first-child{overflow-wrap:anywhere}.adj-img{padding:6px}
 .adj.adj-img{flex-direction:column;align-items:stretch;gap:4px;padding:5px;width:min(240px,100%);box-sizing:border-box}
 .adj-img .adj-mini{width:100%;height:auto;min-height:120px;max-height:300px;object-fit:contain;border-radius:8px;background:#fff}.adj-img .adj-mini[src]{min-height:0}
 .adj-img .adj-t{flex-direction:row;gap:6px;font-size:11px;font-weight:400;color:var(--piz);padding:0 2px}.adj-img .adj-t span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.adj-img .adj-t span+span{white-space:nowrap;flex:none}
@@ -13262,6 +13262,23 @@ function copiarTexto(t, ok) {
   else aviso("No se pudo copiar: seleccioná el texto y copialo");
 }
 // Conversación del reclamo con MercadoLibre (solo los reportados desde la app: los de Ayuda no se leen por la API)
+// Fotos de los mensajes de un reclamo de Oportunidades: chiquitas en la conversación (de a tres por vez)
+const ADJ_RCV = {};
+const adjRecupero = (claim, archivo, nombre) => ADJ_RCV[archivo] ??= rApi("rent_recupero_adjunto", { claim_id: claim, archivo, nombre }, 60_000).catch((e) => { delete ADJ_RCV[archivo]; throw e; });
+async function rcvMinis(claim, v) {
+  S.minis = S.minis ?? {};
+  const imgs = [...v.querySelectorAll("img[data-rcvmini]:not([src])")];
+  for (let i = 0; i < imgs.length; i += 3) {
+    await Promise.all(imgs.slice(i, i + 3).map(async (img) => {
+      try {
+        const r = await adjRecupero(claim, img.dataset.rcvmini);
+        if (!/^image\//.test(r.tipo)) { img.replaceWith(document.createRange().createContextualFragment(ICONO_M.clip)); return; }
+        S.minis[`rcv:${img.dataset.rcvmini}`] = `data:${r.tipo};base64,${r.datos}`;
+        img.src = S.minis[`rcv:${img.dataset.rcvmini}`];
+      } catch { img.classList.add("adj-falla"); }
+    }));
+  }
+}
 async function opConversacion(x) {
   const v = cajon(`<div class="cajon-cab"><h2>Reclamo · ${esc((x.titulo ?? "").slice(0, 50))}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div id="rcvC"><p class="mut">${buscandoTxt("Leyendo el reclamo en MercadoLibre")}</p></div>`);
   const r = await seguro(() => rApi("rent_recupero_conversacion", { claim_id: x.claim_id }, 30_000));
@@ -13270,14 +13287,24 @@ async function opConversacion(x) {
   const pintar = () => {
     v.querySelector("#rcvC").innerHTML = `<p class="mut peq" style="margin:0 0 10px">Venta #${etqCp(r.venta ?? "")} · reclamo ${etqCp(String(x.claim_id))}</p>
       <div style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto">${r.msjs.length ? r.msjs.map((m) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px;${m.de === "respondent" ? "background:var(--sup)" : ""}">
-        <div class="peq"><b>${esc(m.de_txt)}</b> <span class="mut">a ${esc(m.para_txt.toLowerCase() === "vos" ? "vos" : m.para_txt)} · ${fecha(m.at)}</span></div>
-        <div class="pre" style="margin-top:4px">${esc(m.texto)}</div>${m.adjuntos?.length ? `<div class="mut peq" style="margin-top:4px">Adjuntos: ${m.adjuntos.map(esc).join(" · ")}</div>` : ""}</div>`).join("") : `<p class="mut">Todavía no hay mensajes en el reclamo.</p>`}</div>
+        <div class="peq"><b>${esc(m.de_txt)}</b> <span class="mut">a ${esc(m.para_txt.toLowerCase() === "vos" ? "vos" : m.para_txt)} · ${fechaHoraAR(m.at)}</span></div>
+        <div class="pre" style="margin-top:4px">${esc(m.texto)}</div>${m.adjuntos?.length ? `<div class="rcv-adj">${m.adjuntos.map((a) => { const o = typeof a === "string" ? { id: "", nombre: a } : a, img = esImagen(o), k = `rcv:${o.id}`;
+          return o.id ? `<button type="button" class="adj ${img ? "adj-img" : ""}" data-rcvadj="${esc(o.id)}" data-nom="${esc(o.nombre)}">${img ? `<img class="adj-mini" data-rcvmini="${esc(o.id)}" alt="" ${S.minis?.[k] ? `src="${S.minis[k]}"` : ""}>` : ICONO_M.clip}<span class="adj-t"><span>${esc(o.nombre)}</span>${o.bytes ? `<span class="mut">${pesoTxt(o.bytes)}</span>` : ""}</span></button>` : `<span class="mut peq">${esc(o.nombre)}</span>`; }).join("")}</div>` : ""}</div>`).join("") : `<p class="mut">Todavía no hay mensajes en el reclamo.</p>`}</div>
       ${r.responder ? `<h3 class="rec-h3" style="margin-top:14px">Responder a MercadoLibre</h3>
         <textarea id="rcvT" rows="5" maxlength="2000" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)" placeholder="Escribí la respuesta"></textarea>
         <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label class="btn lin chico" style="cursor:pointer">Agregar fotos o PDF<input id="rcvF" type="file" accept="image/jpeg,image/png,application/pdf" multiple hidden></label><span class="mut peq" id="rcvL">${archivos.length ? archivos.map((a) => esc(a.nombre)).join(" · ") : "JPG, PNG o PDF de hasta 5 MB"}</span></div>
         <p class="mut peq" style="margin:8px 0 0">El mensaje le llega al mediador de MercadoLibre dentro del reclamo. Una vez enviado no se puede cambiar.</p>
         <div class="fila" style="margin-top:10px"><button class="btn osc" type="button" id="rcvOk">Enviar a MercadoLibre</button></div>`
         : `<p class="mut peq" style="margin:12px 0 0">${r.cerrado ? "El reclamo está cerrado." : "Por ahora MercadoLibre no habilita responderle en este reclamo. Cuando te pida algo, te llega una notificación y lo respondés desde acá."}</p>`}`;
+    rcvMinis(x.claim_id, v);
+    v.querySelector("#rcvC").onclick = async (e) => {
+      const b = e.target.closest("[data-rcvadj]"); if (!b) return;
+      // Fotos: se ven dentro de la app, pasando de una a otra
+      if (b.querySelector("img[src]")) { const imgs = [...v.querySelectorAll("[data-rcvadj] img[src]")]; verFotos(imgs.map((i) => i.src), Math.max(0, imgs.indexOf(b.querySelector("img[src]")))); return; }
+      b.disabled = true; const a = await seguro(() => adjRecupero(x.claim_id, b.dataset.rcvadj, b.dataset.nom)); b.disabled = false;
+      if (a && /^image\//.test(a.tipo)) { verFotos([`data:${a.tipo};base64,${a.datos}`], 0); return; }
+      if (a) abrirArchivo(a);
+    };
     if (!r.responder) return;
     v.querySelector("#rcvF").onchange = async (e) => {
       for (const f of [...e.target.files]) {
