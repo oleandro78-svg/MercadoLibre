@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100032";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100059";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -11593,8 +11593,13 @@ function abrirDesdeEnlace(h) {
   const [t, q] = String(h || "").split("?"), deE = new URLSearchParams(q ?? "").get("e") || "";
   // Dueño de la app: las pantallas por cliente (Rentabilidad, Facturación…) quedan en el cliente del aviso
   if (deE && S.rol === "admin") S.empSel = deE;
-  // Operador de varios clientes mirando uno solo: si el aviso es de otro de sus clientes, pasa a ese
-  if (deE && S.rol === "operador" && S.clienteId && S.clienteId !== deE && clienteYo(deE)) { S.clienteId = deE; S.msjEmp = deE; try { armarNav(); } catch {} }
+  // Persona de varios negocios mirando uno solo (administrador u operador): si el aviso es de otro de sus negocios,
+  // pasa a ese (como si lo eligiera arriba) y después abre lo avisado
+  if (deE && S.modo === "usuario" && !comoDueno() && S.clienteId && S.clienteId !== deE && clienteYo(deE)) {
+    elegirCliente(deE); S.filtros.cuenta_id = ""; S.confCta = ""; S.msjEmp = deE;
+    (async () => { await recargar(); armarSelector(); armarNav(); if (!abrirDesdeEnlace(t)) ir(inicio()); })();
+    return true;
+  }
   // Dueño de la app en soporte de otro cliente: pasa al cliente del aviso
   if (deE && S.rol === "admin" && S.soporte && S.soporte !== deE && /^#(mensajes|pregunta|preguntas|devoluciones|reclamos|posventa|despacho|chat|calendario)\b/.test(t)) {
     const em = (S.yo?.clientes ?? []).find((x) => x.id === deE) ?? (S.res?.clientes ?? []).find((x) => x.id === deE);
