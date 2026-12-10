@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101222";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101249";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5549,10 +5549,6 @@ VISTAS.fact_config = async () => {
         <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fIb">Ingresos Brutos</label><input id="fIb" value="${esc(e.iibb ?? "")}"></div><div><label class="et" for="fIn">Inicio de actividades</label><input id="fIn" type="date" value="${esc(e.inicio_actividades ?? "")}"></div></div>
         <p class="peq mut">Ingresos Brutos e inicio de actividades no salen del padrón de ARCA: se cargan una vez.</p></div>
-      <div class="panel"><h2>Inicio con Mostrador</h2>
-        <label class="et" for="fDesde">Facturar con Mostrador desde</label><input id="fDesde" type="date" value="${esc(e.facturar_desde_cargado ?? e.facturar_desde ?? "")}">
-        <label class="check" style="margin-top:8px"><input type="checkbox" id="fApag" ${e.sistema_anterior?.apagado ? "checked" : ""}> <span>Ya apagué la facturación automática del sistema anterior desde esa fecha.</span></label>
-        <p class="peq mut" style="margin:4px 0 0">Desde ese día factura solo Mostrador. Si el sistema anterior sigue facturando los cobros de Mercado Pago, se van a facturar dos veces. Hasta marcarlo no se puede emitir. Los cobros anteriores se pueden facturar igual, confirmando cada vez que no están facturados.</p></div>
       <div class="panel"><h2>Contacto de la empresa</h2>
         <div class="fila"><div><label class="et" for="fTel">Teléfono o WhatsApp</label><input id="fTel" value="${esc(em.telefono ?? "")}" maxlength="40"></div><div><label class="et" for="fMail">Correo de la empresa</label><input id="fMail" type="email" value="${esc(em.correo ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fWeb">Sitio web</label><input id="fWeb" value="${esc(em.web ?? "")}" placeholder="tutienda.com.ar"></div><div><label class="et" for="fCto">Persona de contacto</label><input id="fCto" value="${esc(em.contacto ?? "")}"></div></div>
@@ -5618,7 +5614,7 @@ VISTAS.fact_config = async () => {
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
   $("#fGuardar").onclick = async () => {
-    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value, facturar_desde: $("#fDesde").value, sistema_anterior_apagado: $("#fApag").checked,
+    const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
       empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
     const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
