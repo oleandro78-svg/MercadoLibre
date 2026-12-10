@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100220";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100241";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -207,7 +207,19 @@ input[type=range]{width:100%;accent-color:var(--pino)}
 .ds-prodpie{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--linea);padding-top:8px}
 .ds-chips{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.ds-chips:empty{display:none}.ds-chip{padding-right:4px}.ds-chip button{border:0;background:transparent;color:inherit;font:700 14px/1 var(--fuente);width:20px;height:20px;border-radius:50%;cursor:pointer;padding:0}
 @media (max-width:640px){.ds-sel>.mas-caja{flex:1 1 100%}.ds-sel>.mas-caja>.btn{width:100%;justify-content:flex-start}}
-.ds-imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.ds-imp select{width:auto;min-width:220px;max-width:100%}
+.ds-imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.ds-ver{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ds-imp:empty{display:none}
+@media (max-width:960px){
+.ds-ver>span{display:none}
+.ds-imp{gap:8px;margin:8px 0 6px;flex-wrap:nowrap}
+.ds-imp>.btn{flex:none;padding:6px 10px;font-size:13px}
+.ds-imp select{min-width:0;flex:1 1 auto;width:auto}
+.ds-imp .ds-sinimp{color:var(--piz);font-size:13px;min-width:0}
+#main:has(#dsBarra){padding-top:8px}
+#main:has(#opTabs) .op-panel{padding:0}
+.ds-barra{margin:0 0 8px}
+}.ds-imp select{width:auto;min-width:220px;max-width:100%}
 .imp-per select{width:auto;min-width:220px;max-width:100%}
 .ds-it{display:flex;gap:12px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:12px;cursor:pointer;min-width:0}
 .ds-it input{width:20px;height:20px;flex:none;accent-color:var(--pino)}.ds-it .foto{width:56px;height:56px;border-radius:10px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--linea)}
@@ -423,7 +435,33 @@ input[type=file]{max-width:100%}
 .barras .b i{display:block;min-height:2px}
 .ejes{display:flex;justify-content:space-between;font-size:12.5px;color:var(--piz);margin-top:6px}
 .rt-nota{background:var(--ambar-2,#FDF1D9);color:var(--ambar-t,#6B4A05);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.op-panel{overflow:hidden}.op-tot{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--linea)}.op-tot b{font-size:20px;display:block}.op-tot span{font-size:12.5px;color:var(--piz)}.op-caso{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--linea)}.op-caso:first-of-type{border-top:0}.op-t{font-weight:600}.op-m{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}.op-m small{display:block;font-weight:500;font-size:12px;color:var(--piz)}.ch-op{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}.ch-op.r{background:#fbe9e5;color:#b2432f}.ch-op.v{background:#e6f0ea;color:#2f6b4f}.ch-op.g{background:#eef0ed;color:#55605a}.ch-op.a{background:#fdf1dc;color:#a86a12}.op-med{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.op-med{grid-template-columns:1fr 1fr}}
+.op-panel{overflow:hidden}.op-tot{display:flex;gap:18px;padding:12px 14px;border-bottom:1px solid var(--linea)}.op-tot b{font-size:20px;display:block}.op-tot span{font-size:12.5px;color:var(--piz)}.op-caso{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--linea)}.op-caso:first-of-type{border-top:0}
+/* Oportunidades: se adapta a cualquier ancho. Los botones no se achican (si no entran, bajan a la línea siguiente) */
+.op-caso .fila>.btn{white-space:nowrap;flex:none}
+.op-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--piz);font-size:13px;margin:0 0 10px}
+.op-meta .lnk{all:unset;cursor:pointer;color:var(--cielo);font-weight:600;font-size:13px}
+.op-meta .lnk:focus-visible{outline:2px solid var(--cielo)}
+.op-ayuda{font-size:13px;color:var(--piz);margin:0 0 10px;max-width:72ch}
+.op-ayuda summary{cursor:pointer;color:var(--cielo);font-weight:600;list-style:none}
+.op-ayuda summary::-webkit-details-marker{display:none}
+.op-ayuda p{margin:6px 0 0}
+.op-tot3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0 0 12px}
+.op-tot3>div{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:8px 10px;min-width:0}
+.op-tot3 b{font-size:clamp(14px,4.2vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-fil.desl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.m-fil.desl::-webkit-scrollbar{display:none}.m-fil.desl>button{flex:none;white-space:nowrap}
+#opTabs{margin:0 0 10px}
+@media (max-width:960px){
+#main:has(#opTabs){padding-top:4px}
+#main:has(#opTabs)>.cabecera{display:none}
+.m-fil.pest{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:20px;margin:0 -16px 6px;padding:0 16px;border-bottom:1px solid var(--linea)}
+.m-fil.pest::-webkit-scrollbar{display:none}
+.m-fil.pest>button{flex:none;white-space:nowrap;background:none!important;border-radius:0;padding:10px 2px 8px;border-bottom:2px solid transparent;color:var(--piz);font-size:15px}
+.m-fil.pest>button.on{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
+#main:has(#opTabs) .op-panel{margin:0 -16px;border-radius:0;border-left:0;border-right:0}
+.op-caso{display:block;position:relative;padding:12px 16px}
+.op-caso>.op-m{position:absolute;top:12px;right:16px}
+.op-caso>div:first-child>:nth-child(-n+2){padding-right:min(40%,140px)}
+}.op-t{font-weight:600}.op-m{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}.op-m small{display:block;font-weight:500;font-size:12px;color:var(--piz)}.ch-op{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0}.ch-op.r{background:#fbe9e5;color:#b2432f}.ch-op.v{background:#e6f0ea;color:#2f6b4f}.ch-op.g{background:#eef0ed;color:#55605a}.ch-op.a{background:#fdf1dc;color:#a86a12}.op-med{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.op-med{grid-template-columns:1fr 1fr}}
 .rt-neg{color:var(--ladrillo)}.rt-pos{color:var(--pino-t)}.rt-falta{color:var(--ambar-t,#6B4A05);font-weight:600}
 .rt-tabla{min-width:1180px;font-variant-numeric:tabular-nums}.rt-tabla td,.rt-tabla th{text-align:right;white-space:nowrap;vertical-align:middle}.rt-tabla td:first-child,.rt-tabla th:first-child{text-align:left;white-space:normal;min-width:260px}
 th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.ord-fl{font-size:11px;white-space:nowrap}.ord-fl.ord-inac{opacity:.45}.ord-movil{display:none}
@@ -1363,6 +1401,8 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 .ds-acc #dsImp{margin-left:auto}.ds-acc .btn{white-space:nowrap}
 .ds-acc.pegada{border-radius:0 0 var(--r-m,12px) var(--r-m,12px);box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}
 .ds-acc>*{min-width:0}.ds-acc .btn{overflow:hidden;text-overflow:ellipsis}
+/* Pantallas angostas: "Imprimir etiquetas" baja a su propia línea en vez de cortarse */
+@media (max-width:370px){.ds-acc{flex-wrap:wrap}.ds-acc #dsImp{flex:1 1 100%;margin-left:0}.ds-acc .btn{padding-inline:10px}}
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
 body.verificando #ingreso{visibility:hidden}
 .fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
@@ -7077,6 +7117,8 @@ const normBus = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[
 function coincideBus(q, texto) { const t = normBus(q).trim(); if (!t) return true; const x = normBus(texto); return t.split(/\s+/).every((w) => x.includes(w)); }
 const busTxt = (...c) => c.flat(2).filter((x) => x != null && x !== "").join(" ");
 const busAttr = (...c) => `data-bus="${esc(busTxt(...c))}"`;
+const ICONO_VERIF = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 4-2.2"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="m16 18 2 2 4-4"/></svg>`;
+const ICONO_IMPR = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>`;
 function busModHTML(k, conEsc = true) {
   return `<div class="m-bus-fila mod-bus${k === "devoluciones" ? " bus-dev" : ""}"><input type="search" id="bm_${k}" class="m-bus" placeholder="Buscar comprador, producto o número de venta" value="${esc(S.busMod[k] ?? "")}" aria-label="Buscar" autocomplete="off">
     ${conEsc ? `<button class="btn lin m-esc" type="button" id="bmEsc_${k}" aria-label="Escanear la etiqueta del envío" title="Escanear la etiqueta del envío">${ICONO_R.scan}</button>` : ""}</div>`;
@@ -11193,9 +11235,9 @@ VISTAS.despacho = async (op = {}) => {
     $("#dsAct").classList.toggle("oculto", !elegidos.length);
   };
   $("#main").innerHTML = `<div class="cabecera pv-cab"><div><h1>Despacho</h1></div></div>${chipsClientes("despacho", emp)}${busModHTML("despacho")}
-    <div class="ds-imp">${conCirc && ci.armado.modo !== "apagado" ? `<button class="btn lin" type="button" id="dsArm">Armar</button>` : ""}<button class="btn lin" type="button" id="dsVer">Verificar paquete</button>${conCirc && ci.entrega.modo !== "apagado" ? `<button class="btn lin" type="button" id="dsEnt">Entregar al transporte</button>` : ""}${imps.length ? `<label class="et" for="dsSelImp" style="margin:0">Imprimís en</label>
+    <div class="ds-imp">${conCirc && ci.armado.modo !== "apagado" ? `<button class="btn lin" type="button" id="dsArm">Armar</button>` : ""}${conCirc && ci.entrega.modo !== "apagado" ? `<button class="btn lin" type="button" id="dsEnt">Entregar al transporte</button>` : ""}${imps.length ? `<label class="et" for="dsSelImp" style="margin:0">Imprimís en</label>
       <select id="dsSelImp"><option value="">Elegí una impresora</option>${imps.map((i) => `<option value="${i.id}" ${i.id === impId ? "selected" : ""}>${esc(i.nombre)} · ${i.formato === "pdf" ? "común" : "térmica"}</option>`).join("")}</select>`
-      : `<span class="peq">Todavía no hay impresoras cargadas: las etiquetas salen en PDF.${adminEmp ? ` <button class="lnk" type="button" id="dsIrImp">Cargar impresoras</button>` : " Pedile al administrador que las cargue."}</span>`}</div>
+      : `<span class="peq ds-sinimp">${ICONO_IMPR}Las etiquetas salen en PDF${adminEmp ? ` · <button class="lnk" type="button" id="dsIrImp">Cargar impresoras</button>` : " · Pedile al administrador que cargue las impresoras"}</span>`}</div>
     <div class="m-fil ds-barra" id="dsBarra">
       <span class="mas-caja"><button type="button" id="dsPl" class="fx-bt" aria-expanded="false" aria-controls="dsPlM">${ICONO_CAL}<span id="dsPlT"></span> <span aria-hidden="true">⌄</span></button>
         <span class="mas-menu oculto per-m" id="dsPlM" role="menu" style="top:calc(100% + 6px);bottom:auto">${[["hoy", "Para hoy", "Hay que despacharlos hoy"], ["proximos", "Próximos días", "Se despachan de mañana en adelante"], ["todos", "Todos los plazos", "Todo lo que falta despachar"]].map(([k, t, x]) => `<button type="button" role="menuitemradio" data-pl="${k}"><b>${t} · <span class="n"></span></b><span class="peq mut">${x}</span></button>`).join("")}</span></span>
@@ -11289,6 +11331,8 @@ VISTAS.despacho = async (op = {}) => {
     if (S.rol === "admin") { try { localStorage.setItem(`mostrador_imp_${emp}`, String(impId ?? "")); } catch {} return; }
     if (await seguro(() => api("impresora_elegir", { cliente_id: emp, impresora_id: impId }))) aviso("Impresora guardada");
   };
+  // "Verificar paquete" va al lado de escanear, en la misma línea del buscador (en el celular, solo el ícono)
+  $(".mod-bus")?.insertAdjacentHTML("beforeend", `<button class="btn lin m-esc ds-ver" type="button" id="dsVer" aria-label="Verificar paquete" title="Verificar paquete">${ICONO_VERIF}<span>Verificar paquete</span></button>`);
   $("#dsVer").onclick = () => verificarPaquete(emp);
   $("#dsImp").onclick = async () => {
     const imp = imps.find((i) => i.id === impId);
@@ -12347,10 +12391,9 @@ VISTAS.oportunidades = async (recalcular) => {
   const tabs = [["recuperar", "Dinero a recuperar", rec.length], ["envio", "Envío cobrado de más", env.length], ["umbral", "Umbral de envío gratis", nUm]].filter(([k]) => sol.includes(k));
   if (!sol.includes(S.opTab)) S.opTab = sol[0];
   if (!tabs.length) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1></div></div><div class="panel vacio"><b>No tenés habilitada ninguna solapa</b>Pedíselas al administrador del negocio (Equipo → Permisos).</div>`; return; }
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1><p>Plata que se puede recuperar o dejar de perder, con números reales de tus ventas. Nada se hace solo: cada caso trae lo necesario para que decidas.</p></div>
-      <div><button class="btn lin" type="button" id="opRe" ${r.calculando ? "disabled" : ""}>${r.calculando ? "Calculando…" : "Volver a calcular"}</button></div></div>
-    ${r.at ? `<p class="mut peq" style="margin:-6px 0 12px">Calculado ${hace(r.at)}.${r.calculando ? " Se está volviendo a calcular: tarda unos minutos." : ""}</p>` : ""}
-    <div class="m-fil" id="opTabs" role="tablist" style="margin:0 0 14px">${tabs.map(([k, t, n]) => `<button type="button" role="tab" data-t="${k}" class="${S.opTab === k ? "on" : ""}" aria-selected="${S.opTab === k}">${t}${r.at ? ` · ${num(n)}` : ""}</button>`).join("")}</div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Oportunidades</h1><p>Plata que se puede recuperar o dejar de perder, con números reales de tus ventas. Nada se hace solo: cada caso trae lo necesario para que decidas.</p></div></div>
+    <div class="m-fil pest" id="opTabs" role="tablist">${tabs.map(([k, t, n]) => `<button type="button" role="tab" data-t="${k}" class="${S.opTab === k ? "on" : ""}" aria-selected="${S.opTab === k}">${t}${r.at ? ` · ${num(n)}` : ""}</button>`).join("")}</div>
+    <div class="op-meta"><span>${r.at ? `Calculado ${hace(r.at)}${r.calculando ? " · se está volviendo a calcular, tarda unos minutos" : ""}` : ""}</span><button class="lnk" type="button" id="opRe" ${r.calculando ? "disabled" : ""}>${r.calculando ? "Calculando…" : "↻ Volver a calcular"}</button></div>
     <div id="opCuerpo"></div>`;
   $("#opRe").onclick = () => VISTAS.oportunidades(true);
   $("#opTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S.opTab = b.dataset.t; VISTAS.oportunidades(); };
@@ -12382,8 +12425,8 @@ function opRecuperar(rec, recl = []) {
   const anio = String(new Date().getFullYear());
   const totRecl = activos.reduce((s, x) => s + (Number(x.monto) || 0), 0);
   const totRecu = cerrados.filter((x) => x.estado === "recuperado" && String(x.recuperado_at ?? "").startsWith(anio)).reduce((s, x) => s + (Number(x.recuperado) || 0), 0);
-  const barra = `<div class="m-fil" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
-    <div class="op-tot" style="border:0;padding:0 2px 12px"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
+  const barra = `<div class="m-fil desl" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
+    <div class="op-tot op-tot3"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
   const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
   const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
       <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
@@ -12392,7 +12435,9 @@ function opRecuperar(rec, recl = []) {
       ${x.nota ? `<div class="mut peq" style="margin-top:4px">«${esc(x.nota)}»</div>` : ""}
       ${x.manual || x.estado !== "recuperado" ? `<div style="margin-top:8px"><button class="btn lin chico" type="button" data-reab="${i}">Volver a Para reclamar</button></div>` : ""}</div>
       <div class="op-m">${pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto)}<small>${x.estado === "recuperado" ? "recuperado" : "sin recuperar"}</small></div></div>`; };
-  const PARA = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Casos en los que MercadoLibre le devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
+  const PARA = `<details class="op-ayuda"><summary>ⓘ Qué aparece acá</summary><p>Casos en los que MercadoLibre le devolvió el dinero al comprador y todavía podés reportar un problema, o devoluciones que no te llegaron. Primero los que vencen antes.</p>
+      <p>El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
+      <p>«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p></details>
     ${rec.length ? `<div class="panel op-panel">
       ${rec.map((c, i) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
         <div class="mut peq">Venta #${esc(c.venta || c.orden_id || "—")} · ${esc(c.titulo ?? "")}</div>
@@ -12400,11 +12445,11 @@ function opRecuperar(rec, recl = []) {
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
         <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Se reclama desde la app</span>` : ""}</div>
         <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">${c.tipo === "disputa" ? `<button class="btn osc chico" type="button" data-oprep="${i}">Reportar el problema</button>` : `<button class="btn osc chico" type="button" data-opprep="${i}">Preparar el reclamo</button>`}<button class="btn lin chico" type="button" data-opdev="${c.claim_id}">Abrir la devolución</button><button class="btn lin chico" type="button" data-oest="${i}">Cambiar estado</button></div>
-        ${c.tipo === "disputa" ? `<p class="mut peq" style="margin:8px 0 0">«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p>` : `<div data-opprepc="${i}"></div>`}</div>
+        ${c.tipo === "disputa" ? "" : `<div data-opprepc="${i}"></div>`}</div>
         <div class="op-m">${c.monto != null ? pz0(c.monto) : "—"}<small>${c.monto_tipo === "en_juego" ? "en juego" : "a recuperar"}</small></div></div>`).join("")}</div>`
       : `<div class="panel vacio"><b>No hay casos nuevos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
-    <p class="mut peq" style="margin:8px 2px 0">El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>`;
-  const RECL = `    <p class="mut" style="margin:0 0 10px;max-width:72ch">La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p>
+`;
+  const RECL = `    <details class="op-ayuda"><summary>ⓘ Cómo se siguen</summary><p>La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p></details>
     ${activos.length ? `<div class="panel op-panel">${activos.map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
       : `<div class="panel vacio"><b>No hay reclamos esperando respuesta</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
   const CERR = cerrados.length ? `<div class="panel op-panel">${cerrados.map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
