@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612100353";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612101222";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1231,7 +1231,7 @@ h3 .te{font-size:13px;margin-left:4px}
 .hilo .h-l{grid-column:2/-1;font-size:12.5px;color:var(--piz);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 .hilo .h-nom b:empty{display:none}.hilo.sf{grid-template-columns:0 minmax(0,1fr) auto;column-gap:0}.hilo.sf .hora{padding-left:10px}
 .ult-nl{color:var(--tinta);font-weight:600}.hilo .cancel,.etq-tx .cancel{color:var(--ladrillo)}
-.cp-b{display:inline-block;font-size:11px;line-height:1;border:1px solid var(--linea);border-radius:5px;padding:2px 4px;margin-left:4px;cursor:pointer;color:var(--piz);vertical-align:1px}.cp-b:hover{background:var(--sup2)}
+.cp-b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;font-size:11px;line-height:1;border:1px solid var(--linea);border-radius:5px;padding:0;margin-left:4px;cursor:pointer;color:var(--piz);vertical-align:-4px;background:var(--sup);flex:none}.cp-b svg{display:block}.cp-b:hover{background:var(--sup2)}.cp-par{white-space:nowrap}
 .etq-tx{flex:1;min-width:0}.etq-r1{display:flex;gap:10px;justify-content:space-between;align-items:baseline;width:100%}.etq-esq{font-size:12px;color:var(--piz);white-space:nowrap;font-weight:400}
 .etq-l{display:block}.etq-tx .ds-meta:empty{display:none}
 .etq-card{margin-bottom:14px}.etq-bt svg,#mEtq svg,#dsEtq svg{width:17px;height:17px}
@@ -2420,7 +2420,7 @@ function tarjetaConv(p) {
       ${multi && emp ? `<div style="margin-bottom:4px">${etiquetaCliente(p.cliente_id)}</div>` : ""}
       <div class="cab"><b>${esc(p.item_titulo ?? p.ml_item_id ?? "Publicación")}</b><span>${haceVivo(p.fecha_pregunta ?? p.created_at)}</span></div>
       <div class="burbuja">${esc(p.texto_pregunta)}</div>
-      ${p.compras?.length ? `<div class="ya-compro"><b>Ya compró esta publicación</b>${p.compras.map((v) => `<a href="#mensajes/${v.id}" class="chip c-cal">#${esc(String(v.venta))} · ${esc(fechaCorta(v.fecha))}</a>`).join("")}</div>` : ""}
+      ${p.compras?.length ? `<div class="ya-compro"><b>Ya compró esta publicación</b>${p.compras.map((v) => `<a href="#mensajes/${v.id}" class="chip c-cal">#${etqCp(String(v.venta))} · ${esc(fechaCorta(v.fecha))}</a>`).join("")}</div>` : ""}
     </div>
     <div class="respuesta ${duda ? "duda" : ""}">
       ${multi && emp ? `<div class="como" style="background:${esc(emp.color)}">Respondés como <b>${esc(emp.nombre)}</b></div>` : ""}
@@ -3180,8 +3180,8 @@ VISTAS.dudas = async () => {
       const p = S.dudas.find((x) => x.id === b.dataset.anal);
       if (r) { p.dudas = r; p.dudas_at = r.dudas_at; p.abierta = true; }
       b.closest(".dudas-p").outerHTML = tarjetaDudas(p);
-    } else if (b.dataset.copiar) {
-      const p = S.dudas.find((x) => x.id === b.dataset.copiar);
+    } else if (b.dataset.copiarDudas) {
+      const p = S.dudas.find((x) => x.id === b.dataset.copiarDudas);
       navigator.clipboard?.writeText(p.dudas.texto_sugerido).then(() => aviso("Texto copiado: pegalo en la descripción de la publicación"));
     }
   };
@@ -3196,7 +3196,7 @@ function tarjetaDudas(p) {
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : "La publicación ya aclara las dudas que se repiten"}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
         ${a.dudas.map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div></div></div>`).join("")}
-        ${a.texto_sugerido ? `<div class="dp-texto"><div class="fila" style="align-items:center"><h3>Texto para sumar a la descripción</h3><div class="n"><button class="btn pri chico" type="button" data-copiar="${esc(p.id)}">Copiar texto</button></div></div><div class="caja pre">${esc(a.texto_sugerido)}</div></div>` : ""}
+        ${a.texto_sugerido ? `<div class="dp-texto"><div class="fila" style="align-items:center"><h3>Texto para sumar a la descripción</h3><div class="n"><button class="btn pri chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar texto</button></div></div><div class="caja pre">${esc(a.texto_sugerido)}</div></div>` : ""}
         ${a.ficha?.length ? `<p class="peq" style="margin:10px 0 0"><b>Completá en la ficha técnica:</b> ${a.ficha.map(esc).join(", ")}.</p>` : ""}
       </div></details>` : ""}
   </article>`;
@@ -5183,7 +5183,7 @@ async function factEmitir(refs, emp, listo) {
       } catch (e) { fallas.push({ ref: "", error: e.message ?? String(e) }); break; }
     }
     caja.innerHTML = `<div class="panel" style="margin:0;display:flex;flex-direction:column;gap:6px"><b>${hechos.length ? `✓ ${num(hechos.length)} ${hechos.length === 1 ? "comprobante emitido" : "comprobantes emitidos"}` : "No se emitió ningún comprobante"}</b>
-      ${hechos.slice(0, 50).map((x) => `<div class="peq">${esc(x.comprobante)} · CAE ${esc(x.cae)} · ${factPesos(x.total)}</div>`).join("")}${hechos.length > 50 ? `<div class="peq mut">y ${num(hechos.length - 50)} más (están en Emitidas)</div>` : ""}
+      ${hechos.slice(0, 50).map((x) => `<div class="peq">${esc(x.comprobante)}${factCopiar(x.comprobante, "Copiar número de factura")} · CAE ${esc(x.cae)}${factCopiar(x.cae, "Copiar CAE")} · ${factPesos(x.total)}</div>`).join("")}${hechos.length > 50 ? `<div class="peq mut">y ${num(hechos.length - 50)} más (están en Emitidas)</div>` : ""}
       ${fallas.map((x) => `<div class="peq" style="color:var(--ladrillo)">${x.ref ? esc(x.ref) + ": " : ""}${esc(x.error)}</div>`).join("")}</div>`;
     ok.remove(); const x = cuerpo.querySelector("[data-x]"); x.disabled = false; x.textContent = "Cerrar"; x.onclick = async () => { cerrar(); await listo(); };
   };
@@ -6503,7 +6503,9 @@ const ETQ_GRUPOS = {
     ["Riesgo", ["reput", "afavor"]], ["La devolución", ["devest", "devllega"]], ["La venta", ["foto", "prod", "var", "sku", "carrito", "fventa", "precio"]], ["El comprador", ["comprador", "nick", "ultmsj"]]],
 };
 const ETQ_CASILLEROS = [["img", "Foto"], ["r1", "Renglón 1"], ["esq", "Derecha 1"], ["r2", "Renglón 2"], ["d2", "Derecha 2"], ["r3", "Renglón 3"], ["d3", "Derecha 3"], ["r4", "Renglón 4"], ["d4", "Derecha 4"], ["mar", "Etiquetas de color"]];
-const etqCopiar = (v) => v ? `<span class="cp-b" role="button" tabindex="0" data-copiar="${esc(v)}" title="Copiar" aria-label="Copiar ${esc(v)}">⧉</span>` : "";
+// Botón de copiar un número (venta, envío, reclamo, operación, factura…): el mismo en toda la app
+var ICONO_COPIAR = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>`;
+function etqCopiar(v) { return v ? `<span class="cp-b" role="button" tabindex="0" data-copiar="${esc(v)}" title="Copiar" aria-label="Copiar ${esc(v)}">${ICONO_COPIAR}</span>` : ""; }
 const etqFechaHora = (f) => f ? `${new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "short" }).replace(".", "")} ${new Date(f).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} hs` : "";
 function etqLlega(c) {
   if (c.envio_entregado_at) return `Llegó el ${diaMes(c.envio_entregado_at)}`;
@@ -6529,7 +6531,7 @@ const etqParaQuien = (c) => c.es_mia || c.para_mi ? `<span class="chip c-simulad
 // Datos de cada módulo: [nombre en el editor, cómo se muestra]. Los de "Etiquetas de color" devuelven su propio chip.
 // Datos de la venta y del envío que se pueden sumar a la etiqueta de Ventas y de Despacho (salen de la orden y del envío de MercadoLibre)
 const ER = (c) => c.envio_raw ?? c.envio ?? {}, EX = (c) => c.extra ?? {};
-const etqCp = (v) => v ? `${esc(v)}${etqCopiar(v)}` : "";
+function etqCp(v, si = "") { return v ? `<span class="cp-par">${esc(v)}${etqCopiar(v)}</span>` : si; }
 const unid = (n) => n == null ? "" : `${num(n)} ${Number(n) === 1 ? "unidad" : "unidades"}`;
 const DATOS_VENTA_MAS = {
   total: ["Total de la venta", (c) => c.total != null ? esc(plata(c.total, c.moneda)) : ""],
@@ -7240,7 +7242,7 @@ function tnBloqueVenta(c) {
   const tn = c.extra?.tn ?? {}, ev = c.envio?.tn ?? {}, items = c.extra?.items ?? [];
   const pago = TN_PAGO[tn.pago] ?? tn.pago ?? "";
   const dv = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
-  return `<h3>Pedido #${esc(String(tn.numero ?? ""))}</h3>
+  return `<h3>Pedido #${etqCp(String(tn.numero ?? ""))}</h3>
     ${items.length > 1 ? items.map((it) => dv("Producto", esc(`${num(it.cantidad)} × ${it.titulo ?? ""}`))).join("") : ""}
     ${dv("Forma de envío", esc(ev.forma ?? ""))}${dv("Llega", ev.hasta ? `hasta el ${esc(fechaCorta(new Date(Date.parse(ev.hasta) - 60_000)))}` : "")}${dv("Seguimiento", ev.seguimiento ? esc(ev.seguimiento) : "")}
     <h3>Cliente</h3><div id="tnCli"><button class="btn lin chico" type="button" id="tnCliVer">Ver contacto y dirección</button></div>`;
@@ -7665,7 +7667,7 @@ function datosDinero(id) {
   S.dinDatos = S.dinDatos ?? {};
   return S.dinDatos[id] ??= api("venta_dinero", { conversacion_id: id }).catch((e) => { delete S.dinDatos[id]; throw e; });
 }
-const opD = (texto, id) => `<div class="din-op">${esc(texto)} ${String(id).split(" · ").map((x) => `<code>#${esc(x)}</code><button type="button" class="din-cp" data-cp="${esc(x)}">Copiar</button>`).join(" ")}</div>`;
+const opD = (texto, id) => `<div class="din-op">${esc(texto)} ${String(id).split(" · ").map((x) => `<span class="cp-par"><code>#${esc(x)}</code>${etqCopiar(x)}</span>`).join(" ")}</div>`;
 const grupoD = (g) => `<div class="din-g"><div class="din-gh"><span>${esc(g.titulo)}</span>${g.sin_dato ? `<span class="din-m mut">sin dato</span>` : `<span class="din-m ${g.monto < 0 ? "neg" : g.monto > 0 && g.titulo !== "Precio del producto" ? "pos" : ""}">${g.titulo === "Precio del producto" ? pesosD(g.monto) : (g.monto > 0 ? "+" : "") + pesosD(g.monto)}</span>`}</div>
   ${(g.sub ?? []).map((x) => `<div class="din-sl${x.nivel === 2 ? " din-sl2" : ""}"><span>${esc(x.etiqueta)}</span><span class="din-m">${pesosD(x.monto)}</span></div>`).join("")}${g.nota ? `<p class="peq mut" style="margin:4px 0 0">${esc(g.nota)}</p>` : ""}${g.op ? opD(g.op.texto, g.op.id) : ""}</div>`;
 const totalD = (t, m) => `<div class="din-gt"><span>${esc(t)}</span><span class="din-m">${pesosD(m)}</span></div>`;
@@ -7682,7 +7684,7 @@ async function cargarDinero(id) {
   const seg = (v, cl) => v > 0 ? `<i class="${cl}" style="width:${Math.min(100, (v / tot) * 100).toFixed(2)}%"></i>` : "";
   const barraOk = r.quedo >= 0 && b.ml >= 0 && b.envio >= 0 && b.otros >= -0.01;
   const estado = r.estado_txt ? r.estado_txt : r.estado === "mediacion" ? "Cobro en mediación: retenido hasta que se resuelva el reclamo" : r.estado === "liberado" ? `Disponible en Mercado Pago desde el ${diaMes(r.liberado_at)}` : r.estado === "a_liberar" ? `A liberar${r.libera_at ? ` el ${diaMes(r.libera_at)}` : ""}` : "Disponible en Mercado Pago";
-  const reclamoTxt = (rc) => rc ? `reclamo n.º ${esc(rc.id)}${rc.problema ? ` · ${esc(rc.problema)}` : ""}${rc.titulo ? ` · ${esc(rc.titulo)}` : ""}` : "";
+  const reclamoTxt = (rc) => rc ? `reclamo n.º ${etqCp(rc.id)}${rc.problema ? ` · ${esc(rc.problema)}` : ""}${rc.titulo ? ` · ${esc(rc.titulo)}` : ""}` : "";
   const ev = (e) => `<div class="din-ev ${e.aparte ? "aparte" : ""}">
     <div class="din-t"><b>${esc(e.titulo)}</b><span class="din-m ${e.neto < 0 ? "neg" : "pos"}">${e.neto > 0 ? "+" : ""}${pesosD(e.neto)}</span></div>
     <div class="din-c">${esc(diaMes(e.fecha))}${e.reclamo ? ` · ${reclamoTxt(e.reclamo)}` : ""}</div>
@@ -7997,7 +7999,7 @@ async function minisReclamo(id) {
   }
 }
 function fichaReclamo(x) {
-  if (x.error) return `<div class="rec-ficha"><b>Reclamo ${esc(x.id)}</b><p class="mut">${esc(x.error)}</p></div>`;
+  if (x.error) return `<div class="rec-ficha"><b>Reclamo ${etqCp(x.id)}</b><p class="mut">${esc(x.error)}</p></div>`;
   const f = (v) => v ? `${diaMes(v)} a las ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
   const fila = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
   const res = x.resolucion, dev = x.devolucion;
@@ -8014,7 +8016,7 @@ function fichaReclamo(x) {
     return `${sep}<div class="b ${clase}"><span class="quien">${esc(quien)}</span>${m.texto ? negritas(m.texto) : ""}${adj}${m.moderado ? `<div class="mod-x">${m.moderado === "rejected" ? "MercadoLibre no lo entregó" : "En revisión de MercadoLibre"}</div>` : ""}<small>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</small></div>`;
   }).join("");
   return `<div class="rec-ficha">
-      <div class="rec-cab"><h4>${esc(x.tipo)} n.º ${esc(x.id)}</h4><span class="chip ${x.abierto && !x.recontacto ? "c-urg" : "c-blo"}">${x.recontacto ? "Cerrado · lo revisa MercadoLibre" : x.abierto ? "Abierto" : "Cerrado"}</span></div>
+      <div class="rec-cab"><h4>${esc(x.tipo)} n.º ${etqCp(x.id)}</h4><span class="chip ${x.abierto && !x.recontacto ? "c-urg" : "c-blo"}">${x.recontacto ? "Cerrado · lo revisa MercadoLibre" : x.abierto ? "Abierto" : "Cerrado"}</span></div>
       ${x.titulo ? `<p><b>${esc(x.titulo)}</b></p>` : ""}${x.descripcion ? `<p class="peq">${negritas(x.descripcion)}</p>` : ""}
       ${urgente ? `<p class="peq" style="color:var(--ladrillo);font-weight:600">Tenés que responder${urgente.vence ? ` antes del ${esc(f(urgente.vence))}` : ""}.</p>` : ""}
       ${fila("Motivo del comprador", esc(x.motivo ?? ""))}
@@ -8462,7 +8464,7 @@ function pintarVenta(d) {
     <h3 id="mLineaT">${c.canal === "tn" ? (c.envio_logistica === "tn_retiro" ? "Retiro en el local" : "Envío propio") : c.envio_id || c.estado_orden === "cancelled" ? `Envío ${tipoEnvio(c) || "—"}` : "Entrega acordada con el comprador"}</h3>
     ${c.envio_id ? `<div class="linea-t" id="mLinea">${paso(true, "Venta", c.fecha_venta)}${paso(!!env.despachado, "Despachado", env.despachado)}${paso(!!(env.entregado || c.envio_entregado_at), c.envio_estado === "not_delivered" ? "No entregado" : "Recibido por el comprador", env.entregado || c.envio_entregado_at)}</div>
       ${env.estimada && !env.entregado ? `<p class="peq mut" id="mEst" style="margin:0">Llegada estimada: ${fechaCorta(env.estimada)}</p>` : ""}
-      ${env.seguimiento ? `<p class="peq mut" style="margin:4px 0 0">Seguimiento: ${esc(env.seguimiento)}</p>` : ""}` : c.estado_orden === "cancelled" ? `<p class="peq mut">Sin envío de MercadoLibre.</p>` : `<div id="mProp"><p class="peq mut" style="margin:0">Entrega acordada con el comprador.</p></div>`}
+      ${env.seguimiento ? `<p class="peq mut" style="margin:4px 0 0">Seguimiento: ${etqCp(env.seguimiento)}</p>` : ""}` : c.estado_orden === "cancelled" ? `<p class="peq mut">Sin envío de MercadoLibre.</p>` : `<div id="mProp"><p class="peq mut" style="margin:0">Entrega acordada con el comprador.</p></div>`}
     ${c.mediacion ? `<h3>${esc(c.mediacion.tipo)} abierta</h3><p class="peq" style="margin:0 0 4px;color:var(--ladrillo)">${c.mediacion.etapa ? `${esc(c.mediacion.etapa[0].toUpperCase() + c.mediacion.etapa.slice(1))}. ` : ""}${c.mediacion.tenes_que_responder && c.mediacion.vence ? `Respondé antes del ${esc(venceTxt(c.mediacion.vence))}.` : "Se gestiona desde MercadoLibre."}</p><p class="peq" style="margin:0"><button class="urg-marcar" style="padding:0" type="button" data-ver-rec>Ver el reclamo</button></p>`
       : c.reclamo_ids?.length ? `<h3>Reclamo</h3><p class="peq" style="margin:0">Tuvo un reclamo que ya está cerrado. <button class="urg-marcar" style="padding:0" type="button" data-ver-rec>Ver el reclamo</button></p>` : ""}
     ${(() => {
@@ -8520,7 +8522,7 @@ async function lineaCircuito(c) {
 async function historiaVenta(c) {
   const r = await datosReclamo(c.id).catch(() => null);
   if (!r?.historia?.length || S.msjId !== c.id || !$("#mVen")) return;
-  const html = r.historia.map((e) => `<div class="si ${e.tono === "mal" ? "lt-mal" : ""}"><b>${esc(e.titulo)}</b><span class="mut"> · ${fecha(e.fecha)}</span>${e.detalle ? `<span class="lt-det">${esc(e.detalle)}</span>` : ""}${e.codigos?.length ? `<span class="lt-cod">${e.codigos.map(([k, v]) => `<span class="nw">${esc(k)} n.º ${esc(v)}</span>`).join(" · ")}</span>` : ""}</div>`).join("");
+  const html = r.historia.map((e) => `<div class="si ${e.tono === "mal" ? "lt-mal" : ""}"><b>${esc(e.titulo)}</b><span class="mut"> · ${fecha(e.fecha)}</span>${e.detalle ? `<span class="lt-det">${esc(e.detalle)}</span>` : ""}${e.codigos?.length ? `<span class="lt-cod">${e.codigos.map(([k, v]) => `<span class="nw">${esc(k)} n.º ${etqCp(v)}</span>`).join(" · ")}</span>` : ""}</div>`).join("");
   const t = $("#mLineaT"); if (t) t.textContent = "Historia de la venta";
   const l = $("#mLinea");
   if (l) l.innerHTML = html; else t?.insertAdjacentHTML("afterend", `<div class="linea-t" id="mLinea">${html}</div>`);}
@@ -8535,7 +8537,7 @@ async function buscarFuera(emp, texto) {
   caja.classList.remove("vacio"); caja.style.margin = "12px 14px";
   caja.innerHTML = `<p class="peq mut" style="margin:0 0 8px">No estaba en tu lista. Lo encontré en tus cuentas:</p>` + vs.map((x, i) => `<button type="button" class="venta-f" data-vf="${i}"><b>${esc(x.titulo ?? "Venta")}${x.productos > 1 ? ` y ${x.productos - 1} más` : ""}</b>
     <span class="mut peq">${esc(x.comprador ?? "")} · ${fecha(x.fecha)} · ${plata(x.total, x.moneda)}${x.estado === "cancelled" ? " · cancelada" : ""}</span>
-    <span class="mut peq">Venta #${esc(x.pack_id)} · ${esc(x.cuenta ?? "")} · ${esc(x.plataforma ?? "MercadoLibre")}</span></button>`).join("");
+    <span class="mut peq">Venta #${etqCp(x.pack_id)} · ${esc(x.cuenta ?? "")} · ${esc(x.plataforma ?? "MercadoLibre")}</span></button>`).join("");
   caja.onclick = async (e) => {
     const b = e.target.closest("[data-vf]"); if (!b) return;
     const x = vs[Number(b.dataset.vf)]; b.disabled = true;
@@ -9751,7 +9753,7 @@ function mostrarResultado(r, modo, sinNada, codigo) {
   if (r.tipo === "compra") {
     // Etiqueta de algo que compró el cliente: no es una venta propia ni una devolución
     cajon(`<div class="cajon-cab"><div><h2>Es una compra, no una devolución</h2></div><button class="btn lin chico" data-cerrar>Cerrar</button></div>
-      <p>La etiqueta del envío ${esc(r.envio_id)} es de algo que <b>compró tu negocio</b>${r.vendedor ? ` al vendedor <b>${esc(r.vendedor)}</b>` : ""}, no de una venta propia.${r.producto ? ` Producto: ${esc(r.producto)}.` : ""}</p>
+      <p>La etiqueta del envío ${etqCp(r.envio_id)} es de algo que <b>compró tu negocio</b>${r.vendedor ? ` al vendedor <b>${esc(r.vendedor)}</b>` : ""}, no de una venta propia.${r.producto ? ` Producto: ${esc(r.producto)}.` : ""}</p>
       <p class="mut">Las compras no pasan por Devoluciones ni por Despacho. Para ver el estado de esa compra, entrá a Mis compras en MercadoLibre.</p>`, true);
     return;
   }
@@ -9924,7 +9926,7 @@ async function detalleReclamoPV(id) {
   $("#main").innerHTML = `<div class="rc-det">
     <div class="rc-det-cab"><button class="btn lin chico" type="button" id="rcVolver">← Reclamos</button>
       ${modsActuales().has("mensajes") ? `<button class="btn lin chico" type="button" id="rcVenta">Ver la venta</button>` : ""}</div>
-    <div class="rc-det-venta">${foto(x.foto)}<div><b>${esc(x.titulo ?? "Venta")}</b><span class="mut peq">${esc(x.comprador ?? "")}${x.pack_id ? ` · Venta #${esc(String(x.pack_id))}` : ""}${x.pagado != null ? ` · ${esc(plata(x.pagado, x.moneda ?? "ARS"))}` : ""}</span></div></div>
+    <div class="rc-det-venta">${foto(x.foto)}<div><b>${esc(x.titulo ?? "Venta")}</b><span class="mut peq">${esc(x.comprador ?? "")}${x.pack_id ? ` · Venta #${etqCp(String(x.pack_id))}` : ""}${x.pagado != null ? ` · ${esc(plata(x.pagado, x.moneda ?? "ARS"))}` : ""}</span></div></div>
     <div class="c-pane rc-det-p" id="cpRec"><div class="rec-cuerpo" id="cRec"><p class="mut">${buscandoTxt("Trayendo el reclamo")}</p></div></div></div>`;
   $("#rcVolver").onclick = () => volverSub(() => { S.pvRec = null; try { history.replaceState(history.state, "", "#devoluciones"); } catch {} vistaReclamos(); });
   if ($("#rcVenta")) $("#rcVenta").onclick = () => { S.pvRec = null; S.msjId = id; S.msjBus = ""; S.convTab = { ...(S.convTab ?? {}), [id]: "reclamo" }; ir("mensajes"); };
@@ -10036,8 +10038,8 @@ function fullRetirosHTML(fr) {
   if (!fr.publicaciones?.length) return err + cab;
   return err + cab + fr.publicaciones.map((p) => `<div class="panel fr-pub" ${busAttr(p.titulo, p.variante, p.grupos?.map((g) => g.ordenes))}>
       <div class="fr-c">${foto(p.foto)}<div class="fr-t"><b>${esc(p.titulo)}</b>${p.variante ? `<span class="peq mut">${esc(p.variante)}</span>` : ""}</div><span class="fr-n">${p.cantidad} u.</span></div>
-      <ul class="fr-g">${p.grupos.map((g) => `<li${g.proceso ? ' class="fr-proc"' : ""}><span>${g.pedido ? `<span class="chip c-cal">Ya pediste el retiro</span> ` : ""}${/^(retiro ya pedido|ya pediste el retiro)$/i.test(g.motivo) ? "" : esc(g.motivo)}</span><b>${g.cantidad}</b>${g.ordenes?.length ? `<span class="peq mut fr-o">Volvió de la venta ${g.ordenes.map((o) => `#${esc(o)}`).join(", ")}</span>` : ""}</li>`).join("")}</ul>
-      ${p.ambiguo && p.vueltas?.length ? `<p class="peq mut fr-amb">Volvieron de las ventas ${p.vueltas.map((v) => `#${esc(v.orden)} (${esc(v.motivo.toLowerCase())})`).join(", ")}. MercadoLibre no informa cuáles de estas unidades van en el retiro que pediste.</p>` : ""}
+      <ul class="fr-g">${p.grupos.map((g) => `<li${g.proceso ? ' class="fr-proc"' : ""}><span>${g.pedido ? `<span class="chip c-cal">Ya pediste el retiro</span> ` : ""}${/^(retiro ya pedido|ya pediste el retiro)$/i.test(g.motivo) ? "" : esc(g.motivo)}</span><b>${g.cantidad}</b>${g.ordenes?.length ? `<span class="peq mut fr-o">Volvió de la venta ${g.ordenes.map((o) => `#${etqCp(o)}`).join(", ")}</span>` : ""}</li>`).join("")}</ul>
+      ${p.ambiguo && p.vueltas?.length ? `<p class="peq mut fr-amb">Volvieron de las ventas ${p.vueltas.map((v) => `#${etqCp(v.orden)} (${esc(v.motivo.toLowerCase())})`).join(", ")}. MercadoLibre no informa cuáles de estas unidades van en el retiro que pediste.</p>` : ""}
       <div class="fr-nota">${p.nota ? `<p><b>Nota del retiro:</b> ${esc(p.nota.nota)} <span class="peq mut">— ${esc(p.nota.autor_nombre ?? "")}${p.nota.updated_at ? `, ${new Date(p.nota.updated_at).toLocaleDateString("es-AR")}` : ""}</span></p>` : ""}<button type="button" class="btn lin chico" data-frnota="${esc(p.inventory_id)}">${p.nota ? "Cambiar la nota" : "Escribir una nota del retiro"}</button></div></div>`).join("");
 }
 
@@ -10062,7 +10064,7 @@ async function detalleDevolucion0(id) {
   const chips = [...(tip.historial ?? []).map((t) => ({ t, de: "ya pasó" })), ...(tip.ia ?? []).map((t) => ({ t, de: "" }))];
   const cab = `<button class="btn lin chico" id="recVolver" type="button">‹ Posventa</button>
     <div class="panel rec-cab">${foto(d.item_foto)}<div><h1 style="font-size:20px;margin:0 0 4px">${esc(d.item_titulo ?? "Producto")}</h1>
-      <div class="peq">${esc(d.comprador ?? "Comprador")} · venta #${esc(d.extra?.pack_id ?? d.orden_id ?? "")}</div>
+      <div class="peq">${esc(d.comprador ?? "Comprador")} · venta #${etqCp(d.extra?.pack_id ?? d.orden_id ?? "")}</div>
       ${d.motivo_comprador_txt ? `<div class="peq" style="margin-top:4px"><b>Por qué lo devolvió:</b> ${esc(d.motivo_comprador_txt)}</div>` : ""}
       <div class="peq mut" style="margin-top:4px">${esc(estadoDev({ ...d, revision: rv }).t)}</div>
       ${d.ml_detalle?.titulo ? `<div class="peq" style="margin-top:4px"><b>MercadoLibre:</b> ${esc(d.ml_detalle.titulo)}${d.ml_detalle.descripcion ? `. ${esc(d.ml_detalle.descripcion)}` : ""}</div>` : ""}
@@ -11367,7 +11369,7 @@ function tnDespachar(emp, c) {
   const retiro = c.envio_logistica === "tn_retiro", accion = retiro ? "Entregado al cliente" : "Marcar despachado";
   const items = (c.extra?.items?.length ? c.extra.items : [{ cantidad: c.cantidad, titulo: c.item_titulo, variante: c.item_variacion }]);
   const h = abrirHoja(`<div class="cajon-cab"><h2>${retiro ? "¿Se lo entregaste al cliente?" : "¿Lo despachaste?"}</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
-    <div class="dv"><span>Pedido</span><span>#${esc(String(c.extra?.tn?.numero ?? ""))}${chipCanal(c) ? " " + chipCanal(c) : ""}</span></div>
+    <div class="dv"><span>Pedido</span><span>#${etqCp(String(c.extra?.tn?.numero ?? ""))}${chipCanal(c) ? " " + chipCanal(c) : ""}</span></div>
     <div class="dv"><span>${retiro ? "Retira" : "Para"}</span><span><b>${esc(c.comprador_nombre || "Sin nombre")}</b></span></div>
     <div class="dv"><span>Productos</span><span>${items.map((it) => `<div><b>${num(Number(it.cantidad) || 1)} ×</b> ${esc(it.titulo ?? "Producto")}${it.variante ? ` <span class="mut">(${esc(it.variante)})</span>` : ""}</div>`).join("")}</span></div>
     <div class="dv"><span>Envío</span><span>${esc(LOGISTICA[c.envio_logistica] ?? "")}${c.envio?.tn?.forma && !retiro ? ` · ${esc(c.envio.tn.forma)}` : ""}</span></div>
@@ -12429,7 +12431,7 @@ function opRecuperar(rec, recl = []) {
     : `<span class="ch-op g">${x.habiles_sin_novedad ? `Sin novedades hace ${num(x.habiles_sin_novedad)} ${x.habiles_sin_novedad === 1 ? "día hábil" : "días hábiles"}` : "Esperando respuesta de MercadoLibre"}</span>${x.via === "ayuda" ? `<span class="ch-op g">Todavía no entró la plata en Mercado Pago</span>` : ""}`;
   const ultRec = (x) => !x.ult_msj?.texto ? "" : `<div class="peq" style="margin-top:6px"><b>${x.ult_msj.de === "mediator" ? "MercadoLibre" : "Anotado"}, ${dm(x.ult_msj.at)}:</b> ${x.ult_msj.de === "mediator" ? `«${esc(x.ult_msj.texto.slice(0, 300))}${x.ult_msj.texto.length > 300 ? "…" : ""}»` : esc(x.ult_msj.texto)}</div>`;
   const filaRec = (x, i) => `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
-      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
+      <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")} · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}${x.via === "ayuda" ? `${x.caso ? ` · caso ${esc(x.caso)}` : ""}${x.estado === "esperando" || x.estado === "responder" ? ` <button type="button" class="enlace" style="font-size:13px;padding:0" data-rcaso="${i}">${x.caso ? "cambiar" : "agregar el número de caso"}</button>` : ""}` : ""}</div><div data-rcasoc="${i}"></div>
       ${ultRec(x)}<div>${chipRec(x)}</div>
       ${x.estado === "esperando" || x.estado === "responder" ? (x.via === "app"
         ? `<div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ${x.estado === "responder" ? "osc" : "lin"} chico" type="button" data-rconv="${i}">${x.estado === "responder" ? "Responder a MercadoLibre" : "Ver la conversación"}</button>${x.estado === "responder" ? `<button class="btn lin chico" type="button" data-rconv="${i}">Ver la conversación</button>` : ""}<button class="btn lin chico" type="button" data-rest="${i}">Cambiar estado</button></div>`
@@ -12444,7 +12446,7 @@ function opRecuperar(rec, recl = []) {
     <div class="op-tot op-tot3"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
   const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
   const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso"><div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
-      <div class="mut peq">Venta #${esc(x.venta ?? x.orden_id ?? "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
+      <div class="mut peq">Venta #${etqCp(x.venta ?? x.orden_id ?? "", "—")}${x.manual && x.marcado_at ? ` · marcado${x.marcado_por ? ` por ${esc(x.marcado_por)}` : ""} el ${dm(x.marcado_at)}` : x.via !== "ninguna" ? ` · ${x.via === "app" ? "reportado desde la app" : "reclamado por Ayuda"} el ${dm(x.reclamado_at)}` : ""}</div>
       <div><span class="ch-op ${x.estado === "recuperado" ? "v" : x.estado === "rechazado" ? "r" : "g"}">${cerrTxt(x)}</span></div>
       ${x.sin_credito ? `<div class="mut peq" style="margin-top:4px">La app no encontró el crédito en Mercado Pago con el número de la venta.</div>` : ""}
       ${x.nota ? `<div class="mut peq" style="margin-top:4px">«${esc(x.nota)}»</div>` : ""}
@@ -12455,7 +12457,7 @@ function opRecuperar(rec, recl = []) {
       <p>«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p></details>
     ${rec.length ? `<div class="panel op-panel">
       ${rec.map((c, i) => `<div class="op-caso"><div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
-        <div class="mut peq">Venta #${esc(c.venta || c.orden_id || "—")} · ${esc(c.titulo ?? "")}</div>
+        <div class="mut peq">Venta #${etqCp(c.venta || c.orden_id || "", "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
         <div>${plazo(c)}${c.tipo === "disputa" ? `<span class="ch-op v">Se reclama desde la app</span>` : ""}</div>
@@ -12482,14 +12484,14 @@ function opRecuperar(rec, recl = []) {
     if (caja.innerHTML) { caja.innerHTML = ""; return; }
     caja.innerHTML = `<div style="margin-top:12px;border-top:1px dashed var(--linea);padding-top:12px"><div class="peq mut" style="margin-bottom:6px">Texto armado con los datos de MercadoLibre y Mercado Pago. Podés cambiarlo antes de copiarlo.</div>
       <textarea rows="12" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">${esc(c.texto_reclamo ?? "")}</textarea>
-      <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
+      <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar-txt>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
       <ul class="mut peq" style="margin:8px 0 0;padding-left:18px"><li>Pegalo en Ayuda de MercadoLibre, en esta venta, como problema con la devolución.</li><li>Cuando lo presentes, tocá «Ya lo reclamé» para que el caso pase a «Reclamados» y la app vigile si llega la plata.</li></ul>
       <label class="et" for="opCaso${i}" style="margin-top:12px">Número de caso que te dio MercadoLibre (opcional)</label>
       <input id="opCaso${i}" data-caso maxlength="60" autocomplete="off" style="width:100%;font:inherit;padding:9px 10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">
       <p class="mut peq" style="margin:6px 0 0">Se guarda con el caso y va en el recordatorio. La app no puede leer el caso en MercadoLibre: sigue vigilando si entra la plata.</p>
       <div style="margin-top:8px"><button class="btn lin chico" type="button" data-yarec>Ya lo reclamé</button></div></div>`;
     const ta = caja.querySelector("textarea");
-    caja.querySelector("[data-copiar]").onclick = () => copiarTexto(ta.value, caja.querySelector("[data-ok]"));
+    caja.querySelector("[data-copiar-txt]").onclick = () => copiarTexto(ta.value, caja.querySelector("[data-ok]"));
     caja.querySelector("[data-yarec]").onclick = async (e) => {
       e.target.disabled = true;
       const x = await seguro(() => rApi("rent_recupero_marcar", { claim_id: c.claim_id, que: "reclamado", texto: ta.value, caso: caja.querySelector("[data-caso]").value }));
@@ -12503,15 +12505,15 @@ function opRecuperar(rec, recl = []) {
     const i = b.dataset.rrec, x = recl[Number(i)], caja = cuerpo.querySelector(`[data-rrecc="${i}"]`);
     if (caja.innerHTML) { caja.innerHTML = ""; return; }
     caja.innerHTML = `<div style="margin-top:10px"><textarea rows="9" style="width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)">${esc(x.texto_recordatorio ?? "")}</textarea>
-      <div class="fila" style="gap:8px;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
+      <div class="fila" style="gap:8px;margin-top:8px;align-items:center"><button class="btn osc chico" type="button" data-copiar-txt>Copiar el texto</button><span class="peq" data-ok style="color:var(--pino);font-weight:600"></span></div>
       <p class="mut peq" style="margin:6px 0 0">Pegalo como respuesta en el mismo caso de Ayuda de MercadoLibre.</p></div>`;
-    caja.querySelector("[data-copiar]").onclick = () => copiarTexto(caja.querySelector("textarea").value, caja.querySelector("[data-ok]"));
+    caja.querySelector("[data-copiar-txt]").onclick = () => copiarTexto(caja.querySelector("textarea").value, caja.querySelector("[data-ok]"));
   });
   cuerpo.querySelectorAll("[data-rresp]").forEach((b) => b.onclick = () => {
     const x = recl[Number(b.dataset.rresp)];
     let r = "";
     const v = cajon(`<div class="cajon-cab"><h2>¿Qué te respondió MercadoLibre?</h2><button class="btn lin chico" data-cerrar type="button">Cancelar</button></div>
-      <p class="mut">${esc(x.titulo ?? "")} · venta #${esc(x.venta ?? "")}</p>
+      <p class="mut">${esc(x.titulo ?? "")} · venta #${etqCp(x.venta ?? "")}</p>
       <div class="rec-motivos" role="radiogroup">${[["reintegran", "Me lo van a reintegrar"], ["revisando", "Siguen revisando"], ["rechazado", "Me lo rechazaron"]].map(([k, t]) => `<button type="button" role="radio" aria-checked="false" class="opt" data-r="${k}">${t}</button>`).join("")}</div>
       <label class="et" for="rrNota" style="margin-top:12px">Nota (opcional)</label><textarea id="rrNota" rows="3" maxlength="500" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)"></textarea>
       <p class="mut peq">Si te lo van a reintegrar o siguen revisando, la app sigue vigilando Mercado Pago. Si lo rechazaron, el caso se cierra.</p>
@@ -12577,7 +12579,7 @@ async function opConversacion(x) {
   if (!r) { v.remove(); return; }
   const archivos = [];
   const pintar = () => {
-    v.querySelector("#rcvC").innerHTML = `<p class="mut peq" style="margin:0 0 10px">Venta #${esc(r.venta ?? "")} · reclamo ${esc(String(x.claim_id))}</p>
+    v.querySelector("#rcvC").innerHTML = `<p class="mut peq" style="margin:0 0 10px">Venta #${etqCp(r.venta ?? "")} · reclamo ${etqCp(String(x.claim_id))}</p>
       <div style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto">${r.msjs.length ? r.msjs.map((m) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px;${m.de === "respondent" ? "background:var(--sup)" : ""}">
         <div class="peq"><b>${esc(m.de_txt)}</b> <span class="mut">a ${esc(m.para_txt.toLowerCase() === "vos" ? "vos" : m.para_txt)} · ${fecha(m.at)}</span></div>
         <div class="pre" style="margin-top:4px">${esc(m.texto)}</div>${m.adjuntos?.length ? `<div class="mut peq" style="margin-top:4px">Adjuntos: ${m.adjuntos.map(esc).join(" · ")}</div>` : ""}</div>`).join("") : `<p class="mut">Todavía no hay mensajes en el reclamo.</p>`}</div>
