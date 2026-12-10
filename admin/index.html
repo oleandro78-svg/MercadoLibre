@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101916";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612101927";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1588,6 +1588,18 @@ body.verificando #ingreso{visibility:hidden}
   .op-res .ch-op{margin:0;font-size:11px;padding:1px 7px;white-space:nowrap}
   .op-res .c3{font-weight:700;font-size:13.5px;white-space:nowrap;text-align:right}
 }
+.solo-cel{display:none}
+@media (max-width:720px){
+  .solo-cel{display:block}.solo-compu{display:none!important}
+  #opCuerpo .op-cab button{all:unset;cursor:pointer;font:inherit}#opCuerpo .op-cab button.n{text-align:right}
+  #opCuerpo .op-env .op-res,#opCuerpo .op-env~.op-cab,#opCuerpo .solo-cel>.op-cab{grid-template-columns:minmax(0,1.6fr) auto auto}
+  #opCuerpo .op-env .op-res .c3{min-width:72px}
+  #opCuerpo .op-caso.ab{border-left:4px solid var(--tinta);border-bottom:2px solid var(--piz)}
+  #opCuerpo .op-caso.ab>.op-res{background:var(--sup2)}
+  #opCuerpo .op-caso.ab>div:first-of-type{border-top:1px dashed var(--linea)}
+  .op-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:4px 0 10px;font-size:13px}.op-dl dt{color:var(--piz)}.op-dl dd{margin:0}
+  .fcel-it.ab{border-left:4px solid var(--tinta);padding-left:8px}.fcel-det:not([hidden]){border-left:4px solid var(--tinta);padding-left:38px;border-bottom:2px solid var(--piz)}
+}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -2700,7 +2712,7 @@ const ICONO = {
   sinCampana: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 4.4A6 6 0 0 1 18 9c0 3 .6 4.9 1.3 6M6.3 6.3A6 6 0 0 0 6 9c0 6-2.5 7.5-2.5 7.5H16"/><path d="M10 20a2.2 2.2 0 0 0 4 0M3 3l18 18"/></svg>`,
 };
 const TIPO_AP = { pc: "Computadora", celular: "Celular", tablet: "Tablet" };
-const fechaCorta = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "short" }) : "";
+const fechaCorta = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" }) : ""; // dd/mm/aaaa en toda la app
 function aparatoHTML(d, propio, esEste) {
   return `<div class="aparato ${esEste ? "este" : ""}">${ICONO[d.tipo] ?? ICONO.pc}
     <div><b>${TIPO_AP[d.tipo] ?? "Dispositivo"} ${esc(d.sistema)}</b>${esEste ? ` <span class="este-t">este</span>` : ""}
@@ -5223,7 +5235,9 @@ function factEmitidasTabla(todas, n) {
 document.addEventListener("click", (e) => {
   const it = e.target.closest?.(".fcel-it[data-fcab]"); if (!it || e.target.closest("input,button,a")) return;
   const d = it.nextElementSibling; if (!d?.classList.contains("fcel-det")) return;
-  d.hidden = !d.hidden; it.classList.toggle("ab", !d.hidden);
+  const abrir = d.hidden;
+  it.parentElement.querySelectorAll(".fcel-it.ab").forEach((x) => { x.classList.remove("ab"); const y = x.nextElementSibling; if (y?.classList.contains("fcel-det")) y.hidden = true; });
+  if (abrir) { d.hidden = false; it.classList.add("ab"); }
 });
 function factSelBarra() {
   const n = S.factSel?.size ?? 0;
@@ -13210,7 +13224,13 @@ function opRecuperar(rec, recl = []) {
   // Celular: una línea por caso (caso, plazo o estado, monto); el detalle se abre tocándola
   const venceCorto = (c) => { if (!c.vence) return ["Sin plazo", "g"]; const d = Math.ceil((new Date(c.vence) - Date.now()) / 86400000); return d <= 0 ? ["Hoy", "r"] : d === 1 ? ["Mañana", "r"] : [`en ${d} días`, d <= 2 ? "r" : d <= 5 ? "a" : "g"]; };
   const res = (tit, tipo, [t, cl], monto) => `<button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(tit || tipo)}</b><small>${esc(tit ? tipo : "")}</small></span><span><span class="ch-op ${cl}">${esc(t)}</span></span><span class="c3">${monto}</span></button>`;
-  const cabCel = (a, b) => `<div class="op-cab"><span>Caso</span><span>${a}</span><span class="n">${b}</span></div>`;
+  // Orden por columna (en el celular, tocando el título): caso, plazo o estado, monto
+  const o = S.opOrd ?? null;
+  const ord = (l, col) => { if (!o) return l; const v = (x) => o.k === "caso" ? String(x.titulo ?? "") : o.k === "monto" ? Number(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto) || 0 : col(x);
+    return [...l].sort((a, b) => { const x = v(a), y = v(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "es")) * o.d; }); };
+  const venceMs = (c) => c.vence ? new Date(c.vence).getTime() : 9e15;
+  const flecha = (k) => o?.k === k ? (o.d > 0 ? " ↑" : " ↓") : "";
+  const cabCel = (a, b) => `<div class="op-cab"><button type="button" data-opord="caso">Caso${flecha("caso")}</button><button type="button" data-opord="col">${a}${flecha("col")}</button><button type="button" class="n" data-opord="monto">${b}${flecha("monto")}</button></div>`;
   const dm = (f) => f ? new Date(f).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" }) : "";
   const activos = recl.filter((x) => x.estado === "esperando" || x.estado === "responder").sort((a, b) => Number(b.estado === "responder") - Number(a.estado === "responder"));
   const cerrados = recl.filter((x) => ["recuperado", "rechazado", "descartado"].includes(x.estado)).sort((a, b) => String(b.marcado_at ?? b.recuperado_at ?? b.reclamado_at).localeCompare(String(a.marcado_at ?? a.recuperado_at ?? a.reclamado_at)));
@@ -13245,7 +13265,7 @@ function opRecuperar(rec, recl = []) {
       <p>El monto es lo que te dejaba la venta según Mercado Pago (ya sin comisión ni envío). Solo aparece lo que se comprueba con un número de venta, de reclamo o de movimiento de Mercado Pago. Nada se envía solo: lo que va a MercadoLibre lo confirmás vos.</p>
       <p>«Reportar el problema» abre la revisión de la devolución con el texto ya cargado: elegís el motivo, agregás las fotos y lo enviás a MercadoLibre desde la app.</p></details>
     ${rec.length ? `<div class="panel op-panel">
-      ${cabCel("Vence", "Monto")}${rec.map((c, i) => `<div class="op-caso">${res(c.titulo, T[c.tipo] ?? "Caso", venceCorto(c), c.monto != null ? pz0(c.monto) : "—")}<div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
+      ${cabCel("Vence", "Monto")}${ord(rec, venceMs).map((c) => [c, rec.indexOf(c)]).map(([c, i]) => `<div class="op-caso">${res(c.titulo, T[c.tipo] ?? "Caso", venceCorto(c), c.monto != null ? pz0(c.monto) : "—")}<div><div class="op-t">${T[c.tipo] ?? "Caso"}</div>
         <div class="mut peq">Venta #${etqCp(c.venta || c.orden_id || "", "—")} · ${esc(c.titulo ?? "")}</div>
         ${c.texto ? `<div class="peq" style="margin-top:4px">MercadoLibre: «${esc(c.texto)}»</div>` : ""}
         ${c.tipo === "perdida" ? `<div class="peq mut" style="margin-top:4px">No hay ningún pago de MercadoLibre con el número de esta venta después de la devolución.${c.sueltas?.n ? ` Desde entonces entraron ${num(c.sueltas.n)} compensaciones sin número de venta por ${pz0(c.sueltas.total)}: fijate si alguna es de este caso.` : ""}</div>` : ""}
@@ -13256,11 +13276,12 @@ function opRecuperar(rec, recl = []) {
       : `<div class="panel vacio"><b>No hay casos nuevos para reclamar</b>Se revisaron las devoluciones del último año.</div>`}
 `;
   const RECL = `    <details class="op-ayuda"><summary>ⓘ Cómo se siguen</summary><p>La app revisa cada reclamo cada 2 horas y te manda una notificación cuando MercadoLibre contesta, cuando entra la plata o cuando pasan 3 días hábiles (de lunes a viernes) sin novedades.</p></details>
-    ${activos.length ? `<div class="panel op-panel">${cabCel("Estado", "Monto")}${activos.map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
+    ${activos.length ? `<div class="panel op-panel">${cabCel("Estado", "Monto")}${ord(activos, (x) => x.estado === "responder" ? 0 : 1).map((x) => filaRec(x, recl.indexOf(x))).join("")}</div>`
       : `<div class="panel vacio"><b>No hay reclamos esperando respuesta</b>Lo que reportes desde la app aparece acá solo; lo que reclames por Ayuda, cuando toques «Ya lo reclamé».</div>`}`;
-  const CERR = cerrados.length ? `<div class="panel op-panel">${cabCel("Resultado", "Monto")}${cerrados.map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
+  const CERR = cerrados.length ? `<div class="panel op-panel">${cabCel("Resultado", "Monto")}${ord(cerrados, (x) => x.estado).map(filaCerr).join("")}</div>` : `<div class="panel vacio"><b>Todavía no hay casos cerrados</b>Acá quedan los recuperados, los que MercadoLibre rechazó y los que decidas no reclamar.</div>`;
   $("#opCuerpo").innerHTML = barra + (fil === "reclamados" ? RECL : fil === "cerrados" ? CERR : PARA);
   $("#recFil").onclick = (e) => { const t = e.target.closest("[data-rf]"); if (!t) return; S.recFiltro = t.dataset.rf; opRecuperar(rec, recl); };
+  $("#opCuerpo").querySelectorAll("[data-opord]").forEach((b) => b.onclick = () => { const k = b.dataset.opord; S.opOrd = S.opOrd?.k === k ? (S.opOrd.d > 0 ? { k, d: -1 } : null) : { k, d: k === "monto" ? -1 : 1 }; opRecuperar(rec, recl); });
   const cuerpo = $("#opCuerpo");
   cuerpo.querySelectorAll("[data-opdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.opdev); S.pvTab = "devoluciones"; ir("devoluciones"); });
   cuerpo.querySelectorAll("[data-oprep]").forEach((b) => b.onclick = () => {
@@ -13379,7 +13400,9 @@ async function rcvMinis(claim, v) {
     }));
   }
 }
-document.addEventListener("click", (e) => { const b = e.target.closest?.(".op-res"); if (!b) return; const c = b.closest(".op-caso"); c.classList.toggle("ab"); b.setAttribute("aria-expanded", c.classList.contains("ab")); });
+document.addEventListener("click", (e) => { const b = e.target.closest?.(".op-res"); if (!b) return; const c = b.closest(".op-caso"), abrir = !c.classList.contains("ab");
+  c.parentElement.querySelectorAll(".op-caso.ab").forEach((x) => { x.classList.remove("ab"); x.querySelector(".op-res")?.setAttribute("aria-expanded", "false"); });
+  if (abrir) { c.classList.add("ab"); b.setAttribute("aria-expanded", "true"); } });
 async function opConversacion(x) {
   const v = cajon(`<div class="cajon-cab"><h2>Reclamo · ${esc((x.titulo ?? "").slice(0, 50))}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div id="rcvC"><p class="mut">${buscandoTxt("Leyendo el reclamo en MercadoLibre")}</p></div>`);
   const r = await seguro(() => rApi("rent_recupero_conversacion", { claim_id: x.claim_id }, 30_000));
@@ -13430,7 +13453,16 @@ async function opConversacion(x) {
 }
 function opEnvio(env) {
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Publicaciones que pagan un envío más caro por las medidas o el peso de la caja que tienen cargadas. Con lo cobrado de verdad en tus ventas y la tarifa oficial de MercadoLibre para cada caja.</p>
-    ${env.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th>Caja declarada</th><th>Por qué llama la atención</th><th class="n">Envío por venta</th><th class="n">Con la otra caja</th><th></th></tr>
+    ${env.length ? `${(() => { const o = S.opOrdEnv ?? null, fl = (k) => o?.k === k ? (o.d > 0 ? " ↑" : " ↓") : "";
+      const v = (x) => o.k === "pub" ? String(x.titulo ?? "") : o.k === "env" ? Number(x.cobrado_prom ?? x.costo_actual) || 0 : Number(x.ahorro) || 0;
+      const l = o ? [...env].sort((a, b) => { const p = v(a), q = v(b); return (typeof p === "number" ? p - q : String(p).localeCompare(String(q), "es")) * o.d; }) : env;
+      return `<div class="panel op-panel solo-cel"><div class="op-cab"><button type="button" data-opordenv="pub">Publicación${fl("pub")}</button><button type="button" class="n" data-opordenv="env">Envío hoy${fl("env")}</button><button type="button" class="n" data-opordenv="aho">Ahorro${fl("aho")}</button></div>
+      ${l.map((x) => { const i = env.indexOf(x); return `<div class="op-caso op-env"><button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(x.titulo ?? "")}</b><small>${esc(OP_LOG[x.logistica] ?? "")}</small></span><span class="c3 rt-neg">${pz0(x.cobrado_prom ?? x.costo_actual)}</span><span class="c3 rt-pos">${pz0(x.ahorro)}</span></button>
+        <div><dl class="op-dl"><dt>Caja declarada</dt><dd>${cajaV(x.caja)} · MercadoLibre la cobra como ${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg</dd>
+          <dt>Por qué</dt><dd>${x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${fechaDMA(new Date(x.desde).toISOString())} se despachaba con ${cajaV(x.caja_alt)}.`}</dd>
+          <dt>Envío hoy</dt><dd>${pz0(x.cobrado_prom ?? x.costo_actual)} ${x.ventas ? `(promedio de ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"})` : "(tarifa de hoy)"}</dd>
+          <dt>Con la otra caja</dt><dd>${pz0(x.costo_alt)}: ${pz0(x.ahorro)} menos por venta</dd></dl>
+          <button class="btn lin chico" type="button" data-opmed="${i}">Corregir medidas</button></div></div>`; }).join("")}</div>`; })()}<div class="panel solo-compu"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th>Caja declarada</th><th>Por qué llama la atención</th><th class="n">Envío por venta</th><th class="n">Con la otra caja</th><th></th></tr>
       ${env.map((x, i) => `<tr><td>${pubCel(x.titulo, x.thumbnail, OP_LOG[x.logistica] ?? "")}</td>
         <td>${cajaV(x.caja)}<div class="mut peq">MercadoLibre la cobra como ${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg</div></td>
         <td class="larga">${x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${new Date(x.desde).toLocaleDateString("es-AR")} se despachaba con ${cajaV(x.caja_alt)}.`}</td>
@@ -13440,6 +13472,7 @@ function opEnvio(env) {
       : `<div class="panel vacio"><b>No encontramos envíos cobrados de más</b>Se compararon las cajas de cada publicación con las de otras publicaciones del mismo producto y con las de sus ventas anteriores.</div>`}
     <p class="mut peq" style="margin:8px 2px 0">MercadoLibre cobra por el peso o por el tamaño de la caja (largo × ancho × alto ÷ 4.000), lo que sea mayor. Solo se compara con cajas de un producto que pesa casi lo mismo. Las publicaciones en Full no aparecen: ahí MercadoLibre cobra con las medidas que toma en su depósito. Revisá si la caja que declaraste es la que usás: «Corregir medidas» te muestra el envío que quedaría y solo cambia la publicación cuando lo confirmás.</p>`;
   $("#opCuerpo").querySelectorAll("[data-opmed]").forEach((b) => b.onclick = () => opMedidas(env[Number(b.dataset.opmed)]));
+  $("#opCuerpo").querySelectorAll("[data-opordenv]").forEach((b) => b.onclick = () => { const k = b.dataset.opordenv; S.opOrdEnv = S.opOrdEnv?.k === k ? (S.opOrdEnv.d > 0 ? { k, d: -1 } : null) : { k, d: k === "pub" ? 1 : -1 }; opEnvio(env); });
 }
 function opMedidas(x) {
   const c = x.caja_alt ?? x.caja;
