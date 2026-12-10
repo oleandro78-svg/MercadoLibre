@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100202";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612100220";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7903,7 +7903,8 @@ function enlazarAccionesReclamo(id, pie) {
     }[k];
     const v = cajon(`<div class="cajon-cab"><h2>${esc(TXT[0])}</h2><button class="btn lin chico" data-cerrar>Cancelar</button></div>
       <p class="mut">${esc(TXT[1])}</p>
-      ${msj ? `<textarea id="rcTx" rows="5" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)" placeholder="Escribí el mensaje"></textarea>` : ""}
+      ${msj ? `<textarea id="rcTx" rows="5" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)" placeholder="Escribí el mensaje"></textarea>
+        <div style="margin-top:8px"><button type="button" class="btn lin chico" id="rcMej">${ICONO.varita} Mejorar redacción</button></div><div id="rcMejRes"></div>` : ""}
       <div class="rc-acc-f"><button type="button" class="btn ${k === "reembolso" ? "peligro" : "osc"}" id="rcOk">${msj ? "Enviar" : k === "reembolso" ? `Sí, devolver ${monto}` : k === "devolucion" ? "Sí, aceptar la devolución" : "Sí, pedir que intervenga"}</button></div>`);
     $("#rcOk").onclick = async () => {
       const texto = msj ? $("#rcTx").value.trim() : null;
@@ -7916,6 +7917,8 @@ function enlazarAccionesReclamo(id, pie) {
       $("#cRec").dataset.listo = ""; cargarReclamo(id);
       S.cont = { ...(S.cont ?? {}), reclamos: Math.max(0, (S.cont?.reclamos ?? 1) - (msj ? 0 : 1)) }; armarNav();
     };
+    // Mejorar redacción, igual que en el chat de la venta (ortografía y tono; avisa si algo conviene revisar)
+    if (msj) $("#rcMej").onclick = () => mejorarTexto(id, $("#rcTx"), $("#rcMejRes"), $("#rcMej"), "mensaje_mejorar");
     if (msj) setTimeout(() => $("#rcTx")?.focus(), 50);
   };
 }
