@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111626";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111700";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -9177,7 +9177,10 @@ async function cargarReclamo(id) {
   if (r.error) { caja.dataset.listo = ""; caja.innerHTML = `<p class="mut">No se pudo traer el reclamo: ${esc(r.error)}</p><button class="btn lin chico" type="button" id="cRecOtra">Probar de nuevo</button>`; $("#cRecOtra").onclick = () => cargarReclamo(id); return; }
   const lista = r.reclamos ?? [];
   const abierto = lista.some((x) => x.abierto);
-  caja.innerHTML = lista.map((x) => fichaReclamo(x)).join("") || `<p class="mut">MercadoLibre no informa reclamos para esta venta.</p>`;
+  // Si se entró desde una notificación y la venta no estaba en la lista de reclamos, el encabezado se completa con la venta
+  const v = r.venta, cab = $(".rc-det-venta");
+  if (v && cab && !S.pvRecs?.[id]?.titulo) cab.innerHTML = `${foto(v.foto)}<div><b>${esc(v.titulo ?? "Venta")}</b><span class="mut peq">${esc(v.comprador ?? "")}${v.pack_id ? ` · Venta #${etqCp(String(v.pack_id))}` : ""}${v.total != null ? ` · ${esc(plata(v.total, v.moneda ?? "ARS"))}` : ""}${v.cancelada ? " · Cancelada" : ""}</span></div>`;
+  caja.innerHTML = lista.map((x) => fichaReclamo(x)).join("") || `<p class="mut">${v?.cancelada ? `La venta se canceló${v.devuelto ? ` y se le devolvieron ${esc(plata(v.devuelto, v.moneda ?? "ARS"))} al comprador` : ""}. MercadoLibre ya no muestra el pedido de cancelación.` : "MercadoLibre no informa reclamos para esta venta."}</p>`;
   const pie = lista.find((x) => x.abierto);
   $("#cpRec").querySelector(".rec-pie")?.remove();
   if (pie) $("#cpRec").insertAdjacentHTML("beforeend", accionesReclamo(pie));
