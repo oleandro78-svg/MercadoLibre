@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111245";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111249";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -576,6 +576,13 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .dp-fant i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
 .dp-fant .v{width:28px;height:18px}.dp-fant .l1{width:55%;height:15px;margin-bottom:8px}.dp-fant .l2{width:80%;margin-bottom:6px}.dp-fant .l3{width:65%}
 @keyframes dpBrillo{from{background-position:200% 0}to{background-position:-200% 0}}
+.espera .seg{display:inline!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;border:0!important;color:inherit;opacity:.8}
+/* Esqueleto de carga */
+.esq-f{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}.esq-f:first-child{border-top:0}
+.esq i,.esq-pant>i{display:block;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
+.esq-a{width:40px;height:40px;border-radius:8px!important}.esq-b{height:13px;width:58%;margin-bottom:7px}.esq-c{height:11px;width:82%}
+.esq-pant>.esq-t{height:26px;width:220px;margin:6px 0 10px}.esq-pant>.esq-s{height:13px;width:min(520px,80%);margin-bottom:18px}
+@media (prefers-reduced-motion:reduce){.esq i,.esq-pant>i{animation:none}}
 @media (prefers-reduced-motion:reduce){.dp-fant i{animation:none}}
 .dp-duda{grid-template-columns:44px minmax(0,1fr) auto}.dp-duda .dp-cp{align-self:start}
 .dp-desc{margin-top:8px;border-left:3px solid var(--pino);background:var(--pino-2);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14.5px}.dp-desc span{display:block;font-size:12.5px;color:var(--pino);font-weight:500;margin-bottom:2px}
@@ -2651,7 +2658,7 @@ function ir(t) {
   const secciones = !(S.rol === "admin" && !S.soporte);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", t === "no_incluido" ? b.dataset.mod === S.noMod && b.dataset.t === "no_incluido" : b.dataset.t === t || (secciones && b.dataset.t === seccionDe(t))));
   pintarSubNav(); marcarBarraInf();
-  $("#main").innerHTML = `<p class="mut">Cargando…</p>`; window.scrollTo(0, 0);
+  $("#main").innerHTML = cargandoPantalla(); window.scrollTo(0, 0);
   VISTAS[t]();
 }
 const cuentaDe = (id) => S.res.cuentas.find((c) => c.id === id);
@@ -2830,7 +2837,7 @@ function enlazarCola(cont) {
       const texto = card.querySelector("textarea").value.trim();
       if (!texto) return aviso("Escribí una respuesta antes de publicar");
       if (!confirm("¿Publicar esta respuesta en MercadoLibre? Cada pregunta se responde una sola vez.")) return;
-      b.disabled = true; b.textContent = "Publicando…";
+      botonEspera(b, "Publicando");
       const r = await seguro(() => api("enviar", { id, texto }));
       if (r) { aviso("Respuesta publicada"); card.remove(); refrescarNav(); if (r.edicion?.sugerir) ofrecerAprender(id, r.edicion); }
       else { b.disabled = false; b.textContent = "Publicar respuesta"; }
@@ -3533,7 +3540,7 @@ async function rendimientoComparativo(emp) {
     ${P.map((p, i) => `<b>${esc(p.nombre)}</b>${horas.map((x) => { const v = p.horas[x] / maxH; return `<i title="${p.horas[x]} acciones entre las ${x} y las ${x + 1}" style="background:${v ? colorPersona(p.orden ?? i) : "var(--sup2)"};opacity:${v ? 0.18 + v * 0.82 : 1}"></i>`; }).join("")}`).join("")}</div>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Desempeño</h1><p>Comparación entre las personas del equipo. Período: ${esc(nombrePer())}. En verde, el mejor valor de cada fila; en rojo, los que se alejan mucho del promedio. Si alguien no está asignado a un módulo, aparece un guion.</p></div>${selPeriodo()}</div>
     <div class="panel" style="padding:6px 8px 4px;overflow-x:auto"><table class="tabla apilable rc"><tr><th></th>${P.map((p) => `<th><button type="button" class="lnk" data-rt="${esc(p.id)}" title="Ver solo a esta persona en el gráfico"><i class="rt-dot" style="background:${colorPersona(p.orden)}"></i>${esc(p.nombre)}</button></th>`).join("")}<th>Promedio</th></tr>${filas}</table></div>
-    ${mods.has("preguntas") || mods.has("mensajes") ? `<div class="panel" id="rcTiempo"><h2>Cómo fue en el tiempo</h2><p class="peq mut" style="margin:-4px 0 4px">Mismo período de arriba. Elegí abajo a quiénes ver; en la computadora también podés tocar un nombre de la tabla.</p><div class="rt-cuerpo"><p class="mut">Cargando…</p></div></div>` : ""}
+    ${mods.has("preguntas") || mods.has("mensajes") ? `<div class="panel" id="rcTiempo"><h2>Cómo fue en el tiempo</h2><p class="peq mut" style="margin:-4px 0 4px">Mismo período de arriba. Elegí abajo a quiénes ver; en la computadora también podés tocar un nombre de la tabla.</p><div class="rt-cuerpo">${cargandoHTML(2)}</div></div>` : ""}
     <div class="panel"><h2>A qué hora trabaja cada uno</h2><p class="peq mut" style="margin:-4px 0 10px">Acciones por hora del día, de lunes a viernes, en el período. Más intenso, más actividad.</p>${calor}</div>`;
   enlazarPeriodo(VISTAS.rendimiento);
   pestRend();
@@ -3602,7 +3609,7 @@ function graficoRendimiento(cont, st, conPeriodo) {
 }
 // Hoja aparte (desde Inicio y desde las tablas por persona): arranca con el período que se está mirando
 function verRendimiento(emp, uids, met = "tp") {
-  const v = abrirHoja(`<div class="cajon-cab"><h2>Desempeño en el tiempo</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div class="rt-cuerpo"><p class="mut">Cargando…</p></div>`);
+  const v = abrirHoja(`<div class="cajon-cab"><h2>Desempeño en el tiempo</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><div class="rt-cuerpo">${cargandoHTML(2)}</div>`);
   graficoRendimiento(v.querySelector(".rt-cuerpo"), { emp, uids: [...new Set(uids)], met, per: rtPerInicial() }, true);
 }
 // Solapas de Rendimiento: Comparativo y el detalle de cada módulo
@@ -3754,7 +3761,7 @@ function tarjetaDudas(p) {
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
       <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días${a ? ` · analizada ${hace(p.dudas_at)}` : ""}</div></div>
       <button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button></div>
-    ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : "La publicación ya aclara las dudas que se repiten"}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
+    ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
         ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${!x.en_publicacion && x.para_descripcion ? `<div class="dp-desc"><span>Para la descripción</span>${esc(x.para_descripcion)}</div>` : ""}</div>${!x.en_publicacion && x.para_descripcion ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(x.para_descripcion)}">Copiar</button>` : ""}</div>`).join("")}
         ${faltan.length && !faltan.some((x) => x.para_descripcion) ? `<p class="peq mut" style="margin:10px 0 0">Tocá «Analizar de nuevo» para tener el texto para la descripción de cada duda.</p>` : ""}
@@ -4179,7 +4186,7 @@ VISTAS.preguntas = async () => {
     <div class="m-fil fil-preg subr" id="fEst" role="group" aria-label="Estado">${estados.map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === f.estado}" class="${k === f.estado ? "on" : ""}">${t}${cant[k] ? ` · ${cant[k]}` : ""}</button>`).join("")}</div>
     ${S.pregAviso ? `<div class="fx-act" style="margin:0 0 10px"><button type="button" id="fAviso" aria-label="Ver todas las preguntas">Las ${S.pregAviso.length} preguntas de la notificación <span aria-hidden="true">×</span></button></div>` : ""}
     ${resumenPreguntas()}
-    <div class="panel" style="padding:6px 16px" id="lista"><p class="mut">Cargando…</p></div>`;
+    <div class="panel" style="padding:6px 16px" id="lista">${cargandoHTML()}</div>`;
   // En el celular los filtros van en una línea que se desliza: el elegido queda a la vista
   $("#fEst .on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("#fEst").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.pregAviso = null; f.estado = b.dataset.e; f.desde = 0; VISTAS.preguntas(); };
@@ -4250,7 +4257,7 @@ async function detalle(id) {
     if ($("#pub", v)) $("#pub", v).onclick = async () => { if (!confirm("¿Publicar esta respuesta en MercadoLibre? Cada pregunta se responde una sola vez.")) return; const r = await seguro(() => api("enviar", { id, texto: tx.value })); if (r) { aviso("Respuesta publicada"); v.remove(); ir(S.tab); if (r.edicion?.sugerir) ofrecerAprender(id, r.edicion); } };
     if ($("#regD", v)) $("#regD", v).onclick = () => revisarReglas(id, tx, $("#mejDres", v), $("#regD", v));
     if ($("#mejD", v)) $("#mejD", v).onclick = () => mejorarTexto(id, tx, $("#mejDres", v), $("#mejD", v));
-    if ($("#rep", v)) $("#rep", v).onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Generando…"; const r = await seguro(() => api("reprocesar", { id })); if (r) { aviso("Respuesta generada de nuevo"); v.remove(); detalle(id); } else { e.target.disabled = false; e.target.textContent = "Generar de nuevo"; } };
+    if ($("#rep", v)) $("#rep", v).onclick = async (e) => { botonEspera(e.target, "Generando"); const r = await seguro(() => api("reprocesar", { id })); if (r) { aviso("Respuesta generada de nuevo"); v.remove(); detalle(id); } else { e.target.disabled = false; e.target.textContent = "Generar de nuevo"; } };
     $("#desc", v).onclick = async () => { if (await seguro(() => api("descartar", { id }))) { aviso("Pregunta descartada"); v.remove(); ir(S.tab); } };
   }
 }
@@ -4259,7 +4266,7 @@ const espera = (f) => { const m = Math.round((Date.now() - new Date(f)) / 60000)
 async function revisarReglas(id, tx, caja, btn, acc = "revisar_reglas") {
   const texto = tx.value;
   if (!texto.trim()) return aviso("Escribí una respuesta primero");
-  btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = "Revisando…";
+  const t0 = btn.innerHTML; botonEspera(btn, "Revisando");
   const r = await seguro(() => api(acc, { id, texto }));
   btn.disabled = false; btn.innerHTML = t0;
   if (!r) return;
@@ -4281,7 +4288,7 @@ function plegable(titulo, items) {
 async function mejorarTexto(id, tx, caja, btn, acc = "mejorar") {
   const antes = tx.value;
   if (!antes.trim()) return aviso("Escribí una respuesta primero");
-  btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = "Mejorando…";
+  const t0 = btn.innerHTML; botonEspera(btn, "Mejorando");
   const r = await seguro(() => api(acc, { id, texto: antes }));
   btn.disabled = false; btn.innerHTML = t0;
   if (!r) return;
@@ -4333,7 +4340,7 @@ VISTAS.probar = () => {
       <button class="btn osc" style="margin-top:14px" id="pB">Ver respuesta</button></div>
       <div id="pR"><div class="panel vacio"><b>Acá aparece la respuesta</b>Con el motivo de la decisión y lo que costó.</div></div></div>`;
   $("#pB").onclick = async () => {
-    const b = $("#pB"); b.disabled = true; b.textContent = "Pensando…";
+    const b = $("#pB"); botonEspera(b, "Pensando");
     const r = await seguro(() => api("probar", { cuenta_id: $("#pC").value, item_id: $("#pI").value, texto: $("#pT").value }));
     b.disabled = false; b.textContent = "Ver respuesta"; if (!r) return;
     const est = r.decision === "responder" ? "respondida" : r.decision === "revision" ? "pendiente_revision" : "ignorada";
@@ -4452,7 +4459,7 @@ async function conRapidas() {
         <div class="et" style="margin-top:12px">Para qué publicaciones</div>
         <p class="peq mut" style="margin:0 0 6px">Sin ninguna marcada, vale para todas.</p>
         <input type="search" id="qPB" placeholder="Buscar publicación" style="width:100%">
-        <div id="qPL" class="peq" style="max-height:220px;overflow:auto;margin-top:6px"><p class="mut">Cargando…</p></div>
+        <div id="qPL" class="peq" style="max-height:220px;overflow:auto;margin-top:6px">${cargandoHTML(2)}</div>
       </div>
       <button class="btn pri" style="margin-top:14px" id="qG">Guardar respuesta rápida</button>`, true);
     const marcadas = new Set(r.publicaciones ?? []);
@@ -4585,8 +4592,8 @@ VISTAS.config = async () => {
     : `<select id="cfDest" style="width:auto">${optsCuentas(S.confCta)}</select>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1></div></div>
     <div class="filtros"><div class="seg subr" id="cfNiv">${niveles.map(([k, t]) => `<button data-n="${k}" class="${k === nivel ? "on" : ""}">${t}</button>`).join("")}</div>${destino}</div>
-    ${nivel === "app" ? `<div class="panel" id="cfLotes" style="margin-bottom:14px"><p class="mut" style="margin:0">Cargando…</p></div>` : ""}
-    <div id="cfCuerpo"><p class="mut">Cargando…</p></div>`;
+    ${nivel === "app" ? `<div class="panel" id="cfLotes" style="margin-bottom:14px">${cargandoHTML(1)}</div>` : ""}
+    <div id="cfCuerpo">${cargandoHTML()}</div>`;
   if (nivel === "app") cfgLotes();
   $("#cfNiv").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.confNivel = b.dataset.n; VISTAS.config(); } };
   if ($("#cfDest")) $("#cfDest").onchange = () => { if (nivel === "cuenta") S.confCta = $("#cfDest").value; else S.confEmp = $("#cfDest").value; VISTAS.config(); };
@@ -4711,7 +4718,7 @@ VISTAS.regulador = async () => {
     </div>`);
     return;
   }
-  pintar(`<div class="vacio">Cargando…</div>`);
+  pintar(cargandoHTML());
   const d = await seguro(() => api("regulador", { dias: 30 })); if (!d || S.tab !== "regulador" || S.rgVista !== "indicadores") return;
   const pctTxt = (v) => v == null ? "—" : `${String(v).replace(".", ",")} %`;
   const bloque = (a) => {
@@ -5126,7 +5133,7 @@ async function factRehacer(id) {
     } catch (x) { listo(); $m("#ncErr").textContent = x.message ?? String(x); }
   };
   $m("#rhOk").onclick = async () => {
-    if (!prev) return; const b = $m("#rhOk"), x = $m("[data-x]"); b.disabled = true; x.disabled = true; b.textContent = "Emitiendo en ARCA…";
+    if (!prev) return; const b = $m("#rhOk"), x = $m("[data-x]"); x.disabled = true; botonEspera(b, "Emitiendo en ARCA");
     let r; try { r = await api("fact_rehacer", { cliente_id: emp, id, doc: prev.nueva.receptor.doc_nro, domicilio: dom, regla: !!$m("#rhRegla")?.checked }, 200_000); } catch (e) { r = { ok: false, error: e.message ?? String(e) }; }
     x.disabled = false; x.textContent = "Cerrar";
     if (r.pedido) { b.remove(); $m("#rhPdf")?.remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Quedó pedida</b><div>${esc(r.mensaje ?? "La confirma un administrador")}</div></div>`; }
@@ -5198,7 +5205,7 @@ async function factNotaCredito(id) {
     } catch (x) { listo(); $m("#ncErr").textContent = x.message ?? String(x); }
   };
   $m("#ncOk").onclick = async () => {
-    if (!ultima) return; const b = $m("#ncOk"), x = $m("[data-x]"); b.disabled = true; x.disabled = true; b.textContent = "Emitiendo en ARCA…";
+    if (!ultima) return; const b = $m("#ncOk"), x = $m("[data-x]"); x.disabled = true; botonEspera(b, "Emitiendo en ARCA");
     let r; try { r = await api("fact_nc", pedido(), 170_000); } catch (e) { r = { ok: false, error: e.message ?? String(e) }; }
     x.disabled = false; x.textContent = "Cerrar";
     if (r.pedido) { b.remove(); $m("#ncPdf")?.remove(); $m(".cuerpo").innerHTML = `<div class="ok"><b>Quedó pedida</b><div>${esc(r.mensaje ?? "La confirma un administrador")}</div></div>`; }
@@ -7569,7 +7576,7 @@ VISTAS.mensajes = async () => {
       <div class="m-bus-fila"><input type="search" id="mBus" class="m-bus" placeholder="Buscar comprador, producto o número de venta" value="${esc(S.msjBus ?? "")}" aria-label="Buscar">
         <button class="btn lin m-esc" type="button" id="mEsc" aria-label="Escanear la etiqueta del envío" title="Escanear la etiqueta del envío">${ICONO_R.scan}</button></div>
       <div class="m-fil" id="mFil" role="group" aria-label="Filtro"></div></div>
-      <div class="hilos" id="mHilos"><p class="mut" style="padding:18px">Cargando…</p></div></section>
+      <div class="hilos" id="mHilos"><div style="padding:6px 18px">${cargandoHTML()}</div></div></section>
     <section class="m-chat" id="mChat" aria-label="Conversación">${movil ? "" : `<div class="m-vacio"><b>Elegí una conversación</b><span>Las que esperan respuesta van primero.</span></div>`}</section>
     <aside class="m-venta" id="mVen" aria-label="Datos de la venta"></aside></div>`;
   let t; $("#mBus").oninput = () => { clearTimeout(t); t = setTimeout(() => { S.msjBus = $("#mBus").value.trim(); S.msjAviso = null; cargarHilos(emp); }, 350); };
@@ -8014,6 +8021,9 @@ function hiloHTML(c) {
 // "Buscando" con tres puntos que se mueven
 // Espera: un círculo que gira, el texto y, desde los 3 segundos, cuántos segundos lleva (un reloj común los actualiza)
 const buscandoTxt = (t = "Buscando") => `<span class="espera" data-t0="${Date.now()}"><span class="giro giro-ch" aria-hidden="true"></span>${t}<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><span class="seg"></span></span>`;
+// Mientras carga una lista: renglones que brillan con la forma de lo que viene
+const cargandoHTML = (n = 3) => `<div class="esq" role="status" aria-label="Cargando">${Array.from({ length: n }, () => `<div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i></div></div>`).join("")}</div>`;
+const cargandoPantalla = () => `<div class="esq-pant" role="status" aria-label="Cargando"><i class="esq-t"></i><i class="esq-s"></i><div class="panel" style="padding:6px 16px">${cargandoHTML(5).replace(' role="status" aria-label="Cargando"', "")}</div></div>`;
 const esperaCaja = (titulo, detalle = "") => `<div class="panel espera-caja espera" role="status" data-t0="${Date.now()}"><span class="giro" aria-hidden="true"></span><div><b>${titulo}</b><span class="mut peq">${detalle}<span class="seg"></span></span></div></div>`;
 // En un botón: lo apaga y muestra el círculo, el texto y los segundos; devuelve la función que lo deja como estaba
 function botonEspera(b, texto) {
@@ -8635,7 +8645,7 @@ function formCompromiso(c, base) {
     <label class="campo">Qué hay que hacer<input name="titulo" required maxlength="200" value="${esc(base?.titulo ?? "Comunicarse con el comprador")}"></label>
     <div class="fila" style="gap:10px"><label class="campo">Día<input type="date" name="fecha" required value="${esc(fecha)}"></label><label class="campo">Hora<input type="time" name="hora" required value="${esc(base?.hora ?? "10:00")}"></label></div>
     <label class="campo">Avisarme<select name="rec">${RECORDAR.map(([k, t]) => `<option value="${k}" ${k === String(S.calDatos?.recordatorio_def ?? 10) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-    <div class="campo"><span>Invitados</span><div class="nt-men" id="compInv"><span class="peq mut">Cargando…</span></div></div>
+    <div class="campo"><span>Invitados</span><div class="nt-men" id="compInv"><span class="peq mut">${buscandoTxt("Cargando")}</span></div></div>
     <p class="peq mut" style="margin:6px 0 10px">Queda en el Calendario unido a esta venta. El aviso llega cuando lo elegiste; si pasa la fecha y nadie le escribió al comprador, avisa de nuevo.</p>
     <div class="fila" style="gap:8px"><button class="btn pri" type="submit">Agendar</button><button class="btn lin" type="button" id="compCancelar">Cancelar</button></div></form>`;
   $("#compCancelar").onclick = () => abrirConv(c.id);
@@ -8715,8 +8725,8 @@ function pintarChat(d) {
     <div class="redactar" id="mRed" data-pres="msj:${c.id}"></div></div>
     ${conRec ? `<div class="c-pane" id="cpRec" hidden><div class="rec-cuerpo" id="cRec"><p class="mut">Cargando el reclamo…</p></div></div>` : ""}
     <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot"><p class="mut">Cargando las notas…</p></div></div>
-    <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac"><p class="mut">Cargando…</p></div></div>
-    ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin"><p class="mut">Cargando…</p></div></div>` : ""}
+    <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac">${cargandoHTML()}</div></div>
+    ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin">${cargandoHTML()}</div></div>` : ""}
     ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
@@ -9093,7 +9103,7 @@ function enlazarAccionesReclamo(id, pie) {
     $("#rcOk").onclick = async () => {
       const texto = msj ? $("#rcTx").value.trim() : null;
       if (msj && !texto) return aviso("Escribí el mensaje");
-      const ok = $("#rcOk"); ok.disabled = true; ok.textContent = "Enviando…";
+      const ok = $("#rcOk"); botonEspera(ok, "Enviando");
       const r = await seguro(() => api("posventa_accion", { id, reclamo: pie.id, que: k, texto }));
       if (!r) { ok.disabled = false; ok.textContent = "Probar de nuevo"; return; }
       v.remove(); aviso(msj ? "Mensaje enviado" : "Listo: MercadoLibre lo recibió");
@@ -9258,7 +9268,7 @@ function redactarLibre(d) {
   $("#mReg").onclick = () => revisarReglas(c.id, tx, $("#mRes"), $("#mReg"), "mensaje_revisar");
   $("#mMej").onclick = () => mejorarTexto(c.id, tx, $("#mRes"), $("#mMej"), "mensaje_mejorar");
   $("#mOtro").onclick = async () => {
-    $("#mOtro").disabled = true; $("#mOtro").textContent = "Redactando…"; aviso("Redactando otro borrador…");
+    botonEspera($("#mOtro"), "Redactando"); aviso("Redactando otro borrador…");
     const r = await seguro(() => api("mensaje_borrador", { id: c.id }));
     $("#mOtro").disabled = false; $("#mOtro").textContent = "Otro borrador";
     if (r) {
@@ -9859,7 +9869,7 @@ function formSubir(emp, pubId, v, recargar) {
       if (f.size > 25 * 1048576) return aviso("El archivo pesa más de 25 MB");
       m.archivo = { nombre: nombreSeguro(f.name), mime: f.type, datos: await leerB64(f) };
     } else m.url = $("#maUrl", v).value.trim();
-    const b = $("#maG", v); b.disabled = true; b.textContent = "Guardando…";
+    const b = $("#maG", v); botonEspera(b, "Guardando");
     const ok = await seguro(() => api("material_guardar", { cliente_id: emp, material: m }));
     b.disabled = false; b.textContent = "Guardar";
     if (ok) { aviso("Documento guardado"); v.remove(); await recargar(); }
@@ -10107,7 +10117,7 @@ document.addEventListener("click", (e) => {
 function elegirFicha(emp, alElegir) {
   const v = abrirHoja(`<div class="cajon-cab"><h2>Hacer referencia a…</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <input type="search" id="fiBus" placeholder="Comprador, producto, número de venta, envío o reclamo" style="width:100%">
-    <div id="fiRes" class="ficha-elegir" style="margin-top:12px;display:grid;gap:8px"><p class="mut">Cargando…</p></div>`);
+    <div id="fiRes" class="ficha-elegir" style="margin-top:12px;display:grid;gap:8px">${cargandoHTML()}</div>`);
   let t0;
   const buscar = async () => {
     const r = await api("chat_buscar_refs", { cliente_id: emp, q: $("#fiBus", v).value }).catch((e) => ({ error: e.message }));
@@ -10169,7 +10179,7 @@ VISTAS.chat = async () => {
     <aside class="m-lista wa-lista"><div class="wa-cab"><h1>Chat</h1></div>
       <div class="wa-bus"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="chBus" placeholder="Buscar" aria-label="Buscar en los chats" autocomplete="off"></div>
       <div class="wa-fil subr" id="chFil" role="group" aria-label="Filtrar chats" style="padding:0 16px !important;margin:0 0 6px">${[["todos", "Todos"], ["noleidos", "No leídos"], ["grupos", "Grupos"]].map(([k, t]) => `<button type="button" data-chf="${k}" aria-pressed="${(S.chatFil ?? "todos") === k}">${t}</button>`).join("")}</div>
-      <div id="chLista" class="ch-lista"><p class="mut" style="padding:16px">Cargando…</p></div>
+      <div id="chLista" class="ch-lista"><div style="padding:6px 16px">${cargandoHTML()}</div></div>
       <button class="wa-fab" id="chNuevo" type="button" aria-label="Nuevo chat" title="Nuevo chat"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3C7 3 3 6.6 3 11c0 2.1.9 4 2.4 5.5L4.6 20.4l4.1-1.5c1 .3 2.1.5 3.3.5 5 0 9-3.6 9-8s-4-8.4-9-8.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 7.8v6.4M8.8 11h6.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></aside>
     <section class="m-chat" id="chConv"><div class="m-vacio"><b>Elegí un chat</b><span>o empezá uno nuevo</span></div></section></div>`;
   $("#chNuevo").onclick = () => nuevoChat(emp);
@@ -10204,7 +10214,7 @@ function volverChats0() { S.chatId = null; S.chatCitas = false; clearTimeout(S.c
 async function abrirCitas() {
   S.chatCitas = true; S.chatId = null; clearTimeout(S.chatTimer); marcarLista("[data-citas]");
   const emp = empChat();
-  $("#chConv").innerHTML = `<div class="chat-cab">${anchoMovil() ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver">${ICONO_M.atras}</button>` : ""}<div class="t"><b>Te citaron en notas</b><span class="mut peq">Notas internas donde te nombraron</span></div></div><div class="ch-msjs" id="chCitas"><p class="mut">Cargando…</p></div>`;
+  $("#chConv").innerHTML = `<div class="chat-cab">${anchoMovil() ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver">${ICONO_M.atras}</button>` : ""}<div class="t"><b>Te citaron en notas</b><span class="mut peq">Notas internas donde te nombraron</span></div></div><div class="ch-msjs" id="chCitas">${cargandoHTML()}</div>`;
   if ($("#chConv .m-atras")) $("#chConv .m-atras").onclick = volverChats;
   const r = await api("chat_citas", { cliente_id: emp }).catch((e) => ({ error: e.message }));
   if (!$("#chCitas")) return;
@@ -10251,7 +10261,7 @@ async function abrirChat(id) {
   const st = { refs: [], resp: null, ultimo: 0, msjs: [], imgs: [] };
   S.chatSt = st;
   $("#chConv").innerHTML = `<div class="chat-cab">${anchoMovil() ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver">${ICONO_M.atras}</button>` : ""}<div class="t"><b id="chNom">…</b><span class="mut peq" id="chMiem"></span></div><div class="n" id="chAcc"></div></div>
-    <div class="ch-msjs" id="chMsjs"><p class="mut">Cargando…</p></div>
+    <div class="ch-msjs" id="chMsjs">${cargandoHTML()}</div>
     <div class="ch-comp"><div id="chResp"></div><div id="chImgs" class="ch-imgs"></div><div id="chRefs" class="ch-refs"></div><div id="chMen" class="ch-men" hidden></div>
       <div class="ch-emo" id="chEmoP" hidden></div>
       <div class="wa-comp"><div class="wa-pill wa-pill-ch wa-pill-izq"><button type="button" class="wa-ic" id="chEmo" title="Emojis" aria-label="Emojis" aria-expanded="false">${ICO_EMOJI_WA}</button>
@@ -10825,7 +10835,7 @@ async function escanear(titulo, alLeer, alFoto, opEsc = {}) {
       const det = new BarcodeDetector({ formats: formatos.filter((f) => ["qr_code", "code_128", "code_39", "ean_13", "data_matrix", "pdf417", "itf", "codabar"].includes(f)) });
       leer = async () => (await det.detect(video) ?? []).map((x) => x.rawValue).filter(Boolean);
     } else {
-      ayuda.textContent = "Preparando el lector…";
+      ayuda.innerHTML = buscandoTxt("Preparando el lector");
       const propio = await lectorPropio();
       ayuda.textContent = "Apuntá al código de barras o al QR de la etiqueta";
       leer = async () => { const c = propio(video); return c ? [c] : []; };
@@ -10975,7 +10985,7 @@ function casillasFotos(caja, guias, fotos, cambio, base) {
   };
   caja.onchange = async (e) => {
     const inp = e.target.closest("input[type=file]"); if (!inp?.files?.length) return;
-    const cel = inp.closest(".foto-c"); cel.classList.add("subiendo"); cel.querySelector("span").textContent = "Subiendo…";
+    const cel = inp.closest(".foto-c"); cel.classList.add("subiendo"); cel.querySelector("span").innerHTML = buscandoTxt("Subiendo");
     for (const f of [...inp.files].slice(0, 6)) { const r = await seguro(() => subirFoto(f, inp.dataset.g)); if (r) fotos.push(r); }
     pintar(); cambio?.();
   };
@@ -12017,7 +12027,7 @@ function firmarRemito(emp, c, cfg) {
       const falta = cfg.campos.find((x, i) => x.obligatorio && !campos[i].valor);
       if (falta) return aviso(`Completá "${falta.etiqueta}"`);
       if (trazos < 8) return aviso("Falta la firma");
-      const b = v.querySelector("#rmSi"); b.disabled = true; b.textContent = "Guardando…";
+      const b = v.querySelector("#rmSi"); botonEspera(b, "Guardando");
       const firma = await seguro(() => api("devolucion_foto", { cliente_id: emp, datos: cv.toDataURL("image/png").split(",")[1], tipo: "image/png", etiqueta: "Firma del remito" }));
       b.disabled = false; b.textContent = "Confirmar y firmar";
       if (!firma) return;
@@ -13561,7 +13571,7 @@ function cargarFlexRent() {
     cu.querySelector("#fxBajar")?.addEventListener("click", () => bajarCsv("mensajeria-no-encontradas.csv", [["Fila", "Número", "Costo", "Motivo"], ...no.map((x) => [x.fila + cols.cab + 1, x.numero, String(x.costo).replace(".", ","), x.motivo])]));
     cu.querySelector("#fxCan").onclick = () => v.remove();
     cu.querySelector("#fxG").onclick = async (e) => {
-      e.target.disabled = true; e.target.textContent = "Guardando…";
+      botonEspera(e.target, "Guardando");
       const r = await seguro(() => rApi("rent_flex_guardar", { filas: van.map((x) => ({ envio_id: x.envio_id, costo: x.costo, numero: x.numero })) }, 120_000));
       if (!r) { e.target.disabled = false; e.target.textContent = `Guardar ${num(van.length)} costos`; return; }
       v.remove(); aviso(`${num(r.guardadas)} costos de mensajería guardados`); VISTAS.rentabilidad();
@@ -14007,7 +14017,7 @@ function opMedidas(x) {
   };
   $("#opMedOk").onclick = async (e) => {
     if (!confirm("Se van a cambiar las medidas de la caja en la publicación de MercadoLibre. ¿Seguir?")) return;
-    e.target.disabled = true; e.target.textContent = "Cambiando…";
+    botonEspera(e.target, "Cambiando");
     const r = await seguro(() => rApi("rent_medidas_aplicar", { item_id: x.item_id, caja: caja() }, 40_000));
     if (!r) { e.target.disabled = false; e.target.textContent = "Cambiar la publicación"; return; }
     v.remove(); aviso("Listo: MercadoLibre tiene las medidas nuevas"); VISTAS.oportunidades(true);
@@ -14316,7 +14326,7 @@ function enlazarSimDer() {
   if ($("#simObj")) $("#simObj").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { S.sim.margen_objetivo = nAR(e.target.value); simCalcular(false); }, 500); };
   if ($("#simIrComp")) $("#simIrComp").onclick = () => { S.rentPubFil = S.sim.item_id; ir("rent_publicaciones"); };
   if ($("#simXls")) $("#simXls").onclick = async (e) => {
-    const b = e.currentTarget; b.disabled = true; const t0 = b.textContent; b.textContent = "Armando el Excel…";
+    const b = e.currentTarget; const t0 = b.textContent; botonEspera(b, "Armando el Excel");
     try {
       const [r, X] = await Promise.all([rApi("rent_simulador_ventas", { item_id: S.sim.item_id, desde: S.simR?.periodo?.desde, hasta: S.simR?.periodo?.hasta }), xlsxLib()]);
       const fecha = (f) => new Date(f).toLocaleDateString("es-AR");
@@ -14369,7 +14379,7 @@ function editarProducto(p, alGuardar, nombre = "") {
       <div><label class="et" for="epU">Se usa por</label><input id="epU" value="${esc(p?.unidad ?? "unidad")}" placeholder="unidad, metro, caja"></div></div>
     <label class="et" for="epC">Código (opcional)</label><input id="epC" value="${esc(p?.codigo ?? "")}" placeholder="El del proveedor o el SKU que usás">
     <h3 style="font-size:15px;margin:20px 0 4px">Costo</h3>
-    <div id="epCosto"><p class="mut peq">${p ? "Cargando…" : "Se calcula con las compras. También podés cargarlo a mano:"}</p></div>
+    <div id="epCosto"><p class="mut peq">${p ? buscandoTxt("Cargando") : "Se calcula con las compras. También podés cargarlo a mano:"}</p></div>
     <div class="fila"><div><label class="et" for="epM">Costo por unidad a mano (pesos, sin IVA)</label><input id="epM" inputmode="decimal" value="${p?.costo_manual != null ? nTxt(p.costo_manual) : ""}" placeholder="vacío: el de las compras"></div>
       <div><label class="et" for="epMD">Desde</label><input id="epMD" type="date" value="${esc(p?.costo_manual_desde ?? "")}"></div></div>
     <p class="mut peq" style="margin:4px 0 0">Si cargás un costo a mano, desde esa fecha reemplaza al que sale de las compras. Sin fecha, vale para todas las ventas.</p>
