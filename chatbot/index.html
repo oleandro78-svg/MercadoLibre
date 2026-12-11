@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111438";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111450";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -571,7 +571,12 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .dp-duda .dp-v{font-weight:600;font-size:17px;color:var(--ambar-t)}.dp-duda.ok .dp-v{color:var(--piz)}.dp-duda.ok b{color:var(--piz)}
 .dp-texto .caja{background:var(--sup)}
 .dp-texto{margin-top:12px;background:var(--papel);border-radius:var(--r-m);padding:12px 14px}
-.dp-bts{display:flex;gap:8px;flex-wrap:wrap}.rd-txt{width:100%;min-height:min(56vh,460px);resize:vertical;font:inherit;font-size:15px;line-height:1.5;padding:12px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)}
+.dp-bts{display:flex;gap:8px;flex-wrap:wrap}.dp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0;padding:12px 0;border-top:1px solid var(--linea)}.dp-bar .peq{flex:1 1 220px}
+.rd-hoy{white-space:pre-wrap;font-size:15px;line-height:1.5;background:var(--sup2);border-radius:10px;padding:12px;min-height:min(56vh,460px);color:var(--piz)}
+.rd-conf{border:1px solid var(--ambar);background:color-mix(in srgb,var(--ambar) 12%,var(--sup));border-radius:10px;padding:12px;font-size:14.5px;margin-top:10px}.rd-conf b{display:block;margin-bottom:4px}
+#rdPie[hidden],#rdConf[hidden],#rdHecho[hidden]{display:none!important}
+.rd-hecho{border-radius:10px;padding:10px 12px;background:var(--pino-2);color:var(--pino);font-size:14.5px;margin-top:10px}
+.lnk{all:unset;cursor:pointer;color:var(--cielo);text-decoration:underline;text-underline-offset:2px}.lnk:focus-visible{outline:2px solid var(--cielo)}.rd-txt{width:100%;min-height:min(56vh,460px);resize:vertical;font:inherit;font-size:15px;line-height:1.5;padding:12px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)}
 .dp-espera{margin-top:12px;border-top:1px solid var(--linea);padding-top:6px}.dp-espera .espera-caja{border:0;background:none;padding:10px 0;box-shadow:none}
 .dp-fant{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px dashed var(--linea)}
 .dp-fant i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
@@ -3741,7 +3746,7 @@ VISTAS.dudas = async () => {
     if (b.dataset.anal) {
       // Mientras analiza: el botón gira, la tarjeta dice qué hace y cuenta los segundos, y donde van las dudas se ven renglones que brillan
       const p = S.dudas.find((x) => x.id === b.dataset.anal), card = b.closest(".dudas-p");
-      card.querySelector(".dp-det")?.remove(); card.querySelector(".dp-todo")?.remove(); b.disabled = true;
+      card.querySelector(".dp-det")?.remove(); card.querySelector(".dp-bar")?.remove(); b.disabled = true;
       card.insertAdjacentHTML("beforeend", `<div class="dp-espera">${esperaCaja("Analizando las preguntas", `Leyendo las ${num(p.preguntas_90d)} preguntas de los últimos 90 días y comparándolas con la descripción. Suele tardar entre 10 y 30 segundos`)}${[0, 1, 2].map(() => `<div class="dp-fant" aria-hidden="true"><i class="v"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>`).join("")}</div>`);
       const r = await seguro(() => api("dudas_analizar", { item_id: b.dataset.anal }));
       if (r) { p.dudas = r; p.dudas_at = r.dudas_at; p.abierta = true; p.recien = true; }
@@ -3750,18 +3755,57 @@ VISTAS.dudas = async () => {
       const p = S.dudas.find((x) => x.id === b.dataset.copiarDudas);
       navigator.clipboard?.writeText(p.dudas.texto_sugerido).then(() => aviso("Copiadas todas las dudas: pegalas en la descripción de la publicación"), () => aviso("No se pudo copiar"));
     } else if (b.dataset.reescribir) {
-      // Descripción completa reescrita con lo que falta aclarar: se muestra para copiarla; la app no cambia la publicación
+      // Descripción nueva: se edita, se copia o la app la cambia en MercadoLibre (con confirmación y opción de volver)
       const p = S.dudas.find((x) => x.id === b.dataset.reescribir);
       const v = abrirHoja(`<div class="cajon-cab"><h2>Descripción nueva</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
-        <p class="peq mut" style="margin:0 0 8px">${esc(p.titulo ?? "")}</p><div id="rdCuerpo">${esperaCaja("Reescribiendo la descripción", "Suma lo que falta aclarar a la descripción actual, sin cambiar ningún dato. Suele tardar entre 15 y 40 segundos")}${cargandoHTML(4)}</div>`);
+        <p class="peq mut" style="margin:0 0 8px">${esc(p.titulo ?? "")}</p><div id="rdCuerpo">${esperaCaja("Reescribiendo la descripción", "Ordena la descripción y suma al final las preguntas frecuentes, sin cambiar ningún dato. Suele tardar entre 15 y 40 segundos")}${cargandoHTML(4)}</div>`);
       const r = await seguro(() => api("dudas_reescribir", { item_id: p.id }));
-      if (r?.desc_reescrita_at) { p.desc_reescrita_at = r.desc_reescrita_at; const f = b.closest(".dudas-p")?.querySelector(".dp-fechas"); if (f) f.textContent = `Analizada el ${fecha(p.dudas_at)} · Descripción reescrita el ${fecha(p.desc_reescrita_at)}`; }
       const c = v.querySelector("#rdCuerpo"); if (!c) return;
       if (!r) { c.innerHTML = `<p class="mut">No se pudo reescribir. Probá de nuevo.</p>`; return; }
-      c.innerHTML = `<textarea class="rd-txt" readonly aria-label="Descripción nueva">${esc(r.texto)}</textarea>
-        <p class="peq mut" style="margin:8px 0 0">Copiala y pegala <b>reemplazando toda la descripción</b> en MercadoLibre → Modificar publicación → Descripción. ${num(r.texto.length)} caracteres${r.largo_antes ? ` (antes ${num(r.largo_antes)})` : ""}.</p>
-        <div class="dp-todo" style="border-top:0"><span></span><button class="btn osc chico" type="button" id="rdCopiar">Copiar descripción</button></div>`;
-      c.querySelector("#rdCopiar").onclick = (e) => navigator.clipboard?.writeText(r.texto).then(() => { aviso("Descripción copiada: pegala en MercadoLibre reemplazando la anterior"); e.target.textContent = "✓ Copiada"; }, () => aviso("No se pudo copiar"));
+      if (r.desc_reescrita_at) { p.desc_reescrita_at = r.desc_reescrita_at; const card = $(`.dudas-p [data-reescribir="${CSS.escape(p.id)}"]`)?.closest(".dudas-p"); if (card) card.outerHTML = tarjetaDudas(p); }
+      let texto = r.texto;
+      const cuenta = () => `${num(texto.length)} caracteres (hoy ${num(r.largo_antes ?? 0)}). Podés cambiar lo que quieras antes de usarla.`;
+      c.innerHTML = `<div class="subr" role="tablist" style="margin-bottom:8px"><button type="button" class="on" data-rdp="nueva">Nueva (editable)</button><button type="button" data-rdp="hoy">La de hoy en MercadoLibre</button></div>
+        <div id="rdTxt"><textarea class="rd-txt" aria-label="Descripción nueva">${esc(texto)}</textarea></div>
+        <p class="peq mut" id="rdCuenta" style="margin:8px 0 0">${cuenta()}</p>
+        <div class="rd-conf" id="rdConf" hidden><b>¿Cambiar la descripción en MercadoLibre?</b>Se reemplaza la descripción de «${esc(p.titulo ?? "")}» por la nueva. La de hoy queda guardada y la podés recuperar con «Volver a la anterior».
+          <div class="dp-todo" style="border-top:0;padding-top:8px"><span></span><span class="dp-bts"><button class="btn lin chico" type="button" id="rdNo">No, seguir editando</button><button class="btn pri chico" type="button" id="rdSi">Sí, cambiarla</button></span></div></div>
+        <div class="rd-hecho" id="rdHecho" hidden>✓ Descripción cambiada en MercadoLibre. Puede tardar unos minutos en verse. <button class="btn lin chico" type="button" id="rdVolver">Volver a la anterior</button></div>
+        <div class="dp-todo" id="rdPie" style="border-top:0"><p class="peq mut">La app no cambia nada hasta que confirmes.</p><span class="dp-bts"><button class="btn lin chico" type="button" id="rdCopiar">Copiar</button><button class="btn pri chico" type="button" id="rdPublicar">Cambiar en MercadoLibre</button></span></div>`;
+      const caja = () => c.querySelector(".rd-txt");
+      c.addEventListener("input", (e) => { if (e.target.matches(".rd-txt")) { texto = e.target.value; $("#rdCuenta", v).textContent = cuenta(); } });
+      c.querySelectorAll("[data-rdp]").forEach((t) => t.onclick = () => {
+        c.querySelectorAll("[data-rdp]").forEach((x) => x.classList.toggle("on", x === t));
+        $("#rdTxt", v).innerHTML = t.dataset.rdp === "nueva" ? `<textarea class="rd-txt" aria-label="Descripción nueva">${esc(texto)}</textarea>` : `<div class="rd-hoy">${esc(r.actual || "(sin descripción)")}</div>`;
+      });
+      $("#rdCopiar", v).onclick = (e) => navigator.clipboard?.writeText(texto).then(() => { aviso("Descripción copiada"); e.target.textContent = "✓ Copiada"; }, () => aviso("No se pudo copiar"));
+      $("#rdPublicar", v).onclick = () => { if (!texto.trim()) return aviso("La descripción está vacía"); $("#rdConf", v).hidden = false; $("#rdPie", v).hidden = true; };
+      $("#rdNo", v).onclick = () => { $("#rdConf", v).hidden = true; $("#rdPie", v).hidden = false; caja()?.focus(); };
+      $("#rdSi", v).onclick = async (e) => {
+        const listo = botonEspera(e.target, "Cambiando");
+        const x = await seguro(() => api("dudas_cambiar_desc", { item_id: p.id, texto }));
+        listo();
+        if (!x) return;
+        $("#rdConf", v).hidden = true; $("#rdHecho", v).hidden = false;
+        p.desc_cambiada_at = x.desc_cambiada_at; p.hay_anterior = true; p.recien = false;
+        const card = $(`.dudas-p [data-anal="${CSS.escape(p.id)}"]`)?.closest(".dudas-p"); if (card) card.outerHTML = tarjetaDudas(p);
+      };
+      $("#rdVolver", v).onclick = async (e) => {
+        const listo = botonEspera(e.target, "Volviendo");
+        const x = await seguro(() => api("dudas_cambiar_desc", { item_id: p.id, volver: true }));
+        listo();
+        if (!x) return;
+        aviso("Volvió la descripción anterior en MercadoLibre"); $("#rdHecho", v).hidden = true; $("#rdPie", v).hidden = false;
+        p.desc_cambiada_at = null; p.hay_anterior = false;
+        const card = $(`.dudas-p [data-anal="${CSS.escape(p.id)}"]`)?.closest(".dudas-p"); if (card) card.outerHTML = tarjetaDudas(p);
+      };
+    } else if (b.dataset.volverDesc) {
+      const p = S.dudas.find((x) => x.id === b.dataset.volverDesc);
+      if (!confirm("¿Volver a la descripción anterior en MercadoLibre? Se reemplaza la de hoy por la que había antes del último cambio desde la app.")) return;
+      const x = await seguro(() => api("dudas_cambiar_desc", { item_id: p.id, volver: true }));
+      if (!x) return;
+      aviso("Volvió la descripción anterior en MercadoLibre"); p.desc_cambiada_at = null; p.hay_anterior = false;
+      b.closest(".dudas-p").outerHTML = tarjetaDudas(p);
     } else if (b.dataset.cpduda) {
       navigator.clipboard?.writeText(b.dataset.cpduda).then(() => { aviso("Copiado: pegalo en la descripción de la publicación"); b.textContent = "✓ Copiado"; }, () => aviso("No se pudo copiar"));
     }
@@ -3770,19 +3814,24 @@ VISTAS.dudas = async () => {
 function tarjetaDudas(p) {
   const a = p.dudas;
   const faltan = a ? a.dudas.filter((x) => !x.en_publicacion) : [];
+  const faq = (x) => x.faq_p && x.faq_r ? `${x.faq_p}\n${x.faq_r}` : x.para_descripcion || "";
+  const fechas = [a ? `Analizada el ${esc(fecha(p.dudas_at))}` : "Sin analizar", p.desc_reescrita_at ? `Descripción reescrita el ${esc(fecha(p.desc_reescrita_at))}` : "",
+    p.desc_cambiada_at ? `Descripción cambiada desde la app el ${esc(fecha(p.desc_cambiada_at))}` : ""].filter(Boolean).join(" · ");
   return `<article class="dudas-p">
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
       <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días</div>
-      <div class="peq mut dp-fechas">${a ? `Analizada el ${esc(fecha(p.dudas_at))}` : "Sin analizar"}${p.desc_reescrita_at ? ` · Descripción reescrita el ${esc(fecha(p.desc_reescrita_at))}` : ""}</div></div>
+      <div class="peq mut dp-fechas">${fechas}${p.hay_anterior ? ` · <button class="lnk" type="button" data-volver-desc="${esc(p.id)}">Volver a la descripción anterior</button>` : ""}</div></div>
       ${a ? "" : `<button class="btn pri chico" type="button" data-anal="${esc(p.id)}">Analizar</button>`}</div>
-    ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
+    ${a ? `<div class="dp-bar"><button class="btn lin chico" type="button" data-anal="${esc(p.id)}">Analizar de nuevo</button>${faltan.length ? `<button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${p.recien ? "" : ' disabled title="Primero tocá «Analizar de nuevo»"'}>Reescribir la descripción</button>${a.texto_sugerido ? `<button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button>` : ""}` : ""}
+      ${faltan.length && !p.recien ? `<span class="peq mut">Para reescribir, primero analizá de nuevo: así usa la descripción que está hoy en MercadoLibre.</span>` : ""}</div>
+    <details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
-        ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${!x.en_publicacion && x.para_descripcion ? `<div class="dp-desc"><span>Para la descripción</span>${esc(x.para_descripcion)}</div>` : ""}</div>${!x.en_publicacion && x.para_descripcion ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(x.para_descripcion)}">Copiar</button>` : ""}</div>`).join("")}
-        ${faltan.length && !faltan.some((x) => x.para_descripcion) ? `<p class="peq mut" style="margin:10px 0 0">Tocá «Analizar de nuevo» para tener el texto para la descripción de cada duda.</p>` : ""}
+        ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => { const t = !x.en_publicacion ? faq(x) : "";
+          return `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${t ? `<div class="dp-desc"><span>Para la descripción</span>${x.faq_p ? `<b>${esc(x.faq_p)}</b> ${esc(x.faq_r)}` : esc(t)}</div>` : ""}</div>${t ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(t)}">Copiar</button>` : ""}</div>`; }).join("")}
+        ${faltan.length && !faltan.some((x) => faq(x)) ? `<p class="peq mut" style="margin:10px 0 0">Tocá «Analizar de nuevo» para tener las preguntas frecuentes para la descripción.</p>` : ""}
         ${a.ficha?.length ? `<p class="peq" style="margin:10px 0 0"><b>Completá en la ficha técnica:</b> ${a.ficha.map(esc).join(", ")}.</p>` : ""}
-      </div></details>
-    <div class="dp-todo"><p class="peq mut">${faltan.length && a.texto_sugerido ? `Pegalo en MercadoLibre → Modificar publicación → Descripción.${p.recien ? "" : " Para reescribir la descripción completa, primero tocá «Analizar de nuevo»: así usa la descripción que está hoy en MercadoLibre."}` : "Si cambiaste la descripción, analizala de nuevo para ver qué dudas quedan."}</p>
-      <span class="dp-bts"><button class="btn lin chico" type="button" data-anal="${esc(p.id)}">Analizar de nuevo</button>${faltan.length && a.texto_sugerido ? `<button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${p.recien ? "" : ' disabled title="Primero tocá «Analizar de nuevo»"'}>Reescribir la descripción</button><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button>` : ""}</span></div>` : ""}
+        <p class="peq mut" style="margin:12px 0 0">El bot ya usa estas respuestas para contestar, estén o no en la descripción.</p>
+      </div></details>` : ""}
   </article>`;
 }
 
