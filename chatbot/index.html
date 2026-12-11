@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111220";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111222";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1430,6 +1430,10 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 .subr>button{all:unset;cursor:pointer;flex:none;white-space:nowrap;padding:10px 2px 8px!important;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--piz);font-size:15px;font-weight:500;background:none!important;border-radius:0!important;box-shadow:none!important}
 .subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
 .subr>button:focus-visible{outline:2px solid var(--cielo)}
+.subr>button{border-top:0!important;border-left:0!important;border-right:0!important;border-bottom:2px solid transparent!important;font-size:15px!important;color:var(--piz)!important}
+.subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{border-bottom-color:var(--tinta)!important;color:var(--tinta)!important}
+.subr>button>b{color:var(--piz)!important}
+.subr>button>b{background:none!important;padding:0 0 0 6px!important;font-weight:400;color:var(--piz)}.subr .ico,.subr svg{vertical-align:-3px}
 /* Letra fina y barras de desplazamiento finas (como la app de Claude) */
 :root{--fuente:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
 body{font-weight:400;font-size:15.5px}
@@ -2828,7 +2832,7 @@ VISTAS.bandeja = async () => {
       <div><h1>${nombre ? `Hola, ${esc(nombre)}` : "Tu bandeja"}</h1>
       <p>${n === 0 ? "No tenés preguntas esperando" : n === 1 ? "Tenés una pregunta para responder" : `Tenés ${n} preguntas para responder`}${emps.length > 1 ? ` en ${emps.length} negocios` : ""}. Primero van las que esperan hace más tiempo.</p></div>
     </div>
-    ${emps.length > 1 ? `<div class="filtros" role="group" aria-label="Filtrar por negocio"><button type="button" class="emp-f ${S.bandEmp ? "" : "on"}" data-be="" aria-pressed="${!S.bandEmp}">Todas<b>${filas.length}</b></button>${emps.map((e) => `<button type="button" class="emp-f ${S.bandEmp === e.id ? "on" : ""}" data-be="${e.id}" aria-pressed="${S.bandEmp === e.id}" style="--emp:${esc(e.color)}">${etiquetaCliente(e.id)}<b>${filas.filter((f) => f.cliente_id === e.id).length}</b></button>`).join("")}</div>` : ""}
+    ${emps.length > 1 ? `<div class="filtros subr" role="group" aria-label="Filtrar por negocio" style="margin-bottom:16px"><button type="button" class="emp-f ${S.bandEmp ? "" : "on"}" data-be="" aria-pressed="${!S.bandEmp}">Todas<b>${filas.length}</b></button>${emps.map((e) => `<button type="button" class="emp-f ${S.bandEmp === e.id ? "on" : ""}" data-be="${e.id}" aria-pressed="${S.bandEmp === e.id}" style="--emp:${esc(e.color)}">${etiquetaCliente(e.id)}<b>${filas.filter((f) => f.cliente_id === e.id).length}</b></button>`).join("")}</div>` : ""}
     ${cartelAvisos()}
     <div style="margin:-4px 0 14px"><button class="btn lin chico" type="button" id="verHist">Ver todas las preguntas</button></div>
     <div id="cola">${filas.filter((f) => !S.bandEmp || f.cliente_id === S.bandEmp).map(tarjetaConv).join("") || `<div class="vacio"><b>Todo al día</b>${S.bandEmp ? "No tenés preguntas de este negocio." : "Cuando entre una pregunta para vos, aparece acá."}</div>`}</div>`;
@@ -9793,7 +9797,7 @@ function hojaProducto(emp, pubId, recargar = async () => { await VISTAS.material
 function formSubir(emp, pubId, v, recargar) {
   const caja = $("#hjForm", v);
   caja.innerHTML = `<div class="dsec"><span>Subir archivo o link</span><span></span></div>
-    <div class="seg" id="maTipo" role="tablist"><button type="button" class="on" data-t="archivo">Archivo</button><button type="button" data-t="enlace">Link</button></div>
+    <div class="seg subr" id="maTipo" role="tablist"><button type="button" class="on" data-t="archivo">Archivo</button><button type="button" data-t="enlace">Link</button></div>
     <label class="et" for="maTit" style="margin-top:10px">Nombre (es lo que ve quien envía)</label><input id="maTit" placeholder="Por ejemplo: Manual de instalación" maxlength="120" style="width:100%">
     <div id="maCampo" style="margin-top:8px"><label class="et" for="maArch">Archivo (JPG, PNG, PDF o TXT, hasta 25 MB)</label><input type="file" id="maArch" accept=".jpg,.jpeg,.png,.pdf,.txt"></div>
     <div id="maAviso"></div>
@@ -10129,7 +10133,7 @@ VISTAS.chat = async () => {
   $("#main").innerHTML = `<div class="cht ${S.chatId || S.chatCitas ? "ver-chat" : "ver-lista"}">
     <aside class="m-lista wa-lista"><div class="wa-cab"><h1>Chat</h1></div>
       <div class="wa-bus"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="chBus" placeholder="Buscar" aria-label="Buscar en los chats" autocomplete="off"></div>
-      <div class="wa-fil" id="chFil" role="group" aria-label="Filtrar chats">${[["todos", "Todos"], ["noleidos", "No leídos"], ["grupos", "Grupos"]].map(([k, t]) => `<button type="button" data-chf="${k}" aria-pressed="${(S.chatFil ?? "todos") === k}">${t}</button>`).join("")}</div>
+      <div class="wa-fil subr" id="chFil" role="group" aria-label="Filtrar chats" style="padding:0 16px !important;margin:0 0 6px">${[["todos", "Todos"], ["noleidos", "No leídos"], ["grupos", "Grupos"]].map(([k, t]) => `<button type="button" data-chf="${k}" aria-pressed="${(S.chatFil ?? "todos") === k}">${t}</button>`).join("")}</div>
       <div id="chLista" class="ch-lista"><p class="mut" style="padding:16px">Cargando…</p></div>
       <button class="wa-fab" id="chNuevo" type="button" aria-label="Nuevo chat" title="Nuevo chat"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3C7 3 3 6.6 3 11c0 2.1.9 4 2.4 5.5L4.6 20.4l4.1-1.5c1 .3 2.1.5 3.3.5 5 0 9-3.6 9-8s-4-8.4-9-8.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 7.8v6.4M8.8 11h6.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></aside>
     <section class="m-chat" id="chConv"><div class="m-vacio"><b>Elegí un chat</b><span>o empezá uno nuevo</span></div></section></div>`;
@@ -12823,7 +12827,7 @@ function nhAbrir() {
   if ($("#nhPanel")) { nhCerrar(); return; }
   document.body.insertAdjacentHTML("beforeend", `<div class="nh-velo" id="nhVelo"></div><section class="nh" id="nhPanel" role="dialog" aria-label="Notificaciones">
     <div class="nh-h"><div class="nh-t"><button type="button" class="nh-x nh-vol" data-nhcerrar aria-label="Volver">←</button><h2>Notificaciones</h2><button type="button" class="nh-x nh-cerrar" data-nhcerrar aria-label="Cerrar">×</button></div>
-      <div class="nh-seg" id="nhSeg"><button type="button" data-v="todas">Todas</button><button type="button" data-v="nl" id="nhSegNl">Sin leer</button></div>
+      <div class="nh-seg subr" id="nhSeg"><button type="button" data-v="todas">Todas</button><button type="button" data-v="nl" id="nhSegNl">Sin leer</button></div>
       <div class="nh-fil" id="nhFil"></div>
       <div class="nh-acc"><span id="nhCnt">Leyendo…</span><button type="button" class="nh-lnk" id="nhTodas" hidden>Marcar todas como leídas</button></div></div>
     <div class="nh-l" id="nhLista"></div>
@@ -13135,7 +13139,7 @@ function panelEnvioRent(filas) {
     </table></div>${sinTxt ? `<p class="mut peq" style="margin:8px 0 0">De publicaciones sin ventas en el período (no se pueden asignar a un tipo de envío): ${sinTxt}.</p>` : ""}</div>`;
 }
 // Una sola elección arriba: por período (con totales del negocio) o por las últimas ventas de cada publicación (por unidad)
-const modoRent = () => `<div class="rt-modo"><span class="rt-seg" role="group" aria-label="Cómo medir"><button type="button" data-rtm="per" aria-pressed="${!S.rentUlt}">Por período</button><button type="button" data-rtm="ult" aria-pressed="${!!S.rentUlt}">Últimas ventas de cada publicación</button></span>${S.rentUlt ? `<label class="rt-n">Las últimas <input type="number" id="rtN" min="5" max="200" step="5" value="${S.rentUlt}" aria-label="Cantidad de ventas"> de cada una</label>` : ""}</div>`;
+const modoRent = () => `<div class="rt-modo"><span class="rt-seg subr" role="group" aria-label="Cómo medir"><button type="button" data-rtm="per" aria-pressed="${!S.rentUlt}">Por período</button><button type="button" data-rtm="ult" aria-pressed="${!!S.rentUlt}">Últimas ventas de cada publicación</button></span>${S.rentUlt ? `<label class="rt-n">Las últimas <input type="number" id="rtN" min="5" max="200" step="5" value="${S.rentUlt}" aria-label="Cantidad de ventas"> de cada una</label>` : ""}</div>`;
 function enlazarModoRent() {
   $("#main").querySelector("[data-rtre]")?.addEventListener("click", () => VISTAS.rentabilidad());
   $("#main").querySelectorAll("[data-rtm]").forEach((b) => b.onclick = () => { const u = b.dataset.rtm === "ult"; if (u === !!S.rentUlt) return; S.rentUlt = u ? S.rentUltN ?? 30 : null; VISTAS.rentabilidad(); });
@@ -13339,7 +13343,7 @@ async function ventanaDetalleRent(x) {
       <div><small>Vendido</small><b>${pz0(x.venta)}</b>${x.devoluciones ? `<small>devoluciones ${pz0(x.devoluciones)}</small>` : ""}</div>
       <div><small>Ganancia</small><b class="${signo(x.ganancia)}">${pz0(x.ganancia)}</b>${pu != null ? `<small>${pz0(pu)} por unidad</small>` : ""}</div>
       <div><small>Margen</small><b>${x.margen == null ? "—" : String(x.margen).replace(".", ",") + " %"}</b></div></div>
-    <div class="rt-seg rd-sel" role="group" aria-label="Gráfico">${VISTAS_G.map(([k, t]) => `<button type="button" data-rdg="${k}" aria-pressed="${S.rdGraf === k}">${t}</button>`).join("")}</div>
+    <div class="rt-seg rd-sel subr" role="group" aria-label="Gráfico">${VISTAS_G.map(([k, t]) => `<button type="button" data-rdg="${k}" aria-pressed="${S.rdGraf === k}">${t}</button>`).join("")}</div>
     <div id="rdGraf" class="rd-graf"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 6px"><h3 style="margin:0;font-size:15px">Venta por venta</h3><button class="btn lin chico" type="button" id="rdXls" disabled>Bajar Excel</button></div>
     <div id="rdVentas">${buscandoTxt("Trayendo cada venta")}</div>`, true);
