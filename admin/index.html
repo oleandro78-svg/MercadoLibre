@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111123";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111159";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 h1{font-size:30px;line-height:1.15} h2{font-size:20px} h3{font-size:15px;font-weight:600}
 
 /* ---------- estructura ---------- */
-.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:var(--w-nav,248px) 1fr;min-height:100vh}
 .riel{background:var(--sup);border-right:1px solid var(--linea);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
 .marca{display:flex;align-items:center;gap:10px;padding:0 8px}
 .marca svg{flex:none}
@@ -660,7 +660,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
   .item-p img,.item-p .sinfoto{width:40px;height:40px}
 }
 /* Ancho: el contenido nunca empuja la página más allá de la pantalla (textos largos, links y palabras sin espacios se cortan) */
-.app{grid-template-columns:248px minmax(0,1fr)}
+.app{grid-template-columns:var(--w-nav,248px) minmax(0,1fr)}
 .contenido,.conv>*,.portada>*,.cabecera>*,.fila>*{min-width:0}
 .contenido{overflow-wrap:anywhere}
 .conv{grid-template-columns:64px minmax(0,1fr)}
@@ -800,7 +800,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 }
 /* ---------- módulo Mensajes ---------- */
 .contenido.lleno{padding:0;max-width:none}.contenido.ancho{max-width:none}
-.msj{display:grid;grid-template-columns:330px minmax(0,1fr) 290px;height:100vh;min-width:0}
+.msj{display:grid;grid-template-columns:var(--w-msj1,330px) minmax(0,1fr) var(--w-msj2,290px);height:100vh;min-width:0}
 .m-lista{border-right:1px solid var(--linea);background:var(--sup);display:flex;flex-direction:column;min-width:0;min-height:0}
 .m-cab{padding:20px 18px 12px;border-bottom:1px solid var(--linea)}
 .m-cab h1{font-size:24px;margin:0}
@@ -976,7 +976,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .tp-fila{display:grid;grid-template-columns:minmax(140px,1.2fr) repeat(4,minmax(0,1fr));gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--linea)}.tp-cab{border-top:0;background:var(--sup2);font-size:12.5px;color:var(--piz);font-weight:600}
 .tp-b{all:unset;box-sizing:border-box;cursor:pointer;width:100%;padding:7px 10px;border-radius:8px;border:1px dashed var(--linea);font-size:13px;color:var(--piz);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp-b.on{border-style:solid;border-color:var(--pino);color:var(--pino-t);background:var(--pino-2);font-weight:600}.tp-b:hover{border-color:var(--cielo)}.tp-b:focus-visible{outline:2px solid var(--cielo)}
 @media (max-width:960px){.tp-cab{display:none}.tp-fila{grid-template-columns:1fr 1fr}.tp-fila>b{grid-column:1/-1}.tp-fila>span::before{content:attr(data-et);display:block;font-size:12px;color:var(--piz);margin-bottom:3px}}
-.cht{display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh;min-width:0}
+.cht{display:grid;grid-template-columns:var(--w-cht,340px) minmax(0,1fr);height:100vh;min-width:0}
 /* Ventas y Chat en computadora: ocupan justo lo que queda de la ventana (aunque haya arriba un botón para volver),
    así la caja para escribir siempre se ve sin mover la página */
 @media (min-width:961px){
@@ -1430,6 +1430,10 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 .subr>button{all:unset;cursor:pointer;flex:none;white-space:nowrap;padding:10px 2px 8px!important;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--piz);font-size:15px;font-weight:600;background:none!important;border-radius:0!important;box-shadow:none!important}
 .subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
 .subr>button:focus-visible{outline:2px solid var(--cielo)}
+/* Divisores que se mueven (computadora) */
+.div-guia{position:fixed;width:5px;margin-left:-2px;background:var(--cielo,#3b82f6);opacity:.55;z-index:60;pointer-events:none;border-radius:3px}
+body.div-arrastre,body.div-arrastre *{cursor:col-resize!important;user-select:none!important}
+
 #recFil.op-sub{margin:0 0 12px!important;padding:0!important}#opTabs{padding:0!important}
 @media (max-width:720px){#main .contenido>.subr,#main .contenido>div>.subr,#main .subr.m-fil:not(.op-sub){margin-left:-16px!important;margin-right:-16px!important;padding:0 16px!important;max-width:none}}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
@@ -1658,7 +1662,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
   #main:has(>.subnav){padding-top:4px}
 }
 /* Equipo en un solo lugar */
-.eq-app{display:grid;align-items:start;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--linea);border-radius:var(--r-l);background:var(--sup);min-height:560px;overflow:hidden}
+.eq-app{display:grid;align-items:start;grid-template-columns:var(--w-eq,300px) minmax(0,1fr);border:1px solid var(--linea);border-radius:var(--r-l);background:var(--sup);min-height:560px;overflow:hidden}
 .eq-lis{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-width:0;align-self:stretch}
 .eq-per{all:unset;box-sizing:border-box;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--linea);cursor:pointer;width:100%}
 .eq-per:hover{background:var(--sup2)}.eq-per.on{background:var(--sup2);box-shadow:inset 4px 0 0 var(--tinta)}
@@ -13804,6 +13808,62 @@ async function rcvMinis(claim, v) {
     }));
   }
 }
+// Solapas que se deslizan de costado: al dibujarse, que se vea la elegida
+(() => {
+  let t = 0;
+  const ajustar = () => { for (const f of document.querySelectorAll("#main .m-fil.pest, #main .subr, #main .pestanas")) {
+    if (f.scrollWidth <= f.clientWidth + 2 || f.dataset.visto === "1") continue; f.dataset.visto = "1";
+    const on = f.querySelector("button.on, button[aria-selected='true'], button[aria-pressed='true']"); if (!on) continue;
+    const a = on.getBoundingClientRect(), b = f.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) f.scrollLeft += a.left - b.left - 24;
+  } };
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(ajustar, 40); }).observe(document.body, { childList: true, subtree: true });
+})();
+// Divisores verticales que se arrastran en la computadora (menú, Ventas, Chat, Equipo). El ancho queda guardado
+// en este navegador; doble clic sobre la línea vuelve al ancho original.
+const DIVISORES = [
+  { sel: ".app", v: "--w-nav", lado: "izq", min: 190, max: 420 },
+  { sel: ".msj", v: "--w-msj1", lado: "izq", min: 240, max: 620 },
+  { sel: ".msj", v: "--w-msj2", lado: "der", min: 220, max: 520 },
+  { sel: ".cht", v: "--w-cht", lado: "izq", min: 240, max: 620 },
+  { sel: ".eq-app", v: "--w-eq", lado: "izq", min: 230, max: 520 },
+];
+(() => {
+  const CLAVE = "mostrador_anchos", raiz = document.documentElement;
+  let guardados = {}; try { guardados = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch { guardados = {}; }
+  for (const [k, w] of Object.entries(guardados)) if (DIVISORES.some((d) => d.v === k) && Number(w) > 0) raiz.style.setProperty(k, `${Number(w)}px`);
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(guardados)); } catch { /* sin guardar */ } };
+  const compu = () => matchMedia("(min-width:961px) and (pointer:fine)").matches;
+  const cols = (el) => getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat).filter((x) => !isNaN(x));
+  let guia = null, toca = null, arr = null;
+  const mostrarGuia = (h) => { if (!h) { guia?.remove(); guia = null; return; } if (!guia) { guia = document.createElement("div"); guia.className = "div-guia"; document.body.append(guia); } guia.style.left = `${h.x}px`; guia.style.top = `${Math.max(0, h.r.top)}px`; guia.style.height = `${Math.min(innerHeight, h.r.bottom) - Math.max(0, h.r.top)}px`; };
+  const buscar = (e) => {
+    for (const d of DIVISORES) for (const el of document.querySelectorAll(d.sel)) {
+      const r = el.getBoundingClientRect(); if (!r.width || e.clientY < r.top || e.clientY > r.bottom) continue;
+      const c = cols(el); if (c.length < 2 || (d.lado === "der" && (c.length < 3 || c[c.length - 1] < 40))) continue;
+      const x = d.lado === "izq" ? r.left + c[0] : r.right - c[c.length - 1];
+      if (Math.abs(e.clientX - x) <= 5) return { d, el, r, x };
+    }
+    return null;
+  };
+  document.addEventListener("pointermove", (e) => {
+    if (arr) {
+      const { d, r } = arr; let w = d.lado === "izq" ? e.clientX - r.left : r.right - e.clientX;
+      w = Math.round(Math.max(d.min, Math.min(d.max, w))); raiz.style.setProperty(d.v, `${w}px`); guardados[d.v] = w;
+      mostrarGuia({ r, x: d.lado === "izq" ? r.left + w : r.right - w }); return;
+    }
+    if (e.pointerType !== "mouse" || !compu() || e.buttons) { if (toca) { toca = null; document.body.style.cursor = ""; mostrarGuia(null); } return; }
+    const h = buscar(e);
+    if (h) { toca = h; document.body.style.cursor = "col-resize"; mostrarGuia(h); }
+    else if (toca) { toca = null; document.body.style.cursor = ""; mostrarGuia(null); }
+  }, { passive: true });
+  document.addEventListener("pointerdown", (e) => {
+    if (!toca || e.button !== 0) return;
+    e.preventDefault(); arr = { d: toca.d, r: toca.el.getBoundingClientRect() }; document.body.classList.add("div-arrastre");
+  }, true);
+  addEventListener("pointerup", () => { if (!arr) return; arr = null; document.body.classList.remove("div-arrastre"); guardar(); mostrarGuia(null); toca = null; document.body.style.cursor = ""; });
+  document.addEventListener("dblclick", (e) => { const h = buscar(e); if (!h) return; e.preventDefault(); raiz.style.removeProperty(h.d.v); delete guardados[h.d.v]; guardar(); mostrarGuia(null); }, true);
+})();
 document.addEventListener("click", (e) => { const b = e.target.closest?.(".op-res"); if (!b) return; const c = b.closest(".op-caso"), abrir = !c.classList.contains("ab");
   c.parentElement.querySelectorAll(".op-caso.ab").forEach((x) => { x.classList.remove("ab"); x.querySelector(".op-res")?.setAttribute("aria-expanded", "false"); });
   if (abrir) { c.classList.add("ab"); b.setAttribute("aria-expanded", "true"); } });
@@ -13909,13 +13969,25 @@ function opUmbral(u) {
     : x.estado === "debajo" ? (x.equivalente ? `Para ofrecer envío gratis sin ganar menos, el precio tiene que ser al menos ${pz0(x.equivalente)}.` : "Con envío gratis no llega a ganar lo mismo que justo por debajo.")
     : `<span class="rt-pos">Bien ubicada: arriba del umbral ganás más que justo por debajo.</span>`;
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">${U ? `Desde ${pz0(U)} el envío lo pagás vos y deja de cobrarse el costo fijo por unidad.` : "No se pudo verificar el umbral con MercadoLibre."} Hay una franja de precios arriba del umbral en la que ganás menos que justo por debajo. Esto muestra dónde conviene estar.</p>
-    ${xs.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th class="n">Precio hoy</th><th class="n">Ganancia hoy</th><th class="n">A ${pz0(xs[0].precio_debajo)}</th><th class="n">Precio con envío gratis que deja lo mismo</th><th>Qué pasa</th></tr>
+    ${xs.length ? `${(() => { const o = S.opOrdUm ?? null, fl = (k) => o?.k === k ? (o.d > 0 ? " ↑" : " ↓") : "";
+      const EST = { franja: ["c-urg", "En la franja"], debajo: ["c-mot", "Debajo del umbral"] };
+      const v = (x) => o.k === "pub" ? String(x.titulo ?? "") : o.k === "pre" ? Number(x.precio_hoy) || 0 : Number(x.ganancia_debajo - x.ganancia_hoy) || 0;
+      const l = o ? [...xs].sort((a, b) => { const p = v(a), q = v(b); return (typeof p === "number" ? p - q : String(p).localeCompare(String(q), "es")) * o.d; }) : xs;
+      return `<div class="panel op-panel solo-cel"><div class="op-cab"><button type="button" data-opordum="pub">Publicación${fl("pub")}</button><button type="button" class="n" data-opordum="pre">Precio hoy${fl("pre")}</button><button type="button" class="n" data-opordum="dif">Bajando${fl("dif")}</button></div>
+      ${l.map((x) => { const [cl, t] = EST[x.estado] ?? ["c-ok", "Bien ubicada"], dif = x.ganancia_debajo - x.ganancia_hoy;
+        return `<div class="op-caso op-env"><button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(x.titulo ?? "")}</b><small><span class="ch-op ${cl}">${t}</span></small></span><span class="c3">${pz0(x.precio_hoy)}</span><span class="c3${dif > 0 ? " rt-pos" : ""}">${dif > 0 ? "+" + pz0(dif) : "—"}</span></button>
+        <div><dl class="op-dl"><dt>Ganancia hoy</dt><dd>${pz0(x.ganancia_hoy)} por venta, a ${pz0(x.precio_hoy)}</dd>
+          <dt>A ${pz0(x.precio_debajo)}</dt><dd${dif > 0 ? ' class="rt-pos"' : ""}>${pz0(x.ganancia_debajo)} por venta${dif > 0 ? ` (${pz0(dif)} más)` : ""}</dd>
+          <dt>Con envío gratis, sin ganar menos</dt><dd>${x.equivalente ? `Precio de al menos ${pz0(x.equivalente)}` : "—"}</dd>
+          <dt>Qué pasa</dt><dd>${que(x)}</dd>
+          ${[x.item_id, OP_LOG[x.logistica]].filter(Boolean).length || !x.costo_ok ? `<dt>Publicación</dt><dd>${[x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ")}${x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`}</dd>` : ""}</dl></div></div>`; }).join("")}</div>`; })()}<div class="panel solo-compu"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th class="n">Precio hoy</th><th class="n">Ganancia hoy</th><th class="n">A ${pz0(xs[0].precio_debajo)}</th><th class="n">Precio con envío gratis que deja lo mismo</th><th>Qué pasa</th></tr>
       ${xs.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail, [x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ") + (x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`))}</td>
         <td class="n" data-et="Precio hoy">${pz0(x.precio_hoy)}</td><td class="n" data-et="Ganancia hoy">${pz0(x.ganancia_hoy)}</td>
         <td class="n${x.ganancia_debajo > x.ganancia_hoy ? " rt-pos" : ""}" data-et="A ${pz0(x.precio_debajo)}">${pz0(x.ganancia_debajo)}</td>
         <td class="n" data-et="Precio con envío gratis que deja lo mismo">${x.equivalente ? pz0(x.equivalente) : "—"}</td><td class="larga">${que(x)}</td></tr>`).join("")}</table></div></div>`
       : `<div class="panel vacio"><b>No hay publicaciones cerca del umbral</b></div>`}
     <p class="mut peq" style="margin:8px 2px 0">Por debajo del umbral el envío lo paga el comprador, y eso puede bajar las ventas: la app muestra cuánto deja cada precio, la decisión es tuya. Cálculo con los mismos números del Simulador de precio; el envío es el que cobra MercadoLibre a cada precio y el umbral se verifica con MercadoLibre en cada cálculo.</p>`;
+  $("#opCuerpo").querySelectorAll("[data-opordum]").forEach((b) => b.onclick = () => { const k = b.dataset.opordum; S.opOrdUm = S.opOrdUm?.k === k ? (S.opOrdUm.d > 0 ? { k, d: -1 } : null) : { k, d: k === "pub" ? 1 : -1 }; opUmbral(u); });
 }
 
 // 2. Publicidad
