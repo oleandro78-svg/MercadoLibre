@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111417";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111438";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3755,6 +3755,7 @@ VISTAS.dudas = async () => {
       const v = abrirHoja(`<div class="cajon-cab"><h2>Descripción nueva</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
         <p class="peq mut" style="margin:0 0 8px">${esc(p.titulo ?? "")}</p><div id="rdCuerpo">${esperaCaja("Reescribiendo la descripción", "Suma lo que falta aclarar a la descripción actual, sin cambiar ningún dato. Suele tardar entre 15 y 40 segundos")}${cargandoHTML(4)}</div>`);
       const r = await seguro(() => api("dudas_reescribir", { item_id: p.id }));
+      if (r?.desc_reescrita_at) { p.desc_reescrita_at = r.desc_reescrita_at; const f = b.closest(".dudas-p")?.querySelector(".dp-fechas"); if (f) f.textContent = `Analizada el ${fecha(p.dudas_at)} · Descripción reescrita el ${fecha(p.desc_reescrita_at)}`; }
       const c = v.querySelector("#rdCuerpo"); if (!c) return;
       if (!r) { c.innerHTML = `<p class="mut">No se pudo reescribir. Probá de nuevo.</p>`; return; }
       c.innerHTML = `<textarea class="rd-txt" readonly aria-label="Descripción nueva">${esc(r.texto)}</textarea>
@@ -3771,7 +3772,8 @@ function tarjetaDudas(p) {
   const faltan = a ? a.dudas.filter((x) => !x.en_publicacion) : [];
   return `<article class="dudas-p">
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
-      <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días${a ? ` · analizada ${hace(p.dudas_at)}` : ""}</div></div>
+      <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días</div>
+      <div class="peq mut dp-fechas">${a ? `Analizada el ${esc(fecha(p.dudas_at))}` : "Sin analizar"}${p.desc_reescrita_at ? ` · Descripción reescrita el ${esc(fecha(p.desc_reescrita_at))}` : ""}</div></div>
       ${a ? "" : `<button class="btn pri chico" type="button" data-anal="${esc(p.id)}">Analizar</button>`}</div>
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
