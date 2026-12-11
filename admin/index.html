@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111233";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111238";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -570,7 +570,11 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .dp-duda{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px dashed var(--linea)}
 .dp-duda .dp-v{font-weight:600;font-size:17px;color:var(--ambar-t)}.dp-duda.ok .dp-v{color:var(--piz)}.dp-duda.ok b{color:var(--piz)}
 .dp-texto .caja{background:var(--sup)}
-.dp-texto{margin-top:12px;background:var(--papel);border-radius:var(--r-m);padding:12px 14px}.dp-texto h3{margin:0}
+.dp-texto{margin-top:12px;background:var(--papel);border-radius:var(--r-m);padding:12px 14px}
+.dp-duda{grid-template-columns:44px minmax(0,1fr) auto}.dp-duda .dp-cp{align-self:start}
+.dp-desc{margin-top:8px;border-left:3px solid var(--pino);background:var(--pino-2);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14.5px}.dp-desc span{display:block;font-size:12.5px;color:var(--pino);font-weight:500;margin-bottom:2px}
+.dp-todo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;padding-top:12px;border-top:1px solid var(--linea)}.dp-todo p{margin:0;flex:1 1 260px}
+@media (max-width:720px){.dp-duda{grid-template-columns:36px minmax(0,1fr)}.dp-duda .dp-cp{grid-column:2;justify-self:start}}.dp-texto h3{margin:0}
 @media (max-width:640px){.dp-cab{grid-template-columns:44px minmax(0,1fr)}.dp-cab .foto{width:44px;height:44px}.dp-cab .btn{grid-column:1/-1;justify-self:start}}
 /* Equipo */
 .eq-res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
@@ -1874,7 +1878,7 @@ let sondeo = null;
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fecha = (f) => f ? new Date(f).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const fecha = (f) => { const x = f ? fechaHoraAR(f) : ""; return x ? `${x.dia} ${x.hora}` : ""; }; // dd/mm/aaaa hh:mm
 const usd = (n, d = 3) => n == null ? "—" : "US$ " + Number(n).toFixed(d).replace(".", ",");
 const num = (n) => n == null ? "—" : Number(n).toLocaleString("es-AR");
 function dur(seg) {
@@ -3728,7 +3732,9 @@ VISTAS.dudas = async () => {
       b.closest(".dudas-p").outerHTML = tarjetaDudas(p);
     } else if (b.dataset.copiarDudas) {
       const p = S.dudas.find((x) => x.id === b.dataset.copiarDudas);
-      navigator.clipboard?.writeText(p.dudas.texto_sugerido).then(() => aviso("Texto copiado: pegalo en la descripción de la publicación"));
+      navigator.clipboard?.writeText(p.dudas.texto_sugerido).then(() => aviso("Copiadas todas las dudas: pegalas en la descripción de la publicación"), () => aviso("No se pudo copiar"));
+    } else if (b.dataset.cpduda) {
+      navigator.clipboard?.writeText(b.dataset.cpduda).then(() => { aviso("Copiado: pegalo en la descripción de la publicación"); b.textContent = "✓ Copiado"; }, () => aviso("No se pudo copiar"));
     }
   };
 };
@@ -3741,8 +3747,9 @@ function tarjetaDudas(p) {
       <button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button></div>
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : "La publicación ya aclara las dudas que se repiten"}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
-        ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div></div></div>`).join("")}
-        ${a.texto_sugerido ? `<div class="dp-texto"><div class="fila" style="align-items:center"><h3>Texto para sumar a la descripción</h3><div class="n"><button class="btn pri chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar texto</button></div></div><div class="caja pre">${esc(a.texto_sugerido)}</div></div>` : ""}
+        ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${!x.en_publicacion && x.para_descripcion ? `<div class="dp-desc"><span>Para la descripción</span>${esc(x.para_descripcion)}</div>` : ""}</div>${!x.en_publicacion && x.para_descripcion ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(x.para_descripcion)}">Copiar</button>` : ""}</div>`).join("")}
+        ${faltan.length && !faltan.some((x) => x.para_descripcion) ? `<p class="peq mut" style="margin:10px 0 0">Tocá «Analizar de nuevo» para tener el texto para la descripción de cada duda.</p>` : ""}
+        ${a.texto_sugerido ? `<div class="dp-todo"><p class="peq mut">Pegalo en MercadoLibre → Modificar publicación → Descripción. «Copiar todas» arma un solo texto corrido con todas las dudas que faltan.</p><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button></div>` : ""}
         ${a.ficha?.length ? `<p class="peq" style="margin:10px 0 0"><b>Completá en la ficha técnica:</b> ${a.ficha.map(esc).join(", ")}.</p>` : ""}
       </div></details>` : ""}
   </article>`;
@@ -10629,7 +10636,7 @@ const enSucursal = (d) => d.destino === "seller_address" && d.envio_estado !== "
 // Textos del seguimiento del correo, que vienen en mayúsculas
 const oracion = (t) => { const x = String(t ?? "").toLowerCase().replace(/retornand0/g, "retornando"); return x.charAt(0).toUpperCase() + x.slice(1); };
 const nombrePropio = (t) => String(t ?? "").toLowerCase().replace(/(^|[\s\-\/.(])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Cdp|Cdd|Clog|Gral)\b/g, (m) => m.toUpperCase());
-const fechaHora = (f) => new Date(f).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const fechaHora = (f) => fecha(f);
 // Qué pasó cuando vence el plazo en el correo, según los últimos movimientos (sin suponer de quién fue la culpa)
 function textoVencido(mov) {
   const m = mov ?? [];
