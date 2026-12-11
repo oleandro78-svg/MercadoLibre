@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111450";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111504";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3821,10 +3821,16 @@ function tarjetaDudas(p) {
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
       <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días</div>
       <div class="peq mut dp-fechas">${fechas}${p.hay_anterior ? ` · <button class="lnk" type="button" data-volver-desc="${esc(p.id)}">Volver a la descripción anterior</button>` : ""}</div></div>
-      ${a ? "" : `<button class="btn pri chico" type="button" data-anal="${esc(p.id)}">Analizar</button>`}</div>
-    ${a ? `<div class="dp-bar"><button class="btn lin chico" type="button" data-anal="${esc(p.id)}">Analizar de nuevo</button>${faltan.length ? `<button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${p.recien ? "" : ' disabled title="Primero tocá «Analizar de nuevo»"'}>Reescribir la descripción</button>${a.texto_sugerido ? `<button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button>` : ""}` : ""}
-      ${faltan.length && !p.recien ? `<span class="peq mut">Para reescribir, primero analizá de nuevo: así usa la descripción que está hoy en MercadoLibre.</span>` : ""}</div>
-    <details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
+</div>
+    ${(() => {
+      // Siempre los tres botones; los que no se pueden usar quedan apagados y se dice por qué
+      const porque = !a ? "Primero analizá las preguntas de esta publicación." : !faltan.length ? "La publicación ya aclara las dudas que se repiten: no hace falta reescribirla ni copiar nada."
+        : !p.recien ? "Para reescribir, primero analizá de nuevo: así usa la descripción que está hoy en MercadoLibre." : "";
+      const puedeRe = a && faltan.length && p.recien, puedeCp = a && faltan.length && a.texto_sugerido;
+      return `<div class="dp-bar"><button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button><button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${puedeRe ? "" : " disabled"}>Reescribir la descripción</button><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}"${puedeCp ? "" : " disabled"}>Copiar todas</button>
+      ${porque ? `<span class="peq mut">${porque}</span>` : ""}</div>`;
+    })()}
+    ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
         ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => { const t = !x.en_publicacion ? faq(x) : "";
           return `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${t ? `<div class="dp-desc"><span>Para la descripción</span>${x.faq_p ? `<b>${esc(x.faq_p)}</b> ${esc(x.faq_r)}` : esc(t)}</div>` : ""}</div>${t ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(t)}">Copiar</button>` : ""}</div>`; }).join("")}
