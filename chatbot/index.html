@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111400";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111417";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3741,8 +3741,7 @@ VISTAS.dudas = async () => {
     if (b.dataset.anal) {
       // Mientras analiza: el botón gira, la tarjeta dice qué hace y cuenta los segundos, y donde van las dudas se ven renglones que brillan
       const p = S.dudas.find((x) => x.id === b.dataset.anal), card = b.closest(".dudas-p");
-      botonEspera(b, "Analizando…");
-      card.querySelector(".dp-det")?.remove();
+      card.querySelector(".dp-det")?.remove(); card.querySelector(".dp-todo")?.remove(); b.disabled = true;
       card.insertAdjacentHTML("beforeend", `<div class="dp-espera">${esperaCaja("Analizando las preguntas", `Leyendo las ${num(p.preguntas_90d)} preguntas de los últimos 90 días y comparándolas con la descripción. Suele tardar entre 10 y 30 segundos`)}${[0, 1, 2].map(() => `<div class="dp-fant" aria-hidden="true"><i class="v"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>`).join("")}</div>`);
       const r = await seguro(() => api("dudas_analizar", { item_id: b.dataset.anal }));
       if (r) { p.dudas = r; p.dudas_at = r.dudas_at; p.abierta = true; p.recien = true; }
@@ -3773,14 +3772,15 @@ function tarjetaDudas(p) {
   return `<article class="dudas-p">
     <div class="dp-cab">${foto(p.thumbnail)}<div style="min-width:0"><b>${esc(p.titulo)}</b>
       <div class="peq mut">${num(p.preguntas_90d)} preguntas en los últimos 90 días${a ? ` · analizada ${hace(p.dudas_at)}` : ""}</div></div>
-      <button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button></div>
+      ${a ? "" : `<button class="btn pri chico" type="button" data-anal="${esc(p.id)}">Analizar</button>`}</div>
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : `<span style="color:var(--pino)">✓ La publicación ya aclara las dudas que se repiten</span>`}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
         ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div>${!x.en_publicacion && x.para_descripcion ? `<div class="dp-desc"><span>Para la descripción</span>${esc(x.para_descripcion)}</div>` : ""}</div>${!x.en_publicacion && x.para_descripcion ? `<button class="btn lin chico dp-cp" type="button" data-cpduda="${esc(x.para_descripcion)}">Copiar</button>` : ""}</div>`).join("")}
         ${faltan.length && !faltan.some((x) => x.para_descripcion) ? `<p class="peq mut" style="margin:10px 0 0">Tocá «Analizar de nuevo» para tener el texto para la descripción de cada duda.</p>` : ""}
-        ${a.texto_sugerido ? `<div class="dp-todo"><p class="peq mut">Pegalo en MercadoLibre → Modificar publicación → Descripción. «Copiar todas» arma un solo texto corrido con todas las dudas que faltan.${p.recien ? " «Reescribir la descripción» arma la descripción completa nueva." : " Para reescribir la descripción completa, primero tocá «Analizar de nuevo»: así usa la descripción que está hoy en MercadoLibre."}</p><span class="dp-bts"><button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${p.recien ? "" : ' disabled title="Primero tocá «Analizar de nuevo»"'}>Reescribir la descripción</button><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button></span></div>` : ""}
         ${a.ficha?.length ? `<p class="peq" style="margin:10px 0 0"><b>Completá en la ficha técnica:</b> ${a.ficha.map(esc).join(", ")}.</p>` : ""}
-      </div></details>` : ""}
+      </div></details>
+    <div class="dp-todo"><p class="peq mut">${faltan.length && a.texto_sugerido ? `Pegalo en MercadoLibre → Modificar publicación → Descripción.${p.recien ? "" : " Para reescribir la descripción completa, primero tocá «Analizar de nuevo»: así usa la descripción que está hoy en MercadoLibre."}` : "Si cambiaste la descripción, analizala de nuevo para ver qué dudas quedan."}</p>
+      <span class="dp-bts"><button class="btn lin chico" type="button" data-anal="${esc(p.id)}">Analizar de nuevo</button>${faltan.length && a.texto_sugerido ? `<button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${p.recien ? "" : ' disabled title="Primero tocá «Analizar de nuevo»"'}>Reescribir la descripción</button><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar todas</button>` : ""}</span></div>` : ""}
   </article>`;
 }
 
