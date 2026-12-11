@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111504";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111540";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3765,13 +3765,14 @@ VISTAS.dudas = async () => {
       if (r.desc_reescrita_at) { p.desc_reescrita_at = r.desc_reescrita_at; const card = $(`.dudas-p [data-reescribir="${CSS.escape(p.id)}"]`)?.closest(".dudas-p"); if (card) card.outerHTML = tarjetaDudas(p); }
       let texto = r.texto;
       const cuenta = () => `${num(texto.length)} caracteres (hoy ${num(r.largo_antes ?? 0)}). Podés cambiar lo que quieras antes de usarla.`;
-      c.innerHTML = `<div class="subr" role="tablist" style="margin-bottom:8px"><button type="button" class="on" data-rdp="nueva">Nueva (editable)</button><button type="button" data-rdp="hoy">La de hoy en MercadoLibre</button></div>
+      c.innerHTML = `<div class="subr" role="tablist" style="margin-bottom:8px"><button type="button" class="on" data-rdp="nueva">Nueva (editable)</button><button type="button" data-rdp="hoy">${r.destino ? "La de hoy en la clásica" : "La de hoy en MercadoLibre"}</button></div>
         <div id="rdTxt"><textarea class="rd-txt" aria-label="Descripción nueva">${esc(texto)}</textarea></div>
         <p class="peq mut" id="rdCuenta" style="margin:8px 0 0">${cuenta()}</p>
-        <div class="rd-conf" id="rdConf" hidden><b>¿Cambiar la descripción en MercadoLibre?</b>Se reemplaza la descripción de «${esc(p.titulo ?? "")}» por la nueva. La de hoy queda guardada y la podés recuperar con «Volver a la anterior».
+        ${r.destino ? `<p class="peq mut" style="margin:6px 0 0">Es una publicación de catálogo: MercadoLibre no deja cambiar su descripción. Se cambia en la publicación clásica asociada (${esc(r.destino)}), que vende el mismo producto.</p>` : ""}
+        <div class="rd-conf" id="rdConf" hidden><b>¿Cambiar la descripción en ${r.destino ? "la publicación clásica asociada" : "MercadoLibre"}?</b>Se reemplaza la descripción de ${r.destino ? `la publicación ${esc(r.destino)}` : `«${esc(p.titulo ?? "")}»`} por la nueva. La de hoy queda guardada y la podés recuperar con «Volver a la anterior».
           <div class="dp-todo" style="border-top:0;padding-top:8px"><span></span><span class="dp-bts"><button class="btn lin chico" type="button" id="rdNo">No, seguir editando</button><button class="btn pri chico" type="button" id="rdSi">Sí, cambiarla</button></span></div></div>
-        <div class="rd-hecho" id="rdHecho" hidden>✓ Descripción cambiada en MercadoLibre. Puede tardar unos minutos en verse. <button class="btn lin chico" type="button" id="rdVolver">Volver a la anterior</button></div>
-        <div class="dp-todo" id="rdPie" style="border-top:0"><p class="peq mut">La app no cambia nada hasta que confirmes.</p><span class="dp-bts"><button class="btn lin chico" type="button" id="rdCopiar">Copiar</button><button class="btn pri chico" type="button" id="rdPublicar">Cambiar en MercadoLibre</button></span></div>`;
+        <div class="rd-hecho" id="rdHecho" hidden>✓ Descripción cambiada en ${r.destino ? `la publicación clásica ${esc(r.destino)}` : "MercadoLibre"}. Puede tardar unos minutos en verse. <button class="btn lin chico" type="button" id="rdVolver">Volver a la anterior</button></div>
+        <div class="dp-todo" id="rdPie" style="border-top:0"><p class="peq mut">La app no cambia nada hasta que confirmes.</p><span class="dp-bts"><button class="btn lin chico" type="button" id="rdCopiar">Copiar</button><button class="btn pri chico" type="button" id="rdPublicar">${r.destino ? "Cambiar en la clásica asociada" : "Cambiar en MercadoLibre"}</button></span></div>`;
       const caja = () => c.querySelector(".rd-txt");
       c.addEventListener("input", (e) => { if (e.target.matches(".rd-txt")) { texto = e.target.value; $("#rdCuenta", v).textContent = cuenta(); } });
       c.querySelectorAll("[data-rdp]").forEach((t) => t.onclick = () => {
