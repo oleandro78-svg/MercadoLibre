@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111225";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111233";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1430,6 +1430,22 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 .subr>button{all:unset;cursor:pointer;flex:none;white-space:nowrap;padding:10px 2px 8px!important;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--piz);font-size:15px;font-weight:500;background:none!important;border-radius:0!important;box-shadow:none!important}
 .subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
 .subr>button:focus-visible{outline:2px solid var(--cielo)}
+/* Chat: las solapas de Equipo siguen arriba */
+#main:has(>.cht){display:flex;flex-direction:column}
+#main:has(>.cht)>.subnav{flex:none;margin:0;padding:0 20px;background:var(--sup)}
+#main:has(>.cht)>.cht{flex:1 1 auto;min-height:0;height:auto}
+@media (max-width:960px){#main:has(>.cht)>.subnav{padding:0 16px}#main>.subnav:has(+.cht.ver-chat){display:none}}
+/* Opciones de formulario también subrayadas (mismo formato que las solapas) */
+.seg:has(>button),.eq-seg,.eq-niv,.per-chips,.sim-chips,.cir-seg,div.et-seg{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:18px!important;background:none!important;border:0!important;border-bottom:1px solid var(--linea)!important;border-radius:0!important;padding:0!important;box-shadow:none!important;max-width:100%;grid-template-columns:none!important}
+.seg:has(>button)::-webkit-scrollbar,.eq-seg::-webkit-scrollbar,.eq-niv::-webkit-scrollbar,.per-chips::-webkit-scrollbar,.sim-chips::-webkit-scrollbar,.cir-seg::-webkit-scrollbar,div.et-seg::-webkit-scrollbar{display:none}
+.seg>button,.eq-seg>button,.eq-niv>button,.per-chips>button,.sim-chips>button,.cir-seg>button,div.et-seg>button{all:unset;cursor:pointer;flex:none!important;white-space:nowrap;padding:8px 2px 7px!important;border:0!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;color:var(--piz)!important;font-size:15px!important;font-weight:400!important;background:none!important;border-radius:0!important;box-shadow:none!important;text-align:left!important}
+.seg>button.on,.seg>button[aria-checked="true"],.seg>button[aria-pressed="true"],.seg>button[aria-selected="true"],.eq-seg>button.on,.eq-niv>button.on,.per-chips>button.on,.sim-chips>button.on,.cir-seg>button.on,.cir-seg>button[aria-checked="true"],div.et-seg>button.on{color:var(--tinta)!important;border-bottom-color:var(--tinta)!important}
+.seg>button:disabled,.eq-seg>button:disabled,.eq-niv>button:disabled{opacity:.4;cursor:default}
+.seg>button:focus-visible,.eq-seg>button:focus-visible,.eq-niv>button:focus-visible,.per-chips>button:focus-visible,.sim-chips>button:focus-visible,.cir-seg>button:focus-visible,div.et-seg>button:focus-visible{outline:2px solid var(--cielo)}
+.eq-plan{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:2px 18px!important;border-bottom:1px solid var(--linea);padding-bottom:0!important}.eq-plan>span{padding-bottom:8px}
+.eq-plan>button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 2px 7px!important;border:0!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;color:var(--piz)!important;font-size:15px!important;background:none!important;border-radius:0!important}.eq-plan>button.on{color:var(--tinta)!important;border-bottom-color:var(--tinta)!important}.eq-plan>button:focus-visible{outline:2px solid var(--cielo)}
+.cir-seg>label{flex:none!important;border:0!important;text-align:left!important}.cir-seg span{padding:8px 2px 7px!important;font-size:15px!important;color:var(--piz)!important;background:none!important;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:400!important}.cir-seg input:checked+span{color:var(--tinta)!important;border-bottom-color:var(--tinta);background:none!important}
+
 .subr>button{border-top:0!important;border-left:0!important;border-right:0!important;border-bottom:2px solid transparent!important;font-size:15px!important;color:var(--piz)!important}
 .subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{border-bottom-color:var(--tinta)!important;color:var(--tinta)!important}
 .subr>button>b{color:var(--piz)!important}
@@ -3725,7 +3741,7 @@ function tarjetaDudas(p) {
       <button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button></div>
     ${a ? `<details class="dp-det" ${p.abierta ? "open" : ""}><summary>${faltan.length ? `<b class="dp-n">${faltan.length}</b> ${faltan.length === 1 ? "duda que la publicación no aclara" : "dudas que la publicación no aclara"}` : "La publicación ya aclara las dudas que se repiten"}${a.dudas.length > faltan.length ? `<span class="mut"> · ${a.dudas.length - faltan.length} ya ${a.dudas.length - faltan.length === 1 ? "está aclarada" : "están aclaradas"}</span>` : ""}</summary>
       <div class="dp-cuerpo">
-        ${a.dudas.map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div></div></div>`).join("")}
+        ${[...a.dudas].sort((x, y) => (Number(y.veces) || 0) - (Number(x.veces) || 0)).map((x) => `<div class="dp-duda ${x.en_publicacion ? "ok" : ""}"><span class="dp-v">${num(x.veces)}×</span><div><b>${esc(x.tema)}</b>${x.en_publicacion ? ` <span class="mut peq">(ya está en la publicación)</span>` : ""}<div class="peq mut">“${esc(x.ejemplo)}”</div><div class="peq">Respondieron: ${esc(x.respuesta)}</div></div></div>`).join("")}
         ${a.texto_sugerido ? `<div class="dp-texto"><div class="fila" style="align-items:center"><h3>Texto para sumar a la descripción</h3><div class="n"><button class="btn pri chico" type="button" data-copiar-dudas="${esc(p.id)}">Copiar texto</button></div></div><div class="caja pre">${esc(a.texto_sugerido)}</div></div>` : ""}
         ${a.ficha?.length ? `<p class="peq" style="margin:10px 0 0"><b>Completá en la ficha técnica:</b> ${a.ficha.map(esc).join(", ")}.</p>` : ""}
       </div></details>` : ""}
@@ -7344,7 +7360,8 @@ function ponerSubtabs() {
   const html = gr ? `<nav class="subnav subnav-g" aria-label="Pantallas de configuración">${gr.map((g) => `<div class="subnav-grupo${g.items.some(([k]) => k === S.tab) ? " on" : ""}"><span>${esc(confTitulo(g.n))}</span><div>${g.items.map(bot).join("")}</div></div>`).join("")}</nav>`
     : `<nav class="subnav" aria-label="Pantallas de esta sección">${sec.map(bot).join("")}</nav>`;
   const mcab = $("#main .m-cab"), cab = $("#main .cabecera");
-  if (mcab) mcab.insertAdjacentHTML("afterbegin", html); else if (cab) cab.insertAdjacentHTML("beforebegin", html); else return;
+  const cht = $("#main > .cht");
+  if (mcab) mcab.insertAdjacentHTML("afterbegin", html); else if (cab) cab.insertAdjacentHTML("beforebegin", html); else if (cht) { cht.insertAdjacentHTML("beforebegin", html); altoChat(); } else return;
   // En el celular las solapas se deslizan: que se vea la abierta
   { const nv = $("#main .subnav"), on = nv?.querySelector("button.on"); if (nv && on && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, nv.scrollLeft + on.getBoundingClientRect().left - nv.getBoundingClientRect().left - 40 - (on.closest(".subnav-grupo")?.querySelector("span")?.offsetWidth ?? 0)); }
   $("#main .subnav").onclick = (e) => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== S.tab) ir(b.dataset.st); };
@@ -10119,7 +10136,9 @@ setInterval(contarChat, 20000); setTimeout(contarChat, 3000);
 function altoChat() {
   const c = document.querySelector(".cht"); if (!c) return;
   if (!anchoMovil()) { c.style.removeProperty("--cht-top"); c.style.removeProperty("--cht-alto"); return; }
-  const barra = document.querySelector(".barra-movil"), top = barra ? Math.max(0, barra.getBoundingClientRect().bottom) : 0;
+  // El menú de solapas de Equipo queda arriba de la lista de chats (no adentro de una conversación)
+  const barra = document.querySelector(".barra-movil"), sn = document.querySelector("#main > .subnav"), snb = sn && sn.offsetParent ? sn.getBoundingClientRect().bottom : 0;
+  const top = Math.max(barra ? Math.max(0, barra.getBoundingClientRect().bottom) : 0, snb);
   const vv = window.visualViewport, alto = vv ? vv.height + vv.offsetTop - top : innerHeight - top;
   c.style.setProperty("--cht-top", `${top}px`); c.style.setProperty("--cht-alto", `${Math.max(200, alto)}px`);
   const box = document.querySelector("#chMsjs"); if (box && document.activeElement?.id === "chTx") box.scrollTop = box.scrollHeight;
