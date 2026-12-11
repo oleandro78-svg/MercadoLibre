@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111238";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111245";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -571,6 +571,12 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .dp-duda .dp-v{font-weight:600;font-size:17px;color:var(--ambar-t)}.dp-duda.ok .dp-v{color:var(--piz)}.dp-duda.ok b{color:var(--piz)}
 .dp-texto .caja{background:var(--sup)}
 .dp-texto{margin-top:12px;background:var(--papel);border-radius:var(--r-m);padding:12px 14px}
+.dp-espera{margin-top:12px;border-top:1px solid var(--linea);padding-top:6px}.dp-espera .espera-caja{border:0;background:none;padding:10px 0;box-shadow:none}
+.dp-fant{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px dashed var(--linea)}
+.dp-fant i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
+.dp-fant .v{width:28px;height:18px}.dp-fant .l1{width:55%;height:15px;margin-bottom:8px}.dp-fant .l2{width:80%;margin-bottom:6px}.dp-fant .l3{width:65%}
+@keyframes dpBrillo{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.dp-fant i{animation:none}}
 .dp-duda{grid-template-columns:44px minmax(0,1fr) auto}.dp-duda .dp-cp{align-self:start}
 .dp-desc{margin-top:8px;border-left:3px solid var(--pino);background:var(--pino-2);border-radius:0 8px 8px 0;padding:7px 10px;font-size:14.5px}.dp-desc span{display:block;font-size:12.5px;color:var(--pino);font-weight:500;margin-bottom:2px}
 .dp-todo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;padding-top:12px;border-top:1px solid var(--linea)}.dp-todo p{margin:0;flex:1 1 260px}
@@ -3725,11 +3731,14 @@ VISTAS.dudas = async () => {
   $("#main").onclick = async (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.anal) {
-      b.disabled = true; b.textContent = "Analizando las preguntas…";
+      // Mientras analiza: el botón gira, la tarjeta dice qué hace y cuenta los segundos, y donde van las dudas se ven renglones que brillan
+      const p = S.dudas.find((x) => x.id === b.dataset.anal), card = b.closest(".dudas-p");
+      botonEspera(b, "Analizando…");
+      card.querySelector(".dp-det")?.remove();
+      card.insertAdjacentHTML("beforeend", `<div class="dp-espera">${esperaCaja("Analizando las preguntas", `Leyendo las ${num(p.preguntas_90d)} preguntas de los últimos 90 días y comparándolas con la descripción. Suele tardar entre 10 y 30 segundos`)}${[0, 1, 2].map(() => `<div class="dp-fant" aria-hidden="true"><i class="v"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>`).join("")}</div>`);
       const r = await seguro(() => api("dudas_analizar", { item_id: b.dataset.anal }));
-      const p = S.dudas.find((x) => x.id === b.dataset.anal);
       if (r) { p.dudas = r; p.dudas_at = r.dudas_at; p.abierta = true; }
-      b.closest(".dudas-p").outerHTML = tarjetaDudas(p);
+      card.outerHTML = tarjetaDudas(p);
     } else if (b.dataset.copiarDudas) {
       const p = S.dudas.find((x) => x.id === b.dataset.copiarDudas);
       navigator.clipboard?.writeText(p.dudas.texto_sugerido).then(() => aviso("Copiadas todas las dudas: pegalas en la descripción de la publicación"), () => aviso("No se pudo copiar"));
