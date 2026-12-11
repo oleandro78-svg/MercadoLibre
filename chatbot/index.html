@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612111712";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612112020";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -560,6 +560,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .au-bar{position:relative;overflow:visible}.au-bar i{border-radius:99px}.au-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tinta);opacity:.5}
 /* Dudas frecuentes */
 .dudas-l{display:grid;gap:12px}
+.p-ant{cursor:pointer}.p-ant:hover{background:var(--sup2)}
 .rd-tiempo{margin:0 0 8px}.rd-tiempo>button{font-size:14px!important;padding:6px 2px 5px!important}
 .dd-app{display:grid;grid-template-columns:var(--w-dd,340px) minmax(0,1fr);border:1px solid var(--linea);border-radius:var(--r-l);background:var(--sup);height:calc(100dvh - 190px);min-height:520px;overflow:hidden}
 .dd-izq{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -4352,6 +4353,8 @@ async function detalle(id) {
       <button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <div class="conv" style="border:0;padding:0">${foto(p.item_thumbnail)}<div><div class="burbuja" style="margin-top:0">${esc(p.texto_pregunta)}</div>
       ${p.item_precio != null ? `<p class="peq mut" style="margin:8px 0 0">${esc(p.item_moneda)} ${Number(p.item_precio).toLocaleString("es-AR")}, stock ${p.item_stock ?? "—"}. ${esc(p.item_entrega ?? "")}</p>` : ""}</div></div>
+    ${(p.anteriores ?? []).length ? `<div class="bloque"><details${p.anteriores.length <= 3 ? " open" : ""}><summary>${p.anteriores.length === 1 ? "1 pregunta anterior" : `${num(p.anteriores.length)} preguntas anteriores`} de este comprador</summary>
+      ${p.anteriores.map((a) => `<div class="ref p-ant" data-pant="${a.id}" role="button" tabindex="0"><div class="o">${esc(fecha(a.fecha_pregunta ?? a.created_at))} · ${esc(a.item_titulo ?? a.ml_item_id ?? "")}${a.item_titulo && a.ml_item_id === p.ml_item_id ? " (esta publicación)" : ""}</div><b>${esc(a.texto_pregunta)}</b>${a.respuesta_enviada ? `<div>${esc(a.respuesta_enviada)}</div>${a.respondida_at ? `<div class="o">Respondida el ${esc(fecha(a.respondida_at))}</div>` : ""}` : `<div class="o">${esc(a.estado === "descartada" ? "Descartada, sin respuesta" : "Sin responder")}</div>`}</div>`).join("")}</details></div>` : ""}
     ${p.respuesta_enviada ? `<div class="bloque"><h3>Respuesta publicada</h3><p class="mut peq" style="margin:0 0 6px">${p.respondida_por === "bot" ? "La publicó el bot" : p.respondida_por === "auto" ? "Respuesta automática: nadie la respondió a tiempo. Si conseguís el dato, el comprador tiene que volver a preguntar" : p.respondida_por === "panel" ? (p.respondida_nombre ? "La publicó " + esc(p.respondida_nombre) + " desde el panel" : "Publicada desde el panel") : "Respondida directamente en MercadoLibre, fuera del panel"}, ${fecha(p.respondida_at)}</p>
       <div class="caja pre">${esc(p.respuesta_enviada)}</div><button class="btn lin chico" style="margin-top:8px" id="malR">Marcar como incorrecta</button></div>` : ""}
     ${p.respuesta_enviada && p.respuesta_sugerida && p.respondida_por === "mercadolibre" ? `<div class="bloque"><h3>Lo que había sugerido el bot</h3><div class="caja pre">${esc(p.respuesta_sugerida)}</div></div>` : ""}
@@ -4375,6 +4378,7 @@ async function detalle(id) {
     <div class="bloque"><button class="btn lin chico" type="button" id="pCompartir">Compartir en el chat</button></div>
     <div class="bloque"><h3>Notas internas</h3><div class="notas" id="pNot"><p class="mut">Cargando las notas…</p></div></div>`);
   panelNotas($("#pNot", v), "pregunta", p.id);
+  v.querySelectorAll("[data-pant]").forEach((x) => { const ir = () => { v.querySelector("[data-cerrar]")?.click(); detalle(Number(x.dataset.pant)); }; x.onclick = ir; x.onkeydown = (e) => { if (e.key === "Enter") ir(); }; });
   $("#pCompartir", v).onclick = () => compartirEnChat("pregunta", p.id);
   v.addEventListener("click", (e) => {
     const i = e.target.dataset?.hmal; if (i == null) return;
