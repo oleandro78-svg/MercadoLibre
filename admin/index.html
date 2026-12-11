@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612102253";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111123";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1236,7 +1236,7 @@ h3 .te{font-size:13px;margin-left:4px}
 /* Tablas que en el celular se muestran como tarjetas: cada dato con su título arriba */
 .tabla.apilable th{white-space:nowrap}
 @media (max-width:720px){
-.pestanas{flex-wrap:wrap;overflow-x:visible;row-gap:0}.pestanas button{padding:10px 10px}
+.pestanas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pestanas::-webkit-scrollbar{display:none}.pestanas>button{flex:none}.pestanas button{padding:10px 10px}
 .c-tabs{padding:0 4px}.c-tabs.pestanas{gap:0}.c-tabs.pestanas button{padding:10px 8px;font-size:14.5px}
   .tabla.apilable,.tabla.apilable tbody{display:block;min-width:0!important}
   .tabla.apilable td:not([data-et]):not(:first-child){grid-column:1/-1}
@@ -1418,6 +1418,20 @@ details.porque summary::-webkit-details-marker{display:none}details.porque>div{p
 .p-emps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.p-emps label{display:flex;gap:6px;align-items:center;color:var(--mut)}.p-emps select{width:auto;padding:4px 8px;font-size:13px}
 .nav-sub-g{font-size:11.5px;color:var(--mut);padding:8px 10px 2px}
 .subnav-g{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start}.subnav-grupo{display:flex;flex-direction:column;gap:4px}.subnav-grupo>span{font-size:12px;color:var(--mut)}.subnav-grupo>div{display:flex;flex-wrap:wrap;gap:6px}
+/* Solapas subrayadas en toda la app (mismo formato que Preguntas y Facturación) */
+#main .subnav.subnav-g{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:0!important;align-items:flex-end;border-bottom:1px solid var(--linea)}#main .subnav.subnav-g::-webkit-scrollbar{display:none}
+#main .subnav-g .subnav-grupo{flex-direction:row;align-items:flex-end;gap:18px;flex:none;padding-right:18px;margin-right:18px;position:relative}
+#main .subnav-g .subnav-grupo:not(:last-child)::after{content:"";position:absolute;right:0;top:8px;bottom:8px;border-right:1px solid var(--linea)}
+#main .subnav-g .subnav-grupo>span{flex:none;font-size:12px;color:var(--mut);padding-bottom:11px;white-space:nowrap}
+#main .subnav-g .subnav-grupo>div{flex-wrap:nowrap;gap:18px}
+#main .subnav-g button{flex:none;white-space:nowrap;background:none!important;border-radius:0;padding:10px 2px 8px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--piz)!important;font-size:15px}
+#main .subnav-g button.on{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
+.subr{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:20px!important;background:none!important;border:0!important;border-bottom:1px solid var(--linea)!important;border-radius:0!important;padding:0!important;box-shadow:none!important;max-width:100%}.subr::-webkit-scrollbar{display:none}
+.subr>button{all:unset;cursor:pointer;flex:none;white-space:nowrap;padding:10px 2px 8px!important;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--piz);font-size:15px;font-weight:600;background:none!important;border-radius:0!important;box-shadow:none!important}
+.subr>button.on,.subr>button[aria-pressed="true"],.subr>button[aria-selected="true"]{color:var(--tinta)!important;border-bottom-color:var(--tinta)}
+.subr>button:focus-visible{outline:2px solid var(--cielo)}
+#recFil.op-sub{margin:0 0 12px!important;padding:0!important}#opTabs{padding:0!important}
+@media (max-width:720px){#main .contenido>.subr,#main .contenido>div>.subr,#main .subr.m-fil:not(.op-sub){margin-left:-16px!important;margin-right:-16px!important;padding:0 16px!important;max-width:none}}
 .sim-ref-act{margin:0 0 8px}.sim-ref-l{max-height:320px;margin-top:6px}
 .sim-busca .foto{width:40px;height:40px;border-radius:8px;flex:none;object-fit:cover}
 
@@ -3917,7 +3931,7 @@ VISTAS.asignaciones = async () => {
       : S.asigMod === "retiros_full" ? "Quién pide y sigue los retiros de Full (las devoluciones que el depósito dio por no aptas), y en qué horario."
       : "Qué publicaciones atiende cada persona y en qué horario. Cuando nadie cubre una pregunta, el bot responde solo lo que sabe y lo demás te llega a vos."} Horarios de ${esc(r.zona.split("/").pop().replace(/_/g, " "))}.</p></div>
       <div><button class="btn pri" id="asNueva">+ Nueva asignación</button></div></div>
-    <div class="fila" style="margin-bottom:14px;flex-wrap:wrap;gap:12px"><div class="seg" id="asVista" role="tablist">${[["categoria", "Por categoría"], ["operador", "Por persona"], ["publicacion", "Por publicación"]].map(([k, t]) => `<button role="tab" aria-selected="${S.asigVista === k}" data-v="${k}" class="${S.asigVista === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="fila" style="margin-bottom:14px;flex-wrap:wrap;gap:12px"><div class="seg subr" id="asVista" role="tablist">${[["categoria", "Por categoría"], ["operador", "Por persona"], ["publicacion", "Por publicación"]].map(([k, t]) => `<button role="tab" aria-selected="${S.asigVista === k}" data-v="${k}" class="${S.asigVista === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="leyenda">${r.miembros.map((m) => `<span><i style="background:${m.color}"></i>${esc(m.corto)}</span>`).join("")}<span><i class="rayado"></i>Sin nadie</span></div></div>
     ${avisoAsig(r)}
     <div class="panel" style="padding:0;overflow-x:auto">${cuerpo}<p class="mut peq" style="margin:0;padding:12px 20px">Cada casilla es un día de 0 a 24 h. Donde hay dos colores, la pregunta les llega a los dos y la responde el primero que la toma.</p></div>
@@ -4110,7 +4124,7 @@ VISTAS.preguntas = async () => {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Preguntas</h1><p>Todo lo que entró, con lo que respondió el bot o una persona.</p></div></div>
     <div class="filtros">${S.res.cuentas.length > 1 ? `<select id="fCta" style="width:auto">${optsCuentas(f.cuenta_id, "Todas las cuentas")}</select>` : ""}
       <input type="search" enterkeyhint="search" class="buscar" id="fBus" value="${esc(f.buscar)}" placeholder="Buscar en preguntas, respuestas o publicaciones"></div>
-    <div class="m-fil fil-preg" id="fEst" role="group" aria-label="Estado">${estados.map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === f.estado}" class="${k === f.estado ? "on" : ""}">${t}${cant[k] ? ` · ${cant[k]}` : ""}</button>`).join("")}</div>
+    <div class="m-fil fil-preg subr" id="fEst" role="group" aria-label="Estado">${estados.map(([k, t]) => `<button type="button" data-e="${k}" aria-pressed="${k === f.estado}" class="${k === f.estado ? "on" : ""}">${t}${cant[k] ? ` · ${cant[k]}` : ""}</button>`).join("")}</div>
     ${S.pregAviso ? `<div class="fx-act" style="margin:0 0 10px"><button type="button" id="fAviso" aria-label="Ver todas las preguntas">Las ${S.pregAviso.length} preguntas de la notificación <span aria-hidden="true">×</span></button></div>` : ""}
     ${resumenPreguntas()}
     <div class="panel" style="padding:6px 16px" id="lista"><p class="mut">Cargando…</p></div>`;
@@ -4518,7 +4532,7 @@ VISTAS.config = async () => {
       : `<select id="cfDest" style="width:auto">${r.clientes.map((e) => `<option value="${e.id}" ${e.id === empId ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select>`)
     : `<select id="cfDest" style="width:auto">${optsCuentas(S.confCta)}</select>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1></div></div>
-    <div class="filtros"><div class="seg" id="cfNiv">${niveles.map(([k, t]) => `<button data-n="${k}" class="${k === nivel ? "on" : ""}">${t}</button>`).join("")}</div>${destino}</div>
+    <div class="filtros"><div class="seg subr" id="cfNiv">${niveles.map(([k, t]) => `<button data-n="${k}" class="${k === nivel ? "on" : ""}">${t}</button>`).join("")}</div>${destino}</div>
     ${nivel === "app" ? `<div class="panel" id="cfLotes" style="margin-bottom:14px"><p class="mut" style="margin:0">Cargando…</p></div>` : ""}
     <div id="cfCuerpo"><p class="mut">Cargando…</p></div>`;
   if (nivel === "app") cfgLotes();
@@ -7312,7 +7326,7 @@ function ponerSubtabs() {
   const mcab = $("#main .m-cab"), cab = $("#main .cabecera");
   if (mcab) mcab.insertAdjacentHTML("afterbegin", html); else if (cab) cab.insertAdjacentHTML("beforebegin", html); else return;
   // En el celular las solapas se deslizan: que se vea la abierta
-  { const nv = $("#main .subnav"), on = nv?.querySelector("button.on"); if (nv && on && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - 40); }
+  { const nv = $("#main .subnav"), on = nv?.querySelector("button.on"); if (nv && on && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, nv.scrollLeft + on.getBoundingClientRect().left - nv.getBoundingClientRect().left - 40 - (on.closest(".subnav-grupo")?.querySelector("span")?.offsetWidth ?? 0)); }
   $("#main .subnav").onclick = (e) => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== S.tab) ir(b.dataset.st); };
 }
 new MutationObserver(() => ponerSubtabs()).observe(document.getElementById("main"), { childList: true });
@@ -7498,7 +7512,7 @@ VISTAS.mensajes = async () => {
   const movil = anchoMovil();
   $("#main").innerHTML = `<div class="msj ${S.msjId ? "ver-chat" : "ver-lista"}">
     <section class="m-lista" aria-label="Ventas"><div class="m-cab"><h1>Ventas</h1>
-      ${S.rol === "operador" && !S.clienteId && clientesMsj().length > 1 ? `<div class="m-fil" style="margin-top:10px">${clientesMsj().map((e) => `<button type="button" data-me="${e.id}" class="${e.id === emp ? "on" : ""}">${esc(e.nombre)}</button>`).join("")}</div>` : ""}
+      ${S.rol === "operador" && !S.clienteId && clientesMsj().length > 1 ? `<div class="m-fil subr" style="margin-top:10px">${clientesMsj().map((e) => `<button type="button" data-me="${e.id}" class="${e.id === emp ? "on" : ""}">${esc(e.nombre)}</button>`).join("")}</div>` : ""}
       <div class="m-bus-fila"><input type="search" id="mBus" class="m-bus" placeholder="Buscar comprador, producto o número de venta" value="${esc(S.msjBus ?? "")}" aria-label="Buscar">
         <button class="btn lin m-esc" type="button" id="mEsc" aria-label="Escanear la etiqueta del envío" title="Escanear la etiqueta del envío">${ICONO_R.scan}</button></div>
       <div class="m-fil" id="mFil" role="group" aria-label="Filtro"></div></div>
@@ -9661,7 +9675,7 @@ VISTAS.material = async () => {
       <p>Cada producto con sus archivos, listos para mandarlos en la conversación con un toque.${admin ? ` Los <span class="dch s">punteados</span> se encontraron en ventas anteriores y esperan tu OK.` : ""}</p></div></div>
     ${rev ? `<p class="peq rev-doc" style="margin:0 0 12px">${esc(rev)}</p>` : ""}
     <div class="filtros" style="margin:0 0 12px"><input type="search" class="buscar" id="mpBus" placeholder="Buscar producto" aria-label="Buscar producto" style="width:100%">
-      ${admin && nSug ? `<div class="m-fil" id="mpFil" role="group" aria-label="Mostrar"><button type="button" data-f="" class="${!S.matFil ? "on" : ""}">Todos</button><button type="button" data-f="rev" class="${S.matFil === "rev" ? "on" : ""}">Para revisar · ${nSug}</button></div>` : ""}</div>
+      ${admin && nSug ? `<div class="m-fil subr" id="mpFil" role="group" aria-label="Mostrar"><button type="button" data-f="" class="${!S.matFil ? "on" : ""}">Todos</button><button type="button" data-f="rev" class="${S.matFil === "rev" ? "on" : ""}">Para revisar · ${nSug}</button></div>` : ""}</div>
     <div id="mpLista" class="dpubs"></div>`;
   const chipsDe = (p) => {
     const c = cargados.get(p.id) ?? [], s = sugeridos.get(p.id) ?? [];
@@ -10950,7 +10964,7 @@ async function vistaReclamos() {
     + (esperanML.length ? `<div class="rc-g" data-gg="espera_ml">Esperando a MercadoLibre</div>${esperanML.map(fila).join("")}` : "")
     + r.cerrados.map(fila).join("");
   $("#main").innerHTML = posventaTabs() + `
-    ${busModHTML("reclamos")}<div class="m-fil" id="rcFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${[["abiertos", "Abiertos", r.abiertos.length], ["responder", "Te toca responder", resp.length], ["cerrados", "Cerrados", 0]].map(([k, t, n]) => `<button type="button" data-f="${k}" class="${S.rcFil === k ? "on" : ""}">${t}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>
+    ${busModHTML("reclamos")}<div class="m-fil subr" id="rcFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${[["abiertos", "Abiertos", r.abiertos.length], ["responder", "Te toca responder", resp.length], ["cerrados", "Cerrados", 0]].map(([k, t, n]) => `<button type="button" data-f="${k}" class="${S.rcFil === k ? "on" : ""}">${t}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>
     <div class="rc-lista">${cuerpo}<div class="panel vacio rc-vacio" hidden></div></div>`;
   const mostrar = (q) => {
     const ver = { abiertos: ["responder", "espera", "espera_ml"], responder: ["responder"], cerrados: ["cerrado"] }[S.rcFil] ?? ["responder", "espera", "espera_ml"];
@@ -11016,7 +11030,7 @@ VISTAS.devoluciones = async () => {
   const fullN = (S.fullRet?.pendientes ?? 0) + (S.fullRet?.pedidas ?? 0);
   const kb = S.pvTab === "full" ? "full" : "devoluciones";
   $("#main").innerHTML = posventaTabs() + `${kb === "devoluciones" ? busModHTML(kb) : ""}
-    <div class="m-fil" id="recFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${grupos.filter(([k]) => n(k) || k === "revisar" || k === S.recFil).map(([k, t]) => `<button type="button" data-f="${k}" class="${S.recFil === k ? "on" : ""}">${t} · ${n(k)}</button>`).join("")}${fullN || S.recFil === "full" ? `<button type="button" data-f="full" class="${S.recFil === "full" ? "on" : ""}">Retirar de Full · ${S.fullRet?.pendientes ?? 0}</button>` : ""}${r.con_asignaciones ? `<button type="button" data-mio="1" class="${S.recMio ? "on" : ""}" aria-pressed="${!!S.recMio}">Para mí</button>` : ""}</div>
+    <div class="m-fil subr" id="recFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${grupos.filter(([k]) => n(k) || k === "revisar" || k === S.recFil).map(([k, t]) => `<button type="button" data-f="${k}" class="${S.recFil === k ? "on" : ""}">${t} · ${n(k)}</button>`).join("")}${fullN || S.recFil === "full" ? `<button type="button" data-f="full" class="${S.recFil === "full" ? "on" : ""}">Retirar de Full · ${S.fullRet?.pendientes ?? 0}</button>` : ""}${r.con_asignaciones ? `<button type="button" data-mio="1" class="${S.recMio ? "on" : ""}" aria-pressed="${!!S.recMio}">Para mí</button>` : ""}</div>
     ${kb === "devoluciones" && ["concretadas", "noconc"].includes(S.recFil) ? perDevHTML(per, r.cerradas) : ""}
     <div class="rec-lista">${S.recFil === "full" ? fullRetirosHTML(S.fullRet) : lista.map((d) => `<button type="button" class="rec-it" data-id="${d.claim_id}" data-g="${d.est.grupo}" ${busAttr(d.comprador, d.item_titulo, d.orden_id, d.claim_id, d.extra?.pack_id, d.extra?.envio_id)}>${etqFilaHTML(etqPartes("devoluciones", d, etqConfig("devoluciones", emp)))}</button>`).join("")
       + `<div class="panel vacio rc-vacio" hidden><b>${S.recFil === "revisar" ? "No hay devoluciones esperando revisión" : "No hay nada acá"}</b>${S.recFil === "revisar" ? "Cuando llegue una, te avisamos al celular." : ""}</div>`}</div>`;
@@ -13633,7 +13647,7 @@ function opRecuperar(rec, recl = []) {
   const anio = String(new Date().getFullYear());
   const totRecl = activos.reduce((s, x) => s + (Number(x.monto) || 0), 0);
   const totRecu = cerrados.filter((x) => x.estado === "recuperado" && String(x.recuperado_at ?? "").startsWith(anio)).reduce((s, x) => s + (Number(x.recuperado) || 0), 0);
-  const barra = `<div class="m-fil desl" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
+  const barra = `<div class="m-fil pest subr op-sub" id="recFil" role="tablist" style="margin:0 0 12px">${[["para", "Para reclamar", rec.length], ["reclamados", "Reclamados", activos.length], ["cerrados", "Cerrados", cerrados.length]].map(([k, t, n]) => `<button type="button" role="tab" data-rf="${k}" class="${fil === k ? "on" : ""}" aria-selected="${fil === k}">${t} · ${num(n)}</button>`).join("")}</div>
     <div class="op-tot op-tot3"><div><b>${pz0(total)}</b><span>para reclamar</span></div><div><b>${pz0(totRecl)}</b><span>reclamado, esperando</span></div><div><b>${pz0(totRecu)}</b><span>recuperado en ${anio}</span></div></div>`;
   const cerrTxt = (x) => x.estado === "recuperado" ? (x.manual ? "Ya me lo pagaron" : `Recuperado el ${dm(x.recuperado_at)} · ${pz0(x.recuperado)} en Mercado Pago`) : x.estado === "rechazado" ? (x.manual ? "No se puede reclamar" : x.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador") : "No lo voy a reclamar";
   const filaCerr = (x) => { const i = recl.indexOf(x); return `<div class="op-caso" data-claim="${esc(x.claim_id)}">${res(x.titulo, T[x.tipo] ?? "Reclamo", x.estado === "recuperado" ? ["Recuperado", "v"] : x.estado === "rechazado" ? ["Rechazado", "r"] : ["No se reclama", "g"], pz0(x.estado === "recuperado" ? (x.recuperado ?? x.monto) : x.monto))}<div><div class="op-t">${T[x.tipo] ?? "Reclamo"} · ${esc(x.titulo ?? "")}</div>
@@ -14213,7 +14227,7 @@ VISTAS.rent_productos = async () => {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Productos y stock</h1><p>Todo lo que se compra: mercadería, cajas, relleno, cinta. El costo sale de las compras cargadas: se vende primero lo más viejo, según el stock de MercadoLibre.</p></div>
       <div class="fila n" style="gap:8px"><button class="btn lin" id="rpStock" type="button">Actualizar stock de MercadoLibre</button><button class="btn pri" id="rpNuevo" type="button">Agregar producto o insumo</button></div></div>
     <div class="panel" style="padding:10px 14px"><input type="search" id="rpBus" placeholder="Buscar por nombre o código" value="${esc(S.rentProdFil ?? "")}" style="max-width:360px;margin-bottom:6px">
-    <div class="seg" id="rpPub" role="tablist" style="margin:0 0 8px 10px;vertical-align:top">${[["todos", `Todos (${num(r.productos.length)})`], ["con", `En publicaciones (${num(nCon)})`], ["sin", `Sin publicación (${num(r.productos.length - nCon)})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pubF === k}" data-v="${k}" class="${pubF === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="seg subr" id="rpPub" role="tablist" style="margin:0 0 8px">${[["todos", `Todos (${num(r.productos.length)})`], ["con", `En publicaciones (${num(nCon)})`], ["sin", `Sin publicación (${num(r.productos.length - nCon)})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pubF === k}" data-v="${k}" class="${pubF === k ? "on" : ""}">${t}</button>`).join("")}</div>
     ${pubF === "sin" ? `<p style="background:#fdf1dc;color:#6d4a10;border-radius:8px;padding:9px 12px;font-size:13.5px;margin:4px 0 10px">No están en ninguna publicación. Los que vinieron en una importación no se pueden borrar: los gastos de esa importación se reparten entre todos sus productos. Para que cuenten en las ventas, agregalos en «Qué lleva cada publicación».</p>` : ""}
     <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Publicaciones</th><th>Se usa por</th><th>Costo por unidad (con IVA)</th><th>De eso se recupera</th><th>Vino en</th><th></th></tr>
     ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:600">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo + (Number(p.recuperable) || 0)) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
