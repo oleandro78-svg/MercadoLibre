@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111700";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111712";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -560,6 +560,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .au-bar{position:relative;overflow:visible}.au-bar i{border-radius:99px}.au-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tinta);opacity:.5}
 /* Dudas frecuentes */
 .dudas-l{display:grid;gap:12px}
+.rd-tiempo{margin:0 0 8px}.rd-tiempo>button{font-size:14px!important;padding:6px 2px 5px!important}
 .dd-app{display:grid;grid-template-columns:var(--w-dd,340px) minmax(0,1fr);border:1px solid var(--linea);border-radius:var(--r-l);background:var(--sup);height:calc(100dvh - 190px);min-height:520px;overflow:hidden}
 .dd-izq{border-right:1px solid var(--linea);display:flex;flex-direction:column;min-width:0;min-height:0}
 .dd-herr{padding:12px 14px 8px;border-bottom:1px solid var(--linea)}
@@ -13473,26 +13474,38 @@ function grafCascada(x) {
     return `<rect x="${x0}" y="${y1}" width="${bw}" height="${Math.max(1.5, y2 - y1)}" rx="2" fill="${col}"/><text x="${x0 + bw / 2}" y="${Math.max(11, y1 - 4)}" text-anchor="middle" font-size="10" fill="var(--tinta)">${et}</text><text x="${x0 + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--piz)">${esc(b.t)}</text>`;
   }).join("")}<line x1="5" y1="${y(0)}" x2="${W - 5}" y2="${y(0)}" stroke="var(--linea)" stroke-width="1"/></svg>`;
 }
-function grafSemanas(det) {
-  const lunes = (iso) => { const d = new Date(new Date(iso).getTime() - 3 * 3600_000); const w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); };
-  const mes = (iso) => new Date(new Date(iso).getTime() - 3 * 3600_000).toISOString().slice(0, 7);
+// Ventas en el tiempo: barras con las unidades y línea con la ganancia por unidad, agrupadas por hora del día, día, semana o mes
+const RD_TIEMPO = [["hora", "Por hora"], ["dia", "Por día"], ["semana", "Por semana"], ["mes", "Por mes"]];
+function grafTiempo(det, modo) {
+  const ar = (iso) => new Date(new Date(iso).getTime() - 3 * 3600_000); // hora de Argentina
   const fechas = det.ventas.map((v) => v.fecha).sort(); if (!fechas.length) return `<p class="mut peq">No hay ventas para mostrar.</p>`;
-  const largo = (new Date(fechas.at(-1)) - new Date(fechas[0])) / 86400_000 > 112, clave = largo ? mes : lunes;
+  if (!modo) modo = (new Date(fechas.at(-1)) - new Date(fechas[0])) / 86400_000 > 112 ? "mes" : "semana";
+  const clave = { hora: (iso) => String(ar(iso).getUTCHours()).padStart(2, "0"), dia: (iso) => ar(iso).toISOString().slice(0, 10),
+    semana: (iso) => { const d = ar(iso); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }, mes: (iso) => ar(iso).toISOString().slice(0, 7) }[modo];
   const g = new Map();
+  // Por hora se muestran las 24 horas del día, aunque alguna no tenga ventas
+  if (modo === "hora") for (let h = 0; h < 24; h++) g.set(String(h).padStart(2, "0"), { u: 0, n: 0, gan: 0 });
   for (const v of det.ventas) { const k = clave(v.fecha), o = g.get(k) ?? { u: 0, n: 0, gan: 0 }; o.u += v.unidades; if (!v.reintegrada) o.n++; o.gan += v.ganancia; g.set(k, o); }
-  for (const [d, c] of Object.entries(det.publicidad_dia ?? {})) { const k = clave(d + "T15:00:00Z"); if (g.has(k)) g.get(k).gan += Number(c); }
-  const l = [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-16);
-  const W = 600, H = 190, top = 24, bot = 150, paso = (W - 20) / l.length, bw = Math.min(46, paso - 10);
+  // La publicidad es por día: no se puede repartir por hora
+  if (modo !== "hora") for (const [d, c] of Object.entries(det.publicidad_dia ?? {})) { const k = clave(d + "T15:00:00Z"); if (g.has(k)) g.get(k).gan += Number(c); }
+  const tope = { hora: 24, dia: 45, semana: 20, mes: 24 }[modo];
+  const todas = [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])), l = todas.slice(-tope);
+  const W = 600, H = 190, top = 24, bot = 150, paso = (W - 20) / l.length, bw = Math.max(3, Math.min(46, paso - (l.length > 30 ? 3 : 10)));
   const maxU = Math.max(1, ...l.map(([, o]) => o.u)), gu = l.map(([, o]) => o.u ? o.gan / o.u : null), gv = gu.filter((v) => v != null);
   const gMax = Math.max(0, ...gv), gMin = Math.min(0, ...gv), yg = (v) => top + (gMax - v) / ((gMax - gMin) || 1) * (bot - top - 10);
-  const et = (k) => largo ? new Date(k + "-15").toLocaleDateString("es-AR", { month: "short", year: "2-digit" }) : `${k.slice(8, 10)}/${k.slice(5, 7)}`;
+  const et = (k) => modo === "hora" ? `${Number(k)}` : modo === "mes" ? new Date(k + "-15").toLocaleDateString("es-AR", { month: "short", year: "2-digit" }) : `${k.slice(8, 10)}/${k.slice(5, 7)}`;
+  const cadaEt = Math.max(1, Math.ceil(l.length / 16)); // con muchas barras, una etiqueta cada tanto
+  const conNum = l.length <= 24;
   const pts = l.map(([], i) => gu[i] == null ? null : [10 + i * paso + paso / 2, yg(gu[i])]).filter(Boolean);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Unidades y ganancia por unidad ${largo ? "por mes" : "por semana"}">
-    ${l.map(([k, o], i) => { const x0 = 10 + i * paso + (paso - bw) / 2, h = o.u / maxU * (bot - top - 20); return `<rect x="${x0}" y="${bot - h}" width="${bw}" height="${h}" rx="2" fill="#85B7EB"/><text x="${x0 + bw / 2}" y="${bot - h - 3}" text-anchor="middle" font-size="9" fill="var(--piz)">${num(o.u)}</text><text x="${x0 + bw / 2}" y="${H - 22}" text-anchor="middle" font-size="9" fill="var(--piz)">${et(k)}</text>`; }).join("")}
+  const que = { hora: "por hora del día", dia: "por día", semana: "por semana (desde el lunes)", mes: "por mes" }[modo];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Unidades y ganancia por unidad ${que}">
+    ${l.map(([k, o], i) => { const x0 = 10 + i * paso + (paso - bw) / 2, h = o.u / maxU * (bot - top - 20); return `<rect x="${x0}" y="${bot - h}" width="${bw}" height="${h}" rx="2" fill="#85B7EB"><title>${esc(et(k))}${modo === "hora" ? " h" : ""}: ${num(o.u)} ${o.u === 1 ? "unidad" : "unidades"}</title></rect>${conNum && o.u ? `<text x="${x0 + bw / 2}" y="${bot - h - 3}" text-anchor="middle" font-size="9" fill="var(--piz)">${num(o.u)}</text>` : ""}${i % cadaEt === 0 ? `<text x="${x0 + bw / 2}" y="${H - 22}" text-anchor="middle" font-size="9" fill="var(--piz)">${et(k)}</text>` : ""}`; }).join("")}
     <polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${R_CLR.verde}" stroke-width="2.5"/>
-    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${R_CLR.verde}"/>`).join("")}
+    ${pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="${l.length > 30 ? 2.5 : 3.5}" fill="${R_CLR.verde}"/>`).join("")}
     <line x1="5" y1="${bot}" x2="${W - 5}" y2="${bot}" stroke="var(--linea)" stroke-width="1"/>
-    <text x="10" y="${H - 4}" font-size="10" fill="var(--piz)">Barras: unidades ${largo ? "por mes" : "por semana (desde el lunes)"} · Línea: ganancia por unidad (máx. ${pz0(Math.round(gMax))}${gMin < 0 ? `, mín. ${pz0(Math.round(gMin))}` : ""})</text></svg>`;
+    <text x="10" y="${H - 4}" font-size="10" fill="var(--piz)">Barras: unidades ${que} · Línea: ganancia por unidad (máx. ${pz0(Math.round(gMax))}${gMin < 0 ? `, mín. ${pz0(Math.round(gMin))}` : ""})</text></svg>
+    ${todas.length > l.length ? `<p class="mut peq" style="margin:4px 0 0">Se ven ${modo === "dia" ? "los últimos" : modo === "semana" ? "las últimas" : "los últimos"} ${num(l.length)} ${{ dia: "días", semana: "semanas", mes: "meses" }[modo]} con ventas.</p>` : ""}
+    ${modo === "hora" ? `<p class="mut peq" style="margin:4px 0 0">Suma todas las ventas del período según la hora en que se hicieron. La ganancia por hora no descuenta la publicidad, que MercadoLibre informa por día.</p>` : ""}`;
 }
 function grafCada100(x) {
   if (!(x.venta > 0)) return `<p class="mut peq">Sin ventas para repartir.</p>`;
@@ -13516,7 +13529,8 @@ async function ventanaDetalleRent(x) {
   const args = S.rentUlt ? { ultimas: S.rentUlt, cuentas: f.cuentas, logisticas: f.logisticas, detalle_item: x.item_id } : { desde, hasta, cuentas: f.cuentas, logisticas: f.logisticas, detalle_item: x.item_id };
   const cuando = S.rentUlt ? `Sus últimas ${num(S.rentUlt)} ventas` : nombrePer().replace(/^./, (c) => c.toUpperCase());
   const tiposEnv = Object.values(x.por_envio ?? {}).filter((o) => Number(o.unidades) > 0).length;
-  const VISTAS_G = [["cascada", "Cascada"], ["semanas", "Semana a semana"], ["cada100", "A dónde va cada $ 100"], ...(tiposEnv > 1 ? [["envio", "Por tipo de envío"]] : [])];
+  const VISTAS_G = [["cascada", "Cascada"], ["tiempo", "Ventas en el tiempo"], ["cada100", "A dónde va cada $ 100"], ...(tiposEnv > 1 ? [["envio", "Por tipo de envío"]] : [])];
+  if (S.rdGraf === "semanas") S.rdGraf = "tiempo";
   if (!VISTAS_G.some(([k]) => k === S.rdGraf)) S.rdGraf = "cascada";
   const u = x.unidades, pu = u ? Math.round(x.ganancia / u) : null;
   const v = cajon(`<div class="cajon-cab"><div style="display:flex;gap:10px;align-items:center;min-width:0">${foto(x.thumbnail, "rt-foto")}<div style="min-width:0"><h2 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.titulo)}</h2><p class="mut peq" style="margin:0">${esc(x.item_id)} · ${esc(cuando)}</p></div></div><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
@@ -13537,7 +13551,13 @@ async function ventanaDetalleRent(x) {
     if (S.rdGraf === "cascada") c.innerHTML = grafCascada(x);
     else if (S.rdGraf === "cada100") c.innerHTML = grafCada100(x);
     else if (S.rdGraf === "envio") c.innerHTML = grafEnvio(x);
-    else c.innerHTML = det ? grafSemanas(det) : `<p class="mut peq">${buscandoTxt("Trayendo cada venta")}</p>`;
+    else {
+      const sel = `<div class="rd-tiempo subr" role="group" aria-label="Agrupar">${RD_TIEMPO.map(([k, t]) => `<button type="button" data-rdt="${k}" aria-pressed="${(S.rdTiempo ?? "") === k}">${t}</button>`).join("")}</div>`;
+      c.innerHTML = sel + (det ? grafTiempo(det, S.rdTiempo) : `<p class="mut peq">${buscandoTxt("Trayendo cada venta")}</p>`);
+      // Si no se eligió, queda marcada la agrupación que se usó (semana o mes según el período)
+      if (!S.rdTiempo && det?.ventas?.length) { const f = det.ventas.map((y) => y.fecha).sort(), auto = (new Date(f.at(-1)) - new Date(f[0])) / 86400_000 > 112 ? "mes" : "semana"; c.querySelector(`[data-rdt="${auto}"]`)?.setAttribute("aria-pressed", "true"); }
+      c.querySelectorAll("[data-rdt]").forEach((b) => b.onclick = () => { S.rdTiempo = b.dataset.rdt; pintarG(); });
+    }
   };
   v.querySelectorAll("[data-rdg]").forEach((b) => b.onclick = () => { S.rdGraf = b.dataset.rdg; pintarG(); });
   pintarG();
