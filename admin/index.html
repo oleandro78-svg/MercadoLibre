@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111620";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612111626";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3888,6 +3888,7 @@ function tarjetaDudas(p) {
     ${(() => {
       // Siempre los tres botones; los que no se pueden usar quedan apagados y se dice por qué
       const porque = !a ? "Primero analizá las preguntas de esta publicación." : !faltan.length ? "La publicación ya aclara las dudas que se repiten: no hace falta reescribirla ni copiar nada."
+        : !faltan.some((x) => x.faq_p && x.faq_r) ? "Este análisis no tiene las preguntas frecuentes para la descripción: tocá «Analizar de nuevo» para armarlas."
         : !p.recien ? "Para reescribir, primero analizá de nuevo: así usa la descripción que está hoy en MercadoLibre." : "";
       const puedeRe = a && faltan.length && p.recien, puedeCp = a && faltan.length && a.texto_sugerido;
       return `<div class="dp-bar"><button class="btn ${a ? "lin" : "pri"} chico" type="button" data-anal="${esc(p.id)}">${a ? "Analizar de nuevo" : "Analizar"}</button><button class="btn lin chico" type="button" data-reescribir="${esc(p.id)}"${puedeRe ? "" : " disabled"}>Reescribir la descripción</button><button class="btn osc chico" type="button" data-copiar-dudas="${esc(p.id)}"${puedeCp ? "" : " disabled"}>Copiar todas</button>
