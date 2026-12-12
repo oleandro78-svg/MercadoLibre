@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612121122";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612121133";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -309,6 +309,7 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 .fa-sw::after{content:"";position:absolute;top:5px;left:5px;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
 .fa-sw[aria-checked="true"]{background:var(--pino)}.fa-sw[aria-checked="true"]::after{transform:translateX(48px)}.fa-sw[aria-checked="false"]{background:var(--ladrillo)}
 .fa-sw span{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:500;color:#fff}.fa-sw[aria-checked="true"] span{left:13px}.fa-sw[aria-checked="false"] span{right:11px}
+.fa-sw.chico{width:64px;height:32px}.fa-sw.chico::after{top:4px;left:4px;width:24px;height:24px}.fa-sw.chico[aria-checked="true"]::after{transform:translateX(32px)}.fa-sw.chico span{font-size:10.5px}.fa-sw.chico[aria-checked="true"] span{left:9px}.fa-sw.chico[aria-checked="false"] span{right:8px}
 .fa-sw:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}.fa-sw:disabled{opacity:.6}
 .fa-or{border:1px solid var(--linea);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--sup)}.fa-or.on{border-color:var(--pino)}.fa-or.off{border-color:var(--ladrillo)}.fa-or h3{margin:0;font-size:16px}.fa-or.on .fa-est{color:var(--pino)}.fa-or.off .fa-est{color:var(--ladrillo)}
 .fa-txt{margin:0;font-size:14px}.fa-datos{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--linea);padding-top:12px}.fa-datos b{display:block;font-size:20px}
@@ -7286,7 +7287,8 @@ VISTAS.empresa = async () => {
       return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)">
         <div style="flex:1 1 240px"><div style="font-weight:500">${esc(c.nombre)}</div><div class="peq ${s.estado === "pendiente_requisito" ? "" : "mut"}" style="${s.estado === "pendiente_requisito" ? "color:var(--ambar-t)" : ""}">${s.estado === "pendiente_requisito" ? (s.falta ? `Falta: ${esc(s.falta)}` : `Falta el requisito: ${esc(c.requisito ?? "—")}. Se marca a mano cuando esté listo.`) : `Desde ${fechaAR(s.desde)} · ${precio(s.precio_mensual ?? c.precio_mensual)}${s.precio_mensual != null ? " (precio propio)" : ""}${s.prueba_hasta ? ` · prueba hasta el ${fechaAR(s.prueba_hasta)}` : ""}`}</div>${s.nota ? `<div class="peq mut">${esc(s.nota)}</div>` : ""}</div>
         ${chipEst(EST_SERV, s.estado)}
-        <div style="display:flex;gap:6px;flex-wrap:wrap">${s.estado === "activo" ? `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="suspender">Suspender</button>` : `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="reactivar">${s.estado === "pendiente_requisito" ? (s.falta ? "Revisar de nuevo" : "Marcar requisito cumplido") : "Reactivar"}</button>`}<button class="btn lin chico" style="color:var(--ladrillo)" data-emp="${eid}" data-sv="${s.servicio}" data-que="baja">Dar de baja</button></div></div>`; };
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${s.estado === "pendiente_requisito" ? `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="reactivar">${s.falta ? "Revisar de nuevo" : "Marcar requisito cumplido"}</button>`
+          : `<button type="button" class="fa-sw chico" role="switch" aria-checked="${s.estado === "activo"}" aria-label="${esc(c.nombre)}: ${s.estado === "activo" ? "activo (tocá para suspender)" : "suspendido (tocá para reactivar)"}" title="${s.estado === "activo" ? "Suspender" : "Reactivar"}" data-emp="${eid}" data-sv="${s.servicio}" data-que="${s.estado === "activo" ? "suspender" : "reactivar"}"><span>${s.estado === "activo" ? "SÍ" : "NO"}</span></button>`}<button class="btn lin chico" style="color:var(--ladrillo)" data-emp="${eid}" data-sv="${s.servicio}" data-que="baja">Dar de baja</button></div></div>`; };
     cuerpo = `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
       <div class="peq mut">Plan del cliente: <b style="color:var(--tinta)">${esc(plan?.nombre ?? "A medida")}</b>${plan ? ` · ${plata(plan.precio_mensual)} por mes` : " · los servicios se eligen uno por uno en cada empresa"}</div>
       ${E.map((x) => { const e = x.empresa, vivos = x.servicios.filter((s) => s.estado !== "baja"), libres = cat.filter((c) => c.estado !== "retirado" && !vivos.some((s) => s.servicio === c.codigo));
