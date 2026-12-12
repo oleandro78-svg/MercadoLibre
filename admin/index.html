@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612121133";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612121526";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -303,7 +303,7 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 @media (prefers-reduced-motion:reduce){.fact-vivo i,.fact-giro{animation:none}}
 .fact-hist td{background:var(--sup2)}.fact-hist-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px}.fact-hist-l .peq{color:var(--piz);margin-top:2px}
 .fa-panel{display:flex;flex-direction:column;gap:12px;border-width:2px;margin-bottom:16px}.fa-panel.on{border-color:var(--pino)}.fa-panel.off{border-color:var(--ladrillo);background:var(--ladrillo-2)}
-.fa-fila{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.fa-panel h2{margin:0;font-size:19px}
+.fa-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}.fa-panel h2{margin:0;font-size:19px}
 .fa-est{font-weight:500;font-size:15px;margin-top:2px}.fa-panel.on .fa-est{color:var(--pino)}.fa-panel.off .fa-est{color:var(--ladrillo)}
 .fa-sw{position:relative;width:96px;height:48px;border-radius:999px;border:0;cursor:pointer;flex:none;padding:0;transition:background .2s}
 .fa-sw::after{content:"";position:absolute;top:5px;left:5px;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
@@ -7286,12 +7286,12 @@ VISTAS.empresa = async () => {
     const fila = (eid, s) => { const c = cat.find((x) => x.codigo === s.servicio) ?? { nombre: s.servicio };
       return `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)">
         <div style="flex:1 1 240px"><div style="font-weight:500">${esc(c.nombre)}</div><div class="peq ${s.estado === "pendiente_requisito" ? "" : "mut"}" style="${s.estado === "pendiente_requisito" ? "color:var(--ambar-t)" : ""}">${s.estado === "pendiente_requisito" ? (s.falta ? `Falta: ${esc(s.falta)}` : `Falta el requisito: ${esc(c.requisito ?? "—")}. Se marca a mano cuando esté listo.`) : `Desde ${fechaAR(s.desde)} · ${precio(s.precio_mensual ?? c.precio_mensual)}${s.precio_mensual != null ? " (precio propio)" : ""}${s.prueba_hasta ? ` · prueba hasta el ${fechaAR(s.prueba_hasta)}` : ""}`}</div>${s.nota ? `<div class="peq mut">${esc(s.nota)}</div>` : ""}</div>
-        ${chipEst(EST_SERV, s.estado)}
+        <span style="width:150px;display:flex;justify-content:flex-end">${chipEst(EST_SERV, s.estado)}</span>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${s.estado === "pendiente_requisito" ? `<button class="btn lin chico" data-emp="${eid}" data-sv="${s.servicio}" data-que="reactivar">${s.falta ? "Revisar de nuevo" : "Marcar requisito cumplido"}</button>`
           : `<button type="button" class="fa-sw chico" role="switch" aria-checked="${s.estado === "activo"}" aria-label="${esc(c.nombre)}: ${s.estado === "activo" ? "activo (tocá para suspender)" : "suspendido (tocá para reactivar)"}" title="${s.estado === "activo" ? "Suspender" : "Reactivar"}" data-emp="${eid}" data-sv="${s.servicio}" data-que="${s.estado === "activo" ? "suspender" : "reactivar"}"><span>${s.estado === "activo" ? "SÍ" : "NO"}</span></button>`}<button class="btn lin chico" style="color:var(--ladrillo)" data-emp="${eid}" data-sv="${s.servicio}" data-que="baja">Dar de baja</button></div></div>`; };
     cuerpo = `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
       <div class="peq mut">Plan del cliente: <b style="color:var(--tinta)">${esc(plan?.nombre ?? "A medida")}</b>${plan ? ` · ${plata(plan.precio_mensual)} por mes` : " · los servicios se eligen uno por uno en cada empresa"}</div>
-      ${E.map((x) => { const e = x.empresa, vivos = x.servicios.filter((s) => s.estado !== "baja"), libres = cat.filter((c) => c.estado !== "retirado" && !vivos.some((s) => s.servicio === c.codigo));
+      ${E.map((x) => { const e = x.empresa, ordC = (k) => cat.find((c) => c.codigo === k)?.orden ?? 999, vivos = x.servicios.filter((s) => s.estado !== "baja").sort((a, b) => ordC(a.servicio) - ordC(b.servicio)), libres = cat.filter((c) => c.estado !== "retirado" && !vivos.some((s) => s.servicio === c.codigo));
         return `<div class="panel" style="padding:0">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px">
             <div><b style="font-size:16px">${esc(e.nombre)}</b> ${e.activa === false ? chipEst(EST_EMPRESA, "suspendida") : chipEst(EST_EMPRESA, e.estado_comercial)}<div class="peq mut">${e.cuit ? `CUIT ${esc(cuitTxt(e.cuit))}` : "Sin CUIT cargado"} · identificador ${esc(e.slug)} · desde el ${fechaLarga(e.created_at)}</div></div>
