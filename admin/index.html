@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612120032";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612120212";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -310,8 +310,9 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 .fa-sw[aria-checked="true"]{background:var(--pino)}.fa-sw[aria-checked="true"]::after{transform:translateX(48px)}.fa-sw[aria-checked="false"]{background:var(--ladrillo)}
 .fa-sw span{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:500;color:#fff}.fa-sw[aria-checked="true"] span{left:13px}.fa-sw[aria-checked="false"] span{right:11px}
 .fa-sw:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}.fa-sw:disabled{opacity:.6}
+.fa-or{border:1px solid var(--linea);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--sup)}.fa-or.on{border-color:var(--pino)}.fa-or.off{border-color:var(--ladrillo)}.fa-or h3{margin:0;font-size:16px}.fa-or.on .fa-est{color:var(--pino)}.fa-or.off .fa-est{color:var(--ladrillo)}
 .fa-txt{margin:0;font-size:14px}.fa-datos{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--linea);padding-top:12px}.fa-datos b{display:block;font-size:20px}
-.fd-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.fd-cab a{color:var(--piz)}
+.fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
 .fd-app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m);overflow:hidden;min-height:420px}
 .fd-lista{border-right:1px solid var(--linea);min-width:0}.fd-det{padding:16px 18px;min-width:0}
@@ -5483,36 +5484,47 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-fh
   f.hidden = !f.hidden; b.setAttribute("aria-expanded", String(!f.hidden)); const n = f.querySelectorAll("li").length; b.textContent = f.hidden ? `Ver ${n === 1 ? "el intento" : `los ${n} intentos`}` : "Ocultar los intentos"; });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-faprender]"); if (a) { e.preventDefault(); ir("fact_config"); } });
 // Panel del interruptor (Facturación › Configuración, arriba de todo)
+// Dos interruptores (decisión de Leandro, 11/12/2026): cobros de Mercado Pago y ventas de MercadoLibre
+const FA_ORIG = {
+  mp: { tit: "Cobros de Mercado Pago", sub: "QR, link de pago, Point y transferencias", on: "Cada cobro se factura en ARCA apenas entra. Lo dudoso queda en «Por emitir» para que lo decidas.", off: "Los cobros se juntan en «Por emitir» y se emiten a mano con «Revisar y emitir»." },
+  ml: { tit: "Ventas de MercadoLibre", sub: "Cada venta cobrada", on: "Cada venta se factura en ARCA apenas se cobra. Las devoluciones que salen de tu cuenta llevan su nota de crédito.", off: "Las ventas se juntan en «Por emitir» y se emiten a mano con «Revisar y emitir»." },
+};
 function factInterruptor(d) {
-  const on = d.automatica !== false, c = d.automatica_cambio, h = d.hoy ?? {};
+  const h = d.hoy ?? {}, alguno = d.automatica !== false;
   const hora = (t) => t ? new Date(t).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "—";
-  const cuando = c?.at ? `${new Date(c.at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })} a las ${hora(c.at)}` : "";
-  const quien = c && !c.prendida ? ` Apagada${c.nombre ? ` por ${esc(c.nombre)}` : ""}${cuando ? ` el ${cuando}` : ""}.` : "";
-  const datos = on ? [[num(h.facturas ?? 0), "facturas hoy"], [h.ultima ? hora(h.ultima) : "—", "última factura"], [num(d.conteos?.con_error ?? 0), "con error"]]
+  const fila = (k) => {
+    const o = FA_ORIG[k], on = k === "ml" ? d.automatica_ml === true : (d.automatica_mp ?? d.automatica) !== false;
+    const c = k === "ml" ? d.automatica_ml_cambio : d.automatica_cambio;
+    const cuando = c?.at ? `${new Date(c.at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} a las ${hora(c.at)}` : "";
+    const quien = c && !c.prendida ? ` Apagada${c.nombre ? ` por ${esc(c.nombre)}` : ""}${cuando ? ` el ${cuando}` : ""}.` : "";
+    return `<div class="fa-or ${on ? "on" : "off"}"><div class="fa-fila"><div><h3>${o.tit}</h3><div class="mut peq">${o.sub}</div><div class="fa-est">${on ? "Prendida" : "Apagada · no se factura nada solo"}</div></div>
+      <button type="button" class="fa-sw" role="switch" aria-checked="${on}" aria-label="Facturación automática: ${o.tit}" data-fasw="${k}"><span>${on ? "SÍ" : "NO"}</span></button></div>
+      <p class="fa-txt">${on ? o.on : `${o.off}${quien}`}</p></div>`;
+  };
+  const datos = alguno ? [[num(h.facturas ?? 0), "facturas hoy"], [h.ultima ? hora(h.ultima) : "—", "última factura"], [num(d.conteos?.con_error ?? 0), "con error"]]
     : [[d.conteos?.por_emitir == null ? "—" : num(d.conteos.por_emitir), "cobros esperando"]];
-  return `<div class="panel fa-panel ${on ? "on" : "off"}" id="faPanel">
-    <div class="fa-fila"><div><h2>Facturación automática</h2><div class="fa-est">${on ? "Prendida" : "Apagada · no se factura nada solo"}</div></div>
-      <button type="button" class="fa-sw" role="switch" aria-checked="${on}" aria-label="Facturación automática" id="faSw"><span>${on ? "SÍ" : "NO"}</span></button></div>
-    <p class="fa-txt">${on ? "Cada cobro de Mercado Pago se factura en ARCA apenas entra. Lo dudoso queda en «Por emitir» para que lo decidas." : `Los cobros se juntan en «Por emitir» y se emiten a mano con «Revisar y emitir».${quien}`}</p>
+  return `<div class="panel fa-panel ${alguno ? "on" : "off"}" id="faPanel"><h2>Facturación automática</h2>${fila("mp")}${fila("ml")}
     <div class="fa-datos">${datos.map(([v, t]) => `<span><b>${esc(String(v))}</b><span class="mut">${t}</span></span>`).join("")}</div></div>`;
 }
 function factInterruptorAcciones(d, listo) {
-  const b = document.getElementById("faSw"); if (!b) return;
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
-  const cambiar = async (prender) => { b.disabled = true; const r = await seguro(() => api("fact_auto", { cliente_id: emp, prender })); b.disabled = false; if (!r) return; aviso(prender ? "Facturación automática prendida" : "Facturación automática apagada"); await listo(); };
-  b.onclick = () => {
-    if (d.automatica === false) return cambiar(true);
-    document.getElementById("faConf")?.remove();
-    const m = document.createElement("div"); m.id = "faConf";
-    m.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="faCt"><h2 id="faCt">¿Apagar la facturación automática?</h2>
-      <ul><li>Los cobros nuevos no se facturan solos: quedan en «Por emitir».</li><li>Lo que ARCA rechazó tampoco se vuelve a mandar hasta que la prendas.</li><li>Lo ya emitido no cambia.</li></ul>
-      <div class="bots"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn rojo" data-ok>Apagar</button></div></div>`;
-    document.body.appendChild(m);
-    m.onclick = (e) => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); };
-    m.addEventListener("keydown", (e) => { if (e.key === "Escape") m.remove(); });
-    m.querySelector("[data-ok]").onclick = () => { m.remove(); cambiar(false); };
-    setTimeout(() => m.querySelector("[data-x]").focus(), 30);
-  };
+  document.querySelectorAll("[data-fasw]").forEach((b) => {
+    const k = b.dataset.fasw, o = FA_ORIG[k], on = b.getAttribute("aria-checked") === "true";
+    const cambiar = async (prender) => { b.disabled = true; const r = await seguro(() => api("fact_auto", { cliente_id: emp, prender, origen: k })); b.disabled = false; if (!r) return; aviso(`${o.tit}: facturación automática ${prender ? "prendida" : "apagada"}`); await listo(); };
+    b.onclick = () => {
+      if (!on) return cambiar(true);
+      document.getElementById("faConf")?.remove();
+      const m = document.createElement("div"); m.id = "faConf";
+      m.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="faCt"><h2 id="faCt">¿Apagar la facturación automática de ${k === "ml" ? "las ventas de MercadoLibre" : "los cobros de Mercado Pago"}?</h2>
+        <ul><li>${k === "ml" ? "Las ventas nuevas no se facturan solas" : "Los cobros nuevos no se facturan solos"}: quedan en «Por emitir».</li><li>Lo que ARCA rechazó tampoco se vuelve a mandar hasta que la prendas.</li><li>Lo ya emitido no cambia.</li></ul>
+        <div class="bots"><button type="button" class="btn lin" data-x>Cancelar</button><button type="button" class="btn rojo" data-ok>Apagar</button></div></div>`;
+      document.body.appendChild(m);
+      m.onclick = (e) => { if (e.target === m || e.target.closest("[data-x]")) m.remove(); };
+      m.addEventListener("keydown", (e) => { if (e.key === "Escape") m.remove(); });
+      m.querySelector("[data-ok]").onclick = () => { m.remove(); cambiar(false); };
+      setTimeout(() => m.querySelector("[data-x]").focus(), 30);
+    };
+  });
 }
 async function factEstado() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
@@ -5525,7 +5537,8 @@ function factFranja(d) {
   const mp = d.mp?.[0], a = d.arca;
   return `<div class="panel fact-franja"><div>${mp?.conectada ? `<span class="chip c-ok">Mercado Pago conectado</span> desde el ${fechaLarga(mp.autorizada_at)}` : `<span class="chip c-mot">Mercado Pago sin conectar</span>`}</div>
     <div>${a.conectado ? `<span class="chip c-ok">ARCA conectado</span> punto de venta ${a.punto_venta}${a.vence ? ` · certificado hasta el ${fechaLarga(a.vence)}` : ""}` : `<span class="chip c-mot">ARCA sin conectar</span>`}</div>
-    <div>${d.automatica === false ? `<span class="chip c-mot">Facturación automática apagada</span> <a href="#" data-faprender>Prenderla</a>` : `<span class="chip c-ok">Facturación automática prendida</span> cada cobro se factura apenas entra`}</div></div>`;
+    <div>${d.automatica === false ? `<span class="chip c-mot">Facturación automática apagada</span> <a href="#" data-faprender>Prenderla</a>`
+      : `<span class="chip c-ok">Facturación automática prendida</span> ${[(d.automatica_mp ?? true) !== false ? "cobros de Mercado Pago" : "", d.automatica_ml === true ? "ventas de MercadoLibre" : ""].filter(Boolean).join(" y ")}`}</div></div>`;
 }
 const factSinEmisor = () => { $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1></div></div><div class="panel vacio">Esta empresa todavía no tiene cargados los datos para facturar. Lo prepara Mostrador.</div>`; };
 // Cuántas hay en cada lista (se muestran en el menú)
@@ -8398,6 +8411,7 @@ async function cargarHilos(emp, mas = false) {
         <span class="mas-menu oculto" id="mOrdM" role="menu" style="top:calc(100% + 6px);bottom:auto;left:auto;right:0">${ORDEN_MSJ.map(([k, t]) => `<button type="button" role="menuitemradio" data-ord="${k}" aria-checked="${S.msjFx.orden === k}">${t}</button>`).join("")}</span></span>`
       // En una sola línea: a la izquierda "sin responder" y los filtros elegidos (con ×), a la derecha la cantidad de ventas
       + (() => { const pend = r.pendientes && S.msjFil !== "pendientes" && !S.msjBus, tot = Number(r.total ?? 0), fx = Number(r.flex_devolver ?? 0) > 0 && !S.msjBus;
+          if (r.flex_devolver != null) S.flexN = Number(r.flex_devolver);
           if (!pend && !fx && !tot && !elegidos.length) return "";
           const izq = (pend ? `<button type="button" class="pend-bt" data-pend>${num(r.pendientes)} sin responder <span>· Ver</span></button>` : "")
             + (fx ? `<button type="button" class="pend-bt" data-flexdev>${num(r.flex_devolver)} Flex y Turbo a devolver <span>· Ver</span></button>` : "")
@@ -8420,7 +8434,7 @@ async function cargarHilos(emp, mas = false) {
       if (e.target.closest("#mOrd")) { e.stopPropagation(); const m = $("#mOrdM"), ab = m.classList.contains("oculto"); m.classList.toggle("oculto", !ab); $("#mOrd").setAttribute("aria-expanded", String(ab)); return; }
       const o = e.target.closest("[data-ord]"); if (o) { S.msjFx = { ...(S.msjFx ?? {}) }; if (o.dataset.ord) S.msjFx.orden = o.dataset.ord; else delete S.msjFx.orden; cargarHilos(emp); return; }
       if (e.target.closest("[data-pend]")) { S.msjFil = "pendientes"; cargarHilos(emp); return; }
-      if (e.target.closest("[data-flexdev]")) { ir("flex_dev"); return; }
+      if (e.target.closest("[data-flexdev]")) { S.devId = null; S.pvTab = "flex"; ir("devoluciones"); return; }
       const q = e.target.closest("[data-qx]"); if (q) { if (q.dataset.qx === "__aviso") S.msjAviso = null; else if (q.dataset.qx === "__fil") S.msjFil = "todas"; else delete S.msjFx[q.dataset.qx]; cargarHilos(emp); }
     };
     $("#mHilos").onkeydown = (e) => { const f = e.target.closest?.("[data-fav]"); if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); cambiarFavorita(Number(f.dataset.fav)); } };
@@ -11193,7 +11207,7 @@ function posventaTabs() {
   const C = S.cont ?? {};
   const dv = S.devN ?? 0, fl = S.fullRet?.pendientes ?? 0;
   const m = modsActuales();
-  const t = [["reclamos", "Reclamos", C.reclamos, "rojo", "reclamos"], ["devoluciones", "Devoluciones", dv, "", "devoluciones"], ["full", "Retiros Full", fl, "", "retiros_full"]].filter((x) => m.has(x[4]));
+  const t = [["reclamos", "Reclamos", C.reclamos, "rojo", "reclamos"], ["devoluciones", "Devoluciones", dv, "", "devoluciones"], ["flex", "Flex y Turbo", S.flexN ?? 0, "", "mensajes"], ["full", "Retiros Full", fl, "", "retiros_full"]].filter((x) => m.has(x[4]));
   if (verPorPub()) t.push(["porpub", "Por publicación", 0, "", ""]);
   return `<div class="cabecera pv-cab"><div><h1>Posventa</h1></div></div>
     <div class="pestanas pv-tabs" role="tablist" aria-label="Posventa">${t.map(([k, x, n, c]) => `<button type="button" role="tab" data-pv="${k}" class="${S.pvTab === k ? "on" : ""}" aria-selected="${S.pvTab === k}">${x}${n ? ` <span class="cuenta-n ${c}">${n}</span>` : ""}</button>`).join("")}</div>`;
@@ -11267,11 +11281,12 @@ async function detalleReclamoPV(id) {
 VISTAS.devoluciones = async () => {
   if (S.devId) return detalleDevolucion(S.devId);
   // Solo las secciones de Posventa que la persona tiene asignadas
-  { const m = modsActuales(), ok = [["reclamos", "reclamos"], ["devoluciones", "devoluciones"], ["full", "retiros_full"]].filter(([, k]) => m.has(k)).map(([t]) => t);
+  { const m = modsActuales(), ok = [["reclamos", "reclamos"], ["devoluciones", "devoluciones"], ["flex", "mensajes"], ["full", "retiros_full"]].filter(([, k]) => m.has(k)).map(([t]) => t);
     if (verPorPub() && (m.has("reclamos") || m.has("devoluciones"))) ok.push("porpub");
     if (!ok.includes(S.pvTab)) S.pvTab = ok[0] ?? "devoluciones"; }
   if (S.pvTab === "reclamos") return vistaReclamos();
   if (S.pvTab === "porpub") return vistaPorPub();
+  if (S.pvTab === "flex") return VISTAS.flex_dev();
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Posventa</h1><p>Elegí un cliente.</p></div></div>`; return; }
   const per = perDevCerradas();
@@ -12511,13 +12526,13 @@ const fdVenta = (f) => f.pack_id || (f.orden_ids ?? [])[0] || "";
 const fdQue = (f) => f.cancelada ? "La venta se canceló antes de la entrega" : f.estado === "not_delivered" ? "MercadoLibre la marcó «no entregada»" : "No se entregó";
 VISTAS.flex_dev = async () => {
   const emp = empMsj();
-  if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Flex y Turbo a devolver</h1><p>Elegí un cliente.</p></div></div>`; return; }
-  const tb = $(".barra-movil b"); if (tb) tb.textContent = "Ventas";
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Flex y Turbo a devolver</h1><p>${buscandoTxt("Buscando los paquetes")}</p></div></div>`;
+  if (S.rol === "admin" && !emp) { $("#main").innerHTML = `${posventaTabs()}<div class="panel vacio">Elegí un cliente.</div>`; enlazarPvTabs(); return; }
+  $("#main").innerHTML = `${posventaTabs()}<p class="mut">${buscandoTxt("Buscando los paquetes")}</p>`; enlazarPvTabs();
   const vista = S.fd.vista;
   const r = await seguro(() => api("flex_devolver", { cliente_id: emp, devueltas: vista === "dev" }));
-  if (!r || S.tab !== "flex_dev") return;
+  if (!r || S.tab !== "devoluciones" || S.pvTab !== "flex" || S.devId) return;
   S.fd.filas = r.filas ?? [];
+  if (vista === "pend") S.flexN = S.fd.filas.length;
   if (vista === "pend") { const ids = new Set(S.fd.filas.map((f) => f.id)); for (const i of [...S.fd.recibir]) if (!ids.has(i)) S.fd.recibir.delete(i); }
   fdPintar(emp);
 };
@@ -12546,10 +12561,10 @@ function fdPintar(emp) {
     <div class="fd-linea">${f.salio ? `<div class="v">Salió con el repartidor · ${esc(fdFH(f.salio))}</div>` : ""}${f.visita ? `<div class="v">Visita del repartidor · ${esc(fdFH(f.visita))}</div>` : ""}<div class="r">${f.cancelada ? "Cancelada" : "No entregada"} · ${esc(fdFH(f.cancelada_at))}</div>${dev ? `<div class="v">Volvió al depósito · ${esc(fdFH(f.devuelta_at))}${f.devuelta_por ? ` · ${esc(f.devuelta_por)}` : ""}</div>` : `<div>Esperando que vuelva · ${fdDiasTxt(fdDias(f.cancelada_at))}</div>`}</div>
     <div class="fd-btns">${dev ? "" : `<button class="btn" type="button" data-fdsum="${f.id}" ${S.fd.recibir.has(f.id) ? "disabled" : ""}>${S.fd.recibir.has(f.id) ? "Ya está en «Para recibir»" : "Sumar a «Para recibir»"}</button><button class="btn" type="button" id="fdMsj">Mandar al repartidor</button>`}<button class="btn lin" type="button" data-fdabrir="${f.id}">Abrir la venta</button></div>
     <div id="fdTxt"></div>`;
-  $("#main").innerHTML = `<div class="fd-cab"><div><a href="#" id="fdVentas" class="peq">‹ Ventas</a><h1 style="margin:2px 0 0">Flex y Turbo a devolver</h1></div>
+  $("#main").innerHTML = `${posventaTabs()}<div class="fd-cab"><p class="mut peq" style="margin:0">Paquetes que se llevó el repartidor y no se entregaron: tienen que volver al depósito.</p>
     <div class="subr fd-sub" role="group" aria-label="Paquetes"><button type="button" data-fdv="pend" class="${dev ? "" : "on"}">Para devolver${!dev && F.length ? ` <b class="fd-n">${F.length}</b>` : ""}</button><button type="button" data-fdv="dev" class="${dev ? "on" : ""}">Devueltas</button></div></div>
     <div class="fd-app ${movil && f ? "ver" : ""}"><section class="fd-lista">${lista}</section><section class="fd-det">${det}</section></div>`;
-  fdEnlazar(emp);
+  enlazarPvTabs(); fdEnlazar(emp);
 }
 function fdAgregar(emp, codigo) {
   let x = String(codigo ?? "").trim(); try { const j = JSON.parse(x); x = String(j.id ?? x); } catch {}
@@ -12563,7 +12578,6 @@ function fdAgregar(emp, codigo) {
 }
 function fdEnlazar(emp) {
   const m = $("#main");
-  $("#fdVentas").onclick = (e) => { e.preventDefault(); ir("mensajes"); };
   const bus = $("#fdBus"); if (bus) bus.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); fdAgregar(emp, bus.value); } };
   const esc_ = $("#fdEsc"); if (esc_) esc_.onclick = () => escanear("Escanear la etiqueta del envío", (c) => fdAgregar(emp, c));
   m.onchange = (e) => { const ck = e.target.closest("[data-fdck]"); if (!ck) return; const id = Number(ck.dataset.fdck); ck.checked ? S.fd.recibir.add(id) : S.fd.recibir.delete(id); S.fd.aviso = null; fdPintar(emp); };
@@ -13239,7 +13253,7 @@ function abrirDesdeEnlace(h) {
   // Notificación agrupada: la lista solo con lo que contaba la notificación
   const mav = t.match(/^#mensajes\/aviso\/(venta|msj)\/([\d,]+)/), mpa = t.match(/^#preguntas\/aviso\/([\d,]+)/);
   // "Mensajes sin responder en N ventas": Ventas con el filtro "Sin responder" (las mismas que cuenta la notificación)
-  if (/^#(mensajes\/flex|flex_dev)\b/.test(t) && S.rol) { if (!modsActuales().has("mensajes")) return false; S.msjId = null; ir("flex_dev"); return true; }
+  if (/^#(mensajes\/flex|posventa\/flex|flex_dev)\b/.test(t) && S.rol) { if (!modsActuales().has("mensajes")) return false; S.devId = null; S.pvTab = "flex"; ir("devoluciones"); return true; }
   if (/^#mensajes\/sin-responder/.test(t) && S.rol) { if (!modsActuales().has("mensajes")) return false; S.msjAviso = null; S.msjFil = "pendientes"; S.msjFx = { dias: S.msjFx?.dias ?? DIAS_DEF, ...(S.msjFx?.orden ? { orden: S.msjFx.orden } : {}) }; S.msjId = null; S.msjBus = ""; ir("mensajes"); return true; }
   if (mav && S.rol) { if (!modsActuales().has("mensajes")) return false; S.msjAviso = { tipo: mav[1], ids: mav[2].split(",").map(Number).filter(Boolean) }; S.msjId = null; S.msjBus = ""; ir("mensajes"); return true; }
   if (mpa && S.rol) { S.pregAviso = mpa[1].split(",").map(Number).filter(Boolean); S.filtros.estado = ""; S.filtros.desde = 0; S.filtros.buscar = ""; ir("preguntas"); return true; }
