@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612120212";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612121122";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5503,7 +5503,7 @@ function factInterruptor(d) {
   };
   const datos = alguno ? [[num(h.facturas ?? 0), "facturas hoy"], [h.ultima ? hora(h.ultima) : "—", "última factura"], [num(d.conteos?.con_error ?? 0), "con error"]]
     : [[d.conteos?.por_emitir == null ? "—" : num(d.conteos.por_emitir), "cobros esperando"]];
-  return `<div class="panel fa-panel ${alguno ? "on" : "off"}" id="faPanel"><h2>Facturación automática</h2>${fila("mp")}${fila("ml")}
+  return `<div class="panel fa-panel ${alguno ? "on" : "off"}" id="faPanel"><h2>Facturación automática</h2>${fila("mp")}${d.servicio_ml ? fila("ml") : ""}
     <div class="fa-datos">${datos.map(([v, t]) => `<span><b>${esc(String(v))}</b><span class="mut">${t}</span></span>`).join("")}</div></div>`;
 }
 function factInterruptorAcciones(d, listo) {
@@ -5629,7 +5629,7 @@ const factBusca = (f, q) => {
   return nros.some((v) => v && v.includes(qd)) || (qd.length >= 3 && (imp.startsWith(qd) || impC.startsWith(qd)));
 };
 const factNom = (r) => { const x = r?.receptor ?? r; return String(x?.nombre || x?.razon_social || x?.receptor_nombre || "").toLowerCase(); };
-const FACT_EST = { mostrador: ["Facturado por Mostrador", "c-ok"], sin: ["Sin facturar", "c-mot"], antes: ["Antes de Mostrador", ""], no: ["No es venta", ""] };
+const FACT_EST = { mostrador: ["Facturado por Mostrador", "c-ok"], sin: ["Sin facturar", "c-mot"], antes: ["Antes de Mostrador", ""], no: ["No es venta", ""], ml: ["Venta de MercadoLibre", ""] };
 // Para ordenar: fechas como momento (no como texto) y, en los comprobantes, día + hora de emisión + número
 const factMs = (t) => { const x = Date.parse(t ?? ""); return isNaN(x) ? 0 : x; };
 const factMomento = (r) => `${String(r.fecha ?? "").slice(0, 10)}|${r.created_at ? new Date(r.created_at).toISOString() : ""}|${String(r.numero ?? "").padStart(10, "0")}`;
@@ -5894,7 +5894,12 @@ const FN_CLASES = [["factura", "Factura"], ["nc", "Nota de crédito"], ["nd", "N
 const FN_COND = [["responsable_inscripto", "IVA Responsable Inscripto"], ["monotributo", "Responsable Monotributo"], ["exento", "IVA Sujeto Exento"], ["consumidor_final", "Consumidor Final"]];
 const FN_VENTA = ["Contado", "Mercado Pago", "Transferencia bancaria", "Tarjeta de débito", "Tarjeta de crédito", "Cuenta corriente", "Cheque", "Otro"];
 const FN_IVA = [[21, "21 %"], [10.5, "10,5 %"], [27, "27 %"], [5, "5 %"], [2.5, "2,5 %"], [0, "0 %"]];
-const fnNum = (x) => { const t = String(x ?? "").replace(/\$|\s/g, ""); if (t === "") return NaN; return Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t); };
+// Números en formato argentino: el punto separa miles y la coma, decimales («5.700» = 5700; «5.700,50» = 5700,5).
+// Sin coma, un punto seguido de 1 o 2 cifras se toma como decimal («5.7», «5.75»).
+const fnNum = (x) => { const t = String(x ?? "").replace(/\$|\s/g, ""); if (t === "") return NaN;
+  if (/,/.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
+  return Number(t); };
 const fnTxt = (n) => Number.isFinite(n) ? n.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : "";
 const hoyIso = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
 const fnFijo = (id, t) => `<div id="${id}" style="display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--linea);border-radius:8px;background:var(--sup2);color:var(--piz);font-size:15px;overflow:hidden;white-space:nowrap" title="${esc(t)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span style="overflow:hidden;text-overflow:ellipsis">${esc(t)}</span></div>`;
@@ -6192,6 +6197,7 @@ async function factVista(k, op = {}) {
   S.factFil ??= { q: "", estado: "", medio: "" };
   const estado = (f) => { const ant = inicio && String(f.fecha).slice(0, 10) < inicio; f._agregado = agregados.has(String(f.ref_externa)); f._estado = ant && !f._agregado ? "antes" : "sin";
     if (f.comprobante) { f._estado = "mostrador"; f._detalle = `${f.comprobante.nombre}${f.comprobante.fecha ? ` del ${ddmm(String(f.comprobante.fecha))}` : ""}`; return; }
+    if (f.ml_fuera) { f._estado = "ml"; f._detalle = "No se factura desde Mostrador"; return; }
     f._detalle = f._estado === "antes" ? "Pudo haberse facturado por otro sistema" : f._agregado ? "Agregado a Por emitir" : /^Transferencia/.test(f.motivo ?? "") ? "Hay que confirmar si es una venta" : "En Por emitir"; if (ant && f._agregado) f._estado = "antes"; };
   const barra = (n, t, col) => { const p = t ? Math.min(100, Math.round(100 * n / t)) : 0; return `<div role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:999px;background:var(--linea);overflow:hidden"><div style="width:${p}%;height:100%;background:${col};transition:width .3s"></div></div>`; };
   const resto = () => {
@@ -6308,7 +6314,7 @@ async function factVista(k, op = {}) {
     if (cambio || Date.now() - (st.nuevosAt ?? 0) > 60_000) {
       st.nuevosAt = Date.now();
       try {
-        const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", desde_fecha: hoyAR(), hasta_fecha: hoyAR(), sin_arca: true });
+        const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", desde_fecha: hoyAR(), hasta_fecha: hoyAR(), sin_arca: true, ...(cobros ? { con_ml: true } : {}) });
         if (S.tab !== k) return;
         const ya = new Set(st.filas.map((f) => String(f.ref_externa))), nuevos = [];
         for (const f of x.filas ?? []) {
@@ -6342,7 +6348,7 @@ async function factVista(k, op = {}) {
   const vistos = new Set();
   const leer = async (p) => {
     if (st.parado || !vivo()) return;
-    const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true });
+    const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true, ...(cobros ? { con_ml: true } : {}) });
     if (!vivo()) return;
     if (x.aviso) st.aviso = x.aviso;
     for (const f of x.filas ?? []) if (!vistos.has(f.ref_externa)) { vistos.add(f.ref_externa); estado(f); if (cobros || !f.comprobante) st.filas.push(f); }
@@ -6904,9 +6910,9 @@ VISTAS.fact_config = async () => {
         <label class="et" for="fRes">Responder a</label><input id="fRes" type="email" value="${esc(o.responder_a)}" placeholder="Correo de la empresa">
         <label class="et" for="fAvi">Avisos de errores y vencimientos</label><input id="fAvi" type="email" value="${esc(o.correo_avisos)}">
         <label class="et" for="fCon">Contador (resumen mensual y Libro IVA)</label><input id="fCon" type="email" value="${esc(o.correo_contador)}"></div>
-      <div class="panel"><h2>MercadoLibre</h2>
+      ${!d.servicio_ml ? "" : `<div class="panel"><h2>MercadoLibre</h2>
         <label class="check"><input type="checkbox" id="fSubML" ${o.subir_ml ? "checked" : ""}> Subir la factura a cada venta de MercadoLibre</label>
-        <p class="peq mut" style="margin:4px 0 0">El comprador la ve en el detalle de su compra. Si la venta ya tiene una factura cargada (por ejemplo, de otro sistema), no se reemplaza. Solo sale con la facturación automática prendida.</p></div>
+        <p class="peq mut" style="margin:4px 0 0">El comprador la ve en el detalle de su compra. Si la venta ya tiene una factura cargada (por ejemplo, de otro sistema), no se reemplaza. Solo sale con la facturación automática de MercadoLibre prendida.</p></div>`}
     </div>
     <div class="fact-col">
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">ARCA</h2>${a.conectado ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
@@ -6950,7 +6956,7 @@ VISTAS.fact_config = async () => {
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
       empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
-    const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML").checked, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
+    const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML")?.checked ?? false, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
     if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
@@ -7620,8 +7626,9 @@ function conPosventa(m) {
   return m;
 }
 // Servicios que contrató el negocio (cliente_servicios): Rentabilidad, Tiendanube, Correo Argentino, Equipo...
-const SERV_NOM = { facturacion: "Facturador", rentabilidad: "Rentabilidad y dinero", tiendanube: "Tiendanube", correo: "Correo Argentino", equipo: "Chat, calendario y desempeño" };
-const SERV_TXT = { facturacion: "Factura en ARCA los cobros de Mercado Pago: elige A o B según el comprador, hace las notas de crédito de las devoluciones y le manda la factura al comprador.", rentabilidad: "Calcula cuánto deja cada venta y cada publicación, con comisiones, envíos, impuestos y publicidad. Incluye Oportunidades, Mercadería y la solapa Dinero de cada venta.",
+const SERV_NOM = { facturacion: "Facturador de Mercado Pago", facturacion_ml: "Facturador de MercadoLibre", rentabilidad: "Rentabilidad y dinero", tiendanube: "Tiendanube", correo: "Correo Argentino", equipo: "Chat, calendario y desempeño" };
+const SERV_TXT = { facturacion: "Factura en ARCA los cobros de Mercado Pago (QR, link de pago, Point y transferencias): elige A o B según el comprador, hace las notas de crédito de las devoluciones y le manda la factura al comprador.",
+  facturacion_ml: "Suma al Facturador de Mercado Pago las ventas de MercadoLibre: las factura al cobrarse, hace las notas de crédito cuando el dinero sale de tu cuenta y puede cargar la factura en cada venta.", rentabilidad: "Calcula cuánto deja cada venta y cada publicación, con comisiones, envíos, impuestos y publicidad. Incluye Oportunidades, Mercadería y la solapa Dinero de cada venta.",
   tiendanube: "Suma los pedidos pagados de tu tienda de Tiendanube a Ventas y Despacho, con las mismas solapas que una venta de MercadoLibre.",
   correo: "El bot cotiza el envío con Correo Argentino cuando la publicación tiene la entrega a acordar.",
   equipo: "Chat interno, calendario compartido y el desempeño de cada persona del equipo." };
