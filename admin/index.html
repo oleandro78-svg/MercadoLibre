@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612121526";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131409";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -335,6 +335,7 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 .fd-msj{margin-top:14px;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;background:var(--sup2);font-size:14px;white-space:pre-line}
 .fd-conf{width:100%;border-collapse:collapse;font-size:14px}.fd-conf td{padding:6px 4px;border-bottom:1px solid var(--linea)}.fd-conf td.n{text-align:right;white-space:nowrap}
 @media (max-width:960px){.fd-app{grid-template-columns:1fr;min-height:0}.fd-fila.dev{grid-template-columns:42px minmax(0,1fr)}.fd-lista{border-right:0}.fd-app .fd-det{display:none}.fd-app.ver .fd-lista{display:none}.fd-app.ver .fd-det{display:block}.fd-fila{grid-template-columns:20px 42px minmax(0,1fr) auto;padding:10px 12px}.fd-fo{width:42px;height:42px}.fd-kv{grid-template-columns:120px minmax(0,1fr)}}
+.rt-calc{margin:-6px 2px 12px}.rt-calc.act::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ambar-t);margin-right:6px;vertical-align:1px;animation:rtLat 1.2s infinite}@keyframes rtLat{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.rt-calc.act::before{animation:none}}
 .ri-g{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px 10px;align-items:center}.ri-g .et{margin:0}.ri-g input{width:100%;box-sizing:border-box}@media(max-width:480px){.ri-g{grid-template-columns:minmax(0,1fr) 90px}}
 .fa-aviso{background:var(--ladrillo-2);color:var(--tinta);border:1px solid var(--ladrillo);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}.fa-aviso a{color:inherit}
 #faConf{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
@@ -13968,11 +13969,35 @@ function gxFichas() { $("#main").querySelectorAll("table.gx-t").forEach((t) => {
 const cargandoGx = (t, p) => { $("#main").innerHTML = `<div class="cabecera"><div><h1>${t}</h1><p>${p}</p></div></div>${esperaCaja("Calculando", "Trayendo ventas, cobros, cargos y costos. Puede tardar un rato")}`; };
 
 // 1. Precios para revisar
+// Rentabilidad: al entrar se muestra enseguida el último resultado calculado y el nuevo se calcula detrás
+// (pedido de Leandro, 13/12/2026: que no haya que esperar 3 minutos sin tocar nada). Cuando llega, reemplaza al anterior.
+async function rentUltimo(tab, accion, params, timeout, titulo, sub, pintar, op = {}) {
+  const id = (S.rentPid = (S.rentPid ?? 0) + 1), vivo = () => S.tab === tab && S.rentPid === id;
+  let hay = false;
+  if (!op.sinGuardado) {
+    const g = await rApi(accion, { ...params, guardado: true }, 20_000).catch(() => null);
+    if (!vivo()) return;
+    if (g && !g.vacio) { hay = true; pintar(g); rentCalcAviso(g, "act"); }
+  }
+  if (!hay) cargandoGx(titulo, sub);
+  const r = hay ? await rApi(accion, params, timeout).catch(() => null) : await seguro(() => rApi(accion, params, timeout));
+  if (!vivo()) return;
+  if (!r) { if (hay) rentCalcAviso(null, "error"); return; }
+  const y = window.scrollY; pintar(r); rentCalcAviso(r, "ok"); if (hay) window.scrollTo(0, y);
+}
+function rentCalcAviso(r, modo) {
+  const cab = $("#main .cabecera"); if (!cab) return;
+  let el = $("#main .rt-calc"); const viejo = el?.dataset.at;
+  if (!el) { el = document.createElement("p"); el.className = "rt-calc mut peq"; cab.insertAdjacentElement("afterend", el); }
+  const at = r?.calculado_at ?? viejo; if (at) el.dataset.at = at;
+  const cuando = at ? fdFH(at) : "", dias = at ? Math.floor((Date.now() - new Date(at).getTime()) / 86400_000) : 0;
+  el.textContent = modo === "act" ? `Calculado el ${cuando}${dias >= 1 ? ` (hace ${dias === 1 ? "1 día" : `${dias} días`})` : ""} · actualizando…`
+    : modo === "error" ? `No se pudo actualizar: se muestra lo calculado el ${cuando}.` : `Actualizado el ${cuando}`;
+  el.classList.toggle("act", modo === "act");
+}
 VISTAS.rent_precios = async (forzar) => {
   if (sinEmpRent("Precios para revisar")) return;
-  cargandoGx("Precios para revisar", "Revisando cada publicación con el costo de la próxima unidad, la comisión y el envío de hoy.");
-  const r = await seguro(() => rApi("rent_precios_revisar", { forzar: forzar === true }, 180_000)); if (!r || S.tab !== "rent_precios") return;
-  pintarPrecios(r);
+  await rentUltimo("rent_precios", "rent_precios_revisar", { forzar: forzar === true }, 180_000, "Precios para revisar", "Revisando cada publicación con el costo de la próxima unidad, la comisión y el envío de hoy.", pintarPrecios, { sinGuardado: forzar === true });
 };
 function pintarPrecios(r) {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Precios para revisar</h1><p>Publicaciones activas que, con el costo de la próxima unidad, la comisión y el envío de hoy, quedan debajo del margen que buscás: <b>${pctV(r.objetivo)}</b> sobre el precio con IVA <button class="btn lin chico" type="button" id="gxObj">Cambiar</button></p></div>
@@ -14400,8 +14425,7 @@ function opUmbral(u) {
 VISTAS.rent_publicidad = async () => {
   if (sinEmpRent("Publicidad")) return;
   S.gxAds ??= 30;
-  cargandoGx("Publicidad por publicación", "Lo que gastaste en anuncios contra lo que te dejaron las ventas que vinieron por la publicidad.");
-  const r = await seguro(() => rApi("rent_publicidad_rinde", { dias: S.gxAds }, 180_000)); if (!r || S.tab !== "rent_publicidad") return;
+  await rentUltimo("rent_publicidad", "rent_publicidad_rinde", { dias: S.gxAds }, 180_000, "Publicidad por publicación", "Lo que gastaste en anuncios contra lo que te dejaron las ventas que vinieron por la publicidad.", (r) => {
   const est = { pierde: ["c-urg", "Pierde plata"], poco: ["c-mot", "Rinde poco"], rinde: ["c-ok", "Rinde"], sin_costo: ["c-blo", "Sin costo del producto"] };
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Publicidad por publicación</h1><p>Lo que gastaste en anuncios contra lo que te dejaron las ventas que vinieron por la publicidad.</p></div>
       <div>${botonPer("gxDias", `Últimos ${r.dias} días`)}</div></div>
@@ -14413,6 +14437,7 @@ VISTAS.rent_publicidad = async () => {
     <p class="mut peq" style="margin:10px 2px 0">MercadoLibre informa, por publicación, qué ventas vinieron por un anuncio (directas e indirectas). La ganancia de cada venta, antes de la publicidad, es la de esa publicación en los últimos 90 días. «Rinde poco»: deja menos de lo que cuesta el anuncio.${r.totales.iva ? " El gasto es con IVA; ese IVA se descuenta del IVA a pagar, por eso el resultado es la ganancia menos el gasto más su IVA." : ""}${r.errores ? " MercadoLibre no devolvió la publicidad de alguna cuenta." : ""}</p>`;
   gxFichas();
   $("#gxDias").onclick = () => hojaPer({ lista: [7, 30, 60, 90].map((d) => [String(d), `Últimos ${d} días`]), actual: String(r.dias), alElegir: (k) => { S.gxAds = Number(k); VISTAS.rent_publicidad(); } });
+  });
 };
 
 // 3. Reposición
@@ -14440,8 +14465,7 @@ VISTAS.rent_reposicion = async (demora) => {
 // 5. Tipo de envío
 VISTAS.rent_envio = async () => {
   if (sinEmpRent("Tipo de envío")) return;
-  cargandoGx("Qué tipo de envío te deja más", "Por publicación, con lo que realmente costó cada tipo en los últimos 90 días.");
-  const r = await seguro(() => rApi("rent_tipo_envio", {}, 120_000)); if (!r || S.tab !== "rent_envio") return;
+  await rentUltimo("rent_envio", "rent_tipo_envio", {}, 120_000, "Qué tipo de envío te deja más", "Por publicación, con lo que realmente costó cada tipo en los últimos 90 días.", (r) => {
   const varios = r.items.filter((x) => x.opciones.length > 1), uno = r.items.filter((x) => x.opciones.length === 1);
   const tarjeta = (x) => `<div class="panel gx-env">${pubCel(x.titulo, x.thumbnail, `${num(x.unidades)} ${x.unidades === 1 ? "unidad" : "unidades"} en 90 días${x.sin_costo ? " · falta el costo de algún producto" : ""}`)}
       <div class="gx-cmp">${x.opciones.map((o) => `<div class="${o.logistica === x.mejor ? "on" : ""}"><span class="mut peq">${esc(o.nombre)}${o.logistica === x.principal ? " (la más usada)" : ""} · ${num(o.unidades)} ${o.unidades === 1 ? "unidad" : "unidades"}</span><b class="${signo(o.por_unidad)}">${pzS(o.por_unidad)}</b><span class="mut peq">por unidad · envío ${pesos0(o.envio_unidad)}${o.devoluciones_unidad > 0.5 ? ` · devoluciones ${pesos0(o.devoluciones_unidad)}` : ""}${o.publicidad_unidad > 0.5 ? ` · publicidad ${pesos0(o.publicidad_unidad)}` : ""}${o.cargos_unidad > 0.5 ? ` · ${o.logistica === "fulfillment" ? "cargos de Full" : "otros cargos de MercadoLibre"} ${pesos0(o.cargos_unidad)}` : ""}</span></div>`).join("")}</div>
@@ -14451,13 +14475,13 @@ VISTAS.rent_envio = async () => {
     ${uno.length ? `<details class="panel" style="margin-top:12px"><summary><b>Publicaciones con un solo tipo de envío (${num(uno.length)})</b></summary><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Tipo de envío</th><th class="n">Unidades</th><th class="n">Ganancia por unidad</th></tr>
       ${uno.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td>${esc(x.opciones[0].nombre)}</td><td class="n">${num(x.unidades)}</td><td class="n ${signo(x.opciones[0].por_unidad)}">${pzS(x.opciones[0].por_unidad)}</td></tr>`).join("")}</table></div></details>` : ""}`;
   gxFichas();
+  });
 };
 
 // 7. Se compran juntos
 VISTAS.rent_juntos = async () => {
   if (sinEmpRent("Se compran juntos")) return;
-  cargandoGx("Productos que se compran juntos", "Compras del mismo comprador en el mismo carrito o en la misma semana, últimos 6 meses.");
-  const r = await seguro(() => rApi("rent_juntos", {}, 120_000)); if (!r || S.tab !== "rent_juntos") return;
+  await rentUltimo("rent_juntos", "rent_juntos", {}, 120_000, "Productos que se compran juntos", "Compras del mismo comprador en el mismo carrito o en la misma semana, últimos 6 meses.", (r) => {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Productos que se compran juntos</h1><p>Compras del mismo comprador en el mismo carrito o en la misma semana, últimos 6 meses.</p></div></div>
     ${r.actualizando ? `<div class="rt-rev" style="margin:0 0 12px">Se están completando los compradores de las ventas más viejas: por ahora se cuentan las del mismo carrito; en la próxima hora se suman las de la misma semana.</div>` : ""}
     ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th>Con</th><th class="n">Veces</th><th class="n">De cada 100 que compran la primera</th><th>¿Hay publicación combo?</th></tr>
@@ -14465,6 +14489,7 @@ VISTAS.rent_juntos = async () => {
       : `<div class="panel vacio"><b>No hay productos que se compren juntos al menos 3 veces</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">Se muestran los pares que se compraron juntos al menos 3 veces. «Combo» quiere decir que hay otra publicación que lleva los productos de las dos, según qué lleva cada publicación.</p>`;
   gxFichas();
+  });
 };
 
 // 8. Posventa → Por publicación
