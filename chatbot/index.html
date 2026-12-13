@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612131541";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612131652";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -313,6 +313,14 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 .fa-sw:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}.fa-sw:disabled{opacity:.6}
 .fa-or{border:1px solid var(--linea);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--sup)}.fa-or.on{border-color:var(--pino)}.fa-or.off{border-color:var(--ladrillo)}.fa-or h3{margin:0;font-size:16px}.fa-or.on .fa-est{color:var(--pino)}.fa-or.off .fa-est{color:var(--ladrillo)}
 .fa-txt{margin:0;font-size:14px}.fa-datos{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--linea);padding-top:12px}.fa-datos b{display:block;font-size:20px}
+.va-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.va-op,.va-sub{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.va-op{padding:12px;border:1px solid var(--linea);border-radius:12px}
+.va-op.on{border-color:var(--pino);background:var(--pino-2)}
+.va-op>span,.va-sub>span{display:grid;gap:2px;min-width:0}
+.va-op input,.va-sub input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--pino)}
+.va-sub{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--pino);background:var(--sup2);border-radius:0 10px 10px 0}
+.aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
 .fd-app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m);overflow:hidden;min-height:420px}
@@ -4105,6 +4113,20 @@ const APROB_ASIG = {
   preguntas: ["puede_publicar", "Publicar respuestas sin aprobación", "Si está apagado, sus respuestas quedan esperando que las apruebe un administrador."],
   devoluciones: ["devoluciones_sin_aprobacion", "Enviar revisiones de devoluciones sin aprobación", "Si está apagado, sus revisiones quedan esperando que las apruebe un administrador."],
 };
+// Ventas y Despacho: si «Para mí» es solo un filtro o si cada persona ve solo lo suyo
+function verAsigHTML(r) {
+  if (!r.ver) return "";
+  const v = r.ver, excl = v !== "todo";
+  return `<div class="panel ver-asig" style="margin-bottom:16px"><h2 style="margin:0">Qué ve cada persona</h2>
+    <p class="mut peq" style="margin:4px 0 4px">Vale para ${S.asigMod === "despacho" ? "Despacho" : "Ventas"}. Los administradores siempre ven todo.</p>
+    <div class="va-ops">
+      <label class="va-op ${!excl ? "on" : ""}"><input type="radio" name="vaModo" value="todo" ${!excl ? "checked" : ""}><span><b>Todos ven todo</b><span class="peq mut">«Para mí» es un filtro para encontrar rápido lo propio. Cualquiera puede atender cualquier ${S.asigMod === "despacho" ? "envío" : "venta"}.</span></span></label>
+      <label class="va-op ${excl ? "on" : ""}"><input type="radio" name="vaModo" value="excl" ${excl ? "checked" : ""}><span><b>Cada uno ve solo lo suyo</b><span class="peq mut">Cada persona ve y atiende solo ${S.asigMod === "despacho" ? "los envíos que tiene asignados" : "las ventas que tiene asignadas"}. Lo que no cubre nadie lo ven los administradores.</span></span></label>
+    </div>
+    ${excl ? `<label class="va-sub"><input type="checkbox" id="vaLect" ${v === "lectura" ? "checked" : ""}><span><b>Puede ver ${S.asigMod === "despacho" ? "los" : "las"} de los demás, sin ${S.asigMod === "despacho" ? "despacharlos" : "responder"}</b><span class="peq mut">Sirve para cubrir a un compañero o consultar ${S.asigMod === "despacho" ? "un envío" : "una venta"}. Para ${S.asigMod === "despacho" ? "despacharlo" : "atenderla"} hay que pedir que se ${S.asigMod === "despacho" ? "lo" : "la"} reasignen.</span></span></label>` : ""}
+    ${!r.asignaciones.length && excl ? `<p class="peq" style="margin:10px 0 0">Mientras no haya asignaciones cargadas, todos siguen viendo todo.</p>` : ""}
+  </div>`;
+}
 function aprobAsigHTML(r) {
   const x = APROB_ASIG[S.asigMod]; if (!x) return "";
   const ops = r.miembros.filter((m) => m.rol === "operador");
@@ -4168,6 +4190,7 @@ VISTAS.asignaciones = async () => {
     <div class="fila" style="margin-bottom:14px;flex-wrap:wrap;gap:12px"><div class="seg subr" id="asVista" role="tablist">${[["categoria", "Por categoría"], ["operador", "Por persona"], ["publicacion", "Por publicación"]].map(([k, t]) => `<button role="tab" aria-selected="${S.asigVista === k}" data-v="${k}" class="${S.asigVista === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="leyenda">${r.miembros.map((m) => `<span><i style="background:${m.color}"></i>${esc(m.corto)}</span>`).join("")}<span><i class="rayado"></i>Sin nadie</span></div></div>
     ${avisoAsig(r)}
+    ${verAsigHTML(r)}
     <div class="panel" style="padding:0;overflow-x:auto">${cuerpo}<p class="mut peq" style="margin:0;padding:12px 20px">Cada casilla es un día de 0 a 24 h. Donde hay dos colores, la pregunta les llega a los dos y la responde el primero que la toma.</p></div>
 
     <div class="g2" style="display:grid;gap:16px;margin-top:16px">
@@ -4179,6 +4202,12 @@ VISTAS.asignaciones = async () => {
           <div style="flex:1;min-width:0"><b>${m ? esc(m.nombre) : "Todo el equipo"}</b> · ${esc(x.motivo ?? (m ? "Ausencia" : "Feriado"))}<div class="mut peq">${x.desde === x.hasta ? fechaTxt(x.desde) : `Del ${fechaTxt(x.desde)} al ${fechaTxt(x.hasta)}`}</div></div><button class="btn pel chico" data-borrar="${x.id}">Quitar</button></div>`; }).join("") : `<p class="mut peq" style="margin:8px 0 0">No hay ausencias cargadas.</p>`}</div>
     </div>`;
   pestModulo("asigMod", VISTAS.asignaciones, null, MODULOS_ASIG);
+  const vaGuardar = async () => {
+    const excl = $("#main").querySelector('input[name="vaModo"]:checked')?.value === "excl";
+    const modo = !excl ? "todo" : ($("#vaLect")?.checked ?? r.ver === "lectura") ? "lectura" : "propio";
+    if (await seguro(() => api("asignacion_ver_guardar", { cliente_id: emp, modulo: S.asigMod, modo }))) { aviso("Guardado"); VISTAS.asignaciones(); }
+  };
+  $("#main").querySelectorAll('input[name="vaModo"], #vaLect').forEach((x) => x.onchange = vaGuardar);
   $("#main").querySelectorAll("[data-aprob]").forEach((b) => b.onclick = async (e) => {
     e.stopPropagation();
     const m = r.m(b.dataset.aprob), k = APROB_ASIG[S.asigMod]?.[0]; if (!m || !k) return;
@@ -7885,10 +7914,18 @@ const ICONO_PERSONA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function etqAsignadosVenta(c) {
   const admin = S.rol !== "operador";
   if (c.es_mia && !admin) return `<span class="chip c-simulada">Para vos</span>`;
+  if (c.solo_lectura) return `<span class="chip">${esc(c.asignados_nombres?.length ? c.asignados_nombres.join(", ").replace(/, ([^,]*)$/, " y $1") : "Administradores")} · solo lectura</span>`;
   if (!admin || !c.asignados_nombres?.length) return "";
   const h = (x) => new Date(x).toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   return `<span class="ch-at" aria-label="La atienden">${ICONO_PERSONA}${c.asignados_nombres.map((n, i) => { const e = c.asignados_estado?.[i] ?? {};
     return `<span class="at ${e.accion ? "at-x" : e.aviso ? "at-a" : ""}" title="${esc(e.accion ? `${n} hizo algo en esta venta el ${h(e.accion)}` : e.aviso ? `A ${n} le llegó la notificación el ${h(e.aviso)} y todavía no hizo nada` : `A ${n} todavía no le llegó ninguna notificación de esta venta`)}">${esc(n)}</span>`; }).join('<span class="at-sep">, </span>')}</span>`;
+}
+// Filtros rápidos de Ventas según Equipo → Asignaciones → «Qué ve cada persona»
+function filtrosRapidosVentas(L) {
+  const base = [["pendientes", "Sin responder", L.pendientes], ["urgentes", "Urgentes", L.urgentes], ["reclamos", "Con reclamo", L.reclamos], ["favoritas", "Favoritas", L.favoritas]];
+  if (L.ver === "propio") return [["todas", "Mis ventas"], ...base];
+  if (L.ver === "lectura") return [["mias", "Mis ventas"], ["otras", "De los demás (solo lectura)"], ["todas", "Todas"], ...base];
+  return [["todas", "Todas las ventas"], ...base, ...(L.con_asignaciones ? [["mias", "Para mí"]] : [])];
 }
 const etqParaQuien = (c) => c.es_mia || c.para_mi ? `<span class="chip c-simulada">Para vos</span>` : S.rol !== "operador" && c.asignados_nombres?.length ? `<span class="chip">Para ${esc(c.asignados_nombres.join(", ").replace(/, ([^,]*)$/, " y $1"))}</span>` : "";
 // Datos de cada módulo: [nombre en el editor, cómo se muestra]. Los de "Etiquetas de color" devuelven su propio chip.
@@ -8350,7 +8387,7 @@ function hojaFiltros(emp) {
     ${ops.map(([v, tt]) => `<label><input type="radio" name="fx_${k}" value="${v}" ${String(f[k] ?? "") === v ? "checked" : ""}><span>${tt}</span></label>`).join("")}`}</div></fieldset>`;
   const prods = S.msjProductos ?? [];
   const L = S.msjLista ?? {};
-  const rapidos = [["todas", "Todas las ventas"], ["pendientes", "Sin responder", L.pendientes], ["urgentes", "Urgentes", L.urgentes], ["reclamos", "Con reclamo", L.reclamos], ["favoritas", "Favoritas", L.favoritas], ...(L.con_asignaciones ? [["mias", "Para mí"]] : [])];
+  const rapidos = filtrosRapidosVentas(L);
   const h = abrirHoja(`<div class="cajon-cab"><h2>Filtrar</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
     <div class="fx-cuerpo">
       <fieldset class="fx-g"><legend>Mostrar</legend><div class="fx-ops">${rapidos.map(([k, t, n]) => `<label><input type="radio" name="fxq" value="${k}" ${(S.msjFil ?? "todas") === k ? "checked" : ""}><span>${t}${n ? ` · ${n}` : ""}</span></label>`).join("")}</div></fieldset>
@@ -8419,6 +8456,15 @@ async function cargarHilos(emp, mas = false) {
     : { cliente_id: emp, filtro: S.msjFil, buscar: S.msjBus || "", desde, limite: POR_PAGINA, filtros: S.msjFx ?? {}, con_productos: !S.msjProductos }));
   S.msjTrayendo = false;
   if (!r || S.tab !== "mensajes") return null;
+  // «Puede ver las de los demás, sin responder»: arranca en «Mis ventas»; sin esa opción no quedan filtros que no aplican
+  if (!mas && !av) {
+    const antes = S.msjFil ?? "todas";
+    if (r.ver === "lectura" && !S.msjVerIni && antes === "todas") S.msjFil = "mias";
+    else if (r.ver !== "lectura" && antes === "otras") S.msjFil = "todas";
+    else if (r.ver === "propio" && antes === "mias") S.msjFil = "todas";
+    S.msjVerIni = true;
+    if ((S.msjFil ?? "todas") !== antes) return cargarHilos(emp);
+  }
   S.msjLista = r; S.pendMsj = r.pendientes;
   if ((S.cont?.ventas_nuevas ?? 0) > 0 || !S.ventasVisto) { S.ventasVisto = true; S.cont = { ...(S.cont ?? {}), ventas_nuevas: 0 }; api("visto", { modulo: "ventas", cliente_id: emp }).catch(() => {}); }
   armarNav();
@@ -8426,7 +8472,7 @@ async function cargarHilos(emp, mas = false) {
     S.msjCargadas = 0;
     if (r.productos) S.msjProductos = r.productos;
     if (S.msjFil === "con_mensajes") { S.msjFil = "todas"; (S.msjFx ??= {}).con_mensajes = true; }
-    const fil = [["todas", "Todas las ventas"], ["pendientes", "Sin responder", r.pendientes], ["urgentes", "Urgentes", r.urgentes], ["reclamos", "Con reclamo", r.reclamos], ["favoritas", "Favoritas", r.favoritas], ...(r.con_asignaciones ? [["mias", "Para mí"]] : [])];
+    const fil = filtrosRapidosVentas(r);
     const act = filtrosActivos().filter(([k]) => k !== "dias");
     const per = S.msjFx.dias === "custom" ? textoRango(S.msjFx) : FX.find(([k]) => k === "dias")[2].find(([v]) => v === String(S.msjFx.dias))?.[1] ?? "";
     const elegidos = S.msjAviso ? [["__aviso", S.msjAviso.tipo === "msj" ? `Las ${S.msjAviso.ids.length} ventas con mensajes de la notificación` : `Las ${S.msjAviso.ids.length} ventas nuevas de la notificación`]]
@@ -9001,7 +9047,8 @@ function pintarChat(d) {
     if (!/^image\/|pdf|text\/plain/.test(r.tipo)) a.download = r.nombre;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
-  if (tn) $("#mRed")?.remove();
+  if (c.solo_lectura) { const q = c.asignados_nombres?.length ? c.asignados_nombres.join(", ").replace(/, ([^,]*)$/, " y $1") : "un administrador"; $("#mRed").innerHTML = `<p class="peq aviso-ro">La atiende ${esc(q)}. Podés leerla, pero no responderla: para responderla, pedí que te la reasignen.</p>`; }
+  else if (tn) $("#mRed")?.remove();
   else if (c.conv_estado === "active") redactarLibre(d);
   else if (c.con_motivo) redactarMotivo(d);
   else $("#mRed").remove();
@@ -12682,7 +12729,7 @@ VISTAS.despacho = async (op = {}) => {
   F.cuentas = F.cuentas.filter((k) => ctasHay.some((x) => x.id === k));
   const nomCta = (x) => `${x.canal === "tn" ? "TN" : "ML"} · ${x.nombre}`;
   if (F.mio === null) F.mio = !!d.con_asignaciones && S.rol === "operador";
-  if (!d.con_asignaciones) F.mio = false;
+  if (!d.con_asignaciones || d.ver === "propio") F.mio = false;
   const adminEmp = S.rol !== "operador";
   const tiposHay = [...new Set(env.map((c) => c.envio_logistica))];
   const tit = (c) => c.item_titulo ?? "Producto";
@@ -12703,7 +12750,7 @@ VISTAS.despacho = async (op = {}) => {
   const visibles = () => ordenarDespacho(env.filter((c) => pasa(c)), F.orden);
   const pintar = () => {
     const vis = visibles();
-    for (const id of [...sel]) if (!vis.some((c) => c.id === id && !c.pago_problema)) sel.delete(id);
+    for (const id of [...sel]) if (!vis.some((c) => c.id === id && !c.pago_problema && !c.solo_lectura)) sel.delete(id);
     let previo = null;
     // Por producto: unidades y ventas de cada producto (de lo que se ve con los filtros elegidos)
     const totProd = new Map();
@@ -12716,10 +12763,11 @@ VISTAS.despacho = async (op = {}) => {
       // La casilla va encima de la foto (en el celular no le quita ancho al texto)
       const pt = etqPartes("despacho", c, etqConfig("despacho", emp));
       const fila = etqFilaHTML({ ...pt, img: "" });
-      const mal = (c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "")
+      const mal = (c.solo_lectura ? `<span class="peq mut">Lo despacha ${esc(c.asignados_nombres?.length ? c.asignados_nombres.join(", ").replace(/, ([^,]*)$/, " y $1") : "un administrador")} · solo lectura</span>` : "")
+        + (c.pago_problema ? `<span class="pago-mal">Pago con problema · no se puede imprimir</span>` : "")
         + (c.canal === "tn" && c.envio_logistica === "tn_correo" ? `<span class="peq mut">Envío Nube: la etiqueta se genera en Tiendanube</span>` : "")
-        + (c.canal === "tn" && c.envio_logistica !== "tn_correo" && !c.pago_problema && !tnConEntrega(c) ? `<span><button type="button" class="btn lin chico ds-tn" data-tnd="${c.id}">${c.envio_logistica === "tn_retiro" ? "Entregado al cliente" : "Marcar despachado"}</button></span>` : "");
-      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${c.pago_problema ? 'disabled title="No se puede imprimir: el pago tiene un problema"' : sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
+        + (c.canal === "tn" && c.envio_logistica !== "tn_correo" && !c.pago_problema && !c.solo_lectura && !tnConEntrega(c) ? `<span><button type="button" class="btn lin chico ds-tn" data-tnd="${c.id}">${c.envio_logistica === "tn_retiro" ? "Entregado al cliente" : "Marcar despachado"}</button></span>` : "");
+      return `${cab}<label class="ds-it"><span class="ds-fc ${pt.img ? "con-foto" : ""}">${pt.img}<input type="checkbox" data-id="${c.id}" ${c.pago_problema ? 'disabled title="No se puede imprimir: el pago tiene un problema"' : c.solo_lectura ? 'disabled title="Este envío lo despacha otra persona"' : sel.has(c.id) ? "checked" : ""}></span>${conCirc || mal ? fila.slice(0, -7) + mal + (conCirc && !c.solo_lectura ? pasosHTML(c, ci) : "") + "</span>" : fila}</label>`;
     }).join("") : S.busMod.despacho ? "" : `<div class="vacio"><p>No hay envíos con estos filtros.</p></div>`;
     if ($("#dsFp")) {
       const FALTA = { armado: "Falta armar", verificacion: "Falta verificar", foto: "Falta foto", entrega: "Falta entregar" };
@@ -12727,7 +12775,7 @@ VISTAS.despacho = async (op = {}) => {
     }
     $("#dsN").textContent = sel.size ? `Imprimir ${sel.size === 1 ? "1 etiqueta" : `${sel.size} etiquetas`}` : "Imprimir etiquetas";
     $("#dsImp").disabled = !sel.size;
-    const elegibles = vis.filter((c) => !c.pago_problema);
+    const elegibles = vis.filter((c) => !c.pago_problema && !c.solo_lectura);
     $("#dsTodas").textContent = elegibles.length && elegibles.every((c) => sel.has(c.id)) ? "Quitar selección" : `Elegir todas (${elegibles.length})`;
     $("#dsTodas").disabled = !elegibles.length;
     // barra: período, cantidad de filtros y globitos con × solo de lo elegido
@@ -12786,7 +12834,7 @@ VISTAS.despacho = async (op = {}) => {
     const cuenta = (fn, sin) => { const F0 = { ...F }; Object.assign(F, G); const n = env.filter((c) => pasa(c, sin) && fn(c)).length; Object.assign(F, F0); return n; };
     const h = abrirHoja(`<div class="cajon-cab"><h2>Filtrar</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
       <div class="fx-cuerpo">
-        ${d.con_asignaciones ? `<fieldset class="fx-g"><legend>Mostrar</legend><div class="fx-ops"><label><input type="radio" name="dmio" value="" ${!G.mio ? "checked" : ""}><span>Todos</span></label><label><input type="radio" name="dmio" value="1" ${G.mio ? "checked" : ""}><span>Para mí</span></label></div></fieldset>` : ""}
+        ${d.con_asignaciones && d.ver !== "propio" ? `<fieldset class="fx-g"><legend>Mostrar</legend><div class="fx-ops"><label><input type="radio" name="dmio" value="" ${!G.mio ? "checked" : ""}><span>Todos</span></label><label><input type="radio" name="dmio" value="1" ${G.mio ? "checked" : ""}><span>Para mí</span></label></div></fieldset>` : ""}
         ${ctasHay.length > 1 ? `<fieldset class="fx-g"><legend>Cuenta</legend><div class="fx-ops">${ctasHay.map((x) => `<label><input type="checkbox" name="dcu" value="${esc(x.id)}" ${G.cuentas.includes(x.id) ? "checked" : ""}><span>${esc(nomCta(x))} · ${cuenta((c) => c.cuenta_id === x.id, "cuentas")}</span></label>`).join("")}</div></fieldset>` : ""}
         <fieldset class="fx-g"><legend>Tipo de envío</legend><div class="fx-ops">${tiposHay.map((k) => `<label><input type="checkbox" name="dti" value="${esc(k)}" ${G.tipos.includes(k) ? "checked" : ""}><span>${esc(LOGISTICA[k] ?? k)} · ${cuenta((c) => c.envio_logistica === k, "tipos")}</span></label>`).join("")}</div></fieldset>
         <fieldset class="fx-g"><legend>Etiqueta</legend><div class="fx-ops">${[["todas", "Todas"], ["sin", "Sin imprimir"], ["impresas", "Impresas"]].map(([k, t]) => `<label><input type="radio" name="det" value="${k}" ${G.etiqueta === k ? "checked" : ""}><span>${t}${k === "todas" ? "" : ` · ${cuenta((c) => (k === "impresas") === impresa(c), "etiqueta")}`}</span></label>`).join("")}</div></fieldset>
@@ -12827,7 +12875,7 @@ VISTAS.despacho = async (op = {}) => {
   if ($("#dsArm")) $("#dsArm").onclick = () => sesionPasos(emp, "armado", env);
   if ($("#dsEnt")) $("#dsEnt").onclick = () => sesionPasos(emp, "entrega", env);
   $("#dsLista").onchange = (e) => { const i = e.target.closest("[data-id]"); if (!i) return; const id = Number(i.dataset.id); i.checked ? sel.add(id) : sel.delete(id); pintar(); };
-  $("#dsTodas").onclick = () => { const vis = visibles().filter((c) => !c.pago_problema); const todas = vis.every((c) => sel.has(c.id)); vis.forEach((c) => todas ? sel.delete(c.id) : sel.add(c.id)); pintar(); };
+  $("#dsTodas").onclick = () => { const vis = visibles().filter((c) => !c.pago_problema && !c.solo_lectura); const todas = vis.every((c) => sel.has(c.id)); vis.forEach((c) => todas ? sel.delete(c.id) : sel.add(c.id)); pintar(); };
   if (!window.DS_ESCUCHA) { window.DS_ESCUCHA = true; document.addEventListener("click", (e) => { if (!e.target.closest(".mas-caja")) document.querySelectorAll(".mas-menu").forEach((m) => m.classList.add("oculto")); }); }
   const rm = $("#dsResM"), rb = $("#dsRes");
   rb.onclick = (e) => { e.stopPropagation(); const ab = rm.classList.contains("oculto"); rm.classList.toggle("oculto", !ab); rb.setAttribute("aria-expanded", String(ab)); };
