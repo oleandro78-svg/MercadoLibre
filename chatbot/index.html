@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612131945";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612132032";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -350,6 +350,22 @@ body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inse
 @media (min-width:961px){.arr-esq .a-inf,.arr-esq .a-cab{display:none}.arr-esq .a-cue{padding:28px max(40px,calc(50% - 560px))}}
 .arr-esq .a-cue>i{display:block;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
 @media (prefers-reduced-motion:reduce){.esq i,.esq-pant>i,.esq-chips i,.esq-chat i,.arr-esq i{animation:none!important}}
+.gl-f1 .rt-q{flex:1;min-width:0}
+.gl-it.gl-sf{grid-template-columns:minmax(0,1fr) auto}
+.rt-tl-b{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--linea)}
+.rt-tl-b .rt-q{flex:1 1 260px;min-width:0}.rt-tl-b .rt-o{width:auto}
+.rt-tl-n{margin-left:auto;color:var(--piz);font-size:13.5px;white-space:nowrap}
+.rt-tl-s{max-height:min(72vh,760px);overflow:auto}
+.rt-tl-s thead th{position:sticky;top:0;background:var(--sup);z-index:2}
+.rt-tl-s tr.rt-tot td{position:sticky;bottom:0;background:var(--sup2);z-index:2}
+.rt-tl-s td:first-child,.rt-tl-s th:first-child{position:sticky;left:0;background:var(--sup);z-index:1}
+.rt-tl-s thead th:first-child{z-index:3}.rt-tl-s tr.rt-tot td:first-child{z-index:3;background:var(--sup2)}
+.rt-tl-s tr.fila-click.on td:first-child{background:var(--pino-2)}.rt-tl-s tr.fila-click:hover td:first-child{background:var(--papel)}
+.rt-th{all:unset;cursor:pointer;color:inherit;font:inherit}.rt-th:hover,.rt-th.on{color:var(--tinta);text-decoration:underline}.rt-th:focus-visible{outline:2px solid var(--cielo)}
+.rt-ctot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--sup);border:1px solid var(--linea);border-radius:12px;margin-bottom:10px}
+.rt-ctot div{padding:9px 10px;border-right:1px solid var(--linea);min-width:0}.rt-ctot div:last-child{border:0}
+.rt-ctot b{display:block;font-size:16px}.rt-ctot span{font-size:12px;color:var(--piz)}
+.rt-cd-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
 .aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
@@ -13715,13 +13731,6 @@ function pintarRent() {
   const hist = d.historial.filter((h) => !h.completo);
   const col = (v) => `<td class="${signo(v)}">${pz0(v)}</td>`;
   const pct = (a, b) => b ? String(Math.round(a / b * 1000) / 10).replace(".", ",") + "%" : "—";
-  const tablaPerRent = () => `<div class="panel" style="margin-top:8px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero">
-      <tr><th>Publicación</th><th>Unid.</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th>${ri ? "<th>IVA a pagar</th>" : ""}<th>Ganancia</th><th>Margen</th></tr>
-      ${filas.map((f, i) => `<tr class="fila-click" data-rf="${i}" tabindex="0"><td><div class="rt-pub">${foto(f.thumbnail, "rt-foto")}<div><b>${esc(f.titulo)}</b><div class="peq mut">${esc(f.item_id)}${(f.categorias ?? []).length ? ` · ${esc(f.categorias.join(", "))}` : ""}${f.sin_costo ? ` · <span class="rt-falta">${num(f.sin_costo)} sin costo</span>` : ""}</div><div class="rt-ics">${factIc("grafico", "Ver en detalle", 'data-ra="det"')}${factIc("calcu", "Simular precio", 'data-ra="sim"')}${factIc("caja", "Ver qué lleva", 'data-ra="comp"')}</div></div></div></td>
-        <td>${num(f.unidades)}</td>${col(f.venta)}${col(f.devoluciones)}${col(f.cargos)}${col(f.envios)}${col(f.flex)}${col(f.publicidad)}${col(f.factura)}${col(f.impuestos)}${col(f.costo)}${ri ? col(f.iva_pagar) : ""}<td class="${signo(f.ganancia)}"><b>${pz0(f.ganancia)}</b></td><td>${f.margen == null ? "—" : String(f.margen).replace(".", ",") + "%"}</td></tr>
-        <tr class="rt-det oculto" data-rd="${i}"><td colspan="${ri ? 14 : 13}"></td></tr>`).join("")}
-      <tr class="rt-tot"><td><b>Total</b></td><td>${num(t.unidades)}</td>${col(t.venta)}${col(t.devoluciones)}${col(t.cargos)}${col(t.envios)}${col(t.flex)}${col(t.publicidad)}${col(t.factura)}${col(t.impuestos)}${col(t.costo)}${ri ? col(t.iva_pagar) : ""}<td class="${signo(t.ganancia)}"><b>${pz0(t.ganancia)}</b></td><td>${pct(t.ganancia, t.venta + t.devoluciones)}</td></tr>
-    </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período"}</b></div>`}</div>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Rentabilidad por publicación</h1><p><span class="rt-pc">Lo que dejó cada publicación: ventas, cargos, envíos, publicidad, impuestos y costo del producto. Período: ${esc(nombrePer())}. </span>${txtIvaRent(d)}</p></div>
       <div class="rt-acc rt-pc">${selPeriodo()}<button class="btn lin" type="button" id="rtFlex">Cargar costos de mensajería</button><button class="btn lin" type="button" id="rtFil">Filtros${nf ? ` <span class="rt-fn">${nf}</span>` : ""}</button></div></div>
     ${modoRent()}${avisoActRent()}
@@ -13744,7 +13753,7 @@ function pintarRent() {
     </div>
     <div class="rt-cel" style="margin-top:10px"><button class="btn lin chico" type="button" id="rtFlex2">Cargar costos de mensajería</button></div>
     ${t.a_cobrar || t.estimadas ? `<p class="mut peq" style="margin:10px 0 0">${t.a_cobrar ? `${num(t.a_cobrar)} ventas todavía no se liberaron: se usan los montos del reporte de liquidaciones de Mercado Pago. ` : ""}${t.estimadas ? `${num(t.estimadas)} ventas todavía no figuran en Mercado Pago: se usa lo que dice la venta.` : ""}${t.retenido ? ` Hay ${pz0(t.retenido)} retenidos por reclamos.` : ""}</p>` : ""}
-    <div style="margin-top:16px">${tablaPerRent()}</div>
+    <div style="margin-top:16px" id="rtT"></div>
     ${panelEnvioRent(filas)}
     <div class="grilla rt-dos" style="margin-top:16px">
       <div class="panel"><h2>Costos generales</h2><p class="mut peq" style="margin:0 0 8px">De la factura de MercadoLibre, sin venta ni publicación: colecta y almacenamiento de Full, mantenimiento de la tienda y otros. También lo que MercadoLibre cobra o paga por Mercado Pago sin decir de qué venta es (cobros por devoluciones y compensaciones). No se reparten entre publicaciones.</p>
@@ -13776,15 +13785,79 @@ function pintarRent() {
   if ($("#rtQT")) $("#rtQT").onclick = () => { const f0 = rentFil(), srv = f0.cuentas.length || f0.logisticas.length; S.rentF = null; if (srv) VISTAS.rentabilidad(); else pintarRent(); };
   if ($("#rtIrComp")) $("#rtIrComp").onclick = () => ir("rent_publicaciones");
   enlazarModoRent();
-  $("#main").querySelectorAll("tr[data-rf]").forEach((tr) => tr.onclick = (e) => {
-    if (accionRent(e, filas[Number(tr.dataset.rf)])) return;
-    const i = Number(tr.dataset.rf), det = $(`#main tr[data-rd="${i}"]`);
-    if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
-    det.firstElementChild.innerHTML = detalleRent(filas[i]); det.classList.remove("oculto"); tr.classList.add("on");
-    det.querySelector("[data-rcomp]")?.addEventListener("click", () => { S.rentPubFil = filas[i].item_id; ir("rent_publicaciones"); });
-    det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: filas[i].item_id }; ir("rent_simulador"); });
-    det.querySelector("[data-rdet]")?.addEventListener("click", () => ventanaDetalleRent(filas[i]));
-  });
+  rtTabla($("#rtT"), filas, { ult: false, ri, t, nf, vacio: nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en este período" });
+}
+// Tablero con muchas publicaciones (maqueta aprobada por Leandro el 13/12/2026): buscador, orden (también tocando el
+// título de una columna), de a 20 con «Mostrar 20 más» y la fila de totales siempre a la vista, que suma todo lo que
+// cumple la búsqueda y los filtros. En el celular, lista de a 12 con el detalle al tocar.
+const RT_COLS = [["venta", "Vendido"], ["devoluciones", "Devoluciones"], ["cargos", "Cargos ML"], ["envios", "Envíos"], ["flex", "Costo Flex"], ["publicidad", "Publicidad"], ["factura", "Factura ML"], ["impuestos", "Impuestos"], ["costo", "Costo producto"]];
+const RT_ORD = [["venta", "Más vendido"], ["ganancia", "Más ganancia"], ["ganancia:a", "Menos ganancia (pierden primero)"], ["margen", "Mayor margen"], ["margen:a", "Menor margen"], ["unidades", "Más unidades"]];
+function rtTabla(caja, filas, o) {
+  const st = ((S.rtV ??= {})[o.ult ? "ult" : "per"] ??= { q: "", ord: "venta", n: 20, nc: 12, sel: null });
+  const cols = [...RT_COLS, ...(o.ri ? [["iva_pagar", "IVA a pagar"]] : [])];
+  const pu = (v, u) => o.ult ? (u ? Math.round(v / u) : null) : v;
+  const valor = (x, k) => k === "margen" ? (x.margen ?? -1e9) : k === "unidades" ? (o.ult ? x.medidas : x.unidades) : k === "desde" ? Date.parse(x.desde_venta ?? 0) || 0 : o.ult ? (x.unidades ? (Number(x[k]) || 0) / x.unidades : 0) : Number(x[k]) || 0;
+  const mg = (m) => m == null ? "—" : String(m).replace(".", ",") + "%";
+  const pct = (a, b) => b ? String(Math.round(a / b * 1000) / 10).replace(".", ",") + "%" : "—";
+  const fch = (x) => x ? new Date(x).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+  const col = (v) => v == null ? "<td>—</td>" : `<td class="${signo(v)}">${pz0(v)}</td>`;
+  const sub = (x) => `${esc(x.item_id)}${(x.categorias ?? []).length && !o.ult ? ` · ${esc(x.categorias.join(", "))}` : ""}${o.ult && x.unidades !== x.medidas ? ` · ${num(x.unidades)} unidades` : ""}${x.sin_costo ? ` · <span class="rt-falta">${num(x.sin_costo)} sin costo</span>` : ""}`;
+  const ics = `<div class="rt-ics">${factIc("grafico", "Ver en detalle", 'data-ra="det"')}${factIc("calcu", "Simular precio", 'data-ra="sim"')}${factIc("caja", "Ver qué lleva", 'data-ra="comp"')}</div>`;
+  let D = [];
+  const pintar = () => {
+    const q = sinTildes(st.q.trim().toLowerCase());
+    const [k, a] = st.ord.split(":"), dir = a ? 1 : -1;
+    D = filas.filter((x) => !q || sinTildes(`${x.titulo ?? ""} ${x.item_id} ${(x.categorias ?? []).join(" ")}`.toLowerCase()).includes(q))
+      .sort((x, y) => (valor(x, k) - valor(y, k)) * dir || (Number(y.venta) || 0) - (Number(x.venta) || 0));
+    if (st.sel != null && !D.some((x) => x.item_id === st.sel)) st.sel = null;
+    // Totales: los del servidor si no hay búsqueda; con búsqueda, la suma de lo encontrado
+    const sum = (c) => D.reduce((s, x) => s + (Number(x[c]) || 0), 0);
+    const T = !o.ult ? (!q && o.t ? o.t : Object.fromEntries(["unidades", "ganancia", ...cols.map(([c]) => c)].map((c) => [c, sum(c)]))) : null;
+    const th = (c, txt) => { const on = k === c; return `<th><button type="button" class="rt-th ${on ? "on" : ""}" data-rtk="${c}" title="Ordenar">${txt}${on ? (a ? " ↑" : " ↓") : ""}</button></th>`; };
+    const filaPc = (x, i) => { const u = x.unidades; return `<tr class="fila-click ${st.abierta === x.item_id ? "on" : ""}" data-rti="${i}" tabindex="0"><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${sub(x)}</div>${ics}</div></div></td>
+      ${o.ult ? `<td>${num(x.medidas)}${x.medidas < o.N ? ` <span class="rt-pocas" title="Tiene menos de ${o.N} ventas en el último año: se mide con todas las que tiene">pocas</span>` : ""}</td><td>${fch(x.desde_venta)}</td>` : `<td>${num(u)}</td>`}
+      ${cols.map(([c]) => col(pu(x[c], u))).join("")}<td class="${signo(x.ganancia)}"><b>${pz0(pu(x.ganancia, u) ?? 0)}</b></td><td>${mg(x.margen)}</td></tr>
+      ${st.abierta === x.item_id ? `<tr class="rt-det"><td colspan="${cols.length + (o.ult ? 5 : 4)}">${detalleRent(x)}</td></tr>` : ""}`; };
+    const pc = `<div class="panel rt-tl"><div class="rt-tl-b"><input type="search" class="rt-q" placeholder="Buscar por título, número o categoría" value="${esc(st.q)}" aria-label="Buscar publicación"><select class="rt-o" aria-label="Ordenar">${RT_ORD.map(([v, x]) => `<option value="${v}" ${v === st.ord ? "selected" : ""}>${x}</option>`).join("")}${RT_ORD.some(([v]) => v === st.ord) ? "" : `<option value="${st.ord}" selected>Por la columna elegida</option>`}</select><span class="rt-tl-n">${D.length ? `Mostrando ${num(Math.min(st.n, D.length))} de ${num(D.length)} ${D.length === 1 ? "publicación" : "publicaciones"}` : ""}</span></div>
+      <div class="tabla-scroll rt-tl-s"><table class="tabla rt-tabla"><thead><tr><th>Publicación</th>${o.ult ? th("unidades", "Ventas medidas") + th("desde", "Desde") : th("unidades", "Unid.")}${cols.map(([c, x]) => th(c, x)).join("")}${th("ganancia", "Ganancia")}${th("margen", "Margen")}</tr></thead><tbody>
+      ${D.slice(0, st.n).map(filaPc).join("")}
+      ${T && D.length ? `<tr class="rt-tot"><td><b>Total${D.length > 1 ? ` de ${num(D.length)} publicaciones` : ""}</b></td><td>${num(T.unidades)}</td>${cols.map(([c]) => col(T[c])).join("")}<td class="${signo(T.ganancia)}"><b>${pz0(T.ganancia)}</b></td><td>${pct(T.ganancia, (T.venta ?? 0) + (T.devoluciones ?? 0))}</td></tr>` : ""}
+      </tbody></table></div>
+      ${D.length > st.n ? `<div class="gl-mas"><button type="button" data-rtmas>Mostrar ${num(Math.min(20, D.length - st.n))} más (quedan ${num(D.length - st.n)})</button></div>` : ""}
+      ${D.length ? "" : `<div class="vacio"><b>${filas.length ? "Ninguna publicación coincide con la búsqueda" : esc(o.vacio)}</b></div>`}</div>`;
+    // Celular
+    const x = st.sel != null ? D.find((y) => y.item_id === st.sel) : null;
+    const kvU = (x) => glKv([[o.ult ? "Ventas medidas" : "Unidades", num(o.ult ? x.medidas : x.unidades)], o.ult ? ["Desde", fch(x.desde_venta)] : null, ...cols.map(([c, t0]) => [t0, (() => { const v = pu(x[c], x.unidades); return v == null || !v ? "—" : `<span class="${signo(v)}">${pz0(v)}</span>`; })()]), ["<b>Ganancia</b>", `<b class="${signo(x.ganancia)}">${pz0(pu(x.ganancia, x.unidades) ?? 0)}</b>`], ["Margen", mg(x.margen)]]);
+    const cel = x ? `<button type="button" class="btn lin chico" data-rtvol style="margin-bottom:10px">‹ Publicaciones</button>
+        <div class="rt-cd-cab">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${sub(x)}</div></div></div>
+        ${o.ult ? `<p class="mut peq" style="margin:0 0 6px">Montos por unidad vendida.</p>` : ""}
+        <div class="panel" style="padding:12px 14px">${kvU(x)}</div>
+        <div class="fila" style="gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn lin chico" type="button" data-ra="det">Ver en detalle</button><button class="btn lin chico" type="button" data-ra="sim">Simular precio</button><button class="btn lin chico" type="button" data-ra="comp">Ver qué lleva</button></div>
+        <div class="panel" style="padding:4px 12px">${detalleRent(x)}</div>`
+      : `${T && D.length ? `<div class="rt-ctot"><div><b>${pzCorto(T.venta)}</b><span>vendido</span></div><div><b class="${signo(T.ganancia)}">${pzCorto(T.ganancia)}</b><span>ganancia</span></div><div><b>${pct(T.ganancia, (T.venta ?? 0) + (T.devoluciones ?? 0))}</b><span>margen</span></div></div>` : ""}
+        <div class="gl-f1" style="margin-bottom:8px"><input type="search" class="rt-q" placeholder="Buscar publicación" value="${esc(st.q)}" aria-label="Buscar publicación"><select class="rt-o" aria-label="Ordenar">${RT_ORD.map(([v, x0]) => `<option value="${v}" ${v === st.ord ? "selected" : ""}>${x0}</option>`).join("")}</select></div>
+        ${o.ult ? `<p class="mut peq" style="margin:0 0 8px">Montos por unidad vendida.</p>` : ""}
+        <div class="panel" style="padding:0">${D.slice(0, st.nc).map((y) => `<div class="gl-it" data-rtc="${esc(y.item_id)}" tabindex="0" role="button">${foto(y.thumbnail, "gl-fo")}<span class="gl-tt"><b>${esc(y.titulo ?? "")}</b><span>${num(o.ult ? y.medidas : y.unidades)} ${o.ult ? "ventas medidas" : "unid."} · vendido ${pz0(pu(y.venta, y.unidades) ?? 0)}</span></span><span class="gl-num"><b class="${signo(y.ganancia)}">${pz0(pu(y.ganancia, y.unidades) ?? 0)}</b><span>${mg(y.margen)}</span></span></div>`).join("") || `<p class="mut" style="padding:16px">${filas.length ? "Ninguna publicación coincide con la búsqueda." : esc(o.vacio)}</p>`}
+        ${D.length > st.nc ? `<div class="gl-mas"><button type="button" data-rtmasc>Mostrar ${num(Math.min(20, D.length - st.nc))} más (quedan ${num(D.length - st.nc)})</button></div>` : ""}</div>`;
+    caja.innerHTML = `<div class="rt-pc">${pc}</div><div class="rt-cel">${cel}</div>`;
+    caja.querySelectorAll(".rt-q").forEach((qi) => qi.oninput = () => { st.q = qi.value; st.n = 20; st.nc = 12; const enCel = !!qi.closest(".rt-cel"), p0 = qi.selectionStart; pintar(); const n = caja.querySelector(enCel ? ".rt-cel .rt-q" : ".rt-pc .rt-q"); n?.focus(); n?.setSelectionRange(p0, p0); });
+    caja.querySelectorAll(".rt-o").forEach((s) => s.onchange = () => { st.ord = s.value; st.n = 20; st.nc = 12; pintar(); });
+  };
+  caja.onclick = (e) => {
+    const th = e.target.closest("[data-rtk]"); if (th) { const c = th.dataset.rtk; st.ord = st.ord === c ? c + ":a" : c; pintar(); return; }
+    if (e.target.closest("[data-rtmas]")) { st.n += 20; pintar(); return; }
+    if (e.target.closest("[data-rtmasc]")) { st.nc += 20; pintar(); return; }
+    if (e.target.closest("[data-rtvol]")) { st.sel = null; pintar(); window.scrollTo({ top: caja.getBoundingClientRect().top + window.scrollY - 80 }); return; }
+    const sel = st.sel != null ? D.find((y) => y.item_id === st.sel) : null;
+    if (sel && e.target.closest(".rt-cel") && accionRent(e, sel)) return;
+    const c = e.target.closest("[data-rtc]"); if (c) { st.sel = c.dataset.rtc; pintar(); window.scrollTo({ top: caja.getBoundingClientRect().top + window.scrollY - 80 }); return; }
+    const tr = e.target.closest("tr[data-rti]"); if (!tr) return;
+    const x = D[Number(tr.dataset.rti)]; if (!x) return;
+    if (accionRent(e, x)) return;
+    st.abierta = st.abierta === x.item_id ? null : x.item_id; pintar();
+  };
+  caja.onkeydown = (e) => { const r = e.target.closest?.("tr[data-rti],[data-rtc]"); if (r && e.target === r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); } };
+  pintar();
 }
 // «Últimas ventas de cada publicación»: cada una medida con sus N ventas más recientes (hasta un año atrás), por unidad.
 // No hay período ni totales del negocio: cada publicación abarca fechas distintas.
@@ -13802,31 +13875,14 @@ function pintarRentUlt() {
     ${modoRent()}${avisoActRent()}
     <div class="rt-cel rt-barra"><button type="button" class="rt-fbt" id="rtFil2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<em>${nf}</em>` : ""}</button></div>
     ${chipsRent(d, f)}
-    <div class="panel" style="margin-top:16px;padding:6px 10px"><div class="tabla-scroll"><table class="tabla rt-tabla" data-ord="tablero_ult">
-      <tr><th>Publicación</th><th>Ventas medidas</th><th>Desde</th><th>Vendido</th><th>Devoluciones</th><th>Cargos ML</th><th>Envíos</th><th>Costo Flex</th><th>Publicidad</th><th>Factura ML</th><th>Impuestos</th><th>Costo producto</th>${ri ? "<th>IVA a pagar</th>" : ""}<th>Ganancia</th><th>Margen</th></tr>
-      ${filas.map((x, i) => { const u = x.unidades; return `<tr class="fila-click" data-ru="${i}" tabindex="0"><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${u !== x.medidas ? ` · ${num(u)} unidades` : ""}${x.sin_costo ? ` · <span class="rt-falta">${num(x.sin_costo)} sin costo</span>` : ""}</div><div class="rt-ics">${factIc("grafico", "Ver en detalle", 'data-ra="det"')}${factIc("calcu", "Simular precio", 'data-ra="sim"')}${factIc("caja", "Ver qué lleva", 'data-ra="comp"')}</div></div></div></td>
-        <td>${num(x.medidas)}${x.medidas < N ? ` <span class="rt-pocas" title="Tiene menos de ${N} ventas en el último año: se mide con todas las que tiene">pocas</span>` : ""}</td><td>${fch(x.desde_venta)}</td>
-        ${col(x.venta, u)}${col(x.devoluciones, u)}${col(x.cargos, u)}${col(x.envios, u)}${col(x.flex, u)}${col(x.publicidad, u)}${col(x.factura, u)}${col(x.impuestos, u)}${col(x.costo, u)}${ri ? col(x.iva_pagar, u) : ""}<td class="${signo(x.ganancia)}"><b>${pu(x.ganancia, u)}</b></td><td>${x.margen == null ? "—" : String(x.margen).replace(".", ",") + "%"}</td></tr>
-        <tr class="rt-det oculto" data-rud="${i}"><td colspan="${ri ? 15 : 14}"></td></tr>`; }).join("")}
-    </table></div>${filas.length ? "" : `<div class="vacio"><b>${nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en el último año"}</b></div>`}
-    <p class="mut peq" style="margin:8px 4px 4px">«Desde»: la venta más vieja que entra en la cuenta. «Pocas»: tiene menos de ${N} ventas en el último año y se mide con todas las que tiene.</p></div>`;
+    <div style="margin-top:16px" id="rtT"></div>
+    <p class="mut peq" style="margin:8px 4px 4px">«Desde»: la venta más vieja que entra en la cuenta. «Pocas»: tiene menos de ${N} ventas en el último año y se mide con todas las que tiene.</p>`;
   enlazarModoRent();
   $("#rtFil").onclick = abrirFiltrosRent;
   $("#rtFil2").onclick = abrirFiltrosRent;
   $("#main").querySelectorAll("[data-rtq]").forEach((b) => b.onclick = () => quitarFilRent(b.dataset.rtq));
   if ($("#rtQT")) $("#rtQT").onclick = () => { const f0 = rentFil(), srv = f0.cuentas.length || f0.logisticas.length; S.rentF = null; if (srv) VISTAS.rentabilidad(); else pintarRent(); };
-  enlazarUltRent();
-}
-function enlazarUltRent() {
-  $("#main").querySelectorAll("tr[data-ru]").forEach((tr) => tr.onclick = (e) => {
-    if (accionRent(e, S.rentUFilas[Number(tr.dataset.ru)])) return;
-    const i = Number(tr.dataset.ru), det = $(`#main tr[data-rud="${i}"]`), x = S.rentUFilas[i];
-    if (!det.classList.contains("oculto")) { det.classList.add("oculto"); tr.classList.remove("on"); return; }
-    det.firstElementChild.innerHTML = detalleRent(x); det.classList.remove("oculto"); tr.classList.add("on");
-    det.querySelector("[data-rcomp]")?.addEventListener("click", () => { S.rentPubFil = x.item_id; ir("rent_publicaciones"); });
-    det.querySelector("[data-rsim]")?.addEventListener("click", () => { S.sim = { modo: "precio", item_id: x.item_id }; ir("rent_simulador"); });
-    det.querySelector("[data-rdet]")?.addEventListener("click", () => ventanaDetalleRent(x));
-  });
+  rtTabla($("#rtT"), filas, { ult: true, ri, N, nf, vacio: nf ? "Ninguna publicación cumple los filtros" : "No hay ventas en el último año" });
 }
 // ---------- «Ver en detalle»: resumen, gráfico (a elegir) y venta por venta de una publicación ----------
 // Usa lo mismo que está elegido arriba (período o últimas ventas, cuentas y tipos de envío). Los montos son los mismos
@@ -14169,11 +14225,11 @@ function gxLista(caja, c) {
     if (st.sel != null && !c.items.some((x) => c.id(x) === st.sel)) st.sel = null;
     if (st.sel == null && !movil && D.length) st.sel = c.id(D[0]);
     const x = st.sel != null ? c.items.find((y) => c.id(y) === st.sel) : null;
-    caja.innerHTML = `<div class="gl-app ${movil && x ? "ver" : ""}"><section class="gl-izq"><div class="gl-barra"><div class="gl-f1"><input type="search" class="gl-q" placeholder="Buscar publicación" value="${esc(st.q)}" aria-label="Buscar publicación"><select class="gl-o" aria-label="Ordenar">${c.orden.map(([k, t]) => `<option value="${k}" ${k === o[0] ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+    caja.innerHTML = `<div class="gl-app ${movil && x ? "ver" : ""}"><section class="gl-izq"><div class="gl-barra"><div class="gl-f1"><input type="search" class="gl-q" placeholder="${c.buscar ?? "Buscar publicación"}" value="${esc(st.q)}" aria-label="${c.buscar ?? "Buscar publicación"}"><select class="gl-o" aria-label="Ordenar">${c.orden.map(([k, t]) => `<option value="${k}" ${k === o[0] ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       <div class="gl-chips" role="group" aria-label="Filtrar">${c.filtros.map(([k, t, fn]) => `<button type="button" class="${k === st.fil ? "on" : ""}" data-glf="${k}" aria-pressed="${k === st.fil}">${t} <b>${num(fn ? c.items.filter(fn).length : c.items.length)}</b></button>`).join("")}</div></div>
-      <div>${D.slice(0, st.n).map((y) => { const r = c.fila(y); return `<div class="gl-it ${c.id(y) === st.sel ? "on" : ""}" data-gli="${esc(String(c.id(y)))}" tabindex="0" role="button">${foto(r.foto, "gl-fo")}<span class="gl-tt"><b>${esc(r.titulo ?? "")}</b><span>${r.sub ?? ""}</span></span><span class="gl-num">${r.der ?? ""}</span></div>`; }).join("") || `<p class="mut" style="padding:16px">${c.items.length ? "No hay publicaciones con ese filtro." : c.vacio}</p>`}</div>
+      <div>${D.slice(0, st.n).map((y) => { const r = c.fila(y); return `<div class="gl-it ${c.sinFoto ? "gl-sf" : ""} ${c.id(y) === st.sel ? "on" : ""}" data-gli="${esc(String(c.id(y)))}" tabindex="0" role="button">${c.sinFoto ? "" : foto(r.foto, "gl-fo")}<span class="gl-tt"><b>${esc(r.titulo ?? "")}</b><span>${r.sub ?? ""}</span></span><span class="gl-num">${r.der ?? ""}</span></div>`; }).join("") || `<p class="mut" style="padding:16px">${c.items.length ? (c.sinFiltro ?? "No hay publicaciones con ese filtro.") : c.vacio}</p>`}</div>
       ${D.length > st.n ? `<div class="gl-mas"><button type="button" data-glmas>Mostrar ${num(Math.min(20, D.length - st.n))} más (quedan ${num(D.length - st.n)})</button></div>` : ""}</section>
-      <section class="gl-der">${x ? `${movil ? `<button type="button" class="btn lin chico" data-glvol style="margin-bottom:10px">‹ Publicaciones</button>` : ""}${c.det(x)}` : `<p class="mut">${c.items.length ? "Elegí una publicación de la lista." : ""}</p>`}</section></div>`;
+      <section class="gl-der">${x ? `${movil ? `<button type="button" class="btn lin chico" data-glvol style="margin-bottom:10px">‹ ${c.volver ?? "Publicaciones"}</button>` : ""}${c.det(x)}` : `<p class="mut">${c.items.length ? (c.elegir ?? "Elegí una publicación de la lista.") : ""}</p>`}</section></div>`;
     const qi = caja.querySelector(".gl-q");
     qi.oninput = () => { st.q = qi.value; st.n = 12; const p = qi.selectionStart; pintar(); const n = caja.querySelector(".gl-q"); n.focus(); n.setSelectionRange(p, p); };
     caja.querySelector(".gl-o").onchange = (e) => { st.ord = e.target.value; pintar(); };
@@ -14577,27 +14633,23 @@ async function opConversacion(x) {
   pintar();
 }
 function opEnvio(env) {
+  const porQue = (x) => x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${fechaDMA(new Date(x.desde).toISOString())} se despachaba con ${cajaV(x.caja_alt)}.`;
+  const hoy = (x) => x.cobrado_prom ?? x.costo_actual;
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">Publicaciones que pagan un envío más caro por las medidas o el peso de la caja que tienen cargadas. Con lo cobrado de verdad en tus ventas y la tarifa oficial de MercadoLibre para cada caja.</p>
-    ${env.length ? `${(() => { const o = S.opOrdEnv ?? null, fl = (k) => o?.k === k ? (o.d > 0 ? " ↑" : " ↓") : "";
-      const v = (x) => o.k === "pub" ? String(x.titulo ?? "") : o.k === "env" ? Number(x.cobrado_prom ?? x.costo_actual) || 0 : Number(x.ahorro) || 0;
-      const l = o ? [...env].sort((a, b) => { const p = v(a), q = v(b); return (typeof p === "number" ? p - q : String(p).localeCompare(String(q), "es")) * o.d; }) : env;
-      return `<div class="panel op-panel solo-cel"><div class="op-cab"><button type="button" data-opordenv="pub">Publicación${fl("pub")}</button><button type="button" class="n" data-opordenv="env">Envío hoy${fl("env")}</button><button type="button" class="n" data-opordenv="aho">Ahorro${fl("aho")}</button></div>
-      ${l.map((x) => { const i = env.indexOf(x); return `<div class="op-caso op-env"><button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(x.titulo ?? "")}</b><small>${esc(OP_LOG[x.logistica] ?? "")}</small></span><span class="c3 rt-neg">${pz0(x.cobrado_prom ?? x.costo_actual)}</span><span class="c3 rt-pos">${pz0(x.ahorro)}</span></button>
-        <div><dl class="op-dl"><dt>Caja declarada</dt><dd>${cajaV(x.caja)} · MercadoLibre la cobra como ${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg</dd>
-          <dt>Por qué</dt><dd>${x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${fechaDMA(new Date(x.desde).toISOString())} se despachaba con ${cajaV(x.caja_alt)}.`}</dd>
-          <dt>Envío hoy</dt><dd>${pz0(x.cobrado_prom ?? x.costo_actual)} ${x.ventas ? `(promedio de ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"})` : "(tarifa de hoy)"}</dd>
-          <dt>Con la otra caja</dt><dd>${pz0(x.costo_alt)}: ${pz0(x.ahorro)} menos por venta</dd></dl>
-          <button class="btn lin chico" type="button" data-opmed="${i}">Corregir medidas</button></div></div>`; }).join("")}</div>`; })()}<div class="panel solo-compu"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th>Caja declarada</th><th>Por qué llama la atención</th><th class="n">Envío por venta</th><th class="n">Con la otra caja</th><th></th></tr>
-      ${env.map((x, i) => `<tr><td>${pubCel(x.titulo, x.thumbnail, OP_LOG[x.logistica] ?? "")}</td>
-        <td>${cajaV(x.caja)}<div class="mut peq">MercadoLibre la cobra como ${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg</div></td>
-        <td class="larga">${x.motivo === "hermana" ? `Otra publicación del mismo producto (${esc(x.otra?.titulo ?? x.otra?.item_id ?? "")}) declara ${cajaV(x.caja_alt)}.` : x.motivo === "paquete" ? `La misma publicación tiene cargado otro paquete más chico en su ficha: ${cajaV(x.caja_alt)}.` : `Hasta el ${new Date(x.desde).toLocaleDateString("es-AR")} se despachaba con ${cajaV(x.caja_alt)}.`}</td>
-        <td class="n" data-et="Envío por venta"><span class="rt-neg">${pz0(x.cobrado_prom ?? x.costo_actual)}</span><div class="mut peq">${x.ventas ? `promedio de ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"}` : "tarifa de hoy"}</div></td>
-        <td class="n" data-et="Con la otra caja"><span class="rt-pos">${pz0(x.costo_alt)}</span><div class="mut peq">${pz0(x.ahorro)} menos por venta</div></td>
-        <td><button class="btn lin chico" type="button" data-opmed="${i}">Corregir medidas</button></td></tr>`).join("")}</table></div></div>`
-      : `<div class="panel vacio"><b>No encontramos envíos cobrados de más</b>Se compararon las cajas de cada publicación con las de otras publicaciones del mismo producto y con las de sus ventas anteriores.</div>`}
+    ${env.length ? `<div id="opL"></div>` : `<div class="panel vacio"><b>No encontramos envíos cobrados de más</b>Se compararon las cajas de cada publicación con las de otras publicaciones del mismo producto y con las de sus ventas anteriores.</div>`}
     <p class="mut peq" style="margin:8px 2px 0">MercadoLibre cobra por el peso o por el tamaño de la caja (largo × ancho × alto ÷ 4.000), lo que sea mayor. Solo se compara con cajas de un producto que pesa casi lo mismo. Las publicaciones en Full no aparecen: ahí MercadoLibre cobra con las medidas que toma en su depósito. Revisá si la caja que declaraste es la que usás: «Corregir medidas» te muestra el envío que quedaría y solo cambia la publicación cuando lo confirmás.</p>`;
-  $("#opCuerpo").querySelectorAll("[data-opmed]").forEach((b) => b.onclick = () => opMedidas(env[Number(b.dataset.opmed)]));
-  $("#opCuerpo").querySelectorAll("[data-opordenv]").forEach((b) => b.onclick = () => { const k = b.dataset.opordenv; S.opOrdEnv = S.opOrdEnv?.k === k ? (S.opOrdEnv.d > 0 ? { k, d: -1 } : null) : { k, d: k === "pub" ? 1 : -1 }; opEnvio(env); });
+  if (!env.length) return;
+  const logs = [...new Set(env.map((x) => x.logistica).filter(Boolean))];
+  gxLista($("#opL"), {
+    clave: "op_envio", items: env, id: (x) => x.item_id ?? env.indexOf(x), texto: (x) => `${x.titulo ?? ""} ${x.item_id ?? ""}`, vacio: "",
+    filtros: [["todas", "Todas"], ...logs.map((l) => [l, OP_LOG[l] ?? l, (x) => x.logistica === l])],
+    orden: [["aho", "Más ahorro por venta", (a, b) => (b.ahorro ?? 0) - (a.ahorro ?? 0)], ["tot", "Más ahorro en total", (a, b) => (b.ahorro ?? 0) * (b.ventas || 1) - (a.ahorro ?? 0) * (a.ventas || 1)], ["env", "Envío más caro", (a, b) => (hoy(b) ?? 0) - (hoy(a) ?? 0)], ["ven", "Más ventas", (a, b) => (b.ventas ?? 0) - (a.ventas ?? 0)]],
+    fila: (x) => ({ foto: x.thumbnail, titulo: x.titulo, sub: `${esc(OP_LOG[x.logistica] ?? "")}${x.ventas ? ` · ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"}` : ""} · envío ${pz0(hoy(x))}`, der: `<b class="rt-pos">${pz0(x.ahorro)}</b><span>menos por venta</span>` }),
+    det: (x) => `<h2 class="gl-h">${esc(x.titulo ?? "")}</h2>${glKv([["Caja declarada", cajaV(x.caja)], ["Se cobra como", `${(x.peso_facturable / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} kg`], ["Envío por venta", `<span class="rt-neg">${pz0(hoy(x))}</span>`], ["", `<span class="mut peq">${x.ventas ? `promedio de ${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"}` : "tarifa de hoy"}</span>`], ["Con la otra caja", `<span class="rt-pos">${pz0(x.costo_alt)}</span>`], ["Ahorro por venta", `<b class="rt-pos">${pz0(x.ahorro)}</b>`]])}
+      <h3 class="gl-h3">Por qué llama la atención</h3><p style="margin:0">${porQue(x)}</p>
+      <div class="fila" style="margin-top:14px"><button class="btn pri" type="button" data-opmed="${esc(String(x.item_id ?? env.indexOf(x)))}">Corregir medidas</button></div>`,
+    alPintar: (caja) => caja.querySelectorAll("[data-opmed]").forEach((b) => b.onclick = () => { const x = env.find((y) => String(y.item_id ?? env.indexOf(y)) === b.dataset.opmed); if (x) opMedidas(x); }),
+  });
 }
 function opMedidas(x) {
   const c = x.caja_alt ?? x.caja;
@@ -14629,26 +14681,24 @@ function opUmbral(u) {
   const que = (x) => x.estado === "franja" ? `Estás en la franja que deja menos: bajando a ${pz0(x.precio_debajo)} ganás ${pz0(x.ganancia_debajo - x.ganancia_hoy)} más por venta, pero el comprador pasa a pagar el envío.`
     : x.estado === "debajo" ? (x.equivalente ? `Para ofrecer envío gratis sin ganar menos, el precio tiene que ser al menos ${pz0(x.equivalente)}.` : "Con envío gratis no llega a ganar lo mismo que justo por debajo.")
     : `<span class="rt-pos">Bien ubicada: arriba del umbral ganás más que justo por debajo.</span>`;
+  const EST = { franja: ["c-urg", "En la franja"], debajo: ["c-mot", "Debajo del umbral"] };
   $("#opCuerpo").innerHTML = `<p class="mut" style="margin:0 0 10px;max-width:72ch">${U ? `Desde ${pz0(U)} el envío lo pagás vos y deja de cobrarse el costo fijo por unidad.` : "No se pudo verificar el umbral con MercadoLibre."} Hay una franja de precios arriba del umbral en la que ganás menos que justo por debajo. Esto muestra dónde conviene estar.</p>
-    ${xs.length ? `${(() => { const o = S.opOrdUm ?? null, fl = (k) => o?.k === k ? (o.d > 0 ? " ↑" : " ↓") : "";
-      const EST = { franja: ["c-urg", "En la franja"], debajo: ["c-mot", "Debajo del umbral"] };
-      const v = (x) => o.k === "pub" ? String(x.titulo ?? "") : o.k === "pre" ? Number(x.precio_hoy) || 0 : Number(x.ganancia_debajo - x.ganancia_hoy) || 0;
-      const l = o ? [...xs].sort((a, b) => { const p = v(a), q = v(b); return (typeof p === "number" ? p - q : String(p).localeCompare(String(q), "es")) * o.d; }) : xs;
-      return `<div class="panel op-panel solo-cel"><div class="op-cab"><button type="button" data-opordum="pub">Publicación${fl("pub")}</button><button type="button" class="n" data-opordum="pre">Precio hoy${fl("pre")}</button><button type="button" class="n" data-opordum="dif">Bajando${fl("dif")}</button></div>
-      ${l.map((x) => { const [cl, t] = EST[x.estado] ?? ["c-ok", "Bien ubicada"], dif = x.ganancia_debajo - x.ganancia_hoy;
-        return `<div class="op-caso op-env"><button type="button" class="op-res" aria-expanded="false"><span class="c2"><b>${esc(x.titulo ?? "")}</b><small><span class="ch-op ${cl}">${t}</span></small></span><span class="c3">${pz0(x.precio_hoy)}</span><span class="c3${dif > 0 ? " rt-pos" : ""}">${dif > 0 ? "+" + pz0(dif) : "—"}</span></button>
-        <div><dl class="op-dl"><dt>Ganancia hoy</dt><dd>${pz0(x.ganancia_hoy)} por venta, a ${pz0(x.precio_hoy)}</dd>
-          <dt>A ${pz0(x.precio_debajo)}</dt><dd${dif > 0 ? ' class="rt-pos"' : ""}>${pz0(x.ganancia_debajo)} por venta${dif > 0 ? ` (${pz0(dif)} más)` : ""}</dd>
-          <dt>Con envío gratis, sin ganar menos</dt><dd>${x.equivalente ? `Precio de al menos ${pz0(x.equivalente)}` : "—"}</dd>
-          <dt>Qué pasa</dt><dd>${que(x)}</dd>
-          ${[x.item_id, OP_LOG[x.logistica]].filter(Boolean).length || !x.costo_ok ? `<dt>Publicación</dt><dd>${[x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ")}${x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`}</dd>` : ""}</dl></div></div>`; }).join("")}</div>`; })()}<div class="panel solo-compu"><div class="tabla-scroll"><table class="tabla apilable op-t"><tr><th>Publicación</th><th class="n">Precio hoy</th><th class="n">Ganancia hoy</th><th class="n">A ${pz0(xs[0].precio_debajo)}</th><th class="n">Precio con envío gratis que deja lo mismo</th><th>Qué pasa</th></tr>
-      ${xs.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail, [x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ") + (x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`))}</td>
-        <td class="n" data-et="Precio hoy">${pz0(x.precio_hoy)}</td><td class="n" data-et="Ganancia hoy">${pz0(x.ganancia_hoy)}</td>
-        <td class="n${x.ganancia_debajo > x.ganancia_hoy ? " rt-pos" : ""}" data-et="A ${pz0(x.precio_debajo)}">${pz0(x.ganancia_debajo)}</td>
-        <td class="n" data-et="Precio con envío gratis que deja lo mismo">${x.equivalente ? pz0(x.equivalente) : "—"}</td><td class="larga">${que(x)}</td></tr>`).join("")}</table></div></div>`
-      : `<div class="panel vacio"><b>No hay publicaciones cerca del umbral</b></div>`}
+    ${xs.length ? `<div id="opL"></div>` : `<div class="panel vacio"><b>No hay publicaciones cerca del umbral</b></div>`}
     <p class="mut peq" style="margin:8px 2px 0">Por debajo del umbral el envío lo paga el comprador, y eso puede bajar las ventas: la app muestra cuánto deja cada precio, la decisión es tuya. Cálculo con los mismos números del Simulador de precio; el envío es el que cobra MercadoLibre a cada precio y el umbral se verifica con MercadoLibre en cada cálculo.</p>`;
-  $("#opCuerpo").querySelectorAll("[data-opordum]").forEach((b) => b.onclick = () => { const k = b.dataset.opordum; S.opOrdUm = S.opOrdUm?.k === k ? (S.opOrdUm.d > 0 ? { k, d: -1 } : null) : { k, d: k === "pub" ? 1 : -1 }; opUmbral(u); });
+  if (!xs.length) return;
+  const dif = (x) => x.ganancia_debajo - x.ganancia_hoy;
+  gxLista($("#opL"), {
+    clave: "op_umbral", items: xs, id: (x) => x.item_id ?? xs.indexOf(x), texto: (x) => `${x.titulo ?? ""} ${x.item_id ?? ""}`, vacio: "",
+    filtroInicial: xs.some((x) => x.estado === "franja") ? "franja" : "todas",
+    filtros: [["todas", "Todas"], ["franja", "En la franja", (x) => x.estado === "franja"], ["debajo", "Debajo del umbral", (x) => x.estado === "debajo"], ["bien", "Bien ubicadas", (x) => !EST[x.estado]]],
+    orden: [["dif", "Más ganás bajando", (a, b) => dif(b) - dif(a)], ["pre", "Precio más alto", (a, b) => b.precio_hoy - a.precio_hoy], ["gan", "Menos ganancia hoy", (a, b) => a.ganancia_hoy - b.ganancia_hoy]],
+    fila: (x) => { const [cl, tx] = EST[x.estado] ?? ["c-ok", "Bien ubicada"]; return { foto: x.thumbnail, titulo: x.titulo, sub: `<span class="ch-op ${cl}">${tx}</span> · precio ${pz0(x.precio_hoy)}`, der: dif(x) > 0 ? `<b class="rt-pos">+${pz0(dif(x))}</b><span>bajando</span>` : `<b>${pz0(x.ganancia_hoy)}</b><span>ganancia hoy</span>` }; },
+    det: (x) => `<h2 class="gl-h">${esc(x.titulo ?? "")}</h2><p class="mut peq" style="margin:-4px 0 10px">${[x.item_id ? esc(x.item_id) : "", OP_LOG[x.logistica] ?? ""].filter(Boolean).join(" · ")}${x.costo_ok ? "" : ` · <span class="rt-falta">sin costo del producto</span>`}</p>
+      ${glKv([["Precio hoy", pz0(x.precio_hoy)], ["Ganancia hoy", pz0(x.ganancia_hoy)], [`A ${pz0(x.precio_debajo)}`, `<span class="${dif(x) > 0 ? "rt-pos" : ""}">${pz0(x.ganancia_debajo)}${dif(x) > 0 ? ` (${pz0(dif(x))} más)` : ""}</span>`], ["Precio con envío gratis que deja lo mismo", x.equivalente ? pz0(x.equivalente) : "—"]])}
+      <h3 class="gl-h3">Qué pasa</h3><p style="margin:0">${que(x)}</p>
+      ${x.item_id ? `<div class="fila" style="margin-top:14px"><button class="btn lin" type="button" data-sim="${esc(x.item_id)}">Abrir en el simulador de precio</button></div>` : ""}`,
+    alPintar: (caja) => caja.querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => { S.sim = { modo: "precio", item_id: b.dataset.sim }; ir("rent_simulador"); }),
+  });
 }
 
 // 2. Publicidad
@@ -14677,24 +14727,43 @@ VISTAS.rent_publicidad = async () => {
 // 3. Reposición
 VISTAS.rent_reposicion = async (demora) => {
   if (sinEmpRent("Reposición")) return;
-  cargandoGx("Reposición y stock parado", "Según lo que vendiste en los últimos 60 días y lo que tarda una importación.");
-  const r = await seguro(() => rApi("rent_reposicion", { demora: demora > 0 ? demora : undefined }, 120_000)); if (!r || S.tab !== "rent_reposicion") return;
+  // Al entrar se ve enseguida el último cálculo y el nuevo se hace detrás (salvo que se haya cambiado la demora)
+  const id = (S.repId = (S.repId ?? 0) + 1), vivo = () => S.tab === "rent_reposicion" && S.repId === id;
+  let hay = false;
+  if (!(demora > 0)) { const g = await rApi("rent_reposicion", { guardado: true }, 20_000).catch(() => null); if (!vivo()) return; if (g && !g.vacio) { hay = true; repPintar(g, demora); rentCalcAviso(g, "act"); } }
+  if (!hay) cargandoGx("Reposición y stock parado", "Según lo que vendiste en los últimos 60 días y lo que tarda una importación.");
+  const r = hay ? await rApi("rent_reposicion", {}, 120_000).catch(() => null) : await seguro(() => rApi("rent_reposicion", { demora: demora > 0 ? demora : undefined }, 120_000));
+  if (!vivo()) return;
+  if (!r) { if (hay) rentCalcAviso(null, "error"); return; }
+  repPintar(r, demora); rentCalcAviso(r, "ok");
+};
+function repPintar(r, demora) {
+  VISTAS.rent_reposicion._pintar = () => { repPintar(r, demora); rentCalcAviso(r, "ok"); };
   const dias = (x) => x == null ? "—" : `${num(x)} ${x === 1 ? "día" : "días"}`;
+  S.repTab ??= "pedir";
+  const hace = (x) => x.ultima_venta ? Math.floor((Date.now() - new Date(x.ultima_venta).getTime()) / 86400000) : null;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Reposición y stock parado</h1><p>Según lo que vendiste en los últimos ${r.ventana} días y lo que tarda una importación: <b>${dias(r.demora)}</b> <button class="btn lin chico" type="button" id="gxDem">Cambiar</button></p></div></div>
-    <div class="gx-dos"><div class="panel"><h2>Para pedir</h2>
-      ${r.pedir.length ? `<div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Producto</th><th class="n">Stock</th><th class="n">Vende por día</th><th class="n">Alcanza para</th><th></th></tr>
-        ${r.pedir.map((x) => `<tr><td>${esc(x.nombre)}${x.codigo ? `<div class="mut peq">${esc(x.codigo)}</div>` : ""}</td><td class="n">${num(x.stock)}</td><td class="n">${String(x.por_dia).replace(".", ",")}</td><td class="n ${x.urgencia === "ya" ? "rt-neg" : ""}">${dias(x.alcanza)}</td><td><span class="chip ${x.urgencia === "ya" ? "c-urg" : "c-mot"}">${x.urgencia === "ya" ? "Pedí ya" : "Pedí este mes"}</span></td></tr>`).join("")}</table></div>` : `<p class="mut">Nada para pedir: todo alcanza para más de ${dias(r.demora + 30)}.</p>`}</div>
-    <div class="panel"><h2>Stock parado</h2><p class="mut peq" style="margin:0 0 6px">Productos con stock y sin ventas en los últimos 30 días.</p>
-      ${r.parado.length ? `<div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Producto</th><th class="n">Stock</th><th class="n">En Full</th><th class="n">Última venta</th></tr>
-        ${r.parado.map((x) => `<tr><td>${esc(x.nombre)}${x.codigo ? `<div class="mut peq">${esc(x.codigo)}</div>` : ""}</td><td class="n">${num(x.stock)}</td><td class="n">${x.full ? num(x.full) : "—"}</td><td class="n">${x.ultima_venta ? `hace ${num(Math.floor((Date.now() - new Date(x.ultima_venta).getTime()) / 86400000))} días` : "sin ventas en un año"}</td></tr>`).join("")}</table></div>` : `<p class="mut">No hay stock parado.</p>`}
-      ${r.almacenamiento_full_30d ? `<p class="mut peq" style="margin:8px 0 0">En los últimos 30 días MercadoLibre te cobró <b>${pesos0(r.almacenamiento_full_30d)}</b> de almacenamiento en Full. La factura no lo separa por producto.</p>` : ""}</div></div>
+    <div class="m-fil pest subr" id="repTab" role="tablist" style="margin:0 0 12px">${[["pedir", "Para pedir", r.pedir.length], ["parado", "Stock parado", r.parado.length]].map(([k, tx, n]) => `<button type="button" role="tab" data-t="${k}" class="${S.repTab === k ? "on" : ""}" aria-selected="${S.repTab === k}">${tx} · ${num(n)}</button>`).join("")}</div>
+    <div id="repL"></div>
+    ${r.almacenamiento_full_30d && S.repTab === "parado" ? `<p class="mut peq" style="margin:8px 2px 0">En los últimos 30 días MercadoLibre te cobró <b>${pesos0(r.almacenamiento_full_30d)}</b> de almacenamiento en Full. La factura no lo separa por producto.</p>` : ""}
     <p class="mut peq" style="margin:10px 2px 0">Stock leído de MercadoLibre${r.stock_leido_at ? ` el ${esc(diaMes(r.stock_leido_at))}` : ""}: para actualizarlo, Mercadería → Productos y stock → «Actualizar stock de MercadoLibre». Las ventas se cuentan por producto según qué lleva cada publicación.</p>`;
-  gxFichas();
+  $("#repTab").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; S.repTab = b.dataset.t; VISTAS.rent_reposicion._pintar?.(); };
+  const comunes = { id: (x) => String(x.producto_id ?? x.id ?? x.codigo ?? x.nombre), texto: (x) => `${x.nombre ?? ""} ${x.codigo ?? ""}`, buscar: "Buscar producto o código", volver: "Productos", sinFoto: true, elegir: "Elegí un producto de la lista.", sinFiltro: "No hay productos con ese filtro." };
+  if (S.repTab === "pedir") gxLista($("#repL"), { ...comunes, clave: "rep_pedir", items: r.pedir, vacio: `Nada para pedir: todo alcanza para más de ${dias(r.demora + 30)}.`,
+    filtros: [["todos", "Todos"], ["ya", "Pedí ya", (x) => x.urgencia === "ya"], ["mes", "Pedí este mes", (x) => x.urgencia !== "ya"]],
+    orden: [["alc", "Se termina antes", (a, b) => (a.alcanza ?? 1e9) - (b.alcanza ?? 1e9)], ["dia", "Vende más por día", (a, b) => b.por_dia - a.por_dia], ["stock", "Menos stock", (a, b) => a.stock - b.stock]],
+    fila: (x) => ({ titulo: x.nombre, sub: `${x.codigo ? esc(x.codigo) + " · " : ""}stock ${num(x.stock)} · ${String(x.por_dia).replace(".", ",")} por día`, der: `<b class="${x.urgencia === "ya" ? "rt-neg" : ""}">${dias(x.alcanza)}</b><span>${x.urgencia === "ya" ? "Pedí ya" : "Pedí este mes"}</span>` }),
+    det: (x) => `<h2 class="gl-h">${esc(x.nombre ?? "")}</h2>${x.codigo ? `<p class="mut peq" style="margin:-4px 0 10px">${esc(x.codigo)}</p>` : ""}${glKv([["Stock", num(x.stock)], ["Vende por día", String(x.por_dia).replace(".", ",")], ["Alcanza para", `<b class="${x.urgencia === "ya" ? "rt-neg" : ""}">${dias(x.alcanza)}</b>`], ["Lo que tarda una importación", dias(r.demora)]])}<span class="chip ${x.urgencia === "ya" ? "c-urg" : "c-mot"}">${x.urgencia === "ya" ? "Pedí ya" : "Pedí este mes"}</span>` });
+  else gxLista($("#repL"), { ...comunes, clave: "rep_parado", items: r.parado, vacio: "No hay stock parado.",
+    filtros: [["todos", "Todos"], ["full", "Con stock en Full", (x) => x.full > 0], ["nunca", "Sin ventas en un año", (x) => !x.ultima_venta]],
+    orden: [["stock", "Más stock", (a, b) => b.stock - a.stock], ["tiempo", "Más tiempo sin vender", (a, b) => (hace(b) ?? 1e9) - (hace(a) ?? 1e9)], ["full", "Más stock en Full", (a, b) => (b.full ?? 0) - (a.full ?? 0)]],
+    fila: (x) => ({ titulo: x.nombre, sub: `${x.codigo ? esc(x.codigo) + " · " : ""}${x.full ? `${num(x.full)} en Full` : "sin stock en Full"}`, der: `<b>${num(x.stock)}</b><span>${hace(x) != null ? `hace ${num(hace(x))} días` : "sin ventas en un año"}</span>` }),
+    det: (x) => `<h2 class="gl-h">${esc(x.nombre ?? "")}</h2>${x.codigo ? `<p class="mut peq" style="margin:-4px 0 10px">${esc(x.codigo)}</p>` : ""}${glKv([["Stock", num(x.stock)], ["En Full", x.full ? num(x.full) : "—"], ["Última venta", hace(x) != null ? `hace ${num(hace(x))} días` : "sin ventas en un año"]])}` });
   $("#gxDem").onclick = () => {
     const v = cajon(`<div class="cab"><h2>Lo que tarda una importación</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div><label class="et" for="gxD">Días desde que pedís hasta que la mercadería está para vender</label><input id="gxD" inputmode="numeric" value="${r.demora}"><div class="fila" style="margin-top:14px"><button class="btn pri" type="button" id="gxDG">Guardar</button></div>`);
     v.querySelector("#gxDG").onclick = () => { const d = Math.round(nAR(v.querySelector("#gxD").value)); if (!(d > 0)) { aviso("Poné una cantidad de días"); return; } v.remove(); VISTAS.rent_reposicion(d); };
   };
-};
+}
 
 // 5. Tipo de envío
 VISTAS.rent_envio = async () => {
@@ -15002,9 +15071,11 @@ function enlazarSimDer() {
 }
 
 // ---------- Productos e insumos ----------
-VISTAS.rent_productos = async () => {
+VISTAS.rent_productos = async (local) => {
   if (sinEmpRent("Productos y stock")) return;
-  const r = await seguro(() => rApi("rent_productos")); if (!r || S.tab !== "rent_productos") return;
+  // Al buscar o cambiar de solapa se redibuja con lo ya traído; se muestran de a 40 («Mostrar 40 más»)
+  const r = local === true && S.rpR ? S.rpR : await seguro(() => rApi("rent_productos")); if (!r || S.tab !== "rent_productos") return;
+  S.rpR = r; if (local !== true) S.rpN = 40;
   S.rentProds = r.productos;
   const fil = (S.rentProdFil ?? "").toLowerCase();
   const pubF = S.rentProdPub ?? "todos";
@@ -15018,11 +15089,13 @@ VISTAS.rent_productos = async () => {
     <div class="seg subr" id="rpPub" role="tablist" style="margin:0 0 8px">${[["todos", `Todos (${num(r.productos.length)})`], ["con", `En publicaciones (${num(nCon)})`], ["sin", `Sin publicación (${num(r.productos.length - nCon)})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${pubF === k}" data-v="${k}" class="${pubF === k ? "on" : ""}">${t}</button>`).join("")}</div>
     ${pubF === "sin" ? `<p style="background:#fdf1dc;color:#6d4a10;border-radius:8px;padding:9px 12px;font-size:13.5px;margin:4px 0 10px">No están en ninguna publicación. Los que vinieron en una importación no se pueden borrar: los gastos de esa importación se reparten entre todos sus productos. Para que cuenten en las ventas, agregalos en «Qué lleva cada publicación».</p>` : ""}
     <div class="tabla-scroll"><table class="tabla apilable" data-ord="productos"><tr><th>Producto o insumo</th><th>Tipo</th><th>Código</th><th>Publicaciones</th><th>Se usa por</th><th>Costo por unidad (con IVA)</th><th>De eso se recupera</th><th>Vino en</th><th></th></tr>
-    ${xs.map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:500">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo + (Number(p.recuperable) || 0)) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
+    ${xs.slice(0, S.rpN ?? 40).map((p) => `<tr><td><b>${esc(p.nombre)}</b></td><td>${TIPO_PROD[p.tipo] ?? p.tipo}</td><td>${p.principal ? `${esc(p.codigo ?? "—")}<div class="mut peq">Mismo producto que ${esc(p.principal.nombre ?? "")}</div>` : esc([p.codigo, ...(p.otros_codigos ?? [])].filter(Boolean).join(", ") || "—")}</td><td>${p.publicaciones ? `${num(p.publicaciones)} ${p.publicaciones === 1 ? "publicación" : "publicaciones"}` : `<span style="color:#a86a12;font-weight:500">Ninguna</span>`}</td><td>${esc(p.unidad)}</td><td>${p.costo == null ? `<span class="rt-falta">sin compras</span>` : pz(p.costo + (Number(p.recuperable) || 0)) + (p.costo_manual != null ? ` <span class="mut peq">(a mano)</span>` : "")}</td><td>${p.recuperable ? pz(p.recuperable) : "—"}</td><td>${vinoEn(p)}</td>
       <td><button class="btn chico lin" type="button" data-rpe="${p.id}">Editar o cambiar costo</button></td></tr>`).join("")}</table></div>
+    ${xs.length > (S.rpN ?? 40) ? `<div class="gl-mas"><button type="button" id="rpMas">Mostrar ${num(Math.min(40, xs.length - S.rpN))} más (quedan ${num(xs.length - S.rpN)})</button></div>` : ""}
     ${xs.length ? "" : `<div class="vacio"><b>${r.productos.length ? "No hay coincidencias" : "Todavía no hay productos"}</b>${r.productos.length ? "" : "Agregalos acá o al cargar una compra."}</div>`}</div>`;
-  $("#rpBus").oninput = () => { S.rentProdFil = $("#rpBus").value; clearTimeout(S.rpT); S.rpT = setTimeout(() => { VISTAS.rent_productos().then(() => { const b = $("#rpBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
-  $("#rpPub").querySelectorAll("button").forEach((b) => b.onclick = () => { S.rentProdPub = b.dataset.v; VISTAS.rent_productos(); });
+  if ($("#rpMas")) $("#rpMas").onclick = () => { S.rpN += 40; const y = window.scrollY; VISTAS.rent_productos(true).then(() => window.scrollTo(0, y)); };
+  $("#rpBus").oninput = () => { S.rentProdFil = $("#rpBus").value; clearTimeout(S.rpT); S.rpT = setTimeout(() => { S.rpN = 40; VISTAS.rent_productos(true).then(() => { const b = $("#rpBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
+  $("#rpPub").querySelectorAll("button").forEach((b) => b.onclick = () => { S.rentProdPub = b.dataset.v; S.rpN = 40; VISTAS.rent_productos(true); });
   $("#rpNuevo").onclick = () => editarProducto(null, () => VISTAS.rent_productos());
   $("#rpStock").onclick = async (e) => { botonEspera(e.target, "Leyendo el stock"); const x = await seguro(() => rApi("rent_stock_leer", {}, 120_000)); if (x) { aviso(`Stock leído: ${num(x.productos)} productos`); VISTAS.rent_productos(); } else { e.target.disabled = false; e.target.textContent = "Actualizar stock de MercadoLibre"; } };
   $("#main").querySelectorAll("[data-rpe]").forEach((b) => b.onclick = () => editarProducto(r.productos.find((p) => String(p.id) === b.dataset.rpe), () => VISTAS.rent_productos()));
@@ -15098,10 +15171,12 @@ function editarProducto(p, alGuardar, nombre = "") {
 }
 
 // ---------- Qué lleva cada publicación ----------
-VISTAS.rent_publicaciones = async () => {
+VISTAS.rent_publicaciones = async (local) => {
   if (sinEmpRent("Qué lleva cada publicación")) return;
-  const [r, pr] = await Promise.all([seguro(() => rApi("rent_publicaciones", { cuenta_id: S.rentCta || null })), seguro(() => rApi("rent_productos"))]);
+  // Al buscar se redibuja con lo ya traído; se muestran de a 40 («Mostrar 40 más»)
+  const [r, pr] = local === true && S.rcR ? S.rcR : await Promise.all([seguro(() => rApi("rent_publicaciones", { cuenta_id: S.rentCta || null })), seguro(() => rApi("rent_productos"))]);
   if (!r || !pr || S.tab !== "rent_publicaciones") return;
+  S.rcR = [r, pr]; if (local !== true) S.rcN = 40;
   S.rentProds = pr.productos;
   const prod = new Map(pr.productos.map((p) => [Number(p.id), p]));
   const fil = (S.rentPubFil ?? "").toLowerCase(), soloFalta = !!S.rentPubFalta;
@@ -15111,12 +15186,13 @@ VISTAS.rent_publicaciones = async () => {
     <div class="panel" style="padding:10px 14px"><div class="fila" style="align-items:center;margin-bottom:6px"><input type="search" id="rcBus" placeholder="Buscar por título, código o SKU" value="${esc(S.rentPubFil ?? "")}" style="max-width:360px">
       <label class="n peq" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rcFalta" ${soloFalta ? "checked" : ""}> Solo las que faltan</label></div>
     <div class="tabla-scroll"><table class="tabla apilable" data-ord="publicaciones"><tr><th>Publicación y variante</th><th>Vendidas (último año)</th><th>Lleva</th><th>Costo por venta (con IVA)</th><th></th></tr>
-    ${xs.slice(0, 300).map((x) => { const c = costoDe(x.componentes); const k = r.publicaciones.indexOf(x); return `<tr><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${x.atributos ? ` · ${esc(x.atributos)}` : ""}${x.sku ? ` · SKU ${esc(x.sku)}` : ""}${x.estado === "paused" ? " · Pausada" : x.estado === "closed" ? " · Finalizada" : ""}${!x.unidades ? " · Sin ventas en el último año" : ""}</div></div></div></td>
+    ${xs.slice(0, S.rcN ?? 40).map((x) => { const c = costoDe(x.componentes); const k = r.publicaciones.indexOf(x); return `<tr><td><div class="rt-pub">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${esc(x.item_id)}${x.atributos ? ` · ${esc(x.atributos)}` : ""}${x.sku ? ` · SKU ${esc(x.sku)}` : ""}${x.estado === "paused" ? " · Pausada" : x.estado === "closed" ? " · Finalizada" : ""}${!x.unidades ? " · Sin ventas en el último año" : ""}</div></div></div></td>
       <td>${num(x.unidades)}</td><td>${x.componentes.length ? x.componentes.map((cp) => `${nTxt(cp.cantidad)} × ${esc(prod.get(Number(cp.producto_id))?.nombre ?? "?")}`).join("<br>") : `<span class="rt-falta">falta cargar</span>`}</td>
       <td>${x.componentes.length ? (c == null ? `<span class="rt-falta">falta la compra</span>` : pz(c)) : "—"}</td><td><button class="btn chico lin" type="button" data-rce="${k}">Editar</button></td></tr>`; }).join("")}</table></div>
-    ${xs.length > 300 ? `<p class="mut peq">Se muestran 300 de ${num(xs.length)}. Buscá para ver las demás.</p>` : ""}${xs.length ? "" : `<div class="vacio"><b>No hay publicaciones para mostrar</b>Aparecen a medida que se trae el historial de ventas.</div>`}</div>`;
-  $("#rcBus").oninput = () => { S.rentPubFil = $("#rcBus").value; clearTimeout(S.rcT); S.rcT = setTimeout(() => VISTAS.rent_publicaciones().then(() => { const b = $("#rcBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }), 300); };
-  $("#rcFalta").onchange = () => { S.rentPubFalta = $("#rcFalta").checked; VISTAS.rent_publicaciones(); };
+    ${xs.length > (S.rcN ?? 40) ? `<div class="gl-mas"><button type="button" id="rcMas">Mostrar ${num(Math.min(40, xs.length - S.rcN))} más (quedan ${num(xs.length - S.rcN)})</button></div>` : ""}${xs.length ? "" : `<div class="vacio"><b>No hay publicaciones para mostrar</b>Aparecen a medida que se trae el historial de ventas.</div>`}</div>`;
+  $("#rcBus").oninput = () => { S.rentPubFil = $("#rcBus").value; clearTimeout(S.rcT); S.rcT = setTimeout(() => { S.rcN = 40; return VISTAS.rent_publicaciones(true).then(() => { const b = $("#rcBus"); if (b) { b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }); }, 300); };
+  $("#rcFalta").onchange = () => { S.rentPubFalta = $("#rcFalta").checked; S.rcN = 40; VISTAS.rent_publicaciones(true); };
+  if ($("#rcMas")) $("#rcMas").onclick = () => { S.rcN += 40; const y = window.scrollY; VISTAS.rent_publicaciones(true).then(() => window.scrollTo(0, y)); };
   $("#main").querySelectorAll("[data-rce]").forEach((b) => b.onclick = () => editarComposicion(r.publicaciones[Number(b.dataset.rce)], r.publicaciones));
 };
 function editarComposicion(x, todas) {
@@ -15250,14 +15326,19 @@ VISTAS.rent_revisiones = async () => {
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Revisiones pendientes</h1><p>Buscando…</p></div></div>`;
   const r = await contarRevisiones(); if (!r || S.tab !== "rent_revisiones") return;
   const vacio = !r.total;
+  // Con muchas: de a 10 por grupo, con «Mostrar todas»
+  S.rvTodo ??= {};
+  const lim = (k, xs) => S.rvTodo[k] ? xs : xs.slice(0, 10);
+  const mas = (k, xs) => xs.length > 10 && !S.rvTodo[k] ? `<div class="gl-mas"><button type="button" data-rvmas="${k}">Mostrar ${num(xs.length - 10)} más</button></div>` : "";
   const grupo = (tit, expl, filas) => filas ? `<div class="panel" style="margin-bottom:16px"><h2>${tit}</h2><p class="mut peq" style="margin:0 0 8px">${expl}</p>${filas}</div>` : "";
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Revisiones pendientes</h1><p>Lo que conviene completar para que el costo de cada venta sea correcto.</p></div></div>
     ${vacio ? `<div class="vacio"><b>No hay nada pendiente</b><span>Todas las publicaciones vendidas tienen su producto y las compras cierran con el stock.</span></div>` : ""}
-    ${grupo("Publicaciones vendidas sin producto", "Se vendieron en los últimos 90 días pero no tienen cargado qué producto llevan, así que sus ventas no tienen costo.", r.sin_producto.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Publicación</th><th class="n">Unidades vendidas</th><th></th></tr>${r.sin_producto.map((x) => `<tr><td>${esc(x.titulo)}<div class="peq mut">${esc(x.item_id)}</div></td><td class="n">${num(x.unidades)}</td><td class="n"><button class="btn chico lin" type="button" data-rvpub="${esc(x.item_id)}">Elegir producto</button></td></tr>`).join("")}</table></div>` : "")}
-    ${grupo("Productos sin compras cargadas", "Las publicaciones los llevan, pero no hay ninguna compra ni costo a mano.", r.sin_compra.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Producto</th><th></th></tr>${r.sin_compra.map((x) => `<tr><td>${esc(x.nombre ?? "")}<div class="peq mut">${esc(x.codigo ?? "")}</div></td><td class="n"><button class="btn chico lin" type="button" data-rvprod="${x.id}">Ver producto</button></td></tr>`).join("")}</table></div>` : "")}
-    ${grupo("Compras que no cierran con las ventas y el stock", "Puede deberse a devoluciones que volvieron a la venta, a una compra que falta cargar o a un código del mismo producto que no está agrupado.", r.no_cierran.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Producto</th><th class="n">Comprado</th><th class="n">Stock</th><th>Diferencia</th><th></th></tr>${r.no_cierran.map((x) => `<tr><td>${esc(x.nombre ?? "")}<div class="peq mut">${esc(x.codigo ?? "")}</div></td><td class="n">${num(x.comprado)}</td><td class="n">${num(x.stock)}</td><td>${x.ventas_de_mas ? `${num(x.ventas_de_mas)} unidades vendidas más de las que explican las compras` : ""}${x.stock_de_mas ? `${x.ventas_de_mas ? "; " : ""}${num(x.stock_de_mas)} unidades en stock más de las compradas` : ""}</td><td class="n"><button class="btn chico lin" type="button" data-rvprod="${x.id}">Ver producto</button></td></tr>`).join("")}</table></div>` : "")}`;
+    ${grupo("Publicaciones vendidas sin producto", "Se vendieron en los últimos 90 días pero no tienen cargado qué producto llevan, así que sus ventas no tienen costo.", r.sin_producto.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Publicación</th><th class="n">Unidades vendidas</th><th></th></tr>${lim("sin_producto", r.sin_producto).map((x) => `<tr><td>${esc(x.titulo)}<div class="peq mut">${esc(x.item_id)}</div></td><td class="n">${num(x.unidades)}</td><td class="n"><button class="btn chico lin" type="button" data-rvpub="${esc(x.item_id)}">Elegir producto</button></td></tr>`).join("")}</table></div>${mas("sin_producto", r.sin_producto)}` : "")}
+    ${grupo("Productos sin compras cargadas", "Las publicaciones los llevan, pero no hay ninguna compra ni costo a mano.", r.sin_compra.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Producto</th><th></th></tr>${lim("sin_compra", r.sin_compra).map((x) => `<tr><td>${esc(x.nombre ?? "")}<div class="peq mut">${esc(x.codigo ?? "")}</div></td><td class="n"><button class="btn chico lin" type="button" data-rvprod="${x.id}">Ver producto</button></td></tr>`).join("")}</table></div>${mas("sin_compra", r.sin_compra)}` : "")}
+    ${grupo("Compras que no cierran con las ventas y el stock", "Puede deberse a devoluciones que volvieron a la venta, a una compra que falta cargar o a un código del mismo producto que no está agrupado.", r.no_cierran.length ? `<div class="tabla-scroll"><table class="tabla"><tr><th>Producto</th><th class="n">Comprado</th><th class="n">Stock</th><th>Diferencia</th><th></th></tr>${lim("no_cierran", r.no_cierran).map((x) => `<tr><td>${esc(x.nombre ?? "")}<div class="peq mut">${esc(x.codigo ?? "")}</div></td><td class="n">${num(x.comprado)}</td><td class="n">${num(x.stock)}</td><td>${x.ventas_de_mas ? `${num(x.ventas_de_mas)} unidades vendidas más de las que explican las compras` : ""}${x.stock_de_mas ? `${x.ventas_de_mas ? "; " : ""}${num(x.stock_de_mas)} unidades en stock más de las compradas` : ""}</td><td class="n"><button class="btn chico lin" type="button" data-rvprod="${x.id}">Ver producto</button></td></tr>`).join("")}</table></div>${mas("no_cierran", r.no_cierran)}` : "")}`;
   $("#main").querySelectorAll("[data-rvpub]").forEach((b) => b.onclick = () => { S.rentPubFil = b.dataset.rvpub; ir("rent_publicaciones"); });
   $("#main").querySelectorAll("[data-rvprod]").forEach((b) => b.onclick = async () => { await prodsRent(); const p = (S.rentProds ?? []).find((x) => String(x.id) === b.dataset.rvprod); if (p) editarProducto(p, () => VISTAS.rent_revisiones()); });
+  $("#main").querySelectorAll("[data-rvmas]").forEach((b) => b.onclick = () => { S.rvTodo[b.dataset.rvmas] = true; const y = window.scrollY; VISTAS.rent_revisiones().then(() => window.scrollTo(0, y)); });
 };
 VISTAS.rent_compras = async () => {
   if (sinEmpRent("Compras")) return;
