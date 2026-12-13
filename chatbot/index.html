@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612132032";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612132129";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -366,6 +366,28 @@ body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inse
 .rt-ctot div{padding:9px 10px;border-right:1px solid var(--linea);min-width:0}.rt-ctot div:last-child{border:0}
 .rt-ctot b{display:block;font-size:16px}.rt-ctot span{font-size:12px;color:var(--piz)}
 .rt-cd-cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.pp-card{padding:16px 18px;margin-bottom:16px}
+.pp-av{display:flex;align-items:center;gap:12px}.pp-bar{flex:1;height:8px;border-radius:99px;background:var(--sup2);overflow:hidden;min-width:60px}.pp-bar i{display:block;height:100%;background:var(--pino);border-radius:99px}
+.pp-sig{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--pino-2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.pp-sig>div{display:grid;gap:2px;min-width:0}.pp-sig b{font-size:16px}.pp-sig span{font-size:13px;color:var(--piz)}
+.pp-els{display:grid;gap:7px;margin-top:12px}.pp-el{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}.pp-el .pp-bar{height:6px}
+.pp-dos{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.pp-bl{margin-bottom:20px}.pp-bl-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}.pp-bl-cab h2{margin:0;font-size:19px}
+.pp-alc{font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--cielo-2);color:var(--cielo)}
+.pp-ecab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--linea)}.pp-ecab b{font-size:16.5px}.pp-ecab .pp-av{flex:1 1 180px;min-width:150px}
+.pp-copia{padding:10px 16px;background:var(--cielo-2);border-bottom:1px solid var(--linea);font-size:13.5px}
+.pp-g>h3{font-size:13.5px;color:var(--piz);font-weight:600;margin:0;padding:10px 16px 0}
+.pp-paso{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--linea)}
+.pp-g:last-child .pp-paso:last-child{border-bottom:0}
+.pp-ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--linea);display:grid;place-items:center;margin-top:1px;box-sizing:border-box}
+.pp-paso.ok .pp-ck{background:var(--pino);border-color:var(--pino)}.pp-paso.ok .pp-ck::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.pp-paso.sig{background:color-mix(in srgb,var(--pino-2) 55%,var(--sup))}.pp-paso.sig .pp-ck{border-color:var(--pino)}
+.pp-paso b{font-weight:600;display:block}.pp-paso.ok b{color:var(--piz);font-weight:500}
+.pp-tx{font-size:13.5px;color:var(--piz);margin-top:2px}.pp-meta{font-size:12.5px;color:var(--piz);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pp-acc{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pp-lado{padding:14px 16px;margin-bottom:14px}.pp-lado .pp-el{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.pp-lado .pp-el .pp-bar{grid-column:1/-1;grid-row:2;height:6px}.pp-lado h2{font-size:16px;margin:0}
+@media (max-width:900px){.pp-dos{grid-template-columns:1fr}}
+@media (max-width:560px){.pp-paso{grid-template-columns:26px minmax(0,1fr)}.pp-acc{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:6px}.pp-sig{grid-template-columns:1fr}.pp-el{grid-template-columns:minmax(0,1fr) auto}.pp-el .pp-bar{grid-column:1/-1;grid-row:2}}
 .aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
@@ -2438,6 +2460,91 @@ async function pintarAvisosBtn() {
   b.classList.toggle("pri", !activos); b.classList.toggle("lin", activos);
   b.onclick = () => { $("#riel").classList.remove("abierto"); ir("misnotif"); };
 }
+// ---------- Primeros pasos (maqueta aprobada por Leandro el 13/12/2026) ----------
+// Lo del cliente se hace una vez para todas sus empresas; lo que necesita su propio CUIT va por empresa. Cada paso se
+// marca solo en el servidor (pasos.ts). Lo ven los administradores; los recomendados se pueden ocultar.
+const PP = {
+  app: ["Equipo y avisos", "Instalá la app y activá las notificaciones", "Cada persona en su celular. Avisa al momento de cada pregunta, venta o factura.", 1, "Cómo hacerlo"],
+  eq: ["Equipo y avisos", "Invitá a tu equipo y elegí qué atiende cada uno", "Una persona puede trabajar en una o en varias de tus empresas, con distinto rol en cada una. Si trabajás solo, salteá este paso.", 5, "Invitar", "equipo"],
+  bot: ["Preguntas", "Contale al bot cómo trabajás", "Envíos, garantía, horarios, factura y formas de pago. Por defecto vale para todas las cuentas; si una empresa trabaja distinto, lo marcás.", 10, "Empezar", "conocimiento"],
+  imp: ["Depósito", "Elegí cómo imprimís las etiquetas", "Las impresoras y el circuito de despacho son del depósito: sirven para los envíos de todas tus empresas.", 3, "Elegir", "impresoras"],
+  ml: ["Datos y cuentas", "Conectá las cuentas de MercadoLibre de esta empresa", "Si esta razón social vende con más de una cuenta, conectá cada una.", 2, "Conectar", "cuentas"],
+  tn: ["Datos y cuentas", "Conectá la tienda de Tiendanube de esta empresa", "Para traer sus ventas y despacharlas desde Mostrador.", 2, "Conectar", "tiendanube"],
+  correo: ["Datos y cuentas", "Cargá los datos de MiCorreo", "Usuario y clave de la API de Correo Argentino de esta empresa.", 3, "Cargar", "correo"],
+  fiscal: ["Datos y cuentas", "Completá los datos fiscales", "Razón social, CUIT y condición frente al IVA de esta empresa.", 3, "Completar"],
+  prob: ["Preguntas", "Mirá las primeras respuestas del bot", "Probalo con una pregunta de prueba antes de dejarlo solo. Se marca cuando responde la primera pregunta real.", 2, "Probar", "probar"],
+  comp: ["Rentabilidad", "Cargá qué lleva cada publicación", "Para saber el costo de cada venta. Empezá por las que más venden.", 15, "Cargar", "rent_publicaciones"],
+  compras: ["Rentabilidad", "Cargá las últimas compras de esta empresa", "De ahí sale el costo del producto: la factura del proveedor o el despacho de importación.", 10, "Cargar", "rent_compras"],
+  arca: ["Facturación", "Autorizá a Mostrador en ARCA con el CUIT de esta empresa", "Una delegación en la web de ARCA con la clave fiscal de quien la representa. Cada CUIT necesita la suya.", 5, "Ver cómo", "fact_config"],
+  mp: ["Facturación", "Conectá la cuenta de Mercado Pago de esta empresa", "Para facturar cada cobro apenas entra.", 1, "Conectar", "fact_config"],
+};
+const ppLista = (r) => [...r.comun.map((p) => ({ ...p, k: `c:${p.id}`, emp: null })), ...r.empresas.flatMap((e) => e.pasos.map((p) => ({ ...p, k: `${e.id}:${p.id}`, emp: e })))];
+const ppSigue = (r) => ppLista(r).find((p) => !p.hecho && !r.ocultos.includes(p.k));
+const ppCuenta = (xs) => `${xs.filter((p) => p.hecho).length === xs.length ? "Listo" : `${num(xs.filter((p) => p.hecho).length)} de ${num(xs.length)}`}`;
+const ppPct = (xs) => xs.length ? xs.filter((p) => p.hecho).length / xs.length * 100 : 100;
+function ppEmpLineas(r) {
+  const L = ppLista(r), fila = (n, xs) => `<div class="pp-el"><span>${esc(n)}</span><div class="pp-bar"><i style="width:${ppPct(xs).toFixed(0)}%"></i></div><span class="mut">${ppCuenta(xs)}</span></div>`;
+  return (r.empresas.length > 1 ? r.empresas.map((e) => fila(e.nombre, L.filter((p) => p.emp?.id === e.id))).join("") : "") + (r.comun.length && r.empresas.length > 1 ? fila("Para todas", L.filter((p) => !p.emp)) : "");
+}
+async function ppIr(k, r) {
+  const [scope, id] = k.split(":"), d = PP[id]; if (!d) return;
+  if (id === "app") { if (!instalada()) pasosInstalar(); else activarAvisos(); return; }
+  const empId = scope === "c" ? null : scope;
+  let tab = d[5];
+  if (id === "fiscal") { const e = r.empresas.find((x) => x.id === empId); tab = e?.servicios.includes("rentabilidad") ? "rent_fiscal" : "fact_config"; }
+  // Lo de otra empresa del cliente: se pasa a esa empresa (si la administra) y se abre ahí
+  if (empId && empId !== (S.clienteId || S.soporte) && S.yo?.clientes.some((x) => x.id === empId) && !S.soporte) {
+    elegirCliente(empId); await recargar(); armarSelector(); armarNav();
+  } else if (empId && empId !== (S.clienteId || S.soporte) && !S.soporte) { aviso("Esa empresa la administra otra persona del cliente"); return; }
+  ir(tab);
+}
+async function ppTarjeta() {
+  const caja = $("#ppCard"); if (!caja || esOp() || (S.rol === "admin" && !S.soporte)) return;
+  const emp = S.clienteId || S.soporte || S.yo?.clientes.find((x) => x.rol === "admin")?.id; if (!emp) return;
+  const r = await api("primeros_pasos", { cliente_id: emp, __cli: emp }).catch(() => null);
+  S.pp = r; if (!r || !$("#ppCard")) return;
+  const s = ppSigue(r);
+  if (r.cerrado || r.hechos === r.total || !s) { caja.innerHTML = ""; return; }
+  const d = PP[s.id];
+  caja.innerHTML = `<div class="panel pp-card"><div class="fila" style="justify-content:space-between;align-items:baseline;gap:10px"><h2 style="margin:0">Primeros pasos${r.empresas.length > 1 && r.cliente ? ` de ${esc(r.cliente.nombre)}` : ""}</h2>${!r.obl_falta ? `<button type="button" class="lnk peq" data-ppcerrar>Ocultar</button>` : ""}</div>
+    <p class="mut peq" style="margin:2px 0 10px">Lo que falta para que Mostrador trabaje solo${r.empresas.length > 1 ? ", en todas tus empresas" : ""}.</p>
+    <div class="pp-av"><div class="pp-bar"><i style="width:${(r.hechos / r.total * 100).toFixed(0)}%"></i></div><b>${num(r.hechos)} de ${num(r.total)}</b></div>
+    <div class="pp-sig"><div><span>Sigue${r.empresas.length > 1 ? ` · ${s.emp ? esc(s.emp.nombre) : "para todas tus empresas"}` : ""}</span><b>${esc(d[1])}</b><span>Unos ${d[3]} min</span></div><button type="button" class="btn pri" data-ppir="${esc(s.k)}">${d[4]}</button></div>
+    ${r.empresas.length > 1 ? `<div class="pp-els">${ppEmpLineas(r)}</div>` : ""}
+    <div style="margin-top:12px"><button type="button" class="lnk" data-ppver>Ver todos los pasos</button></div></div>`;
+}
+async function vistaPrimerosPasos() {
+  const emp = S.clienteId || S.soporte || S.yo?.clientes.find((x) => x.rol === "admin")?.id;
+  if (!emp) { $("#main").innerHTML = `<div class="panel vacio"><b>Elegí una empresa</b></div>`; return; }
+  if (!$("#ppPag")) $("#main").innerHTML = cargandoPantalla();
+  const r = await seguro(() => api("primeros_pasos", { cliente_id: emp, __cli: emp })); if (!r || S.tab !== "primeros_pasos") return;
+  S.pp = r;
+  const s = ppSigue(r), L = ppLista(r), varias = r.empresas.length > 1;
+  const paso = (p) => { if (r.ocultos.includes(p.k)) return ""; const d = PP[p.id]; if (!d) return ""; const es = s?.k === p.k;
+    return `<div class="pp-paso ${p.hecho ? "ok" : ""} ${es ? "sig" : ""}"><span class="pp-ck" aria-hidden="true"></span><div><b>${esc(d[1])}</b>${p.hecho ? (p.prog ? `<div class="pp-tx">${esc(p.prog)}</div>` : "") : `<div class="pp-tx">${esc(d[2])}</div><div class="pp-meta"><span class="chip">${p.obl ? "Obligatorio" : "Recomendado"}</span><span>Unos ${d[3]} min</span>${p.prog ? `<span>· ${esc(p.prog)}</span>` : ""}</div>`}</div>
+      <div class="pp-acc">${p.hecho ? `<span class="chip c-respondida">Hecho</span>` : `<button type="button" class="btn ${es ? "pri" : "lin"} chico" data-ppir="${esc(p.k)}">${d[4]}</button>${p.obl ? "" : `<button type="button" class="lnk peq" data-ppoc="${esc(p.k)}">Lo hago después</button>`}`}</div></div>`; };
+  const grupos = (xs) => { const gs = [...new Set(xs.map((p) => PP[p.id]?.[0]).filter(Boolean))]; return gs.map((g) => { const h = xs.filter((p) => PP[p.id]?.[0] === g).map(paso).join(""); return h ? `<div class="pp-g"><h3>${esc(g)}</h3>${h}</div>` : ""; }).join(""); };
+  const lc = L.filter((p) => !p.emp);
+  const oblF = L.filter((p) => p.obl && !p.hecho), minF = oblF.reduce((a, p) => a + (PP[p.id]?.[3] ?? 0), 0);
+  $("#main").innerHTML = `<div id="ppPag"><div class="cabecera"><div><h1>Primeros pasos</h1><p>${varias ? "Lo que vale para todas tus empresas se hace una sola vez. Lo de cada empresa (su CUIT, sus cuentas, sus cobros) va aparte, y solo aparece lo que esa empresa tiene contratado. " : ""}Cada paso se marca solo cuando está hecho.</p></div></div>
+    <div class="pp-dos"><div>
+      ${lc.length ? `<section class="pp-bl"><div class="pp-bl-cab"><h2>${varias ? "Para todas tus empresas" : "Lo general"}</h2>${r.cliente && varias ? `<span class="pp-alc">${esc(r.cliente.nombre)}</span>` : ""}</div>${varias ? `<p class="mut peq" style="margin:0 0 8px">Se hace una sola vez y sirve para todas.</p>` : ""}<div class="panel" style="padding:0">${grupos(lc)}</div></section>` : ""}
+      ${r.empresas.map((e) => { const le = L.filter((p) => p.emp?.id === e.id);
+        return `<section class="pp-bl"><div class="panel" style="padding:0"><div class="pp-ecab"><div><b>${esc(e.nombre)}</b>${e.cuit ? `<div class="mut peq">CUIT ${esc(String(e.cuit).replace(/^(\d{2})(\d{8})(\d)$/, "$1-$2-$3"))}</div>` : ""}</div><div class="pp-av"><div class="pp-bar"><i style="width:${ppPct(le).toFixed(0)}%"></i></div><span class="peq mut">${ppCuenta(le)}</span></div></div>
+        ${grupos(le)}</div></section>`; }).join("")}
+      ${r.ocultos.length ? `<button type="button" class="lnk" data-ppvoc>Ver los ocultos (${num(r.ocultos.length)})</button>` : ""}
+    </div><aside>
+      <div class="panel pp-lado"><h2>Avance</h2><div class="pp-av" style="margin-top:8px"><div class="pp-bar"><i style="width:${(r.hechos / r.total * 100).toFixed(0)}%"></i></div><b>${num(r.hechos)} de ${num(r.total)}</b></div>${varias ? `<div class="pp-els">${ppEmpLineas(r)}</div>` : ""}<p class="mut peq" style="margin:10px 0 0">${oblF.length ? `Faltan ${num(oblF.length)} ${oblF.length === 1 ? "paso obligatorio" : "pasos obligatorios"}, unos ${num(minF)} minutos en total.` : "Ya hiciste todo lo obligatorio."}</p>${!oblF.length ? `<button type="button" class="btn lin chico" style="margin-top:10px" data-ppcerrar>${r.cerrado ? "Volver a mostrar en Inicio" : "Ocultar de Inicio"}</button>` : ""}</div>
+      <div class="panel pp-lado"><h2>¿Tenés otra empresa?</h2><p class="mut peq" style="margin:4px 0 0">Otra razón social con su CUIT se suma al mismo cliente y comparte el equipo, el bot y el depósito. Escribinos y la agregamos: aparece acá con sus pasos.</p></div>
+    </aside></div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest("[data-ppir]"); if (a && S.pp) { ppIr(a.dataset.ppir, S.pp); return; }
+  if (e.target.closest("[data-ppver]")) { ir("primeros_pasos"); return; }
+  const o = e.target.closest("[data-ppoc]"); if (o) { if (await seguro(() => api("pp_ocultar", { clave: o.dataset.ppoc, on: true, __cli: S.clienteId || S.soporte }))) VISTAS.primeros_pasos(); return; }
+  if (e.target.closest("[data-ppvoc]")) { for (const k of S.pp?.ocultos ?? []) await api("pp_ocultar", { clave: k, on: false, __cli: S.clienteId || S.soporte }).catch(() => {}); VISTAS.primeros_pasos(); return; }
+  if (e.target.closest("[data-ppcerrar]")) { const on = !S.pp?.cerrado; if (await seguro(() => api("pp_cerrar", { on, __cli: S.clienteId || S.soporte }))) { if (S.tab === "primeros_pasos") VISTAS.primeros_pasos(); else $("#ppCard") && ($("#ppCard").innerHTML = ""); } }
+});
 // Invitación a instalar la app, arriba de Inicio, para quien entra desde el navegador del celular.
 // Android: «Instalar» abre el aviso del teléfono (si Chrome lo ofrece); iPhone y el resto: «Cómo instalar» con los pasos.
 // «Ahora no» la oculta 30 días; instalada no aparece nunca.
@@ -2872,8 +2979,11 @@ function cajon(html, centro = false) {
 const foto = (u, cls = "foto") => u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<div class="${cls} sin">sin foto</div>`;
 
 // ================= HOY =================
+VISTAS.primeros_pasos = vistaPrimerosPasos;
 VISTAS.hoy = async () => {
   await recargar(); armarNav();
+  // Primeros pasos: se piden cuando Inicio ya está dibujado
+  (async () => { for (let i = 0; i < 60 && S.tab === "hoy" && !$("#ppCard"); i++) await new Promise((ok) => setTimeout(ok, 150)); ppTarjeta(); })();
   // Lo pendiente del negocio (para el dueño de la app sin negocio elegido: solo las preguntas, como antes)
   const emp = S.rol === "admin" && !S.soporte ? S.empSel || null : empRec();
   const veDev = emp && modsActuales().has("devoluciones") && (!esOp() || vistasPermitidas().has("devoluciones"));
@@ -2889,7 +2999,7 @@ VISTAS.hoy = async () => {
   const tareas = tareasInicio(pd, dv, filas);
   const n = tareas.length;
   $("#main").innerHTML = `
-    ${cartelInstalar()}
+    ${cartelInstalar()}<div id="ppCard"></div>
     <div class="portada">
       <div class="contador ${n ? "" : "cero"}">${n}</div>
       <div><h1>${n === 0 ? "Nada esperándote" : n === 1 ? "Una cosa pendiente" : `${n} cosas pendientes`}</h1>
@@ -3052,7 +3162,7 @@ VISTAS.bandeja = async () => {
   const n = filas.length, nombre = (S.yo?.usuario?.nombre ?? "").split(" ")[0];
   const emps = S.clienteId ? [clienteYo(S.clienteId)] : (S.yo?.clientes ?? []);
   $("#main").innerHTML = `
-    ${cartelInstalar()}
+    ${cartelInstalar()}<div id="ppCard"></div>
     <div class="portada">
       <div class="contador ${n ? "" : "cero"}">${n}</div>
       <div><h1>${nombre ? `Hola, ${esc(nombre)}` : "Tu bandeja"}</h1>
@@ -7363,9 +7473,21 @@ const cuitTxt = (c) => { const s = String(c ?? ""); return s.length === 11 ? `${
 const haceTxt = (f) => { if (!f) return "—"; const m = Math.round((Date.now() - Date.parse(f)) / 60000); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 const NOM_SERV = (cat, k) => cat.find((c) => c.codigo === k)?.nombre ?? k;
 const idCli = (g) => g.id ?? `e:${g.empresa_suelta}`;
+// Primeros pasos de cada cliente (panel del dueño): avance, en qué paso está cada empresa y si quedó trabado
+const PP_ABR = { app: "Instalar la app", eq: "Invitar al equipo", bot: "Contarle al bot cómo trabaja", imp: "Elegir impresora", ml: "Conectar MercadoLibre", tn: "Conectar Tiendanube", correo: "Cargar MiCorreo", fiscal: "Datos fiscales", prob: "Primeras respuestas del bot", comp: "Qué lleva cada publicación", compras: "Cargar compras", arca: "Autorizar en ARCA", mp: "Conectar Mercado Pago" };
+function ppCelda(gid) {
+  const x = (S.ppCli ?? []).find((y) => y.grupo_id === gid);
+  if (!x) return S.ppCli ? `<span class="mut">—</span>` : `<span class="mut peq">…</span>`;
+  if (x.hechos === x.total) return `<span class="chip c-respondida">Listo</span>`;
+  const dias = x.sin_avanzar_desde ? Math.floor((Date.now() - new Date(x.sin_avanzar_desde).getTime()) / 86400_000) : 0;
+  const donde = [...(x.comun.sigue ? [`Para todas: ${PP_ABR[x.comun.sigue] ?? x.comun.sigue}`] : []), ...x.empresas.filter((e) => e.sigue).map((e) => `${e.nombre}: ${PP_ABR[e.sigue] ?? e.sigue}`)];
+  return `<div class="pp-av" style="min-width:130px"><div class="pp-bar" style="height:6px"><i style="width:${(x.hechos / x.total * 100).toFixed(0)}%"></i></div><span class="peq">${num(x.hechos)} de ${num(x.total)}</span></div>
+    ${donde.length ? `<div class="peq mut" style="margin-top:4px">${donde.slice(0, 2).map(esc).join("<br>")}${donde.length > 2 ? `<br>y ${num(donde.length - 2)} más` : ""}</div>` : ""}${dias > 3 ? `<div class="peq" style="color:var(--ladrillo)">Sin avanzar hace ${num(dias)} días</div>` : ""}`;
+}
 VISTAS.clientes = async () => {
   const [d, c] = await Promise.all([seguro(() => api("emp_lista")), seguro(() => api("cat_lista"))]);
   if (!d || !c || S.tab !== "clientes") return;
+  api("pp_clientes", {}, 120_000).then((x) => { S.ppCli = x?.clientes ?? []; document.querySelectorAll("[data-ppg]").forEach((td) => td.innerHTML = ppCelda(td.dataset.ppg)); }).catch(() => { S.ppCli = []; });
   S.empF ??= { q: "", est: "", serv: "", plan: "", ord: "recientes", pag: 0 };
   const F = S.empF, cat = c.catalogo, T = d.totales;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Clientes</h1><p>Cada cliente puede tener varias empresas. Los servicios se contratan por empresa. Buscá, filtrá y entrá a su ficha.</p></div><button class="btn osc" id="eW">Dar de alta un cliente</button></div>
@@ -7384,12 +7506,12 @@ VISTAS.clientes = async () => {
     l.sort(F.ord === "nombre" ? (a, b) => a.nombre.localeCompare(b.nombre, "es") : F.ord === "uso" ? (a, b) => String(b.ultimo_uso ?? "").localeCompare(String(a.ultimo_uso ?? "")) : (a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     const POR = 25, pags = Math.max(1, Math.ceil(l.length / POR)); F.pag = Math.min(F.pag, pags - 1);
     const vis = l.slice(F.pag * POR, F.pag * POR + POR);
-    $("#eTab").innerHTML = `<table class="tabla apilable" style="min-width:820px"><tr><th style="width:28px"><input type="checkbox" id="eTodas" aria-label="Elegir todos"></th><th>Cliente</th><th>Empresas y servicios</th><th>Plan</th><th>Usuarios</th><th>Estado</th><th>Último uso</th><th></th></tr>
+    $("#eTab").innerHTML = `<table class="tabla apilable" style="min-width:820px"><tr><th style="width:28px"><input type="checkbox" id="eTodas" aria-label="Elegir todos"></th><th>Cliente</th><th>Empresas y servicios</th><th>Plan</th><th>Usuarios</th><th>Estado</th><th>Primeros pasos</th><th>Último uso</th><th></th></tr>
       ${vis.map((g) => `<tr><td>${g.id ? `<input type="checkbox" class="eSel" value="${g.id}" aria-label="Elegir ${esc(g.nombre)}">` : ""}</td>
         <td><b>${esc(g.nombre)}</b><div class="peq mut">${g.empresas.length === 1 ? "1 empresa" : `${g.empresas.length} empresas`}</div></td>
         <td>${g.empresas.map((e) => { const act = e.servicios.filter((s) => s.estado !== "baja"); return `<div style="padding:2px 0"><span class="peq" style="font-weight:500">${esc(e.nombre)}</span>${e.activa === false ? ` <span class="chip c-urg">Suspendida</span>` : ""}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${act.slice(0, 4).map((s) => `<span class="chip ${s.estado === "activo" ? "c-ok" : s.estado === "suspendido" ? "c-urg" : "c-mot"}" title="${esc(EST_SERV[s.estado]?.[0] ?? "")}">${esc(NOM_SERV(cat, s.servicio))}</span>`).join("")}${act.length > 4 ? `<span class="chip">+${act.length - 4}</span>` : ""}${act.length ? "" : `<span class="peq mut">Sin servicios</span>`}</div></div>`; }).join("")}</td>
-        <td>${esc(g.plan_nombre ?? "A medida")}</td><td>${g.usuarios}</td><td>${chipEst(EST_EMP, g.estado_comercial)}</td><td class="mut">${haceTxt(g.ultimo_uso)}</td>
-        <td><button class="btn lin chico" data-abrir="${idCli(g)}">Abrir</button></td></tr>`).join("") || `<tr><td colspan="8" class="mut">No hay clientes con esos filtros.</td></tr>`}</table>
+        <td>${esc(g.plan_nombre ?? "A medida")}</td><td>${g.usuarios}</td><td>${chipEst(EST_EMP, g.estado_comercial)}</td><td data-ppg="${esc(String(g.id ?? ""))}">${ppCelda(g.id)}</td><td class="mut">${haceTxt(g.ultimo_uso)}</td>
+        <td><button class="btn lin chico" data-abrir="${idCli(g)}">Abrir</button></td></tr>`).join("") || `<tr><td colspan="9" class="mut">No hay clientes con esos filtros.</td></tr>`}</table>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 14px" class="peq mut">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Con los elegidos: <button class="btn lin chico" data-lote="servicio">Agregar un servicio</button><button class="btn lin chico" data-lote="plan">Cambiar de plan</button><button class="btn lin chico" data-lote="suspender">Suspender</button></div>
         <div style="display:flex;gap:8px;align-items:center">${l.length ? `${F.pag * POR + 1}–${Math.min(l.length, F.pag * POR + POR)} de ${l.length}` : "0"} <button class="btn lin chico" data-pag="-1" ${F.pag ? "" : "disabled"}>Anterior</button><button class="btn lin chico" data-pag="1" ${F.pag < pags - 1 ? "" : "disabled"}>Siguiente</button></div></div>`;
@@ -15921,7 +16043,7 @@ function vistasPermitidas() {
   let l;
   if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
-  else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0])];
+  else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
   l.push("misnotif");
   return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
