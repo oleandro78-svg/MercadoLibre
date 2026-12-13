@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131813";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131945";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -14744,17 +14744,51 @@ VISTAS.rent_juntos = async () => {
 };
 
 // 8. Posventa → Por publicación
+// Con muchas publicaciones: la misma lista que Rentabilidad (buscador, orden, filtros con su cantidad, de a 12 y el
+// detalle al costado). Al entrar se ve enseguida el último cálculo y el nuevo se hace detrás.
 async function vistaPorPub() {
-  $("#main").innerHTML = posventaTabs() + `<div class="panel vacio">${buscandoTxt("Calculando")}</div>`; enlazarPvTabs();
-  const r = await seguro(() => rApi("rent_reclamos_pub", {}, 120_000)); if (!r || S.tab !== "devoluciones" || S.pvTab !== "porpub") return;
-  $("#main").innerHTML = posventaTabs() + `<p class="mut" style="margin:0 0 10px">Ventas de los últimos 90 días: cuántas tuvieron reclamo, el motivo más frecuente y la plata devuelta en esas ventas según Mercado Pago. Las cancelaciones del comprador antes del envío no cuentan como reclamo.</p>
+  const id = (S.ppId = (S.ppId ?? 0) + 1), vivo = () => S.tab === "devoluciones" && S.pvTab === "porpub" && S.ppId === id;
+  const g = await rApi("rent_reclamos_pub", { guardado: true }, 20_000).catch(() => null);
+  if (!vivo()) return;
+  const hay = g && !g.vacio;
+  if (hay) pintarPorPub(g, "act");
+  else { $("#main").innerHTML = posventaTabs() + `<div class="panel vacio">${buscandoTxt("Calculando")}</div>`; enlazarPvTabs(); }
+  const r = hay ? await rApi("rent_reclamos_pub", {}, 120_000).catch(() => null) : await seguro(() => rApi("rent_reclamos_pub", {}, 120_000));
+  if (!vivo()) return;
+  if (!r) { if (hay) ppCalc(g.calculado_at, "error"); return; }
+  const y = window.scrollY; pintarPorPub(r, "ok"); if (hay) window.scrollTo(0, y);
+}
+function ppCalc(at, modo) {
+  const el = $("#ppCalc"); if (!el) return;
+  if (!at) { el.textContent = ""; return; }
+  const dias = Math.floor((Date.now() - new Date(at).getTime()) / 86400_000);
+  el.textContent = modo === "act" ? `Calculado el ${fdFH(at)}${dias >= 1 ? ` (hace ${dias === 1 ? "1 día" : `${dias} días`})` : ""} · actualizando…` : modo === "error" ? `No se pudo actualizar: se muestra lo calculado el ${fdFH(at)}.` : `Actualizado el ${fdFH(at)}`;
+  el.classList.toggle("act", modo === "act");
+}
+function pintarPorPub(r, modo) {
+  const it = r.items ?? [], recl = it.reduce((a, x) => a + x.reclamos, 0), dev = it.reduce((a, x) => a + (Number(x.devuelto) || 0), 0);
+  // Plata que se fue de la cuenta: en rojo, sin signo
+  const devTxt = (v) => Math.abs(v) >= 1 ? `<span class="rt-neg">${pesos0(Math.abs(v))}</span>` : "—";
+  $("#main").innerHTML = posventaTabs() + `<p class="mut" style="margin:0 0 6px">Ventas de los últimos 90 días: cuántas tuvieron reclamo, el motivo más frecuente y la plata devuelta en esas ventas según Mercado Pago. Las cancelaciones del comprador antes del envío no cuentan como reclamo.</p>
+    <p class="rt-calc mut peq" id="ppCalc" style="margin:0 0 12px"></p>
     ${r.actualizando ? `<div class="rt-rev" style="margin:0 0 12px">Se están completando los reclamos de las ventas más viejas: en la próxima hora pueden aparecer más.</div>` : ""}
-    ${r.items.length ? `<div class="panel"><div class="tabla-scroll"><table class="tabla gx-t"><tr><th>Publicación</th><th class="n">Ventas</th><th class="n">Reclamos</th><th class="n">% de las ventas</th><th>Motivo más frecuente</th><th class="n">Plata devuelta</th></tr>
-      ${r.items.map((x) => `<tr><td>${pubCel(x.titulo, x.thumbnail)}</td><td class="n">${num(x.ventas)}</td><td class="n">${num(x.reclamos)}</td><td class="n ${x.pct >= 10 ? "rt-neg" : ""}">${pctV(x.pct)}</td><td>${esc(x.motivo ?? "—")}</td><td class="n ${signo(x.devuelto)}">${pzS(x.devuelto)}</td></tr>`).join("")}</table></div></div>`
+    ${it.length ? `<div class="medidas"><div class="medida"><b class="med-grande">${num(it.length)}</b><span>${it.length === 1 ? "publicación con reclamos" : "publicaciones con reclamos"}</span></div><div class="medida"><b class="med-grande">${num(recl)}</b><span>${recl === 1 ? "reclamo" : "reclamos"}</span></div><div class="medida"><b class="med-grande ${Math.abs(dev) >= 1 ? "rt-neg" : ""}" style="white-space:nowrap">${pesos0(Math.abs(dev))}</b><span>plata devuelta</span></div></div>
+      <div id="ppL" style="margin-top:14px"></div>`
       : `<div class="panel vacio"><b>No hubo reclamos en las ventas de los últimos 90 días</b></div>`}
     <p class="mut peq" style="margin:10px 2px 0">Solo lo ven los administradores del negocio y quienes tienen habilitada Rentabilidad.</p>`;
   enlazarPvTabs();
-  gxFichas();
+  ppCalc(r.calculado_at, modo);
+  if (!it.length) return;
+  gxLista($("#ppL"), {
+    clave: "porpub", items: it, id: (x) => x.item_id, texto: (x) => `${x.titulo ?? ""} ${x.item_id}`, vacio: "No hubo reclamos.",
+    filtros: [["todas", "Todas"], ["alto", "10 % o más con reclamo", (x) => Number(x.pct) >= 10], ["plata", "Con plata devuelta", (x) => Math.abs(Number(x.devuelto) || 0) >= 1]],
+    orden: [["recl", "Más reclamos", (a, b) => b.reclamos - a.reclamos || (b.pct ?? 0) - (a.pct ?? 0)], ["pct", "Mayor % de las ventas", (a, b) => (b.pct ?? 0) - (a.pct ?? 0) || b.reclamos - a.reclamos], ["dev", "Más plata devuelta", (a, b) => (Number(a.devuelto) || 0) - (Number(b.devuelto) || 0)], ["ventas", "Más ventas", (a, b) => b.ventas - a.ventas]],
+    fila: (x) => ({ foto: x.thumbnail, titulo: x.titulo, sub: `${num(x.ventas)} ${x.ventas === 1 ? "venta" : "ventas"}${x.motivo ? ` · ${esc(x.motivo)}` : ""}`, der: `<b class="${Number(x.pct) >= 10 ? "rt-neg" : ""}">${pctV(x.pct)}</b><span>${num(x.reclamos)} ${x.reclamos === 1 ? "reclamo" : "reclamos"}</span>` }),
+    det: (x) => `<h2 class="gl-h">${esc(x.titulo ?? "")}</h2><p class="mut peq" style="margin:-4px 0 10px">${esc(x.item_id)}</p>${glKv([["Ventas", num(x.ventas)], ["Con reclamo", `<b>${num(x.reclamos)}</b>`], ["% de las ventas", `<b class="${Number(x.pct) >= 10 ? "rt-neg" : ""}">${pctV(x.pct)}</b>`], x.cancelaciones ? ["Cancelaciones del comprador (no cuentan)", num(x.cancelaciones)] : null, ["Plata devuelta", devTxt(Number(x.devuelto) || 0)]])}
+      ${x.motivos?.length ? `<h3 class="gl-h3">Motivos</h3><ul class="gl-ul">${x.motivos.map(([m, n]) => `<li>${esc(m)} <span class="mut">(${num(n)})</span></li>`).join("")}</ul>` : x.motivo ? `<h3 class="gl-h3">Motivo más frecuente</h3><p>${esc(x.motivo)}</p>` : ""}
+      <div class="fila" style="margin-top:14px"><button class="btn lin" type="button" data-sim="${esc(x.item_id)}">Abrir en el simulador de precio</button></div>`,
+    alPintar: (caja) => caja.querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => { S.sim = { modo: "precio", item_id: b.dataset.sim }; ir("rent_simulador"); }),
+  });
 }
 
 // ---------- Simulador de precio ----------
