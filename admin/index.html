@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131805";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131813";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -331,6 +331,25 @@ tr.fact-emitiendo td{background:var(--sup2);color:var(--piz)}.fact-bloq{font-siz
 .va-op>span,.va-sub>span{display:grid;gap:2px;min-width:0}
 .va-op input,.va-sub input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--pino)}
 .va-sub{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--pino);background:var(--sup2);border-radius:0 10px 10px 0}
+.inst-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.inst-ico img{width:44px;height:44px;border-radius:11px;display:block}
+.inst-card b{display:block}.inst-card span{display:block;font-size:13.5px;color:var(--piz)}
+.inst-acc{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.inst-paso{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0}
+.inst-paso i{width:28px;height:28px;border-radius:50%;background:var(--pino-2);color:var(--pino);display:grid;place-items:center;font-style:normal;font-weight:700}
+.esq-chips{display:flex;gap:8px;margin:0 0 12px}.esq-chips i{display:block;height:26px;border-radius:999px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
+.esq-chat{display:grid;gap:10px;padding:18px}.esq-chat i{display:block;height:44px;border-radius:14px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
+.esq-chat i:nth-child(odd){width:62%}.esq-chat i:nth-child(even){width:54%;justify-self:end}
+.esq-d{height:11px;width:38%;margin-top:7px}.esq-f .esq-c{margin-bottom:0}
+/* Arranque: mientras se verifica la sesión, la forma de la app en vez de la pantalla vacía */
+.arr-esq{display:none}
+body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inset:0;z-index:5;background:var(--papel)}
+.arr-esq .a-cab{height:56px;background:var(--sup);border-bottom:1px solid var(--linea);flex:none;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
+.arr-esq .a-cue{flex:1;padding:16px;overflow:hidden}
+.arr-esq .a-inf{height:58px;background:var(--sup);border-top:1px solid var(--linea);flex:none;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box}
+@media (min-width:961px){.arr-esq .a-inf,.arr-esq .a-cab{display:none}.arr-esq .a-cue{padding:28px max(40px,calc(50% - 560px))}}
+.arr-esq .a-cue>i{display:block;border-radius:6px;background:linear-gradient(90deg,var(--sup2) 0%,color-mix(in srgb,var(--sup2) 40%,var(--sup)) 50%,var(--sup2) 100%);background-size:200% 100%;animation:dpBrillo 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){.esq i,.esq-pant>i,.esq-chips i,.esq-chat i,.arr-esq i{animation:none!important}}
 .aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
@@ -1868,6 +1887,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 <script src="../chatbot/skins/skins.js"></script>
 </head>
 <body class="verificando">
+<div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
 
 <!-- ============ INGRESO ============ -->
 <section class="ingreso" id="ingreso">
@@ -2343,7 +2363,7 @@ function iniciarAvisos() {
 // (el navegador exige que la persona toque un botón para dar el permiso, por eso se muestra el cartel).
 async function avisosPorDefecto() {
   try {
-    if (!pushPosible()) { if (esIOS() && !instalada() && !sessionStorage.getItem("avIOS")) { sessionStorage.setItem("avIOS", "1"); explicarAvisos(); } return; }
+    if (!pushPosible()) { if (esIOS() && !instalada() && !muestraInstalar() && !sessionStorage.getItem("avIOS")) { sessionStorage.setItem("avIOS", "1"); explicarAvisos(); } return; }
     if (Notification.permission === "granted") { if (!(await suscripcionActual())) await activarAvisos(); return; }
     if (Notification.permission !== "default" || document.querySelector(".velo")) return;
     const v = cajon(`<div class="cajon-cab"><div><h2>Notificaciones</h2></div></div>
@@ -2402,8 +2422,52 @@ async function pintarAvisosBtn() {
   b.classList.toggle("pri", !activos); b.classList.toggle("lin", activos);
   b.onclick = () => { $("#riel").classList.remove("abierto"); ir("misnotif"); };
 }
+// Invitación a instalar la app, arriba de Inicio, para quien entra desde el navegador del celular.
+// Android: «Instalar» abre el aviso del teléfono (si Chrome lo ofrece); iPhone y el resto: «Cómo instalar» con los pasos.
+// «Ahora no» la oculta 30 días; instalada no aparece nunca.
+const INST_NO = "mostrador_instalar_no";
+function muestraInstalar() {
+  if (instalada() || !matchMedia("(max-width: 960px)").matches || !matchMedia("(pointer: coarse)").matches) return false;
+  try { const v = Number(localStorage.getItem(INST_NO) || 0); if (v && Date.now() - v < 30 * 86400000) return false; } catch {}
+  return true;
+}
+function cartelInstalar() {
+  if (!muestraInstalar()) return "";
+  const ios = esIOS(), prompt = typeof pedidoInstalar !== "undefined" && !!pedidoInstalar;
+  return `<div class="inst-card" id="instCard"><div class="inst-ico" aria-hidden="true"><img src="${esc(document.querySelector('link[rel="icon"]')?.getAttribute("href") || "icono-192.png")}" alt=""></div>
+    <div><b>Instalá Mostrador en tu ${ios ? "iPhone" : "celular"}</b><span>Se abre como una app, sin la barra del navegador${ios ? "" : ", y te avisa con un número en el ícono"}.</span></div>
+    <div class="inst-acc"><button type="button" class="btn lin chico" data-inst="no">Ahora no</button><button type="button" class="btn pri chico" data-inst="${prompt ? "si" : "como"}">${prompt ? "Instalar" : "Cómo instalar"}</button></div></div>`;
+}
+function pasosInstalar() {
+  const ios = esIOS();
+  const compartir = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+  const puntos = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
+  const pasos = ios
+    ? [`Tocá ${compartir} <b>Compartir</b>, abajo en el centro de Safari.`, `Bajá y elegí <b>Agregar a inicio</b>.`, `Tocá <b>Agregar</b>. Desde ahí, abrí Mostrador con su ícono.`]
+    : [`Tocá ${puntos} el <b>menú</b> del navegador, arriba a la derecha.`, `Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.`, `Confirmá. Desde ahí, abrí Mostrador con su ícono.`];
+  const otroNav = ios && /crios|fxios|edgios|fban|fbav|instagram|line\//i.test(navigator.userAgent);
+  cajon(`<h2 style="margin:0 0 4px">Instalar Mostrador</h2><p class="mut" style="margin:0 0 8px">${ios ? "Desde Safari, en tres pasos:" : "En tres pasos:"}</p>
+    ${pasos.map((x, i) => `<div class="inst-paso"><i>${i + 1}</i><span>${x}</span></div>`).join("")}
+    ${otroNav ? `<p class="peq" style="margin:8px 0 0">Abriste Mostrador desde otro navegador o app: copiá el enlace y abrilo en Safari.</p>` : ""}
+    <div class="fx-pie" style="margin-top:14px"><button type="button" class="btn osc" data-cerrar style="width:100%;justify-content:center">Entendido</button></div>`);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-inst]"); if (!b) return;
+  const card = $("#instCard");
+  if (b.dataset.inst === "no") { try { localStorage.setItem(INST_NO, String(Date.now())); } catch {} card?.remove(); return; }
+  if (b.dataset.inst === "como" || typeof pedidoInstalar === "undefined" || !pedidoInstalar) { pasosInstalar(); return; }
+  pedidoInstalar.prompt();
+  const r = await pedidoInstalar.userChoice.catch(() => null);
+  pedidoInstalar = null;
+  if (r?.outcome === "accepted") card?.remove();
+});
+// Chrome avisa que se puede instalar después de que Inicio ya se mostró: la tarjeta pasa a «Instalar»
+addEventListener("beforeinstallprompt", () => setTimeout(() => { const b = $("#instCard [data-inst='como']"); if (b && !esIOS()) { b.dataset.inst = "si"; b.textContent = "Instalar"; } }, 0));
+addEventListener("appinstalled", () => $("#instCard")?.remove());
 // Cartel en la bandeja para quien todavía no activó los avisos
 function cartelAvisos() {
+  // En iPhone los avisos piden instalar la app: mientras se ve la invitación a instalar, no se repite
+  if (esIOS() && !instalada() && muestraInstalar()) return "";
   const pedir = pushPosible() && Notification.permission === "default" || (esIOS() && !instalada());
   return pedir ? `<div class="panel" style="border-color:var(--pino);margin-bottom:16px"><div class="fila"><div><b>Activá las notificaciones</b><div class="mut peq">Te llega una notificación al celular o a la computadora cada vez que hay una pregunta para vos, aunque no tengas el panel abierto.</div></div><div class="n"><button class="btn pri chico" data-activar-avisos>Activar notificaciones</button></div></div></div>` : "";
 }
@@ -2809,6 +2873,7 @@ VISTAS.hoy = async () => {
   const tareas = tareasInicio(pd, dv, filas);
   const n = tareas.length;
   $("#main").innerHTML = `
+    ${cartelInstalar()}
     <div class="portada">
       <div class="contador ${n ? "" : "cero"}">${n}</div>
       <div><h1>${n === 0 ? "Nada esperándote" : n === 1 ? "Una cosa pendiente" : `${n} cosas pendientes`}</h1>
@@ -2971,6 +3036,7 @@ VISTAS.bandeja = async () => {
   const n = filas.length, nombre = (S.yo?.usuario?.nombre ?? "").split(" ")[0];
   const emps = S.clienteId ? [clienteYo(S.clienteId)] : (S.yo?.clientes ?? []);
   $("#main").innerHTML = `
+    ${cartelInstalar()}
     <div class="portada">
       <div class="contador ${n ? "" : "cero"}">${n}</div>
       <div><h1>${nombre ? `Hola, ${esc(nombre)}` : "Tu bandeja"}</h1>
@@ -4476,7 +4542,7 @@ async function detalle(id) {
       <p class="peq mut">Si alguna está mal, marcala: el bot deja de usarla en todas las cuentas del negocio.</p>
       ${refs.map((x) => `<div class="ref"><div class="o">${esc(x.origen)}${x.fecha ? ", " + fecha(x.fecha) : ""}</div><b>${esc(x.pregunta)}</b><div>${esc(x.respuesta)}</div>${x.id ? `<button class="btn lin chico" style="margin-top:6px" data-hmal="${x.i}">Marcar como incorrecta</button>` : ""}</div>`).join("")}</details></div>` : ""}
     <div class="bloque"><button class="btn lin chico" type="button" id="pCompartir">Compartir en el chat</button></div>
-    <div class="bloque"><h3>Notas internas</h3><div class="notas" id="pNot"><p class="mut">Cargando las notas…</p></div></div>`);
+    <div class="bloque"><h3>Notas internas</h3><div class="notas" id="pNot">${cargandoHTML(2)}</div></div>`);
   panelNotas($("#pNot", v), "pregunta", p.id);
   v.querySelectorAll("[data-pant]").forEach((x) => { const ir = () => { v.querySelector("[data-cerrar]")?.click(); detalle(Number(x.dataset.pant)); }; x.onclick = ir; x.onkeydown = (e) => { if (e.key === "Enter") ir(); }; });
   $("#pCompartir", v).onclick = () => compartirEnChat("pregunta", p.id);
@@ -8322,8 +8388,9 @@ function hiloHTML(c) {
 // Espera: un círculo que gira, el texto y, desde los 3 segundos, cuántos segundos lleva (un reloj común los actualiza)
 const buscandoTxt = (t = "Buscando") => `<span class="espera" data-t0="${Date.now()}"><span class="giro giro-ch" aria-hidden="true"></span>${t}<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span><span class="seg"></span></span>`;
 // Mientras carga una lista: renglones que brillan con la forma de lo que viene
-const cargandoHTML = (n = 3) => `<div class="esq" role="status" aria-label="Cargando">${Array.from({ length: n }, () => `<div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i></div></div>`).join("")}</div>`;
-const cargandoPantalla = () => `<div class="esq-pant" role="status" aria-label="Cargando"><i class="esq-t"></i><i class="esq-s"></i><div class="panel" style="padding:6px 16px">${cargandoHTML(5).replace(' role="status" aria-label="Cargando"', "")}</div></div>`;
+const cargandoHTML = (n = 3) => `<div class="esq" role="status" aria-label="Cargando">${Array.from({ length: n }, (_, k) => `<div class="esq-f"><i class="esq-a"></i><div><i class="esq-b" style="width:${[58, 46, 62, 50, 55][k % 5]}%"></i><i class="esq-c" style="width:${[82, 74, 86, 70, 78][k % 5]}%"></i><i class="esq-d"></i></div></div>`).join("")}</div>`;
+const cargandoChat = () => `<div class="esq-chat" role="status" aria-label="Cargando"><i></i><i></i><i></i><i></i></div>`;
+const cargandoPantalla = () => `<div class="esq-pant" role="status" aria-label="Cargando"><i class="esq-t"></i><i class="esq-s"></i><div class="esq-chips"><i style="width:96px"></i><i style="width:74px"></i><i style="width:84px"></i></div><div class="panel" style="padding:6px 16px">${cargandoHTML(5).replace(' role="status" aria-label="Cargando"', "")}</div></div>`;
 const esperaCaja = (titulo, detalle = "") => `<div class="panel espera-caja espera" role="status" data-t0="${Date.now()}"><span class="giro" aria-hidden="true"></span><div><b>${titulo}</b><span class="mut peq">${detalle}<span class="seg"></span></span></div></div>`;
 // En un botón: lo apaga y muestra el círculo, el texto y los segundos; devuelve la función que lo deja como estaba
 function botonEspera(b, texto) {
@@ -8651,7 +8718,7 @@ async function abrirConv(id) {
   caja.classList.add("ver-chat"); caja.classList.remove("ver-lista");
   document.querySelectorAll("#mHilos .hilo").forEach((h) => h.classList.toggle("on", Number(h.dataset.c) === id));
   rescatarVen(); // en el celular los datos de la venta viven dentro del chat (solapa Historial): se sacan antes de borrarlo
-  $("#mChat").innerHTML = `<p class="mut" style="padding:22px">Cargando la conversación…</p>`; $("#mVen").innerHTML = "";
+  $("#mChat").innerHTML = cargandoChat(); $("#mVen").innerHTML = "";
   let d = null, err = null; const t0 = Date.now();
   try { d = await api("mensajes_conversacion", { id }); } catch (e) { err = e; }
   const ms = Date.now() - t0;
@@ -9035,8 +9102,8 @@ function pintarChat(d) {
     ${c.pendiente ? `<div class="m-comp">${conX(`<div class="estado e-mot comp">${ICONO_M.info}<span><b>¿No hace falta responder?</b> Si el comprador no espera respuesta, sacala de pendientes sin enviarle nada.
       <span class="comp-acc"><button type="button" class="btn pri chico" id="mListo">No hace falta responder</button></span></span></div>`, c.id)}</div>` : ""}
     <div class="redactar" id="mRed" data-pres="msj:${c.id}"></div></div>
-    ${conRec ? `<div class="c-pane" id="cpRec" hidden><div class="rec-cuerpo" id="cRec"><p class="mut">Cargando el reclamo…</p></div></div>` : ""}
-    <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot"><p class="mut">Cargando las notas…</p></div></div>
+    ${conRec ? `<div class="c-pane" id="cpRec" hidden><div class="rec-cuerpo" id="cRec">${cargandoHTML(3)}</div></div>` : ""}
+    <div class="c-pane" id="cpNot" hidden><div class="notas" id="cNot">${cargandoHTML(2)}</div></div>
     <div class="c-pane" id="cpFac" hidden><div class="fx" id="cFac">${cargandoHTML()}</div></div>
     ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin">${cargandoHTML()}</div></div>` : ""}
     ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
@@ -10001,7 +10068,7 @@ async function buscarVenta(emp, inicial = "") {
   const v = cajon(`<div class="cajon-cab"><h2>Buscar una venta en MercadoLibre</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <p class="mut peq">Elegí una venta para abrir su conversación. Si el comprador todavía no escribió, MercadoLibre pide elegir un motivo.</p>
     <input type="search" id="vBus" placeholder="Número de venta o usuario del comprador" style="width:100%" value="${esc(inicial)}">
-    <div id="vRes" style="margin-top:12px"><p class="mut">Cargando ventas recientes…</p></div>`);
+    <div id="vRes" style="margin-top:12px">${cargandoHTML(4)}</div>`);
   const cargar = async () => {
     const r = await seguro(() => api("mensajes_ventas", { cliente_id: emp, buscar: $("#vBus", v).value.trim() }));
     if (!r) return;
