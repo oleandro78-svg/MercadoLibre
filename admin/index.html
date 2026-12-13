@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131530";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612131541";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4751,10 +4751,9 @@ async function cfgLotes() {
     <h3 style="margin:18px 0 4px">Fotos que se guardan</h3>
     <p class="peq mut" style="margin:0 0 6px">Fotos del chat del equipo, de las devoluciones y del despacho. Se achican en el celular antes de subirlas.</p>
     <div class="ri-g">
-      <label class="et" for="fmL">Lado mayor (píxeles)</label><input type="number" id="fmL" min="640" max="4000" step="10" value="${c.fotos_max?.lado ?? 1600}">
       <label class="et" for="fmK">Peso máximo por foto (KB)</label><input type="number" id="fmK" min="50" max="5000" step="10" value="${c.fotos_max?.kb ?? 400}">
     </div>
-    <p class="peq mut" style="margin:4px 0 0">Con 1600 píxeles y 400 KB una foto se ve nítida en el celular y en la computadora. Vale para las fotos nuevas; las ya guardadas no cambian.</p>
+    <p class="peq mut" style="margin:4px 0 0">Con 400 KB una foto se ve nítida en el celular y en la computadora. Si pesa más, se achica sola hasta entrar. Vale para las fotos nuevas; las ya guardadas no cambian.</p>
     <h3 style="margin:18px 0 4px">Si un comprobante no sale</h3>
     <p class="peq mut" style="margin:0 0 6px">Si ARCA lo rechaza por un dato (CUIT inválido, condición que no corresponde), no se reintenta: pasa en el momento a «Con error» y llega un aviso.</p>
     <div class="ri-g">
@@ -4776,7 +4775,7 @@ async function cfgLotes() {
     $("#lotCalc").innerHTML = `Ejemplo con 440 cobros (400 Facturas B y 40 A): <b>${num(p.checked ? Math.max(a, b) : a + b)} ${p.checked ? "tandas" : "pedidos"} a ARCA</b>${p.checked ? ` (${num(a + b)} pedidos, A y B a la vez)` : ", uno detrás del otro"}, en vez de 440 de a uno.`; };
   r.oninput = () => { n.value = r.value; calc(); }; n.oninput = () => { r.value = n.value; calc(); }; p.onchange = calc; calc();
   $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked, revisar: Number($("#revS").value),
-    fotos_max: { lado: Number($("#fmL").value), kb: Number($("#fmK").value) },
+    fotos_max: { kb: Number($("#fmK").value) },
     reintentos: { primeros: $("#riP").value, cada: Number($("#riC").value), aviso_h: Number($("#riA").value), plazo_d: Number($("#riD").value), caida_prueba: Number($("#riQ").value), caida_aviso_h: Number($("#riH").value) } })); listo(); if (x) { S.factLote = x.tam; if (S.yo && x.fotos_max) S.yo.fotos_max = x.fotos_max; aviso("Guardado"); } };
 }
 VISTAS.config = async () => {
@@ -11170,17 +11169,18 @@ async function leerEtiquetaFoto(file, modo) {
 }
 
 // ---------- fotos: se achican en el celular antes de subirlas ----------
-// Las fotos que se guardan respetan el tamaño que fija el dueño de la app (Configuración › App): lado mayor en píxeles
-// y peso máximo. Se baja la calidad y, si no alcanza, el tamaño, hasta entrar. Para leer etiquetas se pasa «max» y no se limita el peso.
+// Las fotos que se guardan respetan el peso máximo que fija el dueño de la app (Configuración › App). Se arranca de
+// hasta 2400 píxeles de lado y se baja la calidad y, si no alcanza, el tamaño, hasta entrar. Para leer etiquetas se pasa
+// «max» y no se limita el peso.
 async function achicar(file, max) {
-  const cfg = S.yo?.fotos_max ?? { lado: 1600, kb: 400 }, lado = max ?? cfg.lado, kbMax = max ? null : cfg.kb;
+  const lado = max ?? 2400, kbMax = max ? null : (S.yo?.fotos_max?.kb ?? 400);
   const img = await createImageBitmap(file).catch(() => null);
   if (!img) return { datos: await leerB64(file), tipo: file.type || "image/jpeg" };
   let k = Math.min(1, lado / Math.max(img.width, img.height)), datos = "";
-  for (let vuelta = 0; vuelta < 6; vuelta++) {
+  for (let vuelta = 0; vuelta < 10; vuelta++) {
     const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
     const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-    for (const q of [0.85, 0.75, 0.65, 0.55]) {
+    for (const q of [0.85, 0.75]) {
       datos = c.toDataURL("image/jpeg", q).split(",")[1];
       if (!kbMax || datos.length * 0.75 <= kbMax * 1024) return { datos, tipo: "image/jpeg" };
     }
