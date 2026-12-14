@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612141241";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612141610";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -390,6 +390,48 @@ body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inse
 @media (max-width:560px){.pp-paso{grid-template-columns:26px minmax(0,1fr)}.pp-acc{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:6px}.pp-sig{grid-template-columns:1fr}.pp-el{grid-template-columns:minmax(0,1fr) auto}.pp-el .pp-bar{grid-column:1/-1;grid-row:2}}
 .abono-fr{padding:9px max(16px,4vw);background:var(--ambar-2);color:var(--ambar-t);font-size:14px;font-weight:500;border-bottom:1px solid var(--linea)}
 .abono-fr.rojo{background:color-mix(in srgb,var(--ladrillo) 14%,var(--sup));color:var(--ladrillo)}
+/* Tablero de salud (dueño de la app) */
+.sl-estado{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:18px 20px;margin-bottom:16px;border-left:6px solid var(--pino)}
+.sl-estado.mal{border-left-color:var(--ladrillo)}.sl-estado.ojo{border-left-color:var(--ambar)}
+.sl-estado .n{font-size:44px;font-weight:700;line-height:1;color:var(--pino)}.sl-estado.mal .n{color:var(--ladrillo)}.sl-estado.ojo .n{color:var(--ambar-t)}
+.sl-estado b{font-size:19px;display:block}
+.sl-serv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.sl-sv{padding:12px 14px;display:grid;gap:2px}.sl-sv .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}.sl-sv .d{font-size:13px;color:var(--piz)}
+.sl-serv>.panel.panel,.sl-grupo>.panel.panel,.sl-lado>.panel.panel,.sl-det .panel.panel{margin-top:0}.sl-grupo>.panel,.sl-lista{padding:0;overflow:hidden}
+.sl-pto{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;background:var(--pino)}
+.sl-pto.mal{background:var(--ladrillo)}.sl-pto.ojo{background:var(--ambar)}.sl-pto.info{background:var(--cielo)}.sl-pto.no{background:var(--linea)}
+.sl-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.sl-grupo{margin-bottom:18px}.sl-grupo>h3{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sl-prob{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 16px;border-bottom:1px solid var(--linea);cursor:pointer}
+.sl-prob:last-child{border-bottom:0}.sl-prob:hover,.sl-prob:focus-visible{background:color-mix(in srgb,var(--sup2) 55%,var(--sup))}
+.sl-prob .q{font-weight:600}.sl-prob .e{font-size:13.5px;color:var(--piz)}.sl-prob .cuando{font-size:12.5px;color:var(--piz);text-align:right;white-space:nowrap}
+.sl-tag{font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap;display:inline-block;font-weight:500}
+.sl-tag.mal{background:var(--ladrillo-2);color:var(--ladrillo)}.sl-tag.ojo{background:var(--ambar-2);color:var(--ambar-t)}.sl-tag.info{background:var(--cielo-2);color:var(--cielo)}.sl-tag.ok{background:var(--pino-2);color:var(--pino-t)}
+.sl-lado .panel{padding:16px 18px;margin-bottom:14px}.sl-lado ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--piz)}.sl-lado li{margin-bottom:5px}
+.sl-sw{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linea);font-size:14px;cursor:pointer}.sl-sw:last-child{border-bottom:0}
+.sl-sw input{width:38px;height:22px;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--linea);position:relative;flex:none;cursor:pointer;margin:0}
+.sl-sw input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sl-sw input:checked{background:var(--pino)}.sl-sw input:checked::after{left:19px}
+.sl-vacio{padding:18px 20px;color:var(--piz)}
+.sl-det{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:12px}
+.sl-det .cab{padding:18px 20px;border-bottom:1px solid var(--linea)}.sl-det .cab h1{margin:8px 0 4px;font-size:28px}
+.sl-det .cuerpo{padding:16px 20px}.sl-det h2{font-size:17px;margin:0 0 8px}
+.sl-err{font-family:ui-monospace,monospace;font-size:12.5px;background:var(--sup2);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0 0 14px}
+.sl-lt{position:relative;padding-left:22px;margin:0;list-style:none}.sl-lt li{position:relative;padding:0 0 12px;font-size:14px}
+.sl-lt li::before{content:"";position:absolute;left:-17px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--linea)}
+.sl-lt li.grave::before{background:var(--ladrillo)}.sl-lt li.mirar::before{background:var(--ambar)}.sl-lt li.ok::before{background:var(--pino)}.sl-lt li.curso::before,.sl-lt li.info::before{background:var(--cielo)}
+.sl-lt li::after{content:"";position:absolute;left:-13px;top:16px;bottom:0;width:1px;background:var(--linea)}.sl-lt li:last-child::after{display:none}
+.sl-pasos{margin:0 0 14px;padding-left:20px}.sl-pasos li{margin-bottom:6px}
+.sl-tabla{overflow-x:auto}.sl-tabla table{border-collapse:collapse;width:100%;font-size:14px;min-width:880px}
+.sl-tabla th,.sl-tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:middle}
+.sl-tabla th{font-size:12.5px;color:var(--piz);font-weight:600;background:var(--sup2)}.sl-tabla .c{text-align:center}
+.sl-tabla tr.g td{background:color-mix(in srgb,var(--sup2) 45%,var(--sup));font-weight:600}
+.sl-tabla button.sl-pb{all:unset;cursor:pointer;padding:4px}
+.sl-fil{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.sl-fil button{font:inherit;font-size:13.5px;border:1px solid var(--linea);background:var(--sup);color:var(--piz);border-radius:999px;padding:5px 12px;cursor:pointer}
+.sl-fil button.on{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
+.sl-umb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.sl-umb td,.sl-umb th{padding:6px 4px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}.sl-umb th{color:var(--piz);font-weight:600}
+@media (max-width:900px){.sl-cols,.sl-det{grid-template-columns:minmax(0,1fr)}.sl-serv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.sl-estado{grid-template-columns:auto minmax(0,1fr)}.sl-estado .btn{grid-column:1/-1}.sl-prob{grid-template-columns:minmax(0,1fr)}.sl-prob .cuando{text-align:left}}
 .aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
@@ -2654,6 +2696,7 @@ setTimeout(finVerif, 8000); // por las dudas: nunca dejar la pantalla en blanco
 
 async function recargar() {
   // Abono sin pagar: la franja; si quedó suspendido, la pantalla de suspendido (una sola vez por cambio de estado)
+  setTimeout(() => saludFranja().catch(() => {}), 0);
   setTimeout(() => abonoRevisar().then(() => { const susp = S.abono?.etapa === "suspendido" && !(S.rol === "admin" && !S.soporte); if (susp && !S.abonoMostrada) { S.abonoMostrada = true; abonoPantalla(); } if (!susp) S.abonoMostrada = false; }).catch(() => {}), 0);
   if (esOp() || S.rol === "operador") {
     // El operador ve solo lo que tiene habilitado; si tiene pantallas del administrador, se carga además el resumen de ese negocio
@@ -2717,7 +2760,7 @@ const TABS_OP = [["bandeja", "Preguntas", 0, "preguntas"], ["mensajes", "Ventas"
   ["numeros", "Mis números"]];
 // Operador: secciones que el administrador le habilitó (Equipo → Permisos)
 const permOp = (sec) => (S.yo?.clientes ?? []).filter((e) => !S.clienteId || e.id === S.clienteId).some((e) => (e.permisos ?? []).includes(sec));
-const TABS_APP = [["plataforma", "Inicio"], ["clientes", "Clientes"], ["servicios", "Servicios y planes"], ["uso", "Uso y costos"], ["regulador", "Regulador de IA"], ["-"], ["motor", "Reglas generales"], ["config", "Configuración de la app"]];
+const TABS_APP = [["plataforma", "Inicio"], ["salud", "Salud"], ["clientes", "Clientes"], ["servicios", "Servicios y planes"], ["uso", "Uso y costos"], ["regulador", "Regulador de IA"], ["-"], ["motor", "Reglas generales"], ["config", "Configuración de la app"]];
 function pendientesTotal() { return S.rol === "operador" ? (S.pendOp ?? 0) : Object.values(S.res?.stats ?? {}).reduce((x, s) => x + (s.por_estado?.pendiente_revision ?? 0) + (s.por_estado?.borrador ?? 0), 0); }
 // Pantallas de la sección abierta, debajo de ella en el menú
 // Configuración en tres niveles: lo de la persona, lo del cliente (todas sus empresas) y lo de la empresa elegida
@@ -2981,6 +3024,7 @@ medirAlto(); window.visualViewport?.addEventListener("resize", medirAlto); addEv
 document.addEventListener("click", (e) => { if (e.target.closest("#volverBtn")) pedirVolver(); });
 function ir(t) {
   S.navAbre = null;
+  if (S.tab === "salud" && t !== "salud") { S.saludDet = null; S.saludVista = null; }
   if (S.abono?.etapa === "suspendido" && !(S.rol === "admin" && !S.soporte) && !(S.abonoPasar && t === "fact_emitidas")) { S.tab = t; abonoPantalla(); return; }
   S.abonoPasar = false;
   if (esOp()) S.rol = VISTAS_ELEV.has(t) ? "cliente" : "operador";
@@ -5339,6 +5383,120 @@ const CRITERIOS = [
   ["nuevas", "más nuevas", (e) => new Date(e.alta).getTime(), -1, (v) => new Date(v).toLocaleDateString("es-AR")],
 ];
 
+// ---------- Salud (dueño de la app): lo que está trabado en cada empresa, antes de que lo note el cliente ----------
+const SL_GRAV = { grave: ["mal", "Grave", "Afecta a los clientes ahora"], mirar: ["ojo", "Para mirar", "Todavía no se nota, pero va a pasar"], curso: ["info", "En curso", "No hace falta hacer nada"] };
+const slFH = (t) => { const x = fechaHoraAR(t); return x ? `${x.dia} ${x.hora}` : ""; };
+const slHace = (t) => { const ms = Date.now() - new Date(t).getTime(); if (!(ms >= 0)) return ""; const m = Math.round(ms / 60000); return m < 60 ? `hace ${Math.max(1, m)} min` : m < 2880 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+const slCuando = (t) => { const x = fechaHoraAR(t); if (!x) return ""; const hoy = fechaHoraAR(Date.now()).dia; return x.dia === hoy ? `hoy ${x.hora}` : `${x.dia} ${x.hora}`; };
+async function vistaSalud() {
+  if (S.saludDet) return vistaSaludDetalle(S.saludDet);
+  if (S.saludVista === "empresas") return vistaSaludEmpresas();
+  if (S.saludVista === "historial") return vistaSaludHistorial();
+  const d = await seguro(() => api("salud", {}));
+  if (!d || S.tab !== "salud" || S.saludDet || S.saludVista) return;
+  S.salud = d;
+  const ps = d.problemas ?? [], abiertos = ps.filter((p) => p.gravedad !== "curso"), graves = ps.filter((p) => p.gravedad === "grave").length, mirar = ps.filter((p) => p.gravedad === "mirar").length, curso = ps.filter((p) => p.gravedad === "curso").length;
+  const sv = d.servicios ?? {}, sOk = (x) => x?.estado === "mal" ? "mal" : x?.estado === "ojo" ? "ojo" : x ? "" : "no";
+  const servicio = (x, t) => `<div class="panel sl-sv"><span class="t"><i class="sl-pto ${sOk(x)}"></i>${t}</span><span class="d">${esc(x?.texto ?? "Sin datos todavía")}</span></div>`;
+  const resto = Math.max(0, (d.empresas ?? 0) - (d.empresas_con_problemas ?? 0));
+  const clase = graves ? "mal" : mirar ? "ojo" : "";
+  const titulo = abiertos.length ? `${abiertos.length === 1 ? "1 problema" : `${abiertos.length} problemas`}${d.empresas_con_problemas ? ` en ${d.empresas_con_problemas === 1 ? "1 empresa" : `${d.empresas_con_problemas} empresas`}` : ""}` : "Todo bien";
+  const partes = [graves && `${graves} ${graves === 1 ? "grave" : "graves"}`, mirar && `${mirar} para mirar`, curso && `${curso} en curso`].filter(Boolean);
+  const sub = abiertos.length ? `${partes.join(" · ")} · ${resto === 1 ? "la otra empresa, todo bien" : `las otras ${resto} empresas, todo bien`}` : `${d.empresas === 1 ? "La empresa anda bien" : `Las ${d.empresas} empresas andan bien`}${curso ? ` · ${curso} en curso` : ""}`;
+  const fila = (p) => `<button type="button" class="sl-prob" data-sl="${p.id}"><div><div class="q">${esc(p.titulo)}</div><div class="e">${esc(p.detalle ?? "")}</div></div><div class="cuando">${p.gravedad === "curso" ? `desde ${esc(slCuando(p.desde))}` : `desde ${esc(slCuando(p.desde))}<br><b>${esc(slHace(p.desde))}</b>`}${p.franja ? `<br><span class="sl-tag info">Franja visible</span>` : ""}</div></button>`;
+  const grupo = (g) => { const l = ps.filter((p) => p.gravedad === g); if (!l.length) return ""; const [c, t, x] = SL_GRAV[g]; return `<div class="sl-grupo"><h3><span class="sl-tag ${c}">${t}</span> ${x}</h3><div class="panel">${l.map(fila).join("")}</div></div>`; };
+  const cfg = d.config ?? {}, sw = (k, t) => `<label class="sl-sw"><span>${t}</span><input type="checkbox" data-slcfg="${k}" ${cfg[k] ? "checked" : ""}></label>`;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Salud</h1><p>Lo que está trabado en cada empresa, antes de que lo note el cliente. Se revisa solo cada 5 minutos.${sv.revisado_at ? ` Última revisión: ${esc(slCuando(sv.revisado_at))}.` : ""}</p></div></div>
+    <div class="panel sl-estado ${clase}"><div class="n">${abiertos.length || "✓"}</div><div><b>${esc(titulo)}</b><span class="mut" style="font-size:13.5px">${esc(sub)}</span></div><button class="btn" type="button" data-slv="empresas">Ver todas las empresas</button></div>
+    <h2 style="font-size:18px;margin:0 0 8px">Servicios de la app</h2>
+    <div class="sl-serv">${servicio(sv.ia, "Claude (IA)")}${servicio(sv.ml, "MercadoLibre")}${servicio(sv.mp, "Mercado Pago")}${servicio(sv.arca, "ARCA")}${servicio(sv.barrido, "Revisión automática")}</div>
+    <div class="sl-cols"><div>${ps.length ? grupo("grave") + grupo("mirar") + grupo("curso") : `<div class="panel sl-vacio">No hay nada trabado en ninguna empresa.</div>`}
+      <p class="mut" style="font-size:13.5px;margin:4px 0 0">Resueltos en los últimos 7 días: ${num(d.resueltos_7d ?? 0)}${d.resueltos_7d ? ` · <button class="lnk" type="button" data-slv="historial">Ver historial</button>` : ""}</p></div>
+      <aside class="sl-lado">
+        <div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Avisarme</h2>${sw("grave", "Cuando aparece algo grave")}${sw("mirar_2h", "Algo para mirar que dura más de 2 horas")}${sw("resuelto", "Cuando se resuelve")}${sw("resumen", "Resumen diario a las 08:00")}</div>
+        <div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Qué se revisa</h2><ul><li>Conexión con MercadoLibre, Mercado Pago y Tiendanube de cada empresa</li><li>Bot: errores de la IA y preguntas con error</li><li>Facturación: cobros que ARCA rechazó y emisión trabada</li><li>Revisión automática de cada cuenta: que corra y que termine</li><li>Historial de ventas cargando</li><li>Abono sin pagar (limitado o suspendido)</li></ul>
+          <details style="margin-top:8px"><summary class="lnk" style="cursor:pointer">Cuándo es grave y cuándo para mirar</summary>
+          <table class="sl-umb"><tr><th>Pieza</th><th>Para mirar</th><th>Grave</th></tr>
+          <tr><td>Claude (IA)</td><td>1 o 2 errores seguidos</td><td>3 errores seguidos</td></tr>
+          <tr><td>MercadoLibre</td><td>Falla al renovar la autorización</td><td>Autorización vencida</td></tr>
+          <tr><td>Mercado Pago</td><td>—</td><td>Desconectado o vencido</td></tr>
+          <tr><td>Tiendanube</td><td>3 pedidos con error en 1 hora</td><td>20 pedidos con error en 1 hora</td></tr>
+          <tr><td>Facturación</td><td>Algún cobro rechazado o emisión trabada 30 min</td><td>10 cobros rechazados o ARCA caído más de 6 h</td></tr>
+          <tr><td>Revisión automática</td><td>Salteada 2 veces</td><td>Sin correr más de 30 minutos</td></tr>
+          <tr><td>Preguntas</td><td>Alguna con error</td><td>Más de 5 con error</td></tr></table></details></div>
+      </aside></div>`;
+  $("#main").querySelectorAll("[data-slcfg]").forEach((x) => x.onchange = async () => { const r = await seguro(() => api("salud_config", { [x.dataset.slcfg]: x.checked })); if (!r) x.checked = !x.checked; });
+}
+async function vistaSaludDetalle(id) {
+  const p = await seguro(() => api("salud_detalle", { id }));
+  if (!p || S.tab !== "salud" || String(S.saludDet) !== String(id)) return;
+  const [c, t] = p.resuelto_at ? ["ok", "Resuelto"] : SL_GRAV[p.gravedad] ?? ["info", ""];
+  const af = p.datos?.afectadas ?? [];
+  const dur = p.resuelto_at ? `resuelto ${slCuando(p.resuelto_at)}` : slHace(p.desde);
+  $("#main").innerHTML = `<button class="lnk" type="button" data-slv="">← Salud</button>
+  <div class="sl-det"><div class="panel">
+    <div class="cab"><span class="sl-tag ${c}">${t}</span><h1>${esc(p.titulo)}</h1><p class="mut" style="margin:0">${esc(p.detalle ?? "")} · desde ${esc(slFH(p.desde))} (${esc(dur)})</p></div>
+    <div class="cuerpo">
+      ${(p.que_hacer ?? []).length ? `<h2>Qué hacer</h2><ol class="sl-pasos">${p.que_hacer.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+      ${p.datos?.error ? `<h2>Error</h2><pre class="sl-err">${esc(p.datos.error)}</pre>` : ""}
+      <h2>Qué pasó</h2><ul class="sl-lt">${(p.historial ?? []).map((h) => `<li class="${esc(h.grav ?? "")}"><b>${esc(slFH(h.at))}</b> · ${esc(h.txt)}</li>`).join("")}</ul>
+    </div></div>
+    <aside class="sl-lado">
+      ${af.length ? `<div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Empresas afectadas</h2>${af.slice(0, 8).map((a) => `<div class="sl-sw" style="cursor:default"><span>${esc(a.nombre)}</span><span class="mut" style="font-size:13.5px">${a.n === 1 ? "1 pregunta" : `${num(a.n)} preguntas`}</span></div>`).join("")}${af.length > 8 ? `<p class="mut" style="font-size:13.5px;margin:6px 0 0">y ${af.length - 8} más</p>` : ""}</div>`
+        : p.empresa ? `<div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Empresa</h2><p style="margin:0">${esc(p.empresa)}</p></div>` : ""}
+      ${!p.resuelto_at && p.datos?.franja_texto ? `<div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Avisar a ${af.length || p.cliente_id ? "las empresas afectadas" : "todas las empresas"}</h2><p class="mut" style="font-size:13.5px;margin:0 0 10px">Una franja arriba de la app: «${esc(p.datos.franja_texto)}». Se saca sola cuando se resuelve.</p>
+        <button class="btn ${p.franja ? "" : "pri"}" type="button" id="slFr">${p.franja ? "Sacar la franja" : "Mostrar la franja"}</button></div>` : ""}
+    </aside></div>`;
+  const b = $("#slFr"); if (b) b.onclick = async () => { b.disabled = true; const r = await seguro(() => api("salud_franja", { id: p.id, on: !p.franja })); if (r) vistaSaludDetalle(id); else b.disabled = false; };
+}
+async function vistaSaludEmpresas() {
+  const d = await seguro(() => api("salud_empresas", {}));
+  if (!d || S.tab !== "salud" || S.saludVista !== "empresas") return;
+  const l = d.empresas ?? [], fil = S.saludFil ?? "todas";
+  const mala = (e) => ["ml", "mp", "tn", "bot", "fact", "barrido"].some((k) => ["mal", "ojo"].includes(e[k]?.e));
+  const prueba = (e) => e.estado_comercial === "prueba";
+  const ver = l.filter((e) => fil === "todas" || fil === "problemas" && mala(e) || fil === "prueba" && prueba(e));
+  const pto = (x, t) => { const e = x?.e ?? "no", tit = e === "no" ? "No lo tiene" : e === "ok" ? "Anda bien" : e === "mal" ? "Grave" : e === "ojo" ? "Para mirar" : "En curso"; const i = `<i class="sl-pto ${e === "ok" ? "" : e}" title="${esc(t)}: ${tit}"></i>`; return x?.id ? `<button type="button" class="sl-pb" data-sl="${x.id}" aria-label="${esc(t)}: ${tit}">${i}</button>` : i; };
+  const ABONO = { al_dia: ["ok", "Al día"], aviso: ["ojo", "Debe"], admins: ["ojo", "Debe"], todos: ["ojo", "Debe"], limitado: ["mal", "Limitado"], suspendido: ["mal", "Suspendido"] };
+  const grupos = new Map(); for (const e of ver) { const k = e.grupo_id ?? e.id; if (!grupos.has(k)) grupos.set(k, { nombre: e.grupo ?? e.nombre, l: [] }); grupos.get(k).l.push(e); }
+  const filas = [...grupos.values()].sort((a, z) => a.nombre.localeCompare(z.nombre)).map((g) => `<tr class="g"><td colspan="9">${esc(g.nombre)} · ${g.l.length === 1 ? "1 empresa" : `${g.l.length} empresas`}</td></tr>` + g.l.map((e) => {
+    const ab = ABONO[e.abono] ?? ABONO.al_dia, bar = e.barrido?.e === "no" ? pto(e.barrido, "Revisión automática") : e.barrido?.e === "ok" ? `<span class="mut" style="font-size:13px">${e.barrido.at ? esc(fechaHoraAR(e.barrido.at).hora) : "—"}</span>` : pto(e.barrido, "Revisión automática");
+    const hi = e.historial?.e === "info" ? `<span class="sl-tag info">${e.historial.pct != null ? `${e.historial.pct} %` : "Cargando"}</span>` : e.historial?.e === "ok" ? `<span class="sl-tag ok">Completo</span>` : pto(e.historial, "Historial");
+    return `<tr><td>${esc(e.nombre)}</td><td class="c">${pto(e.ml, "MercadoLibre")}</td><td class="c">${pto(e.mp, "Mercado Pago")}</td><td class="c">${pto(e.tn, "Tiendanube")}</td><td class="c">${pto(e.bot, "Bot")}</td><td class="c">${pto(e.fact, "Facturación")}</td><td class="c">${bar}</td><td class="c">${hi}</td><td class="c"><span class="sl-tag ${ab[0]}">${ab[1]}${e.abono_dias && e.abono !== "al_dia" ? ` ${e.abono_dias} días` : ""}</span></td></tr>`;
+  }).join("")).join("");
+  const n = (f) => l.filter((e) => f === "todas" || f === "problemas" && mala(e) || f === "prueba" && prueba(e)).length;
+  $("#main").innerHTML = `<button class="lnk" type="button" data-slv="">← Salud</button>
+    <div class="cabecera" style="margin-top:10px"><div><h1>Todas las empresas</h1><p>Un punto por pieza. Tocá un punto rojo o ámbar para ver el detalle.</p></div></div>
+    <div class="sl-fil">${[["todas", "Todas"], ["problemas", "Con problemas"], ["prueba", "En prueba"]].map(([k, t]) => `<button type="button" data-slf="${k}" class="${fil === k ? "on" : ""}">${t} (${n(k)})</button>`).join("")}</div>
+    <div class="panel sl-tabla"><table><thead><tr><th>Empresa</th><th class="c">MercadoLibre</th><th class="c">Mercado Pago</th><th class="c">Tiendanube</th><th class="c">Bot</th><th class="c">Facturación</th><th class="c">Revisión automática</th><th class="c">Historial</th><th class="c">Abono</th></tr></thead>
+    <tbody>${filas || `<tr><td colspan="9" class="mut">No hay empresas con este filtro.</td></tr>`}</tbody></table></div>
+    <p class="mut" style="font-size:13.5px">Verde: anda bien · Rojo: grave · Ámbar: para mirar · Azul: en curso · Gris: no lo tiene.</p>`;
+}
+async function vistaSaludHistorial() {
+  const d = await seguro(() => api("salud_historial", {}));
+  if (!d || S.tab !== "salud" || S.saludVista !== "historial") return;
+  $("#main").innerHTML = `<button class="lnk" type="button" data-slv="">← Salud</button>
+    <div class="cabecera" style="margin-top:10px"><div><h1>Resueltos en los últimos 7 días</h1></div></div>
+    <div class="panel sl-lista">${(d.problemas ?? []).map((p) => `<button type="button" class="sl-prob" data-sl="${p.id}"><div><div class="q">${esc(p.titulo)}</div><div class="e">${esc(p.detalle ?? "")}</div></div><div class="cuando">${esc(slFH(p.desde))}<br>→ ${esc(slFH(p.resuelto_at))}</div></button>`).join("") || `<div class="sl-vacio">Nada resuelto en los últimos 7 días.</div>`}</div>`;
+}
+// Clicks de Salud (una sola vez): problema, vistas y filtros
+document.addEventListener("click", (ev) => {
+  if (S.tab !== "salud") return;
+  const p = ev.target.closest("[data-sl]"); if (p) { S.saludDet = p.dataset.sl; vistaSalud(); window.scrollTo(0, 0); return; }
+  const v = ev.target.closest("[data-slv]"); if (v) { S.saludDet = null; S.saludVista = v.dataset.slv || null; vistaSalud(); window.scrollTo(0, 0); return; }
+  const f = ev.target.closest("[data-slf]"); if (f) { S.saludFil = f.dataset.slf; vistaSaludEmpresas(); }
+});
+// Franja en la app de las empresas afectadas (la muestra el dueño desde Salud)
+async function saludFranja() {
+  if (S.rol === "admin" && !S.soporte) { $("#saludFr")?.remove(); return; }
+  const emp = S.clienteId || S.soporte || S.yo?.clientes?.[0]?.id; if (!emp) return;
+  const r = await api("salud_franjas", { cliente_id: emp }).catch(() => null);
+  let fr = $("#saludFr");
+  if (!r?.franjas?.length) { fr?.remove(); return; }
+  if (!fr) { fr = document.createElement("div"); fr.id = "saludFr"; fr.className = "abono-fr"; $("#main").before(fr); }
+  fr.innerHTML = r.franjas.map((t) => `<span>${esc(t)}</span>`).join("<br>");
+}
+VISTAS.salud = () => vistaSalud();
 VISTAS.plataforma = async () => {
   if (S.platEmp) return vistaCliente();
   const { desde, hasta } = rangoPer();
@@ -13600,6 +13758,8 @@ document.addEventListener("click", (e) => { if (e.target.closest(".nh-camp")) nh
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.rol) nhContar(); });
 
 function abrirDesdeEnlace(h) {
+  // Dueño de la app: una notificación de Salud abre ese problema
+  { const m = String(h || "").match(/^#salud(?:\/(\d+))?/); if (m && S.rol === "admin" && !S.soporte) { S.saludVista = null; S.saludDet = m[1] ?? null; ir("salud"); return true; } }
   // Atajo del ícono de la app: Ventas con el escáner de etiquetas abierto
   if (String(h || "") === "#escanear") {
     if (!vistasPermitidas().has("mensajes")) return false;
