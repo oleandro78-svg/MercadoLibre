@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612132129";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612141241";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -388,6 +388,8 @@ body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inse
 .pp-lado{padding:14px 16px;margin-bottom:14px}.pp-lado .pp-el{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.pp-lado .pp-el .pp-bar{grid-column:1/-1;grid-row:2;height:6px}.pp-lado h2{font-size:16px;margin:0}
 @media (max-width:900px){.pp-dos{grid-template-columns:1fr}}
 @media (max-width:560px){.pp-paso{grid-template-columns:26px minmax(0,1fr)}.pp-acc{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin-top:6px}.pp-sig{grid-template-columns:1fr}.pp-el{grid-template-columns:minmax(0,1fr) auto}.pp-el .pp-bar{grid-column:1/-1;grid-row:2}}
+.abono-fr{padding:9px max(16px,4vw);background:var(--ambar-2);color:var(--ambar-t);font-size:14px;font-weight:500;border-bottom:1px solid var(--linea)}
+.abono-fr.rojo{background:color-mix(in srgb,var(--ladrillo) 14%,var(--sup));color:var(--ladrillo)}
 .aviso-ro{margin:0;padding:10px 12px;border-radius:10px;background:var(--sup2)}
 .fd-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
 .fd-sub b.fd-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:12.5px;text-align:center}
@@ -2460,6 +2462,51 @@ async function pintarAvisosBtn() {
   b.classList.toggle("pri", !activos); b.classList.toggle("lin", activos);
   b.onclick = () => { $("#riel").classList.remove("abierto"); ir("misnotif"); };
 }
+// ---------- Abono de Mostrador sin pagar (escalera aprobada por Leandro el 14/12/2026) ----------
+// Día 0 aviso al titular · 3 franja a administradores · 7 a todo el equipo · 10 limitado · 30 suspendido.
+const fchA = (f) => f ? String(f).split("-").reverse().join("/") : "";
+const ETAPA_TXT = { al_dia: ["Al día", "c-ok"], aviso: ["Falló el cobro", "c-mot"], admins: ["Sin pagar", "c-mot"], todos: ["Sin pagar", "c-urg"], limitado: ["Limitado", "c-urg"], suspendido: ["Suspendido", "c-urg"] };
+async function abonoFicha(gid, emp) {
+  const box = $("#eAbono"); if (!box) return;
+  const a = await api("abono_estado", { cliente_id: emp }).catch(() => null); if (!a || !$("#eAbono")) return;
+  const [tx, cl] = ETAPA_TXT[a.etapa] ?? ["—", ""];
+  box.innerHTML = `<div class="fila" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Abono</h3><span class="chip ${cl}">${tx}</span></div>
+    ${a.etapa === "al_dia" ? `<p class="peq mut" style="margin:6px 0 10px">Cuando falle el débito de Mercado Pago se marca solo. Mientras tanto se marca a mano.</p>
+      <label class="et" for="abDesde">No pagó desde</label><input type="date" id="abDesde" value="${new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10)}"><button class="btn lin chico" id="abNo" style="margin-top:8px">Marcar que no pagó</button>`
+    : `<p class="peq" style="margin:6px 0 4px">Debe desde el <b>${fchA(a.debe_desde)}</b> (${num(a.dias)} ${a.dias === 1 ? "día" : "días"}).</p>
+      <p class="peq mut" style="margin:0 0 10px">${a.etapa === "suspendido" ? `Suspendido. Baja a decidir desde el ${fchA(a.baja_el)}.` : a.etapa === "limitado" ? `Limitado. Se suspende el ${fchA(a.suspende_el)}.` : `Se limita el ${fchA(a.limita_el)} y se suspende el ${fchA(a.suspende_el)}.`}${a.prorroga_hasta ? ` Prórroga hasta el ${fchA(a.prorroga_hasta)}.` : ""}</p>
+      <button class="btn pri chico" id="abPago">Registrar el pago</button>
+      <label class="et" for="abPr" style="margin-top:10px">Prórroga: no limitar ni suspender hasta</label><div class="fila" style="gap:6px"><input type="date" id="abPr" value="${esc(a.prorroga_hasta ?? "")}"><button class="btn lin chico" id="abPrG">Guardar</button></div>`}`;
+  const hacer = async (que, extra) => { if (await seguro(() => api("abono_marcar", { grupo_id: gid, que, ...extra }))) { aviso("Guardado"); abonoFicha(gid, emp); } };
+  if ($("#abNo")) $("#abNo").onclick = () => hacer("no_pago", { desde: $("#abDesde").value });
+  if ($("#abPago")) $("#abPago").onclick = () => hacer("pago", {});
+  if ($("#abPrG")) $("#abPrG").onclick = () => hacer("prorroga", { hasta: $("#abPr").value || null });
+}
+// Franja y pantalla de suspendido para la empresa elegida
+async function abonoRevisar() {
+  if (S.rol === "admin" && !S.soporte) { $("#abonoFr")?.remove(); return; }
+  const emp = S.clienteId || S.soporte || S.yo?.clientes?.[0]?.id; if (!emp) return;
+  const a = await api("abono_estado", { cliente_id: emp }).catch(() => null);
+  S.abono = a;
+  let fr = $("#abonoFr");
+  const admin = !esOp() && S.rol !== "operador";
+  const ver = a && a.etapa !== "al_dia" && (admin || ["todos", "limitado", "suspendido"].includes(a.etapa));
+  if (!ver) { fr?.remove(); return; }
+  if (!fr) { fr = document.createElement("div"); fr.id = "abonoFr"; $("#main").before(fr); }
+  const txt = a.etapa === "suspendido" ? "El servicio está suspendido por falta de pago del abono."
+    : a.etapa === "limitado" ? `Servicio limitado: falta pagar el abono. El bot no responde solo. El ${fchA(a.suspende_el)} se suspende.`
+    : a.etapa === "aviso" ? "No pudimos cobrar el abono de Mostrador. Revisá el medio de pago en Mercado Pago."
+    : `Falta pagar el abono de Mostrador. ${a.prorroga_hasta ? `Tenés prórroga hasta el ${fchA(a.prorroga_hasta)}.` : `El ${fchA(a.limita_el)} se limita el servicio.`}`;
+  fr.className = `abono-fr ${["limitado", "suspendido"].includes(a.etapa) ? "rojo" : ""}`;
+  fr.innerHTML = `<span>${esc(txt)}${admin ? "" : " Avisale al administrador."}</span>`;
+}
+function abonoPantalla() {
+  const a = S.abono, admin = !esOp() && S.rol !== "operador";
+  $("#main").innerHTML = `<div class="panel" style="max-width:560px;margin:24px auto;padding:22px 24px"><h1 style="margin:0 0 8px;font-size:26px">Servicio suspendido</h1>
+    <p>El abono de Mostrador no se paga desde el ${fchA(a?.debe_desde)}. ${admin ? "Al pagarlo, vuelve todo al instante: tus datos, configuraciones e historial se conservan." : "Avisale al administrador del negocio: al pagarlo vuelve todo al instante."}</p>
+    ${admin ? `<p class="peq mut">Revisá el medio de pago de la suscripción en Mercado Pago (Tu perfil → Suscripciones). Si necesitás ayuda, escribinos.</p>${S.yo?.servicios?.includes?.("facturacion") || modsActuales().has?.("facturacion") ? `<button class="btn lin" id="abEmit">Ver y descargar los comprobantes emitidos</button>` : ""}` : ""}</div>`;
+  if ($("#abEmit")) $("#abEmit").onclick = () => { S.abonoPasar = true; ir("fact_emitidas"); };
+}
 // ---------- Primeros pasos (maqueta aprobada por Leandro el 13/12/2026) ----------
 // Lo del cliente se hace una vez para todas sus empresas; lo que necesita su propio CUIT va por empresa. Cada paso se
 // marca solo en el servidor (pasos.ts). Lo ven los administradores; los recomendados se pueden ocultar.
@@ -2606,6 +2653,8 @@ sb.auth.getSession().then(({ data }) => {
 setTimeout(finVerif, 8000); // por las dudas: nunca dejar la pantalla en blanco
 
 async function recargar() {
+  // Abono sin pagar: la franja; si quedó suspendido, la pantalla de suspendido (una sola vez por cambio de estado)
+  setTimeout(() => abonoRevisar().then(() => { const susp = S.abono?.etapa === "suspendido" && !(S.rol === "admin" && !S.soporte); if (susp && !S.abonoMostrada) { S.abonoMostrada = true; abonoPantalla(); } if (!susp) S.abonoMostrada = false; }).catch(() => {}), 0);
   if (esOp() || S.rol === "operador") {
     // El operador ve solo lo que tiene habilitado; si tiene pantallas del administrador, se carga además el resumen de ese negocio
     const rolAntes = S.rol;
@@ -2932,6 +2981,8 @@ medirAlto(); window.visualViewport?.addEventListener("resize", medirAlto); addEv
 document.addEventListener("click", (e) => { if (e.target.closest("#volverBtn")) pedirVolver(); });
 function ir(t) {
   S.navAbre = null;
+  if (S.abono?.etapa === "suspendido" && !(S.rol === "admin" && !S.soporte) && !(S.abonoPasar && t === "fact_emitidas")) { S.tab = t; abonoPantalla(); return; }
+  S.abonoPasar = false;
   if (esOp()) S.rol = VISTAS_ELEV.has(t) ? "cliente" : "operador";
   // Historial para el botón Atrás: un paso de base (salir pide confirmación) y uno por cada cambio de pantalla
   if (!S.guardia) { S.guardia = true; try { history.replaceState({ base: 1 }, "", location.href); history.pushState({ guardia: 1 }, "", location.href); } catch {} }
@@ -7586,7 +7637,7 @@ VISTAS.empresa = async () => {
           ${libres.length ? `<details style="border-top:1px solid var(--linea);padding:10px 16px"><summary style="cursor:pointer;font-weight:500">Dar de alta otro servicio (${libres.length})</summary><div class="grilla g2" style="gap:0;margin-top:6px">${libres.map((c) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0"><div><div style="font-weight:500">${esc(c.nombre)}</div><div class="peq mut">${c.requisito ? `Necesita: ${esc(c.requisito)}` : "Sin requisito"}${c.estado === "construccion" ? " · en construcción" : ""}</div></div><button class="btn lin chico" data-emp="${e.id}" data-alta="${c.codigo}">Dar de alta</button></div>`).join("")}</div></details>` : ""}
         </div>`; }).join("")}
       <button class="btn lin" id="eNuevaEmp" style="align-self:flex-start">Agregar una empresa a este cliente</button>
-      </section><aside style="flex:1 1 300px;max-width:400px;display:flex;flex-direction:column;gap:12px"><div id="eAlta"></div>
+      </section><aside style="flex:1 1 300px;max-width:400px;display:flex;flex-direction:column;gap:12px"><div id="eAlta"></div><div class="panel" id="eAbono"><h3 style="margin:0">Abono</h3><p class="peq mut">Cargando…</p></div>
       <div class="panel"><h3 style="margin:0 0 4px">Últimos cambios</h3>${todoHist.slice(0, 6).map(([h, n]) => lineaHist(h, n)).join("") || `<p class="peq mut">Sin cambios registrados.</p>`}${todoHist.length > 6 ? `<button class="enlace peq" data-sol="historial" style="margin-top:8px">Ver todo el historial</button>` : ""}</div></aside></div>`;
   } else if (sol === "resumen") {
     cuerpo = `<div class="panel" style="max-width:640px"><label class="et" for="rNom">Nombre del cliente</label><input id="rNom" value="${esc(g.nombre)}">
@@ -7618,6 +7669,7 @@ VISTAS.empresa = async () => {
   if ($("#eSus")) $("#eSus").onclick = () => estado("suspendida", `¿Suspender ${g.nombre}? El bot deja de procesar las cuentas de sus ${E.length === 1 ? "empresa" : `${E.length} empresas`} y no pueden usar la app hasta que lo reactives.`);
   if ($("#eRea")) $("#eRea").onclick = () => estado("activa", `¿Reactivar ${g.nombre}?`);
   if ($("#eNuevaEmp")) $("#eNuevaEmp").onclick = () => { S.altaGrupo = id; altaGuiada(); };
+  if ($("#eAbono") && E[0]) abonoFicha(id, E[0].empresa.id);
   if ($("#rG")) $("#rG").onclick = async () => {
     const campos = { nombre: $("#rNom").value, estado_comercial: $("#rEs").value, prueba_hasta: $("#rPh").value || null, contacto_email: $("#rMa").value, plan_comercial_id: $("#rPl").value || null, notas: $("#rNo").value };
     if (["suspendida", "baja"].includes(campos.estado_comercial) && campos.estado_comercial !== g.estado_comercial && !confirm(`Con «${EST_EMP[campos.estado_comercial][0]}» el bot deja de procesar las cuentas de todas sus empresas. ¿Guardar?`)) return;
