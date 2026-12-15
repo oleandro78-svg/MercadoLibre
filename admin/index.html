@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612152300";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612152323";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -4178,7 +4178,7 @@ function editarPermiso(emp, r, pe, sec) {
     material: "Puede subir, copiar y quitar los archivos y links de esas publicaciones.", dudas: "Puede analizar las dudas de esas publicaciones.", probar: "Puede probar el bot con esas publicaciones." }[sec];
   const v = cajon(`<div class="cajon-cab"><h2 style="margin:0">${esc(pe.nombre)} · ${esc(r.secciones[sec])}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div><div id="peForm"></div>`);
   const pintar = () => {
-    const pubs = r.publicaciones.filter((x) => !busca || x.titulo.toLowerCase().includes(busca.toLowerCase()));
+    const pubs = r.publicaciones.filter((x) => !busca || buscaPalabras(x.titulo, busca));
     const elegidas = r.publicaciones.filter((x) => st.publicaciones.includes(x.id));
     $("#peForm", v).innerHTML = `<fieldset class="fs"><legend>¿Sobre qué?</legend>
         <div class="opts" role="radiogroup">${[[null, "Sin acceso"], ["todo", "Toda la cuenta"], ["categorias", "Categorías"], ["publicaciones", "Publicaciones"]].map(([k, t]) => `<button type="button" role="radio" aria-checked="${st.alcance === k}" class="opt ${st.alcance === k ? "on" : ""}" data-alc="${k ?? ""}">${t}</button>`).join("")}</div>
@@ -4681,7 +4681,7 @@ function editarAsignacion(emp, r, a, pre = {}) {
     return `<b>${esc(q)}</b> ${quien.length > 1 ? "van a atender" : "va a atender"} <b>${esc(que)}</b>, <b>${esc(cuando)}</b>${per ? `, <b>${esc(per)}</b>` : ""}.`;
   };
   const pintar = () => {
-    const pubs = r.publicaciones.filter((p) => !busca || p.titulo.toLowerCase().includes(busca.toLowerCase()));
+    const pubs = r.publicaciones.filter((p) => !busca || buscaPalabras(p.titulo, busca));
     const elegidas = r.publicaciones.filter((p) => st.publicaciones.includes(p.id));
     $("#asForm", v).innerHTML = `
       <fieldset class="fs"><legend>¿Quién?</legend>
@@ -5075,7 +5075,7 @@ async function conRapidas() {
     const pintarPubs = () => {
       if (!pubs) return;
       const t = ($("#qPB", v).value ?? "").toLowerCase();
-      const lista = pubs.filter((p) => !t || p.titulo.toLowerCase().includes(t) || p.id.toLowerCase().includes(t))
+      const lista = pubs.filter((p) => !t || buscaPalabras(p.titulo, t) || p.id.toLowerCase().includes(t))
         .sort((a, b) => Number(marcadas.has(b.id)) - Number(marcadas.has(a.id))).slice(0, 150);
       $("#qPL", v).innerHTML = lista.map((p) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:5px 0"><input type="checkbox" value="${esc(p.id)}" ${marcadas.has(p.id) ? "checked" : ""}> <span>${esc(p.titulo)}</span></label>`).join("") || `<p class="mut">No hay publicaciones con ese texto.</p>`;
     };
@@ -8684,6 +8684,8 @@ async function cambiarFavorita(id) {
 // El administrador del cliente arma la etiqueta de cada módulo: elige una plantilla y la ajusta arrastrando
 // los datos a los casilleros. Se guarda en el cliente y vale para todos los que la operan.
 const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Búsqueda por palabras: «bacha smart» encuentra «Bacha De Cocina Smart Inteligente» (sin importar orden, mayúsculas ni tildes)
+const buscaPalabras = (texto, q) => { const x = sinTildes(texto); return sinTildes(q).split(/\s+/).filter(Boolean).every((w) => x.includes(w)); };
 // Datos agrupados por tema en el editor de cada lista (los que no estén en un grupo van a "Otros")
 const ETQ_GRUPOS = {
   ventas: [["La venta", ["nro", "orden", "fecha", "hace", "estado", "total", "precio", "cargo", "impuestos", "productos", "pub", "cond", "garantia", "canal", "cancel", "fact", "cuenta", "negocio", "fav"]],
@@ -9219,7 +9221,7 @@ function hojaFiltros(emp) {
   const ponerT = () => { const t = !elegidos.length ? "Todos los productos" : elegidos.length === 1 ? (prods.find((p) => p.id === elegidos[0])?.titulo ?? "1 producto") : `${elegidos.length} productos`; h.querySelector("#fxProdT").textContent = t.length > 40 ? t.slice(0, 38) + "…" : t; h.querySelector("#fxProdB").classList.toggle("on", elegidos.length > 0); };
   const listar = () => {
     const q = h.querySelector("#fxProdQ").value.trim().toLowerCase();
-    h.querySelector("#fxProdL").innerHTML = prods.filter((p) => !q || p.titulo.toLowerCase().includes(q)).map((p) => `<label class="ds-prodi"><input type="checkbox" data-pp="${esc(p.id)}" ${elegidos.includes(p.id) ? "checked" : ""}>${foto(p.foto, "foto mini")}<span><span class="t">${esc(p.titulo)}</span><span class="peq mut">${p.ventas} ${p.ventas === 1 ? "venta" : "ventas"} en los últimos 3 meses</span></span></label>`).join("")
+    h.querySelector("#fxProdL").innerHTML = prods.filter((p) => !q || buscaPalabras(p.titulo, q)).map((p) => `<label class="ds-prodi"><input type="checkbox" data-pp="${esc(p.id)}" ${elegidos.includes(p.id) ? "checked" : ""}>${foto(p.foto, "foto mini")}<span><span class="t">${esc(p.titulo)}</span><span class="peq mut">${p.ventas} ${p.ventas === 1 ? "venta" : "ventas"} en los últimos 3 meses</span></span></label>`).join("")
       || `<p class="peq mut" style="padding:8px">No hay productos con ese nombre</p>`;
   };
   ponerT();
@@ -10843,7 +10845,7 @@ VISTAS.material = async () => {
   };
   const pintar = () => {
     const t = ($("#mpBus").value ?? "").toLowerCase();
-    const fil = pubs.filter((p) => (!t || p.titulo.toLowerCase().includes(t) || p.id.toLowerCase().includes(t)) && (S.matFil !== "rev" || sugeridos.get(p.id)?.length));
+    const fil = pubs.filter((p) => (!t || buscaPalabras(p.titulo, t) || p.id.toLowerCase().includes(t)) && (S.matFil !== "rev" || sugeridos.get(p.id)?.length));
     $("#mpLista").innerHTML = fil.slice(0, 500).map((p) => `<button type="button" class="dpub" data-p="${esc(p.id)}">
         <span class="dpub-c">${foto(p.thumbnail)}<b>${esc(p.titulo)}${p.estado === "paused" ? ` <span class="peq mut" style="font-weight:400">· Pausada</span>` : p.estado === "closed" ? ` <span class="peq mut" style="font-weight:400">· Finalizada</span>` : ""}</b></span><span class="dchs">${chipsDe(p)}</span></button>`).join("")
       || `<div class="panel vacio"><b>No hay productos con ese nombre</b>Probá con otra palabra.</div>`;
@@ -11002,7 +11004,7 @@ function copiarMaterial(emp, m) {
     <div style="display:flex;gap:8px;margin-top:14px;align-items:center"><span class="peq mut" id="cpN">Ninguna elegida</span><button class="btn pri" id="cpG" style="margin-left:auto">Copiar</button></div>`);
   const pintar = () => {
     const t = $("#cpBus", v).value.toLowerCase();
-    $("#cpL", v).innerHTML = S.matPubs.filter((p) => p.id !== S.matPub && (S.matEdit === "todo" || S.matEdit?.has?.(p.id)) && (!t || p.titulo.toLowerCase().includes(t))).slice(0, 150)
+    $("#cpL", v).innerHTML = S.matPubs.filter((p) => p.id !== S.matPub && (S.matEdit === "todo" || S.matEdit?.has?.(p.id)) && (!t || buscaPalabras(p.titulo, t))).slice(0, 150)
       .map((p) => `<label class="cp-f"><input type="checkbox" value="${esc(p.id)}" ${elegidas.has(p.id) ? "checked" : ""}><span>${esc(p.titulo)}</span></label>`).join("");
   };
   $("#cpL", v).onchange = (e) => { const x = e.target; x.checked ? elegidas.add(x.value) : elegidas.delete(x.value); $("#cpN", v).textContent = elegidas.size ? `${elegidas.size} elegida${elegidas.size > 1 ? "s" : ""}` : "Ninguna elegida"; };
