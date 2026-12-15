@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151841";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151939";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1890,6 +1890,18 @@ a[data-fir]{color:var(--pino);font-weight:600;text-decoration:underline;text-und
 :root{--asoc:#EAF2FA;--asoc-borde:#9CC0E4;--asoc-fl:#3D7FC1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--asoc:#16283A;--asoc-borde:#3E6E9C;--asoc-fl:#7FB2E5}}
 :root[data-theme="dark"]{--asoc:#16283A;--asoc-borde:#3E6E9C;--asoc-fl:#7FB2E5}
+.prb-res{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}.prb-res>*{min-width:0}
+@media (max-width:760px){.prb-res{grid-template-columns:1fr}}
+.prb-big{font-size:40px;font-weight:700;line-height:1}
+.prb-barra{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 8px;background:var(--sup2)}.prb-barra i{display:block}
+.prb-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--piz)}.prb-ley b{color:var(--tinta)}
+.prb-ley .pt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.prb-mots{display:grid;gap:6px}.prb-mot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--sup2);border:0;font:inherit;font-size:14px;color:var(--tinta);cursor:pointer;text-align:left}
+.prb-mot.on{outline:2px solid var(--tinta)}
+.prb-t td small{display:block;color:var(--piz);font-size:13px}.prb-fila{cursor:pointer}
+.prb-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prb-vs>div{background:var(--sup2);border-radius:9px;padding:10px;min-width:0}
+@media (max-width:640px){.prb-vs{grid-template-columns:1fr}}
+.prb-pie{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:0 8px}
 tr.fact-asoc>td{background:var(--asoc)!important}tr.fact-asoc>td:first-child{box-shadow:inset 3px 0 0 var(--asoc-borde)}
 .fcel-it.fact-asoc{background:var(--asoc)!important;box-shadow:inset 3px 0 0 var(--asoc-borde)}
 tr[data-fpadre][hidden],.fcel-it[data-fpadre][hidden]{display:none!important}
@@ -2238,6 +2250,8 @@ const MODOS_D = { automatico: "Publica solo lo que sabe; lo dudoso te lo deja a 
 // Costos de IA y tokens: solo los ve el dueño de la app
 const dueno = () => S.rol === "admin" && !S.soporte;
 const chip = (e) => `<span class="chip c-${esc(e)}">${esc(ESTADOS[e] ?? e)}</span>`;
+// Al volver de autorizar Mercado Pago: aviso y se limpia la dirección
+(() => { try { const q = new URLSearchParams(location.search); if (!q.has("mp")) return; const t = q.get("mpmsg") || (q.get("mp") === "ok" ? "Mercado Pago conectado" : "No se pudo conectar Mercado Pago"); history.replaceState(null, "", location.pathname + location.hash); setTimeout(() => aviso(t), 1500); } catch { /* sin aviso */ } })();
 function aviso(t) { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); }
 
 // Dueño de la app solo en su link; en el de la app, si administra un negocio, es un administrador más
@@ -2794,7 +2808,7 @@ const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oport
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
   preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["bot_pub", "Bot por publicación"], ["probar", "Probar el bot"]],
-  facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_reglas", "Reglas"], ["fact_config", "Configuración"]],
+  facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_prueba", "Prueba"], ["fact_reglas", "Reglas"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["equipo", "Personas"], ["cobertura", "Cobertura"], ["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["actividad", "Actividad"]],
@@ -2803,14 +2817,15 @@ const SUBTABS = {
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : t === "flex_dev" ? "mensajes" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
 const esOp = () => S.rolReal === "operador";
-const subtabsDe = (sec) => (SUBTABS[sec] ?? []).map(([k, t]) => esOp() && k === "preguntas" ? ["bandeja", t] : [k, t]);
+// «Prueba» (comparación con el otro sistema) solo existe mientras la empresa la tiene
+const subtabsDe = (sec) => (SUBTABS[sec] ?? []).filter(([k]) => k !== "fact_prueba" || !!S.factPrueba).map(([k, t]) => esOp() && k === "preguntas" ? ["bandeja", t] : [k, t]);
 const PADRE_OP = { fact_desc: "fact_ver", fact_totales: "fact_ver", fact_aprobar: "fact_ver", fact_emitir: "fact_ver", fact_receptor: "fact_ver", fact_mandar: "fact_ver", fact_manual: "fact_ver", fact_nc: "fact_ver", fact_rehacer: "fact_ver", dudas: "preguntas", probar: "preguntas", msj_enviar: "mensajes", msj_dinero: "mensajes", desp_operar: "despacho", pv_reclamos: "posventa", pv_devoluciones: "posventa", pv_retiros: "posventa",
   merc_compras: "mercaderia", merc_productos: "mercaderia", merc_publicaciones: "mercaderia", merc_revisiones: "mercaderia",
   op_recuperar: "oportunidades", op_envio: "oportunidades", op_umbral: "oportunidades" };
 const OPC_VISTAS = { hoy: ["hoy"], preguntas: ["bandeja", "preguntas"], dudas: ["dudas"], probar: ["probar"], mensajes: ["mensajes"], despacho: ["despacho"], posventa: ["devoluciones"],
   numeros: ["numeros"], oportunidades: ["oportunidades"], rentabilidad: ["rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos"], merc_compras: ["rent_compras"], merc_productos: ["rent_productos", "rent_reposicion"], merc_publicaciones: ["rent_publicaciones"], merc_revisiones: ["rent_revisiones"],
   chat: ["chat"], calendario: ["calendario"], desempeno: ["rendimiento"], equipo_admin: ["equipo", "cobertura", "asignaciones", "notificaciones", "actividad"], permisos: ["permisos", "equipo", "cobertura"],
-  fact_ver: ["facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas"],
+  fact_ver: ["facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas", "fact_prueba"],
   conocimiento: ["conocimiento", "bot_pub"], material: ["material"], config_negocio: ["config", "cuentas", "tiendanube"], config_despacho: ["listas", "impresoras", "circuito"], correo: ["correo"], fiscal: ["rent_fiscal"], uso: ["uso"] };
 // Pantallas del administrador: un operador que las tiene habilitadas las ve como el administrador de ese negocio
 const VISTAS_ELEV = new Set(["tiendanube", "hoy", "oportunidades", "rentabilidad", "rent_simulador", "rent_precios", "rent_publicidad", "rent_envio", "rent_juntos", "rent_reposicion", "rent_compras", "rent_productos", "rent_publicaciones", "rent_revisiones", "rendimiento", "equipo", "cobertura", "asignaciones", "notificaciones", "actividad", "permisos", "facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas", "config", "cuentas", "listas", "impresoras", "circuito", "correo", "rent_fiscal", "uso"]);
@@ -6191,6 +6206,7 @@ async function factEstado() {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const d = await seguro(() => api("fact_estado", { cliente_id: emp }));
   if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
+  if (d && !!d.prueba !== !!S.factPrueba) { S.factPrueba = d.prueba ?? null; pintarSubNav(); }
   if (d) { S.factAuto = d.automatica !== false; S.factAutoMP = d.automatica_mp !== false; S.factAutoML = d.automatica_ml === true; }
   return d;
 }
@@ -6318,9 +6334,9 @@ const factPuede = (o) => !esOp() || opsOp().has(o);
 const FACT_NOPERM = "No lo tenés habilitado (Equipo)";
 // Cada cobro sale solo según el interruptor de su origen: ventas de MercadoLibre o cobros de Mercado Pago
 const factAutoDe = (r) => r?.r?.ml_orden ? S.factAutoML === true : S.factAutoMP !== false && S.factAuto !== false;
-const factEstTxt = (r, d) => d?.hacer === "emitir" && !factAutoDe(r) ? "Lista para emitir" : String(d?.estado ?? "");
-const factDePaso = (r) => factAutoDe(r) && r.dec?.hacer === "emitir" && !r.dec.limite && !r.comprobante;
-const factElegible = (r) => factPuede("fact_emitir") && (r.dec?.hacer === "aprobar" || (r.dec?.hacer === "emitir" && !factDePaso(r))) && !r.dec.limite && !r.comprobante && !r._emitiendo;
+const factEstTxt = (r, d) => r?.otro_sistema ? "Ya facturada por el otro sistema" : d?.hacer === "emitir" && !factAutoDe(r) ? "Lista para emitir" : String(d?.estado ?? "");
+const factDePaso = (r) => !r.otro_sistema && factAutoDe(r) && r.dec?.hacer === "emitir" && !r.dec.limite && !r.comprobante;
+const factElegible = (r) => factPuede("fact_emitir") && (r.dec?.hacer === "aprobar" || (r.dec?.hacer === "emitir" && !factDePaso(r))) && !r.dec.limite && !r.comprobante && !r._emitiendo && !r.otro_sistema;
 // Intentos que ARCA rechazó en un cobro: cuántos van, qué dijo y cuándo se vuelve a mandar
 function factFallo(r) {
   const h = r.fallo; if (!h) return "";
@@ -6352,7 +6368,7 @@ function factCelLista(k, l) {
     // Estado en la columna del comprador (solo lo que importa)
     let chip = "";
     if (k === "fact_cobros") { const e = FACT_EST[r._estado] ?? ["", ""]; chip = e[0] ? `<span class="chip ${e[1]}">${e[0]}</span>` : ""; }
-    else if (pe) chip = emi ? `<span class="chip c-em">Emitiendo…</span>` : d ? `<span class="chip ${d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : ""}">${esc(factEstTxt(r, d))}</span>` : "";
+    else if (pe) chip = emi ? `<span class="chip c-em">Emitiendo…</span>` : d ? `<span class="chip ${r.otro_sistema ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : ""}">${esc(factEstTxt(r, d))}</span>` : "";
     else if (k === "fact_error") chip = `<span class="chip c-urg">${r.estado === "error" ? "No se sabe si salió" : `Rechazada${r.intentos > 1 ? ` ${r.intentos} veces` : ""}`}</span>`;
     else if (k === "fact_revisar") chip = d?.estado ? `<span class="chip c-mot">${esc(d.estado)}</span>` : "";
     const sel = pe ? (emi ? `<span class="fact-giro" role="img" aria-label="Emitiendo"></span>` : factElegible(r) ? `<input type="checkbox" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id}">` : "<span></span>") : "";
@@ -6385,7 +6401,7 @@ function factFilasCompu(k, l0) {
     const acc = r._estado === "antes" ? (r._agregado ? `<button type="button" class="btn lin chico" data-fquit="${id}">Quitar de Por emitir</button>` : (factPuede("fact_emitir") ? `<button type="button" class="btn pri chico" data-fagr="${id}">Facturar</button>` : "")) : "";
     return `<tr><td>${factCobroCel(r, r.ref_externa)}</td><td style="white-space:nowrap">${esc(r.medio ?? "")}</td><td>${factRecep(r)}</td><td class="n" style="white-space:nowrap">${factPesos(r.total)}</td><td><span class="chip ${e[1]}" style="white-space:nowrap">${e[0]}</span><div class="mut peq" style="margin-top:4px">${esc(r._detalle ?? "")}</div></td><td>${acc}</td></tr>`; }).join("")}</tbody></table>${mas}`;
   if (k === "fact_por_emitir" && cols === FACT_COLS.por_emitir) return `<table class="tabla apilable fact-t fact-escr"><thead><tr>${th.replace("<th", `<th style="white-space:nowrap"`).replace(/(<th[^>]*>)/, `$1<input type="checkbox" id="fEmTodo" class="fact-em" aria-label="Elegir todos los que se pueden" style="margin-right:8px;vertical-align:middle">`)}</tr></thead><tbody>${l.map((r) => { const d = r.dec, id = esc(String(r.ref_externa ?? ""));
-    const col = !d ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
+    const col = !d || r.otro_sistema ? "" : d.hacer === "emitir" ? "c-ok" : d.hacer === "aprobar" ? "c-mot" : "";
     const comp = d?.facturar_a ? `<div>${esc(d.facturar_a.nombre ?? "Sin nombre en ARCA")}</div><div class="mut peq">CUIT ${esc(cuitTxt(d.facturar_a.cuit))}</div><div class="mut peq">Pagó: ${esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")}</div>` : factRecep(r);
     const emi = r._emitiendo, nuevo = factEsNuevo(r);
     const sel = emi ? `<span class="fact-giro" role="img" aria-label="Emitiendo"></span>` : factElegible(r) ? `<input type="checkbox" class="fact-em" data-fem="${id}"${S.factEm?.has(String(r.ref_externa)) ? " checked" : ""} aria-label="Elegir el cobro ${id} para emitir">` : "";
@@ -6970,7 +6986,7 @@ async function factVista(k, op = {}) {
       cab = `${factFiltrosHTML(k, st.filas, l)}
         <div class="panel fact-resumen" style="display:flex;flex-direction:column;gap:6px">${st.aviso ? `<div class="peq" style="color:var(--ladrillo)">${esc(st.aviso)}</div>` : ""}
         ${l.length ? `<div style="font-size:14px">${Object.keys(g).sort().map((x) => `<b>Factura ${esc(x)}</b>: ${g[x][0].toLocaleString("es-AR")} (${factPesos(g[x][1])})`).join(" · ")}${st.parado ? " · <b>lectura detenida</b>" : ""}</div>` : ""}
-        ${l.some((f) => f.dec) ? `<div style="font-size:14px">${(() => { const e = {}; for (const f of l) if (f.dec) { const x = f.dec.hacer === "esperar" ? "Esperan" : f.dec.hacer === "emitir" ? "Se emiten solos" : f.dec.hacer === "aprobar" ? "Para aprobar" : "No se facturan"; e[x] = (e[x] ?? 0) + 1; } return Object.entries(e).map(([x, n]) => `<b>${x}</b>: ${n.toLocaleString("es-AR")}`).join(" · "); })()} · según las <a href="#" data-ir="fact_reglas">reglas</a> y los límites legales.${d.automatica === false ? " La facturación automática está apagada: se emite con «Revisar y emitir»." : " Lo que dice «Se emite solo» sale en menos de un minuto: no hace falta hacer nada."}</div>` : ""}</div>`;
+        ${l.some((f) => f.dec) ? `<div style="font-size:14px">${(() => { const e = {}; for (const f of l) if (f.dec) { const x = f.otro_sistema ? "Ya facturados por el otro sistema" : f.dec.hacer === "esperar" ? "Esperan" : f.dec.hacer === "emitir" ? (factAutoDe(f) ? "Se emiten solos" : "Listos para emitir") : f.dec.hacer === "aprobar" ? "Para aprobar" : "No se facturan"; e[x] = (e[x] ?? 0) + 1; } return Object.entries(e).map(([x, n]) => `<b>${x}</b>: ${n.toLocaleString("es-AR")}`).join(" · "); })()} · según las <a href="#" data-ir="fact_reglas">reglas</a> y los límites legales.${d.automatica === false ? " La facturación automática está apagada: se emite con «Revisar y emitir»." : " Lo que dice «Se emite sola» sale en menos de un minuto: no hace falta hacer nada."}</div>` : ""}</div>`;
     }
     const pie = !st.cargando ? `<div class="panel peq" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Leído ${factHace(st.leido)}. Mientras la app esté abierta, volver a esta lista no lo lee de nuevo.${cobros ? " «Facturar» en un cobro anterior lo manda a «Por emitir»: antes revisá que no lo haya facturado otro sistema." : ""}</span><button type="button" class="btn lin chico" id="fAct">Actualizar</button></div>` : "";
     const grises = st.cargando ? `<tr aria-hidden="true">${[90, 50, 140, 30, 120, 70].map((w) => `<td><div style="height:12px;width:${w}px;border-radius:4px;background:var(--linea)"></div></td>`).join("")}</tr>`.repeat(3) : "";
@@ -7311,6 +7327,73 @@ document.addEventListener("click", (e) => {
   const caja = b.closest("table")?.parentElement; if (caja) caja.innerHTML = factFilas(k, S.factUlt.l);
 });
 VISTAS.fact_revisar = factLista("fact_revisar");
+// ---------- Prueba: lo que haría Mostrador contra lo que hizo el otro sistema (sin enviar nada a ARCA) ----------
+const PRUEBA_MOT = { cupon: "Cupón que paga MercadoLibre", letra: "Letra distinta", importe: "Importe distinto", solo_mostrador: "El otro sistema no la facturó", solo_otro: "Mostrador no la facturaría" };
+VISTAS.fact_prueba = async () => {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  if (!S.factPruebaD || S.factPruebaD.emp !== emp) $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba de las ventas de MercadoLibre</h1></div></div><div class="panel vacio">Cargando…</div>`;
+  const d = await seguro(() => api("fact_prueba", { cliente_id: emp })); if (!d || S.tab !== "fact_prueba") return;
+  S.factPruebaD = { emp, d }; S.factPruebaF ??= "dif"; S.factPruebaVer ??= 50;
+  factPruebaPintar();
+};
+function factPruebaPintar() {
+  const { d } = S.factPruebaD, pr = d.prueba;
+  if (!pr) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba</h1><p>Esta empresa no tiene una prueba en curso.</p></div></div>`; return; }
+  const fd = (x) => x ? String(x).slice(0, 10).split("-").reverse().join("/") : "";
+  const hm = (x) => new Date(x).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+  const todas = d.filas ?? [], listas = todas.filter((r) => r.resultado !== "esperando"), esperan = todas.length - listas.length;
+  const coinc = listas.filter((r) => r.resultado === "coincide"), bien = listas.filter((r) => r.resultado === "distinta" && r.veredicto === "mostrador"), rev = listas.filter((r) => r.resultado === "distinta" && r.veredicto !== "mostrador");
+  const dif = [...bien, ...rev].sort((a, b) => String(b.cobro_at).localeCompare(String(a.cobro_at)));
+  const hoy = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  const dias = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400_000) + 1;
+  const total = dias(pr.desde, pr.hasta), dia = Math.min(Math.max(dias(pr.desde, hoy), 1), total), termino = hoy >= pr.hasta;
+  const pc = (n) => listas.length ? `${(n / listas.length * 100).toFixed(1)}%` : "0%";
+  const porMot = {}; for (const r of dif) porMot[r.motivo] = (porMot[r.motivo] ?? 0) + 1;
+  const f = S.factPruebaF;
+  const vis = f === "coinciden" ? coinc : f === "esperan" ? todas.filter((r) => r.resultado === "esperando") : f === "dif" ? dif : dif.filter((r) => r.motivo === f);
+  const mos = (r) => { const m = r.mostrador ?? {}; return m.emite ? `Factura ${esc(m.letra)}<small>${factPesos(m.total)}${m.condicion ? ` · ${esc(m.condicion)}` : ""}</small>` : `No factura<small>${esc(m.motivo ?? "")}</small>`; };
+  const otro = (r) => { const o = r.otro; return o ? `Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")}<small>${factPesos(o.total)}${o.condicion ? ` · ${esc(o.condicion)}` : ""}</small>` : `<span class="mut">Sin factura subida</span>`; };
+  const chip = (r) => r.resultado === "coincide" ? `<span class="chip c-ok">Coincide</span>` : r.resultado === "esperando" ? `<span class="chip">Esperando</span>` : r.veredicto === "mostrador" ? `<span class="chip c-ok">Mostrador bien</span>` : `<span class="chip c-mot">Revisar</span>`;
+  const comprador = (r) => r.mostrador?.comprador ? esc(r.mostrador.comprador) : "Consumidor final";
+  const detalle = (r) => { const m = r.mostrador ?? {}, o = r.otro;
+    return `<tr class="prb-det" data-prbd="${esc(r.ref)}" hidden><td colspan="6"><div class="prb-vs"><div><b>Mostrador haría</b> <span class="chip">Prueba: no enviada a ARCA</span>${m.emite ? `<div class="peq">Factura ${esc(m.letra)} · ${esc(m.condicion ?? "")}</div>${(m.items ?? []).map((i) => `<div class="peq">${i.c !== 1 ? `${num(i.c)} × ` : ""}${esc(i.d)} · ${factPesos(i.s)}</div>`).join("")}<div><b>Total ${factPesos(m.total)}</b></div>` : `<div class="peq">${esc(m.motivo ?? "No factura")}</div>`}</div>
+      <div><b>El otro sistema hizo</b>${o ? `<div class="peq">Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")} del ${esc(o.fecha ?? "")} · ${esc(o.condicion ?? "")}</div>${Number(o.descuento) ? `<div class="peq">Descuento ${factPesos(o.descuento)}</div>` : ""}<div><b>Total ${factPesos(o.total)}</b></div>${o.nc ? `<div class="peq">Nota de crédito ${String(o.nc.pv).padStart(5, "0")}-${String(o.nc.numero).padStart(8, "0")} por ${factPesos(o.nc.total)}</div>` : ""}` : `<div class="peq">No subió ninguna factura a la venta.</div>`}</div></div>
+      <div class="peq mut" style="margin-top:6px">Cobro ${esc(String(r.ref))} · venta ${esc(String(r.orden ?? ""))}</div></td></tr>`; };
+  const filas = vis.slice(0, S.factPruebaVer);
+  const motBtn = (k, t, n, extra = "") => `<button type="button" class="prb-mot${f === k ? " on" : ""}" data-prbf="${k}"><span>${t}${extra}</span><b>${num(n)}</b></button>`;
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba de las ventas de MercadoLibre</h1><p>Del ${fd(pr.desde)} al ${fd(pr.hasta)}. Mostrador arma la factura de cada venta cobrada <b>sin enviarla a ARCA</b> y la compara con la que el otro sistema subió a la venta.${d.revisado_at ? ` Revisado ${factHace(new Date(d.revisado_at).getTime())}; se revisa cada 10 minutos.` : ""}</p></div></div>
+    <div class="prb-res">
+      <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><div><span class="prb-big">${num(coinc.length)}</span> <span class="mut">de ${num(listas.length)} ${listas.length === 1 ? "venta coincide" : "ventas coinciden"}</span></div><span class="chip c-mot">${termino ? "Terminada" : `Día ${dia} de ${total}`}</span></div>
+        <div class="prb-barra"><i style="width:${pc(coinc.length)};background:var(--pino)"></i><i style="width:${pc(bien.length)};background:var(--ambar)"></i><i style="width:${pc(rev.length)};background:var(--ladrillo)"></i></div>
+        <div class="prb-ley"><span><span class="pt" style="background:var(--pino)"></span><b>${num(coinc.length)}</b> coinciden</span><span><span class="pt" style="background:var(--ambar)"></span><b>${num(bien.length)}</b> distintas, Mostrador tiene razón</span><span><span class="pt" style="background:var(--ladrillo)"></span><b>${num(rev.length)}</b> para revisar</span></div>
+        <p class="peq mut" style="margin:10px 0 0">Coincide = misma letra y mismo importe.${esperan ? ` Además, ${num(esperan)} ${esperan === 1 ? "venta cobrada todavía no tiene" : "ventas cobradas todavía no tienen"} la factura del otro sistema: se comparan cuando aparezca.` : ""}</p></div>
+      <div class="panel"><div style="font-weight:600;margin-bottom:8px">Por qué son distintas</div><div class="prb-mots">
+        ${motBtn("dif", "Todas las diferencias", dif.length)}
+        ${Object.keys(PRUEBA_MOT).filter((k) => porMot[k]).map((k) => motBtn(k, PRUEBA_MOT[k], porMot[k], k === "cupon" ? ` <span class="chip c-ok">Mostrador bien</span>` : "")).join("")}
+        ${motBtn("coinciden", "Las que coinciden", coinc.length)}${esperan ? motBtn("esperan", "Esperando la otra factura", esperan) : ""}</div></div>
+    </div>
+    <div class="panel" style="padding:6px 8px 12px">${vis.length ? `<div style="overflow-x:auto"><table class="tabla apilable prb-t"><thead><tr><th>Cobro</th><th>Venta</th><th>Mostrador haría</th><th>El otro sistema hizo</th><th>Por qué</th><th></th></tr></thead><tbody>
+      ${filas.map((r) => `<tr class="prb-fila" data-prb="${esc(r.ref)}"><td data-l="Cobro">${hm(r.cobro_at)}</td><td data-l="Venta">${esc(String(r.orden ?? ""))}<small>${comprador(r)}</small></td><td data-l="Mostrador">${mos(r)}</td><td data-l="Otro sistema">${otro(r)}</td><td data-l="Por qué">${esc(r.explicacion ?? (r.resultado === "coincide" ? "Igual en los dos" : ""))}</td><td>${chip(r)}</td></tr>${detalle(r)}`).join("")}
+      </tbody></table></div>` : `<div class="vacio">${f === "dif" ? "No hay diferencias." : "No hay ventas en este grupo."}</div>`}
+      <div class="prb-pie"><span class="peq mut">Mostrando ${num(filas.length)} de ${num(vis.length)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${vis.length > filas.length ? `<button class="btn lin chico" id="prbMas" type="button">Ver más</button>` : ""}<button class="btn lin chico" id="prbXls" type="button">Descargar en Excel</button></span></div></div>
+    <div class="panel" style="margin-top:14px"><div style="font-weight:600">${termino ? "La prueba terminó" : `El ${fd(pr.hasta)}, al terminar la prueba`}</div>
+      ${termino ? `<p class="peq" style="margin:6px 0 10px">Para empezar a facturar con Mostrador, primero apagá la facturación automática del otro sistema. Después tocá el botón: se prenden «Ventas de MercadoLibre» y «Cobros de Mercado Pago» en este momento.</p>${d.interruptores?.ml && d.interruptores?.mp ? `<span class="chip c-ok">Mostrador ya está facturando</span>` : `<button class="btn pri" id="prbEmpezar" type="button">Empezar a facturar con Mostrador</button>`}`
+      : `<p class="peq mut" style="margin:6px 0 0">Aparece el botón «Empezar a facturar con Mostrador»: prende «Ventas de MercadoLibre» y «Cobros de Mercado Pago» en el momento que elijas. Antes hay que apagar la facturación automática del otro sistema.</p>`}</div>`;
+  $("#main").querySelectorAll("[data-prbf]").forEach((b) => b.onclick = () => { S.factPruebaF = b.dataset.prbf; S.factPruebaVer = 50; factPruebaPintar(); });
+  $("#main").querySelectorAll("[data-prb]").forEach((tr) => tr.onclick = () => { const x = $("#main").querySelector(`[data-prbd="${CSS.escape(tr.dataset.prb)}"]`); if (x) x.hidden = !x.hidden; });
+  if ($("#prbMas")) $("#prbMas").onclick = () => { S.factPruebaVer += 100; factPruebaPintar(); };
+  $("#prbXls").onclick = async (ev) => { const listo = botonEspera(ev.currentTarget, "Armando"); try { const X = await xlsxLib();
+    const rows = todas.map((r) => ({ "Cobro": new Date(r.cobro_at).toLocaleString("es-AR"), "Operación de Mercado Pago": String(r.ref), "Venta": String(r.orden ?? ""), "Resultado": r.resultado === "coincide" ? "Coincide" : r.resultado === "esperando" ? "Esperando" : r.veredicto === "mostrador" ? "Distinta: Mostrador bien" : "Distinta: revisar",
+      "Motivo": PRUEBA_MOT[r.motivo] ?? "", "Explicación": r.explicacion ?? "", "Mostrador: letra": r.mostrador?.emite ? r.mostrador.letra : "No factura", "Mostrador: total": r.mostrador?.emite ? Number(r.mostrador.total) : "",
+      "Otro sistema: comprobante": r.otro ? `${r.otro.letra} ${String(r.otro.pv).padStart(5, "0")}-${String(r.otro.numero).padStart(8, "0")}` : "", "Otro sistema: total": r.otro ? Number(r.otro.total) : "" }));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.json_to_sheet(rows), "Prueba"); X.writeFile(wb, `prueba ${fd(pr.desde).replace(/\//g, "-")} a ${fd(pr.hasta).replace(/\//g, "-")}.xlsx`); } finally { listo(); } };
+  if ($("#prbEmpezar")) $("#prbEmpezar").onclick = async (ev) => {
+    if (!confirm("¿Ya apagaste la facturación automática del otro sistema? Desde ahora Mostrador factura solo las ventas de MercadoLibre y los cobros de Mercado Pago.")) return;
+    const listo = botonEspera(ev.currentTarget, "Prendiendo"), emp = S.factPruebaD.emp;
+    try { for (const origen of ["ml", "mp"]) if (!(origen === "ml" ? d.interruptores?.ml : d.interruptores?.mp)) await api("fact_auto", { cliente_id: emp, origen, prender: true }); aviso("Mostrador empezó a facturar"); VISTAS.fact_prueba(); }
+    catch (e) { listo(); aviso(String(e?.message ?? e)); }
+  };
+}
 VISTAS.fact_error = factLista("fact_error");
 VISTAS.fact_emitidas = async () => S.factNuevo ? factNuevo() : factLista("fact_emitidas")();
 // Las notas de crédito ahora se ven en «Emitidas»
@@ -7673,7 +7756,7 @@ VISTAS.fact_config = async () => {
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">ARCA</h2>${a.conectado ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
         <p class="peq mut">${a.delegacion ? "Emite con el servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el ${fecha(a.vence)}` : ""}` : "Sin certificado"}${a.punto_venta ? ` · punto de venta ${a.punto_venta}${a.nombre_pv ? ` «${esc(a.nombre_pv)}»` : ""}` : ""}</p></div>
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">Mercado Pago</h2>${mp?.conectada ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
-        <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p></div>
+        <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p><button class="btn ${mp?.conectada ? "lin" : "pri"} chico" id="fMpCon" type="button">${mp?.conectada ? "Volver a conectar" : "Conectar"}</button>${mp?.conectada ? `<p class="peq mut" style="margin:6px 0 0">Volvé a conectar si cambió la clave de Mercado Pago o si la conexión venció.</p>` : ""}</div>
       <div class="panel"><h2>Qué vende</h2>
         <label class="et" for="fVen">Productos o servicios</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
       <div class="panel" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Cómo se ve la factura</h2><p class="peq mut" style="margin:4px 0 0">Logo, color, textos y enlaces de ${esc(e.razon_social)}. Lo que pide ARCA no se puede cambiar.</p></div><button class="btn lin" id="fDiseno" type="button">Diseñar la factura</button></div>
@@ -7707,6 +7790,7 @@ VISTAS.fact_config = async () => {
   });
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
+  $("#fMpCon").onclick = async (ev) => { const listo = botonEspera(ev.currentTarget, "Abriendo Mercado Pago"); const r = await seguro(() => api("fact_mp_conectar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id })); if (r?.url) location.href = r.url; else listo(); };
   factInterruptorAcciones(d, () => VISTAS.fact_config());
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
