@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151718";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151731";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1895,6 +1895,7 @@ tr.fact-asoc>td{background:var(--asoc)!important}tr.fact-asoc>td:first-child{box
 tr[data-fpadre][hidden],.fcel-it[data-fpadre][hidden]{display:none!important}
 .fact-nasoc{font-size:12px;color:var(--asoc-fl);font-weight:600;margin-top:2px;cursor:pointer}.fact-nasoc::before{content:"▸ "}.grp-ab .fact-nasoc::before{content:"▾ "}
 tr.fact-con-asoc{cursor:pointer}tr.grp-ab>td{border-bottom-color:transparent}
+.fact-volver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fact-fl{font-size:1.45em;line-height:1;font-weight:800;color:var(--asoc-fl);margin-right:3px;vertical-align:-.08em}
 @keyframes factSalto{0%,60%{background:color-mix(in srgb,var(--pino) 22%,transparent)}100%{background:transparent}}
 .fact-salto,.fact-salto>td{animation:factSalto 2.2s ease-out}
@@ -5876,6 +5877,9 @@ function ffReemplazarMenosBuscador(caja, html) {
   const tmp = document.createElement("div"); tmp.innerHTML = html;
   let v = caja.querySelector(".ff-bus"), n = tmp.querySelector(".ff-bus");
   if (!v || !n) { caja.replaceChildren(...tmp.childNodes); return; }
+  // Si no se está escribiendo en el buscador, toma el texto nuevo (por ejemplo, al limpiar la búsqueda)
+  const iv = v.querySelector("input"), inn = n.querySelector("input");
+  if (iv && inn && iv !== document.activeElement && iv.value !== inn.value) iv.value = inn.value;
   let pv = v.parentNode, pn = n.parentNode;
   for (;;) {
     const hijos = [...pn.childNodes], i = hijos.indexOf(n);
@@ -6531,15 +6535,38 @@ document.addEventListener("click", (e) => {
   const tr = e.target.closest?.("tr[data-fraiz]"); if (!tr || e.target.closest("input,button,a,label")) return;
   factGrupo(tr.dataset.fraiz, !tr.classList.contains("grp-ab"));
 });
-// El número de un asociado lleva a la fila propia de ese comprobante, la abre y la marca un momento
-document.addEventListener("click", (e) => {
-  const a = e.target.closest?.("a[data-fir]"); if (!a) return; e.preventDefault();
-  const dest = [...document.querySelectorAll(`[data-fraiz="${CSS.escape(a.dataset.fir)}"]`)].find((x) => x.offsetParent !== null);
-  if (!dest) { aviso("Está más abajo en la lista: buscala por su número."); return; }
-  factGrupo(a.dataset.fir, true);
+// El número de un asociado lleva a la fila propia de ese comprobante, la abre y la marca un momento. Si la búsqueda o los
+// filtros la dejan afuera, se quitan y aparece «Volver a …»; si está más abajo de lo cargado, se carga lo que falta (15/12)
+function factIrA(id, desde) {
+  const k = S.tab, buscar = () => [...document.querySelectorAll(`[data-fraiz="${CSS.escape(id)}"]`)].find((x) => x.offsetParent !== null);
+  let dest = buscar();
+  if (!dest && FACT_FF[k]) {
+    const F = ffEstado(k), activo = F.q || (F.fecha && F.fecha !== "todo") || F.desde || F.hasta || F.imin || F.imax || Object.values(F.sel ?? {}).some((a) => a?.length);
+    if (activo) {
+      S.factVolver = { k, F: JSON.parse(JSON.stringify(F)), id: desde };
+      Object.assign(F, { q: "", fecha: "todo", desde: "", hasta: "", imin: "", imax: "", sel: {} });
+      ffRepintar(k); factVolverBoton(); dest = buscar();
+    }
+    const tab = document.getElementById("fLTab");
+    for (let i = 0; !dest && tab && S.factUlt?.k === k && tab.querySelector("[data-factmas]") && i < 60; i++) { S.factVer = (S.factVer ?? 300) + 300; tab.innerHTML = factFilas(k, S.factUlt.l); dest = buscar(); }
+  }
+  if (!dest) { aviso("No se encontró ese comprobante en la lista."); return; }
+  factGrupo(id, true);
   dest.scrollIntoView({ behavior: "smooth", block: "center" });
   dest.classList.remove("fact-salto"); void dest.offsetWidth; dest.classList.add("fact-salto");
   setTimeout(() => dest.classList.remove("fact-salto"), 2200);
+}
+function factVolverBoton() {
+  document.getElementById("fVolver")?.remove();
+  const v = S.factVolver; if (!v || v.k !== S.tab) return;
+  const b = document.createElement("button"); b.type = "button"; b.id = "fVolver"; b.className = "btn pri fact-volver";
+  b.textContent = v.F.q ? `← Volver a «${v.F.q}»` : "← Volver a la búsqueda anterior";
+  b.onclick = () => { const x = S.factVolver; S.factVolver = null; b.remove(); if (!x || x.k !== S.tab) return; Object.assign(ffEstado(x.k), x.F); ffRepintar(x.k); if (x.id) factIrA(x.id); };
+  document.getElementById("main")?.appendChild(b);
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[data-fir]"); if (!a) return; e.preventDefault();
+  factIrA(a.dataset.fir, a.closest("[data-fpadre]")?.dataset.fpadre ?? null);
 });
 document.addEventListener("click", (e) => {
   const it = e.target.closest?.(".fcel-it[data-fcab]"); if (!it || e.target.closest("input,button,a")) return;
