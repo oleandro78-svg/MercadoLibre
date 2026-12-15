@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151354";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151506";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3527,14 +3527,15 @@ function eqFicha() {
   const adm = susEmps.length ? susEmps.every((e) => c.en[e.id] === "admin") : c.rol === "admin";
   const cuentas = (f.cuentas ?? []).filter((q) => !q.empresa_id || c.en[q.empresa_id]), nomCta = (q) => `${q.canal} · ${q.nombre}`;
   const area = (a) => {
-    const n = adm ? 3 : (c.niveles[a.k] ?? 0), ab = S.eq.abierta === a.k, verbo = a.verbo;
+    // Dos opciones que significan lo mismo no van: donde «Todo» no suma nada (Chat y calendario, Oportunidades) no aparece
+    const n0 = adm ? 3 : (c.niveles[a.k] ?? 0), n = !adm && n0 === 3 && !a.txt?.[2] ? 2 : n0, ab = S.eq.abierta === a.k, verbo = a.verbo;
     const exp = adm ? "Ve y hace todo." : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
     const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa en su horario.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
     const sel = c.cuentas[a.k], selE = c.empresas[a.k], ctxt = a.cuentas ? (cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`)
       : susEmps.length < 2 ? "" : !selE?.length ? "En todas las empresas" : `Solo en ${selE.map((id) => emps.find((e) => e.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
     return `<div class="eq-ar"><div class="eq-ar-t"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small><span class="eq-exp">${esc(exp)}${tarea}</span>
         ${!adm && n > 0 ? `<button type="button" class="enlace eq-mas" data-eqmas="${a.k}">${ab ? "Menos opciones" : `Más opciones${ctxt ? ` · ${esc(ctxt)}` : ""}`}</button>` : ""}</div>
-      <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
+      <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => i === 3 && !a.txt?.[2] ? "" : `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
       ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && (adm || n >= 2) ? " on" : ""}${!adm && n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
       ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
         ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${(susEmps.length > 1 ? susEmps : [null]).map((e) => { const l = cuentas.filter((q) => !e || q.empresa_id === e.id); return l.length ? `${e ? `<small class="eq-ctas-e">${esc(e.nombre)}</small>` : ""}${l.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(nomCta(q))}</label>`).join("")}` : ""; }).join("")}</div>` : ""}
