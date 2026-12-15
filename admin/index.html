@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151939";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151942";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7333,6 +7333,7 @@ VISTAS.fact_prueba = async () => {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   if (!S.factPruebaD || S.factPruebaD.emp !== emp) $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba de las ventas de MercadoLibre</h1></div></div><div class="panel vacio">Cargando…</div>`;
   const d = await seguro(() => api("fact_prueba", { cliente_id: emp })); if (!d || S.tab !== "fact_prueba") return;
+  if (!!d.prueba !== !!S.factPrueba) { S.factPrueba = d.prueba ?? null; pintarSubNav(); }
   S.factPruebaD = { emp, d }; S.factPruebaF ??= "dif"; S.factPruebaVer ??= 50;
   factPruebaPintar();
 };
@@ -7340,7 +7341,7 @@ function factPruebaPintar() {
   const { d } = S.factPruebaD, pr = d.prueba;
   if (!pr) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba</h1><p>Esta empresa no tiene una prueba en curso.</p></div></div>`; return; }
   const fd = (x) => x ? String(x).slice(0, 10).split("-").reverse().join("/") : "";
-  const hm = (x) => new Date(x).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+  const hm = (x) => new Date(x).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
   const todas = d.filas ?? [], listas = todas.filter((r) => r.resultado !== "esperando"), esperan = todas.length - listas.length;
   const coinc = listas.filter((r) => r.resultado === "coincide"), bien = listas.filter((r) => r.resultado === "distinta" && r.veredicto === "mostrador"), rev = listas.filter((r) => r.resultado === "distinta" && r.veredicto !== "mostrador");
   const dif = [...bien, ...rev].sort((a, b) => String(b.cobro_at).localeCompare(String(a.cobro_at)));
@@ -7365,7 +7366,7 @@ function factPruebaPintar() {
     <div class="prb-res">
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><div><span class="prb-big">${num(coinc.length)}</span> <span class="mut">de ${num(listas.length)} ${listas.length === 1 ? "venta coincide" : "ventas coinciden"}</span></div><span class="chip c-mot">${termino ? "Terminada" : `Día ${dia} de ${total}`}</span></div>
         <div class="prb-barra"><i style="width:${pc(coinc.length)};background:var(--pino)"></i><i style="width:${pc(bien.length)};background:var(--ambar)"></i><i style="width:${pc(rev.length)};background:var(--ladrillo)"></i></div>
-        <div class="prb-ley"><span><span class="pt" style="background:var(--pino)"></span><b>${num(coinc.length)}</b> coinciden</span><span><span class="pt" style="background:var(--ambar)"></span><b>${num(bien.length)}</b> distintas, Mostrador tiene razón</span><span><span class="pt" style="background:var(--ladrillo)"></span><b>${num(rev.length)}</b> para revisar</span></div>
+        <div class="prb-ley"><span><span class="pt" style="background:var(--pino)"></span><b>${num(coinc.length)}</b> coinciden</span><span><span class="pt" style="background:var(--ambar)"></span><b>${num(bien.length)}</b> ${bien.length === 1 ? "distinta" : "distintas"}, Mostrador tiene razón</span><span><span class="pt" style="background:var(--ladrillo)"></span><b>${num(rev.length)}</b> para revisar</span></div>
         <p class="peq mut" style="margin:10px 0 0">Coincide = misma letra y mismo importe.${esperan ? ` Además, ${num(esperan)} ${esperan === 1 ? "venta cobrada todavía no tiene" : "ventas cobradas todavía no tienen"} la factura del otro sistema: se comparan cuando aparezca.` : ""}</p></div>
       <div class="panel"><div style="font-weight:600;margin-bottom:8px">Por qué son distintas</div><div class="prb-mots">
         ${motBtn("dif", "Todas las diferencias", dif.length)}
