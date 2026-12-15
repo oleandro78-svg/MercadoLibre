@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612152323";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612152327";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -10809,6 +10809,9 @@ function leerB64(f) { return new Promise((ok, mal) => { const r = new FileReader
 
 // ================= MATERIAL PARA ENVIAR =================
 // ---------- Documentación para enviar (diseño C): cada producto con sus archivos a la vista ----------
+// Cuándo y quién subió cada documento
+const matSubido = (m) => m?.subido_at ? `Subido el ${fecha(m.subido_at)}${m.subido_nombre ? ` por ${m.subido_nombre}` : ""}` : "";
+const matSubidoCorto = (m) => `${new Date(m.subido_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })}${m.subido_nombre ? ` · ${String(m.subido_nombre).split(" ")[0]}` : ""}`;
 // Etiquetas llenas = lo cargado, listo para mandar. Punteadas = lo encontrado en ventas anteriores, que espera el OK.
 // Al tocar un producto se abre una hoja: ahí se marcan los encontrados que sirven y se agregan todos juntos.
 const ICONO_TIPO = (m) => m.tipo === "enlace" ? "🔗" : /^image\//.test(m.mime ?? "") ? "🖼" : "📄";
@@ -10839,7 +10842,7 @@ VISTAS.material = async () => {
     <div id="mpLista" class="dpubs"></div>`;
   const chipsDe = (p) => {
     const c = cargados.get(p.id) ?? [], s = sugeridos.get(p.id) ?? [];
-    const lista = [...c.map((m) => `<span class="dch">${ICONO_TIPO(m)} <span class="tt">${esc(m.titulo)}</span></span>`), ...s.map((d) => `<span class="dch s">${ICONO_TIPO(d)} <span class="tt">${esc(d.titulo || TIPO_DOC[d.tipo] || "Documento")}</span>${d.versiones > 1 ? `<span class="v">· ${d.reciente ? "más nuevo" : "anterior"}</span>` : ""}</span>`)];
+    const lista = [...c.map((m) => `<span class="dch" title="${esc(matSubido(m))}">${ICONO_TIPO(m)} <span class="tt">${esc(m.titulo)}</span>${m.subido_at ? `<span class="v">· ${esc(matSubidoCorto(m))}</span>` : ""}</span>`), ...s.map((d) => `<span class="dch s">${ICONO_TIPO(d)} <span class="tt">${esc(d.titulo || TIPO_DOC[d.tipo] || "Documento")}</span>${d.versiones > 1 ? `<span class="v">· ${d.reciente ? "más nuevo" : "anterior"}</span>` : ""}</span>`)];
     if (!lista.length) return `<span class="peq mut">Sin archivos${admin ? " · tocá para agregar" : ""}</span>`;
     return lista.slice(0, 4).join("") + (lista.length > 4 ? `<span class="dch mas">+${lista.length - 4}</span>` : "");
   };
@@ -10890,7 +10893,7 @@ function hojaProducto(emp, pubId, recargar = async () => { await VISTAS.material
     <div class="cajon-cab"><div class="prod">${foto(p.thumbnail)}<h2 style="margin:0">${esc(p.titulo)}</h2></div><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     <div class="dsec"><span>Listos para enviar</span><span>${cargados.length}</span></div>
     ${cargados.map((m) => `<div class="drow" data-m="${m.id}"><span class="dic">${ICONO_TIPO(m)}</span><div class="dtx"><b>${esc(m.titulo)}</b>
-        <span class="peq mut">${m.tipo === "enlace" ? esc(m.url) : `${esc(m.archivo_nombre ?? "")}${m.bytes ? ` · ${pesoTxt(m.bytes)}` : ""}`} · ${m.cuando === "entrega" ? "el bot lo propone al entregarse" : "solo a mano"}</span>
+        <span class="peq mut">${m.tipo === "enlace" ? esc(m.url) : `${esc(m.archivo_nombre ?? "")}${m.bytes ? ` · ${pesoTxt(m.bytes)}` : ""}`} · ${m.cuando === "entrega" ? "el bot lo propone al entregarse" : "solo a mano"}${matSubido(m) ? ` · ${matSubido(m)}` : ""}</span>
         <span class="dacc"><button type="button" class="enlace" data-ver="${m.id}">Ver</button>${admin ? `<button type="button" class="enlace" data-cop="${m.id}">Copiar a otros productos</button><button type="button" class="enlace rojo" data-bor="${m.id}">Quitar</button>` : ""}</span></div></div>`).join("")
       || `<p class="peq mut" style="margin:4px 0 8px">Todavía no hay nada cargado para este producto.</p>`}
     ${admin && sugeridos.length ? `<div class="dsec"><span>Encontrados · marcá los que sirven</span><span>${sugeridos.length}</span></div>
