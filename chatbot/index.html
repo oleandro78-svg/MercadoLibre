@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151740";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151746";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7346,12 +7346,17 @@ function rgAccTxt(r) {
   if (a.hacer === "emitir" && r.aplica === "cobro") x.push("emitir solo");
   return x.join(" · ");
 }
-VISTAS.fact_reglas = async () => {
+// cache = true: al cambiar entre «Generales» y «Por cliente» se usa lo ya leído (pasar de una a otra es al instante)
+VISTAS.fact_reglas = async (cache = false) => {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
-  const d = await factEstado(); if (!d || S.tab !== "fact_reglas") return; if (!d.emisor) return factSinEmisor();
-  factContar(d);
-  const r = await seguro(() => api("fact_reglas", { cliente_id: emp })); if (!r || S.tab !== "fact_reglas") return;
-  S.factReglas = r;
+  let d, r;
+  if (cache === true && S.factReglas && S.rgD && S.rgEmp === emp) { d = S.rgD; r = S.factReglas; }
+  else {
+    d = await factEstado(); if (!d || S.tab !== "fact_reglas") return; if (!d.emisor) return factSinEmisor();
+    factContar(d);
+    r = await seguro(() => api("fact_reglas", { cliente_id: emp })); if (!r || S.tab !== "fact_reglas") return;
+    S.factReglas = r; S.rgD = d; S.rgEmp = emp;
+  }
   if (S.factReglaEd) return rgEditor();
   if (S.rgTab === "cli") return rgClientes(r, d, emp);
   const l = r.reglas ?? [], p = r.params;
@@ -7392,7 +7397,7 @@ VISTAS.fact_reglas = async () => {
 // ---------- Reglas por cliente (por su CUIT, CUIL o DNI) ----------
 const rgTabs = (r) => `<div class="rg-tabs" role="tablist" aria-label="Tipo de regla"><button type="button" role="tab" data-rgtab="gen" aria-selected="${S.rgTab !== "cli"}">Generales <span>${num((r.reglas ?? []).length)}</span></button><button type="button" role="tab" data-rgtab="cli" aria-selected="${S.rgTab === "cli"}">Por cliente <span>${num((r.clientes ?? []).length)}</span></button></div>
   <div class="rg-orden peq"><b>Cómo se aplican:</b> <span>1. Límites legales</span> → <span${S.rgTab === "cli" ? ' class="on"' : ""}>2. Regla del cliente</span> → <span${S.rgTab !== "cli" ? ' class="on"' : ""}>3. Reglas generales</span> → <span>4. Configuración</span></div>`;
-const enlazarRgTabs = () => $("#main").querySelectorAll("[data-rgtab]").forEach((b) => b.onclick = () => { S.rgTab = b.dataset.rgtab; VISTAS.fact_reglas(); });
+const enlazarRgTabs = () => $("#main").querySelectorAll("[data-rgtab]").forEach((b) => b.onclick = () => { S.rgTab = b.dataset.rgtab; VISTAS.fact_reglas(true); });
 const RC_TIPO = { sin_aprobar: "Facturar sin aprobar", no_facturar: "No facturar", otra_razon: "Facturar a otra razón social", descripcion: "Descripción fija", monto_max: "Monto sin aprobar" };
 function rcQue(c) {
   const v = c.valor ?? {};
