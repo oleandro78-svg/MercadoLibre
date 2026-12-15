@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612141850";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151300";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2218,8 +2218,9 @@ document.addEventListener("click", async (e) => {
 const haceVivo = (f) => f ? `<span data-hace="${esc(new Date(f).toISOString())}">${esc(hace(f))}</span>` : "";
 setInterval(() => { document.querySelectorAll("[data-hace]").forEach((x) => { const t = hace(x.dataset.hace); if (x.textContent !== t) x.textContent = t; }); }, 30000);
 const ESTADOS = { respondida: "Respondida", borrador: "Para aprobar", pendiente_revision: "Te necesita", simulada: "Simulada", descartada: "Descartada", ignorada: "Ignorada", error: "Error", prueba: "Prueba", procesando: "Procesando", recibida: "Recibida" };
-const MODOS = { simulacion: "Simulación", aprobacion: "Aprobación", automatico: "Automático" };
-const MODOS_D = { simulacion: "Prepara respuestas pero no publica nada.", aprobacion: "Prepara respuestas y vos las aprobás con un clic.", automatico: "Publica sola lo que sabe; lo dudoso te lo deja a vos." };
+// Modo del bot: uno por empresa (se elige en Preguntas › Bot por publicación). «simulacion» quedó por compatibilidad.
+const MODOS = { automatico: "Responde solo", aprobacion: "Deja borrador", sin_ia: "Sin IA", simulacion: "Prueba" };
+const MODOS_D = { automatico: "Publica solo lo que sabe; lo dudoso te lo deja a vos.", aprobacion: "Prepara las respuestas y vos las mandás con un clic.", sin_ia: "No prepara nada: las preguntas llegan sin borrador.", simulacion: "Prepara respuestas pero no publica nada." };
 // Costos de IA y tokens: solo los ve el dueño de la app
 const dueno = () => S.rol === "admin" && !S.soporte;
 const chip = (e) => `<span class="chip c-${esc(e)}">${esc(ESTADOS[e] ?? e)}</span>`;
@@ -3714,7 +3715,7 @@ VISTAS.rendimiento = async () => {
 function autonomiaHTML(a) {
   const enAprob = a.cuentas.filter((c) => c.modo === "aprobacion");
   const cats = a.categorias.filter((c) => c.revisadas || c.auto);
-  const nota = !enAprob.length ? `<p class="aviso-n">Ninguna cuenta está en modo Aprobación${a.cuentas.length ? ` (${a.cuentas.map((c) => esc(c.nombre) + ": " + esc(MODOS[c.modo] ?? c.modo)).join(", ")})` : ""}. Lo que habilites acá se aplica cuando una cuenta esté en ese modo.</p>` : "";
+  const nota = !enAprob.length ? `<p class="aviso-n">El bot no está en «Deja borrador»${a.cuentas.length ? ` (está en «${esc(MODOS[a.cuentas[0].modo] ?? a.cuentas[0].modo)}»)` : ""}. Lo que habilites acá se aplica cuando esté en ese modo.</p>` : "";
   return `<h2>Qué tan listo está el bot para publicar solo</h2>
     <p class="mut peq" style="margin:0 0 10px">Por categoría, últimos 90 días: de los borradores del bot que el equipo revisó y publicó, cuántos salieron sin cambios de contenido (corregir solo la redacción no cuenta como error). Con ${a.umbral}% o más sobre al menos ${a.minimo} respuestas, conviene dejarlo publicar solo en esa categoría.</p>${nota}
     ${cats.length ? `<div class="tabla-scroll"><table class="tabla apilable rd au"><tr><th>Categoría</th><th>Revisadas</th><th>Aprobadas sin cambios</th><th>Cambiaron el contenido</th><th>El bot publicó solo</th><th></th></tr>
@@ -5165,8 +5166,9 @@ async function cfgLotes() {
 }
 VISTAS.config = async () => {
   const r = S.res, adm = S.rol === "admin";
-  const niveles = [...(adm ? [["app", "App"]] : []), ["cliente", dueno() ? "Cliente" : "Mi negocio"], ["cuenta", "Cuenta"]];
-  if (!S.confNivel || !niveles.some(([k]) => k === S.confNivel)) S.confNivel = "cuenta";
+  // Cada ajuste se decide en un solo lugar: la empresa. El nivel «Cuenta» queda solo para el dueño (costo de IA por cuenta).
+  const niveles = [...(adm ? [["app", "App"]] : []), ["cliente", dueno() ? "Empresa" : "Mi negocio"], ...(adm ? [["cuenta", "Costo por cuenta"]] : [])];
+  if (!S.confNivel || !niveles.some(([k]) => k === S.confNivel)) S.confNivel = "cliente";
   if (!r.cuentas.length && S.confNivel === "cuenta") S.confNivel = adm ? "app" : "cliente";
   const nivel = S.confNivel;
   if (nivel === "cuenta" && (!S.confCta || !cuentaDe(S.confCta))) S.confCta = r.cuentas[0]?.id ?? "";
@@ -5174,7 +5176,7 @@ VISTAS.config = async () => {
   if (S.rol !== "cliente") S.confEmp = empId;
   const id = nivel === "cuenta" ? S.confCta : nivel === "cliente" ? empId : null;
   const destino = nivel === "app" ? `<p class="mut" style="margin:0">Valores por defecto para todos los clientes y cuentas.</p>`
-    : nivel === "cliente" ? (S.rol === "cliente" ? `<p class="mut" style="margin:0">Valen para todas tus cuentas, salvo que una cuenta tenga su propio valor.</p>`
+    : nivel === "cliente" ? (S.rol === "cliente" ? `<p class="mut" style="margin:0">Valen para todas las cuentas de MercadoLibre de la empresa.</p>`
       : `<select id="cfDest" style="width:auto">${r.clientes.map((e) => `<option value="${e.id}" ${e.id === empId ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select>`)
     : `<select id="cfDest" style="width:auto">${optsCuentas(S.confCta)}</select>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración</h1></div></div>
@@ -5197,7 +5199,7 @@ VISTAS.config = async () => {
   const A = cv.ajustes, cambios = {};
   const enApp = sup1?.propios ?? {}, enCli = sup2?.propios ?? {};
   const origen = (k) => k in enCli || k in enApp ? "" : "Valor de fábrica";
-  const visibles = (k) => A[k].niveles.includes(nivel) && (adm || A[k].quien === "cliente");
+  const visibles = (k) => A[k].niveles.includes(nivel) && !A[k].oculto && (adm || A[k].quien === "cliente");
   const fmt = (k, v) => {
     const a = A[k];
     if (v === null || v === undefined || v === false && a.tipo === "horario") return a.tipo === "horario" ? "sin horario" : "—";
@@ -5230,10 +5232,10 @@ VISTAS.config = async () => {
     return `<div class="ajuste" data-fila="${k}" style="${a.tipo === "horario" || a.tipo === "sin_respuesta" ? "grid-template-columns:1fr" : ""}"><div class="t"><b>${esc(a.titulo)}</b><span>${esc(a.ayuda)}</span></div>
       <div ${editable ? "" : 'style="pointer-events:none;opacity:.6"'}>${control(k, v)}</div></div>`;
   };
-  const grupos = cv.grupos.map(([g, t]) => { const ks = Object.keys(A).filter((k) => A[k].grupo === g && visibles(k)); return ks.length ? `<div class="panel"><h2>${t}</h2>${ks.map(fila).join("")}</div>` : ""; }).join("");
+  const grupos = cv.grupos.map(([g, t]) => { const ks = Object.keys(A).filter((k) => A[k].grupo === g && visibles(k)); return ks.length ? `<div class="panel"><h2>${t}</h2>${g === "trabajo" && nivel === "cliente" ? `<p class="mut peq" style="margin:0 0 6px">El modo del bot (Responde solo, Deja borrador o Sin IA) se elige en Preguntas › Bot por publicación.</p>` : ""}${ks.map(fila).join("")}</div>` : ""; }).join("");
   const c = nivel === "cuenta" ? cuentaDe(id) : null, pp = c ? (r.stats[c.id]?.por_pregunta ?? {}) : null;
-  $("#cfCuerpo").innerHTML = `<div class="conf" style="${c && dueno() ? "" : "grid-template-columns:1fr"}"><div>${grupos || `<div class="panel vacio"><b>Nada para configurar en este nivel</b></div>`}
-      <div class="fila" style="margin-top:16px"><div class="n"><button class="btn pri" id="cfG">Guardar configuración</button></div></div></div>
+  $("#cfCuerpo").innerHTML = `<div class="conf" style="${c && dueno() ? "" : "grid-template-columns:1fr"}"><div>${grupos || `<div class="panel vacio"><b>Los ajustes son de la empresa</b>Acá solo se ve el costo de IA de cada cuenta.</div>`}
+      ${grupos ? `<div class="fila" style="margin-top:16px"><div class="n"><button class="btn pri" id="cfG">Guardar configuración</button></div></div>` : ""}</div>
     ${c && dueno() ? `<aside class="costo"><div class="mut peq">Costo de IA por pregunta</div><div class="grande" style="margin:6px 0 4px">${usd(pp.costo_usd)}</div>
       <div class="mut peq" style="margin-bottom:12px">${pp.muestras ? `Promedio de las últimas ${pp.muestras} preguntas de esta cuenta.` : "Todavía no hay preguntas procesadas en esta cuenta."}</div>
       <div class="fila-t"><span>Tokens nuevos</span><b>${num(pp.tokens_entrada)}</b></div><div class="fila-t"><span>Tokens desde memoria</span><b>${num(pp.tokens_cache_lectura)}</b></div>
@@ -5259,9 +5261,8 @@ VISTAS.config = async () => {
   cuerpo.querySelectorAll("[data-heredar]").forEach((b) => b.onclick = async () => {
     if (await seguro(() => api("config_guardar", { nivel, id, valores: { [b.dataset.heredar]: null } }))) { aviso("Valor quitado"); await recargar(); armarNav(); VISTAS.config(); }
   });
-  $("#cfG").onclick = async () => {
+  if ($("#cfG")) $("#cfG").onclick = async () => {
     if (!Object.keys(cambios).length) return aviso("No hay cambios para guardar");
-    if (cambios.modo === "automatico" && !confirm("En automático el bot publica en MercadoLibre, sin revisión, lo que sabe responder. ¿Confirmás?")) return;
     if (cambios.sin_respuesta && !confirm(`Las preguntas que sigan sin respuesta después de ${cambios.sin_respuesta.min} minutos se van a responder en MercadoLibre con el mensaje escrito. ¿Confirmás?`)) return;
     if (await seguro(() => api("config_guardar", { nivel, id, valores: cambios }))) { aviso("Configuración guardada"); await recargar(); armarNav(); VISTAS.config(); }
   };
@@ -5455,7 +5456,7 @@ async function vistaBotPub() {
     <aside class="bp-lado">
       <div class="panel"><h2 style="font-size:17px;margin:0 0 8px">Los tres modos</h2>
         <div class="bp-modo"><i class="bp-dot" style="background:var(--pino)"></i><span><b>Responde solo.</b> El bot contesta y publica. Si no está seguro, deja la pregunta para revisar, como siempre.</span></div>
-        <div class="bp-modo"><i class="bp-dot" style="background:var(--ambar)"></i><span><b>Deja borrador.</b> Prepara la respuesta pero no la publica: la revisás y la mandás vos. Sirve para productos a medida o con presupuesto.</span></div>
+        <div class="bp-modo"><i class="bp-dot" style="background:var(--ambar)"></i><span><b>Deja borrador.</b> Prepara la respuesta pero no la publica: la revisás y la mandás vos. Sirve para productos a medida o con presupuesto. Como modo general, si cargaste asignaciones y no hay nadie que cubra la pregunta, el bot publica lo que sabe.</span></div>
         <div class="bp-modo"><i class="bp-dot" style="background:var(--tinta)"></i><span><b>Sin IA.</b> La pregunta llega sin borrador y la contestás desde cero. No gasta respuestas de IA. En Ventas, los mensajes de esa publicación tampoco traen borrador.</span></div></div>
       <div class="panel"><h2 style="font-size:17px;margin:0 0 4px">Nota para el bot</h2><p class="mut" style="font-size:13.5px;margin:0">En cada publicación podés dejar una indicación, por ejemplo «Pedir medidas y ciudad antes de cotizar». El bot la sigue en las respuestas y en los borradores de mensajes.</p></div>
     </aside></div>`;
@@ -5472,7 +5473,7 @@ document.addEventListener("click", async (ev) => {
   const i = t.closest("[data-bpi][data-m]"); if (i) { if (!i.classList.contains("on")) bpGuardar([i.dataset.bpi], { modo: i.dataset.m }); return; }
   const l = t.closest("[data-bpl][data-m]"); if (l) { const ids = [...st.sel]; st.sel.clear(); bpGuardar(ids, { modo: l.dataset.m }); return; }
   if (t.closest("[data-bplx]")) { st.sel.clear(); vistaBotPub(); return; }
-  const g = t.closest("[data-bpg][data-m]"); if (g) { if (g.classList.contains("on")) return; const emp = S.clienteId || S.empSel || S.soporte || S.yo?.clientes?.[0]?.id; if (await seguro(() => api("bot_modo_guardar", { cliente_id: emp, modo: g.dataset.m }))) vistaBotPub(); return; }
+  const g = t.closest("[data-bpg][data-m]"); if (g) { if (g.classList.contains("on")) return; if (g.dataset.m === "solo" && !confirm("Con «Responde solo» el bot publica en MercadoLibre, sin revisión, lo que sabe responder. ¿Confirmás?")) return; const emp = S.clienteId || S.empSel || S.soporte || S.yo?.clientes?.[0]?.id; if (await seguro(() => api("bot_modo_guardar", { cliente_id: emp, modo: g.dataset.m }))) vistaBotPub(); return; }
   const f = t.closest("[data-bpf]"); if (f) { st.fil = f.dataset.bpf; st.desde = 0; vistaBotPub(); return; }
   const pg = t.closest("[data-bppag]"); if (pg) { st.desde = Math.max(0, st.desde + Number(pg.dataset.bppag) * 40); vistaBotPub(); window.scrollTo(0, 0); return; }
   const n = t.closest("[data-bpn]"); if (n) { st.nota = n.dataset.bpn; vistaBotPub(); return; }
@@ -8153,11 +8154,11 @@ function altaGuiada() {
       $("#w5r", v).innerHTML = r ? `<div class="caja pre">${esc(r.respuesta || "(sin respuesta)")}</div><p class="peq mut">${esc(r.motivo)}</p>` : ""; };
     $("#w5s", v).onclick = () => { st.paso = 6; p6(); };
   };
-  const p6 = () => { pinta(`<div class="seg" id="w6m">${Object.entries(MODOS).map(([k, t]) => `<button data-m="${k}" class="${k === "simulacion" ? "on" : ""}">${t}</button>`).join("")}</div>
-      <p class="mut" id="w6d">${MODOS_D.simulacion} Recomendado para los primeros días.</p><button class="btn pri" style="margin-top:8px" id="w6g">Terminar</button>`);
+  const p6 = () => { pinta(`<div class="seg" id="w6m">${["automatico", "aprobacion", "sin_ia"].map((k) => `<button data-m="${k}" class="${k === "aprobacion" ? "on" : ""}">${MODOS[k]}</button>`).join("")}</div>
+      <p class="mut" id="w6d">${MODOS_D.aprobacion} Recomendado para los primeros días.</p><button class="btn pri" style="margin-top:8px" id="w6g">Terminar</button>`);
     $("#w6m", v).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $("#w6m", v).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); $("#w6d", v).textContent = MODOS_D[b.dataset.m]; };
-    $("#w6g", v).onclick = async () => { const modo = $("#w6m .on", v).dataset.m; if (modo === "automatico" && !confirm("En automático el bot publica sin revisión. ¿Confirmás?")) return;
-      if (await seguro(() => api("config_guardar", { nivel: "cuenta", id: st.cta, valores: { modo } }))) { aviso("Cliente dado de alta"); v.remove(); await recargar(); VISTAS.clientes(); } };
+    $("#w6g", v).onclick = async () => { const modo = $("#w6m .on", v).dataset.m; if (modo === "automatico" && !confirm("Con «Responde solo» el bot publica sin revisión lo que sabe. ¿Confirmás?")) return;
+      if (await seguro(() => api("config_guardar", { nivel: "cliente", id: st.emp, valores: { modo } }))) { aviso("Cliente dado de alta"); v.remove(); await recargar(); VISTAS.clientes(); } };
   };
   p1();
 }
