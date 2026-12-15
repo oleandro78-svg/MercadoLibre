@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151659";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151714";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1887,11 +1887,15 @@ body.verificando #ingreso{visibility:hidden}
 }
 .solo-cel{display:none}
 a[data-fir]{color:var(--pino);font-weight:600;text-decoration:underline;text-underline-offset:2px}
-:root{--asoc:#EAF2FA;--asoc-borde:#9CC0E4}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--asoc:#16283A;--asoc-borde:#3E6E9C}}
-:root[data-theme="dark"]{--asoc:#16283A;--asoc-borde:#3E6E9C}
+:root{--asoc:#EAF2FA;--asoc-borde:#9CC0E4;--asoc-fl:#3D7FC1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--asoc:#16283A;--asoc-borde:#3E6E9C;--asoc-fl:#7FB2E5}}
+:root[data-theme="dark"]{--asoc:#16283A;--asoc-borde:#3E6E9C;--asoc-fl:#7FB2E5}
 tr.fact-asoc>td{background:var(--asoc)!important}tr.fact-asoc>td:first-child{box-shadow:inset 3px 0 0 var(--asoc-borde)}
 .fcel-it.fact-asoc{background:var(--asoc)!important;box-shadow:inset 3px 0 0 var(--asoc-borde)}
+tr[data-fpadre][hidden],.fcel-it[data-fpadre][hidden]{display:none!important}
+.fact-nasoc{font-size:12px;color:var(--asoc-fl);font-weight:600;margin-top:2px;cursor:pointer}.fact-nasoc::before{content:"▸ "}.grp-ab .fact-nasoc::before{content:"▾ "}
+tr.fact-con-asoc{cursor:pointer}tr.grp-ab>td{border-bottom-color:transparent}
+.fact-fl{font-size:1.45em;line-height:1;font-weight:800;color:var(--asoc-fl);margin-right:3px;vertical-align:-.08em}
 @keyframes factSalto{0%,60%{background:color-mix(in srgb,var(--pino) 22%,transparent)}100%{background:transparent}}
 .fact-salto,.fact-salto>td{animation:factSalto 2.2s ease-out}
 body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-totales .ff-res b:last-child{display:none!important}
@@ -6442,7 +6446,7 @@ function factEmitidasTabla(todas, n) {
   const rotuloRaiz = (r) => { if (!esNotaT(r) || !r.asociado_id) return null; const pa = porId.get(r.asociado_id); return pa ? [FACT_NC.test(r.tipo_nombre ?? "") ? `anula la ${cortoN(pa)}` : `cargo a la ${cortoN(pa)}`, FACT_NC.test(r.tipo_nombre ?? "") ? "c-urg" : "c-mot"] : null; };
   const raices = todas, l = raices.slice(0, n);
   const pruebas = "Disponible cuando termine la etapa de pruebas";
-  const fila = (r, hijo) => {
+  const fila = (r, hijo, nA = 0) => {
     const nro = `${String(r.punto_venta ?? r.pv ?? "").padStart(5, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, hijos = porPadreEst.get(r.id) ?? [];
     const [etR, colR] = factEstadoComp(r, hijos), [et, col] = hijo ? [hijo.t, hijo.c] : (rotuloRaiz(r) ?? [etR, colR]), id = esc(r.id ?? ""), tit = `${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${nro}`;
     const anulada = etR === "Anulada" || etR === "Rehecha" ? "Ya está anulada: usá el comprobante nuevo" : "";
@@ -6454,8 +6458,8 @@ function factEmitidasTabla(todas, n) {
         factIc("nombre", "Rehacer a otro nombre", `data-frh="${id}"`, anulada || np("fact_rehacer") || (etR === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), factIc("fce", "Rehacer como crédito MiPyME (FCE)", "", anulada || pruebas)])].join("");
     const sel = `<input type="checkbox" data-fsel="${id}"${S.factSel.has(r.id) ? " checked" : ""} aria-label="Seleccionar ${esc(tit)}">`;
     const nuevo = factEsNuevo(r);
-    return `<tr class="${hijo ? "fact-hijo fact-asoc" : ""}${nuevo && !hijo ? " fact-nuevo" : ""}"${hijo ? "" : ` data-fraiz="${id}"`}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? `↳ <a href="#" data-fir="${id}"><b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b></a>` : `<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>`}${nuevo && !hijo ? `<span class="fact-tag">NUEVO</span>` : ""}
-        <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${!hijo && factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}</td>
+    return `<tr class="${hijo ? "fact-hijo fact-asoc" : ""}${nuevo && !hijo ? " fact-nuevo" : ""}${nA ? " fact-con-asoc" : ""}"${hijo ? ` data-fpadre="${esc(hijo.raiz)}" hidden` : ` data-fraiz="${id}"`}><td>${sel}</td><td${hijo ? ' style="padding-left:26px"' : ""}>${hijo ? `<span class="fact-fl" aria-hidden="true">↳</span><a href="#" data-fir="${id}"><b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b></a>` : `<b>${esc(r.tipo_nombre ?? r.tipo ?? "")}</b>`}${nuevo && !hijo ? `<span class="fact-tag">NUEVO</span>` : ""}
+        <div class="mut peq fact-dato">${esc(nro)}${factCopiar(nro, "Copiar número de factura")}</div>${r.cae ? `<div class="mut peq fact-dato">CAE ${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}</div>` : ""}${!hijo && factMotivoEmitida(r.motivo) ? `<div class="mut peq">${esc(factMotivoEmitida(r.motivo))}</div>` : ""}${nA ? `<div class="fact-nasoc">${nA} ${nA === 1 ? "asociado" : "asociados"}</div>` : ""}</td>
       <td style="white-space:nowrap">${factFechaEmitida(r)}</td><td>${factRecep(r)}</td>
       <td>${origen ? `<div>${origen}</div>${op ? `<div class="mut peq fact-dato">${esc(op)}${factCopiar(op, "Copiar número de operación de Mercado Pago")}</div>` : ""}` : ""}</td>
       <td>${et ? `<span class="chip ${col}" style="white-space:nowrap">${et}</span>` : ""}${!hijo && etR === "Anulada en parte" ? `<div class="mut peq">resta ${factPesos(Number(r.total) - hijos.filter((h) => FACT_NC.test(h.tipo_nombre ?? "")).reduce((a, h) => a + Math.abs(Number(h.total ?? 0)), 0))}</div>` : ""}</td>
@@ -6463,7 +6467,7 @@ function factEmitidasTabla(todas, n) {
   };
   // Celular: una línea por comprobante (comprobante, comprador, importe); el resto se abre tocándola
   const corto = (t) => { const L = /([ABCEM])$/.exec(String(t ?? ""))?.[1] ?? ""; return FACT_NC.test(t ?? "") ? `NC ${L}` : FACT_ND.test(t ?? "") ? `ND ${L}` : String(t ?? "").replace(/^Factura /, ""); };
-  const filaCel = (r, hijo) => {
+  const filaCel = (r, hijo, nA = 0) => {
     const nro = `${String(r.punto_venta ?? r.pv ?? "").padStart(5, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, hijos = porPadreEst.get(r.id) ?? [];
     const [etR, colR] = factEstadoComp(r, hijos), [et, col] = hijo ? [hijo.t, hijo.c] : (rotuloRaiz(r) ?? [etR, colR]), id = esc(r.id ?? ""), tit = `${r.tipo_nombre ?? r.tipo ?? "Comprobante"} ${nro}`;
     const anulada = etR === "Anulada" || etR === "Rehecha" ? "Ya está anulada: usá el comprobante nuevo" : "";
@@ -6481,25 +6485,40 @@ function factEmitidasTabla(todas, n) {
     const ahora = et === "Rehecha" ? hijos.find((h) => !FACT_NC.test(h.tipo_nombre ?? "") && !FACT_ND.test(h.tipo_nombre ?? "")) : null;
     const dd = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : "";
     const nCorto = `${esc(corto(r.tipo_nombre ?? r.tipo))} ${esc(String(Number(r.numero ?? 0) || r.numero || ""))}`;
-    return `<div class="fcel-it${hijo ? " hijo fact-asoc" : ""}${nuevo && !hijo ? " fact-nuevo" : ""}" data-fcab="${id}"${hijo ? "" : ` data-fraiz="${id}"`}>${sel}
-        <span class="c1"><b>${hijo ? `↳ <a href="#" data-fir="${id}">${nCorto}</a>` : nCorto}</b>${nuevo && !hijo ? `<span class="fact-tag">NUEVO</span>` : ""}<small>${esc(fechaDMA(r.fecha).slice(0, 5))}${hora ? ` · ${esc(hora)}` : ""}</small></span>
+    return `<div class="fcel-it${hijo ? " hijo fact-asoc" : ""}${nuevo && !hijo ? " fact-nuevo" : ""}${nA ? " fact-con-asoc" : ""}" data-fcab="${id}"${hijo ? ` data-fpadre="${esc(hijo.raiz)}" hidden` : ` data-fraiz="${id}"`}>${sel}
+        <span class="c1"><b>${hijo ? `<span class="fact-fl" aria-hidden="true">↳</span><a href="#" data-fir="${id}">${nCorto}</a>` : nCorto}</b>${nuevo && !hijo ? `<span class="fact-tag">NUEVO</span>` : ""}<small>${esc(fechaDMA(r.fecha).slice(0, 5))}${hora ? ` · ${esc(hora)}` : ""}</small>${nA ? `<small class="fact-nasoc">${nA} ${nA === 1 ? "asociado" : "asociados"}</small>` : ""}</span>
         <span class="c2"><span>${esc(nom)}</span>${et && et !== "Vigente" ? `<span class="chip ${col}">${esc(et)}</span>` : doc ? `<small>${esc(doc)}</small>` : ""}</span>
         <span class="c3">${FACT_NC.test(r.tipo_nombre ?? "") && Number(r.total) > 0 ? "−" : ""}${factPesos(r.total)}</span></div>
       <div class="fcel-det" data-fcdet="${id}" hidden><dl>${dd("Comprobante", `${esc(r.tipo_nombre ?? r.tipo ?? "")} ${esc(nro)}${factCopiar(nro, "Copiar número")}`)}${dd("Fecha", factFechaEmitida(r).replace(/<div class="mut peq">/, " · ").replace("</div>", ""))}${dd("CAE", r.cae ? `${esc(r.cae)}${factCopiar(r.cae, "Copiar CAE")}` : "")}
         ${dd(dig.length === 11 ? "CUIT" : "Documento", doc ? `${esc(doc)}${factCopiar(dig, "Copiar")}` : "")}${dd(origen || "Cobro", op ? `${esc(op)}${factCopiar(op, "Copiar número de operación")}` : "")}${dd("Estado", `${esc(et || "Vigente")}${ahora ? ` · ahora es la ${esc(String(ahora.tipo_nombre ?? "").replace(/^Factura /, ""))} ${esc(String(ahora.numero ?? ""))}` : ""}`)}${dd("Nota", esc(factMotivoEmitida(r.motivo)))}</dl>
         <div class="fcel-acc">${acc}</div></div>`;
   };
-  const cel = `<div class="fcel"><div class="fcel-cab"><input type="checkbox" data-fselall aria-label="Seleccionar todos"><span>Comprobante</span><span>Comprador</span><span class="n">Importe</span></div>${l.map((r) => filaCel(r, false) + asociados(r).map(([h, rel]) => filaCel(h, rel)).join("")).join("")}</div>`;
+  const cel = `<div class="fcel"><div class="fcel-cab"><input type="checkbox" data-fselall aria-label="Seleccionar todos"><span>Comprobante</span><span>Comprador</span><span class="n">Importe</span></div>${l.map((r) => { const A = asociados(r); return filaCel(r, false, A.length) + A.map(([h, rel]) => filaCel(h, { ...rel, raiz: r.id })).join(""); }).join("")}</div>`;
   const o = (S.factOrd ??= {}).fact_emitidas ?? { c: 2, d: -1 };
   const th = FACT_COLS.emitidas.map(([t], i) => i === 0 ? `<th><input type="checkbox" data-fselall aria-label="Seleccionar todos los de la página"></th>` : !t ? `<th>Acciones</th>` : `<th${t === "Importe" ? ' class="n"' : ""} aria-sort="${o.c === i ? (o.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="fact-ord" data-ord="${i}">${t}${o.c === i ? (o.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
   const mas = raices.length > n ? `<p style="padding:10px 12px;margin:0"><button type="button" class="btn lin" data-factmas>Mostrar ${Math.min(300, raices.length - n)} más (de ${raices.length.toLocaleString("es-AR")})</button></p>` : "";
-  return `${factSelBarra()}${cel}<table class="tabla apilable fact-t fact-escr"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => fila(r, false) + asociados(r).map(([h, rel]) => fila(h, rel)).join("")).join("")}</tbody></table>${mas}`;
+  return `${factSelBarra()}${cel}<table class="tabla apilable fact-t fact-escr"><thead><tr>${th}</tr></thead><tbody>${l.map((r) => { const A = asociados(r); return fila(r, false, A.length) + A.map(([h, rel]) => fila(h, { ...rel, raiz: r.id })).join(""); }).join("")}</tbody></table>${mas}`;
 }
-// «ahora es la A …» / «reemplaza a la B …»: lleva a la fila propia de ese comprobante y la marca un momento
+// Los asociados se ven solo con su comprobante abierto; abrir uno cierra el que estaba abierto (15/12)
+function factGrupo(id, abrir) {
+  document.querySelectorAll("#main [data-fpadre]").forEach((x) => {
+    const on = abrir && x.dataset.fpadre === id; x.hidden = !on;
+    if (!on && x.classList.contains("fcel-it")) { x.classList.remove("ab"); const d = x.nextElementSibling; if (d?.classList.contains("fcel-det")) d.hidden = true; }
+  });
+  document.querySelectorAll("#main .grp-ab").forEach((x) => x.classList.remove("grp-ab"));
+  if (abrir) document.querySelectorAll(`#main [data-fraiz="${CSS.escape(id)}"]`).forEach((x) => x.classList.add("grp-ab"));
+}
+// En la compu: tocar la fila de un comprobante abre o cierra sus asociados
+document.addEventListener("click", (e) => {
+  const tr = e.target.closest?.("tr[data-fraiz]"); if (!tr || e.target.closest("input,button,a,label")) return;
+  factGrupo(tr.dataset.fraiz, !tr.classList.contains("grp-ab"));
+});
+// El número de un asociado lleva a la fila propia de ese comprobante, la abre y la marca un momento
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[data-fir]"); if (!a) return; e.preventDefault();
   const dest = [...document.querySelectorAll(`[data-fraiz="${CSS.escape(a.dataset.fir)}"]`)].find((x) => x.offsetParent !== null);
   if (!dest) { aviso("Está más abajo en la lista: buscala por su número."); return; }
+  factGrupo(a.dataset.fir, true);
   dest.scrollIntoView({ behavior: "smooth", block: "center" });
   dest.classList.remove("fact-salto"); void dest.offsetWidth; dest.classList.add("fact-salto");
   setTimeout(() => dest.classList.remove("fact-salto"), 2200);
@@ -6508,13 +6527,19 @@ document.addEventListener("click", (e) => {
   const it = e.target.closest?.(".fcel-it[data-fcab]"); if (!it || e.target.closest("input,button,a")) return;
   const d = it.nextElementSibling; if (!d?.classList.contains("fcel-det")) return;
   const abrir = d.hidden;
+  // Un asociado: abre o cierra solo su detalle, sin cerrar su grupo
+  if (it.dataset.fpadre) {
+    it.parentElement.querySelectorAll(".fcel-it[data-fpadre].ab").forEach((x) => { if (x === it) return; x.classList.remove("ab"); const y = x.nextElementSibling; if (y?.classList.contains("fcel-det")) y.hidden = true; });
+    d.hidden = !abrir; it.classList.toggle("ab", abrir); return;
+  }
+  factGrupo(it.dataset.fcab, abrir);
   it.parentElement.querySelectorAll(".fcel-it.ab").forEach((x) => { x.classList.remove("ab"); const y = x.nextElementSibling; if (y?.classList.contains("fcel-det")) y.hidden = true; });
   if (abrir) { d.hidden = false; it.classList.add("ab"); }
   (S.fcelAb ??= {})[S.tab] = abrir ? it.dataset.fcab : null;
 });
 function factSelBarra() {
   const n = S.factSel?.size ?? 0;
-  return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
+  return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fqrsel>${n === 1 ? "QR para bajarlo" : `QR para bajar los ${n}`}</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
 }
 async function factDescargar(ids) {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
@@ -7194,17 +7219,21 @@ async function factEmitir(refs, emp, listo, aprobar = []) {
 const factLetraTxt = (t) => /^[ABCE]$/.test(String(t)) ? `Factura ${t}` : String(t ?? "");
 VISTAS.fact_cobros = (op) => factVista("fact_cobros", op);
 // QR para descargar un comprobante emitido (factura, nota de crédito o nota de débito) desde el celular del comprador
-async function factQR(id, titulo) {
-  const r = await seguro(() => api("fact_enlace", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, comprobante_id: id })); if (!r?.url) return;
+// Cada QR baja un solo comprobante. La excepción es «QR para bajar los N» de la barra de selección (ids = varios: un .zip)
+async function factQR(id, titulo, ids = null) {
+  const varios = Array.isArray(ids) && ids.length > 1;
+  const r = await seguro(() => api("fact_enlace", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, ...(ids ? { ids } : { comprobante_id: id }) })); if (!r?.url) return;
+  const filasSel = varios ? ids.map((x) => (S.factFFFull?.fact_emitidas ?? []).find((f) => f.id === x)).filter(Boolean) : [];
+  const listaSel = filasSel.length ? `<ul style="list-style:none;margin:0;padding:0;font-size:14px;border-top:1px solid #E3E8EB;max-height:180px;overflow:auto">${filasSel.map((f) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #E3E8EB"><span>${esc(f.tipo_nombre ?? "")} ${String(f.punto_venta ?? "").padStart(5, "0")}-${String(f.numero ?? "").padStart(8, "0")}</span><span style="white-space:nowrap">${FACT_NC.test(f.tipo_nombre ?? "") ? "−" : ""}${factPesos(f.total)}</span></li>`).join("")}</ul>` : "";
   if (!window.qrcode) await new Promise((ok, mal) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = ok; sc.onerror = () => mal(new Error("No se pudo cargar el generador de QR")); document.head.appendChild(sc); }).catch((e) => aviso(e.message));
   if (!window.qrcode) return;
   const q = qrcode(0, "M"); q.addData(r.url); q.make();
   document.getElementById("factQR")?.remove();
   const d = document.createElement("div"); d.id = "factQR";
   d.innerHTML = `<style>#factQR{position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}#factQR .c{background:#fff;color:#14202A;border-radius:16px;padding:24px;width:420px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}#factQR svg{width:min(70vw,300px);height:auto}#factQR.full .c{width:100%;height:100%;max-width:none;justify-content:center;border-radius:0}#factQR.full svg{width:min(90vw,80vh)}</style>
-    <div class="c" role="dialog" aria-label="QR para descargar el comprobante"><div class="peq" style="color:#55636E">${esc(titulo)}</div><h2 style="margin:0;font-size:22px">Escaneá para descargar el comprobante</h2>
+    <div class="c" role="dialog" aria-label="${varios ? "QR para bajar los comprobantes elegidos" : "QR para descargar el comprobante"}"><div class="peq" style="color:#55636E">${esc(titulo)}</div><h2 style="margin:0;font-size:22px">${varios ? `Escaneá para bajar los ${ids.length} comprobantes` : "Escaneá para descargar el comprobante"}</h2>
     ${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}
-    <p style="margin:0;font-size:14px;color:#36434D">Se escanea con la cámara del celular y se descarga el PDF. No hace falta cuenta ni aplicación.</p>
+    <p style="margin:0;font-size:14px;color:#36434D">${varios ? "Se escanea con la cámara del celular y baja un archivo .zip con un PDF por comprobante." : "Se escanea con la cámara del celular y se descarga el PDF. No hace falta cuenta ni aplicación."}</p>${listaSel}
     <div class="peq" style="color:#55636E">El enlace vence el ${new Date(r.vence).toLocaleDateString("es-AR")}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn lin" data-c>Copiar enlace</button><button type="button" class="btn lin" data-f>Pantalla completa</button><button type="button" class="btn pri" data-x>Cerrar</button></div></div>`;
   document.body.appendChild(d);
@@ -7217,6 +7246,11 @@ async function factQR(id, titulo) {
   };
 }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-qr]"); if (b) factQR(b.dataset.qr, b.dataset.qrt); });
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-fqrsel]")) return;
+  const ids = [...(S.factSel ?? [])]; if (!ids.length) return;
+  factQR(ids[0], ids.length === 1 ? "1 comprobante" : `${ids.length} comprobantes elegidos`, ids);
+});
 // Ordenar tocando el título de la columna: otra vez la misma, invierte el orden
 document.addEventListener("click", (e) => {
   const m = e.target.closest?.("[data-factmas]");
