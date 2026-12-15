@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151714";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612151718";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5869,7 +5869,25 @@ function factFiltrosHTML(k, l, v) {
   </div>`;
 }
 // Eventos (uno solo para todas las listas): cambian el estado y vuelven a dibujar la lista actual
-function ffRepintar(k, foco) { ffGuardar(k); S.factFFRepintar?.[k]?.(); if (foco) { const x = document.querySelector(foco); if (x) { x.focus(); try { const n = x.value.length; x.setSelectionRange(n, n); } catch { /* */ } } } }
+function ffRepintar(k, foco) { ffGuardar(k); S.factFFRepintar?.[k]?.(); if (foco) { const x = document.querySelector(foco); if (x && x !== document.activeElement) { x.focus(); try { const n = x.value.length; x.setSelectionRange(n, n); } catch { /* */ } } } }
+// Vuelve a armar los filtros sin tocar el buscador: si se reemplazaba el cuadro mientras se escribía rápido (o mientras el
+// teclado del celular armaba la palabra), se perdían o se repetían letras (15/12: «B433»)
+function ffReemplazarMenosBuscador(caja, html) {
+  const tmp = document.createElement("div"); tmp.innerHTML = html;
+  let v = caja.querySelector(".ff-bus"), n = tmp.querySelector(".ff-bus");
+  if (!v || !n) { caja.replaceChildren(...tmp.childNodes); return; }
+  let pv = v.parentNode, pn = n.parentNode;
+  for (;;) {
+    const hijos = [...pn.childNodes], i = hijos.indexOf(n);
+    [...pv.childNodes].forEach((c) => { if (c !== v) c.remove(); });
+    v.before(...hijos.slice(0, i)); v.after(...hijos.slice(i + 1));
+    if (pv === caja) break;
+    for (const at of [...pv.attributes]) pv.removeAttribute(at.name);
+    for (const at of [...pn.attributes]) pv.setAttribute(at.name, at.value);
+    v = pv; n = pn; pv = v.parentNode; pn = n.parentNode;
+    if (!pv || !pn) break;
+  }
+}
 document.addEventListener("click", (e) => {
   const k = S.tab; if (!FACT_FF[k] || !e.target.closest?.("#fFilt,[data-fflimpiar]")) { if (S.factFFAbierto && !e.target.closest?.(".ff-f")) { const k2 = S.factFFAbierto.k; S.factFFAbierto = null; document.querySelectorAll(".ff-f.abierto").forEach((x) => x.classList.remove("abierto")); void k2; } return; }
   const F = ffEstado(k), t = e.target;
@@ -6825,7 +6843,7 @@ const factLista = (k) => async () => {
   if (tab) {
     const filtrar = () => { if (S.tab !== k) return; (S.factFFFull ??= {})[k] = l; const v = factFiltrar(k, l); S.factUlt = { k, l: v }; S.factVer = 300; (S.factFFVis ??= {})[k] = v;
       const hoja = !!document.querySelector("#fFilt .ff-hoja:not([hidden])");
-      caja.innerHTML = factFiltrosHTML(k, l, v); if (hoja) { const h = caja.querySelector(".ff-hoja"); if (h) h.hidden = false; }
+      ffReemplazarMenosBuscador(caja, factFiltrosHTML(k, l, v)); if (hoja) { const h = caja.querySelector(".ff-hoja"); if (h) h.hidden = false; }
       tab.innerHTML = v.length ? factFilas(k, v) : `<div class="vacio" style="padding:18px">Nada coincide con la búsqueda y los filtros. <button type="button" class="ff-limpiar" data-fflimpiar>Limpiar todo</button></div>`; };
     (S.factFFRepintar ??= {})[k] = filtrar;
     filtrar();
@@ -6939,10 +6957,10 @@ async function factVista(k, op = {}) {
 `;
     }
     const tabla = l.length ? factFilas(k, l).replace("</tbody></table>", `${grises}</tbody></table>`) : st.cargando ? `<table class="tabla"><tbody>${grises}</tbody></table>` : "";
-    const foco = document.activeElement?.id, pos = document.activeElement?.selectionStart;
+    const foco = document.activeElement?.id, pos = document.activeElement?.selectionStart, qVivo = $("#fQ")?.value;
     $("#main").innerHTML = `${cab0}${avance}${cab}
       ${l.length || st.cargando ? `<div class="panel fact-lista" style="padding:0;overflow-x:auto">${tabla}</div>` : `<div class="panel vacio">${st.filas.length ? `Nada coincide con la búsqueda y los filtros. <button type="button" class="ff-limpiar" data-fflimpiar>Limpiar todo</button>` : cobros ? "No hay cobros en ese período." : "No hay nada pendiente de facturar."}</div>`}${pie}`;
-    if (foco === "fQ" && $("#fQ")) { $("#fQ").focus(); try { $("#fQ").setSelectionRange(pos, pos); } catch { /* */ } }
+    if (foco === "fQ" && $("#fQ")) { if (qVivo != null) $("#fQ").value = qVivo; $("#fQ").focus(); try { $("#fQ").setSelectionRange(pos, pos); } catch { /* */ } }
     if ($("#fStop")) $("#fStop").onclick = () => { st.parado = true; $("#fStop").disabled = true; $("#fStop").textContent = "Deteniendo"; };
     if ($("#fAct")) $("#fAct").onclick = () => { delete S.factCache[clave]; factVista(k); };
     if ($("#fPer")) $("#fPer").onchange = (e) => { S.factPedido = 0; S.factPer = e.target.value; factVista(k); };
