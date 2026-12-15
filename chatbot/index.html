@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151300";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612151354";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2228,7 +2228,16 @@ function aviso(t) { const d = document.createElement("div"); d.className = "toas
 
 // Dueño de la app solo en su link; en el de la app, si administra un negocio, es un administrador más
 const comoDueno = () => !!S.yo?.usuario?.admin_app && (window.MOSTRADOR_LINK === "dueno" || !S.yo?.clientes?.length);
-async function api(accion, datos = {}, espera = 40_000) {
+// El mismo pedido mientras el anterior sigue en curso (doble clic, botón apretado varias veces) espera la misma respuesta
+// en vez de mandarse otra vez
+const API_EN_CURSO = new Map();
+function api(accion, datos = {}, espera = 40_000) {
+  let k; try { k = accion + "|" + JSON.stringify(datos); } catch { return apiPedir(accion, datos, espera); }
+  if (API_EN_CURSO.has(k)) return API_EN_CURSO.get(k);
+  const p = apiPedir(accion, datos, espera).finally(() => API_EN_CURSO.delete(k));
+  API_EN_CURSO.set(k, p); return p;
+}
+async function apiPedir(accion, datos = {}, espera = 40_000) {
   const h = { "content-type": "application/json" };
   if (window.MOSTRADOR_LINK === "app") h["x-link"] = "app";
   {
@@ -2349,11 +2358,15 @@ async function entrarUsuario() {
   setTimeout(() => { ponerAlDiaML(); revisarAvisos(); }, 300);
   iniciarAvisos();
 }
+function dejarPantalla() { try { clearTimeout(sondeo); } catch {} if (S.tab) { S.tabAntes = S.tab; S.tab = ""; } }
 // "*" = todos mis clientes (bandeja unificada)
 function elegirCliente(id) {
   const m = S.yo.clientes.find((x) => x.id === id);
   S.clienteId = id === "*" ? "" : id;
   S.rol = m?.rol === "admin" ? "cliente" : "operador"; S.rolReal = S.rol;
+  // Mientras se cargan los datos de la otra empresa, la pantalla anterior deja de refrescarse sola (si no, por ejemplo
+  // Despacho se pedía con la empresa nueva y decía «Tu empresa no tiene contratado Despacho»)
+  dejarPantalla();
   try { localStorage.setItem("mostrador_cliente_sel", id); } catch {}
 }
 const inicio = () => esOp() ? (() => { const ok = vistasPermitidas(); return ["hoy", "bandeja", "mensajes", "despacho", "devoluciones", "chat", "calendario", "numeros"].find((v) => ok.has(v)) ?? [...ok].find((v) => v !== "misnotif") ?? "sin_permisos"; })() : S.rol === "cliente" && !modsActuales().has("preguntas") && modsActuales().has("mensajes") ? "mensajes" : S.rol === "admin" && !S.soporte ? "plataforma" : (S.rol === "cliente" || S.soporte) && modsActuales().has("facturacion") && !modsActuales().has("preguntas") && !modsActuales().has("mensajes") ? "facturacion" : "hoy";
@@ -5710,12 +5723,13 @@ async function vistaCliente(nuevos = true) {
 
 // Modo soporte: el dueño de la app ve el panel de un cliente como su administrador
 async function entrarSoporte(id, nombre) {
+  dejarPantalla();
   S.soporte = id; S.soporteNom = nombre; S.filtros.cuenta_id = ""; S.confCta = ""; S.confEmp = "";
   try { sessionStorage.setItem("mostrador_soporte", JSON.stringify({ id, nombre })); } catch {}
   await recargar(); armarNav(); pintarSoporte(); ir(inicio());
 }
 async function salirSoporte() {
-  const id = S.soporte;
+  const id = S.soporte; dejarPantalla();
   S.soporte = ""; S.filtros.cuenta_id = ""; S.confCta = ""; S.confEmp = "";
   try { sessionStorage.removeItem("mostrador_soporte"); } catch {}
   await recargar(); armarNav(); pintarSoporte(); S.platEmp = id; ir("plataforma");
@@ -9513,8 +9527,10 @@ function formCompromiso(c, base) {
   }).catch(() => { const caja = $("#compInv"); if (caja) caja.innerHTML = `<span class="peq mut">No se pudo cargar el equipo.</span>`; });
   $("#compForm").onsubmit = async (ev) => {
     ev.preventDefault(); const f = new FormData(ev.target);
+    const bt = ev.target.querySelector('button[type="submit"]'); if (bt?.disabled) return; const listo = botonEspera(bt, "Agendando");
     const inv = [...document.querySelectorAll('#compInv [data-inv][aria-pressed="true"]')].map((y) => y.dataset.inv);
     const r = await seguro(() => api("compromiso_agendar", { id: c.id, invitados: inv, titulo: f.get("titulo"), fecha: f.get("fecha"), hora: f.get("hora"), recordatorio_min: f.get("rec") === "" ? null : Number(f.get("rec")), prometido: base?.prometido ?? null, detalle: base?.detalle ?? null }));
+    listo();
     if (r) { aviso("Agendado en el calendario"); abrirConv(c.id); cargarHilos(empMsj()); }
   };
   caja.scrollIntoView({ block: "nearest" });
@@ -11436,9 +11452,10 @@ async function editarEvento(ev, previo = {}, editar = false) {
     const td = $("#evTd", v).checked, f = $("#evF", v).value, h = td ? "09:00" : $("#evH", v).value || "09:00", hf = $("#evHf", v).value;
     const inicio = new Date(`${f}T${h}`), fin = !td && hf ? new Date(`${f}T${hf}`) : null;
     const rk = v.querySelector('[data-rec][aria-pressed="true"]')?.dataset.rec ?? "";
+    if ($("#evG", v).disabled) return; const listo = botonEspera($("#evG", v), "Guardando");
     const r = await seguro(() => api("cal_guardar", { cliente_id: emp, id: e.id ?? null, titulo: $("#evT", v).value, detalle: $("#evD", v).value, inicio: inicio.toISOString(), fin: fin?.toISOString() ?? null, todo_dia: td,
       invitados: [...v.querySelectorAll('[data-inv][aria-pressed="true"]')].map((y) => y.dataset.inv), recordatorio_min: rk === "" ? null : Number(rk), ref: e.ref ?? null, chat_mensaje_id: e.chat_mensaje_id ?? null }));
-    if (!r) return;
+    listo(); if (!r) return;
     v.remove(); aviso(nuevo ? "Evento agendado" : "Evento guardado");
     if (S.tab === "calendario") VISTAS.calendario();
   };
