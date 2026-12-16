@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161349";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161412";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -655,6 +655,19 @@ details summary{cursor:pointer;font-weight:500;font-size:14px}
 
 /* ---------- cuentas ---------- */
 input[type=file]{max-width:100%}
+.cx-emp{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px}.cx-emp h2{margin:0;font-size:17px}.cx-emp small{color:var(--mut,#5A6776);font-size:13px}
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}.cx-grid>*{min-width:0}
+.cx-cta{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cx-cta.avisa{border-color:#F1A82C;box-shadow:0 0 0 1px #F1A82C inset}
+.cx-top{display:flex;gap:10px;align-items:center}.cx-top>div{min-width:0}.cx-top b{display:block;font-size:15px}.cx-top span{font-size:13px;opacity:.75;overflow-wrap:anywhere}
+.cx-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.cx-ar{background:var(--pino-2);color:var(--pino-t)}.cx-ml{background:var(--ambar-2);color:var(--ambar-t)}.cx-mp{background:var(--cielo-2);color:var(--cielo)}.cx-tn{background:#E8E9FA;color:#3B3FB6}.cx-ca{background:var(--ladrillo-2);color:var(--ladrillo)}
+.c-gris{background:var(--linea);color:inherit;font-weight:500}
+.cx-det{font-size:13.5px;margin:0;opacity:.85}.cx-usa{display:flex;gap:5px;flex-wrap:wrap}
+.cx-pie{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.cx-nueva{border:1.5px dashed var(--linea);background:transparent;justify-content:center}.cx-nueva p{margin:0 0 4px;font-size:14px;opacity:.8}
+.cx-mas summary{cursor:pointer;font-size:13.5px;font-weight:500}
+.cx-op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--linea);border-radius:12px;padding:10px;margin-top:8px;background:var(--sup);color:inherit;font:inherit;cursor:pointer}.cx-op:disabled{opacity:.55;cursor:default}
 .cuentas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
 .cta{background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-l);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .cta .nom{font-size:18px;font-weight:500}
@@ -2843,7 +2856,7 @@ const SUBTABS = {
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["equipo", "Personas"], ["cobertura", "Cobertura"], ["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["actividad", "Actividad"]],
-  cuentas: [["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"], ["cuentas", "Cuentas de MercadoLibre"], ["tiendanube", "Tiendanube"], ["correo", "Correo Argentino"], ["rent_fiscal", "Configuración fiscal"]],
+  cuentas: [["cuentas", "Cuentas conectadas"], ["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"], ["rent_fiscal", "Configuración fiscal"]],
 };
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : t === "flex_dev" ? "mensajes" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
@@ -5125,26 +5138,126 @@ async function conRapidas() {
 }
 
 // ================= CUENTAS =================
-VISTAS.cuentas = () => {
-  const r = S.res;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas de MercadoLibre</h1><p>Cada cuenta puede ser una razón social distinta que vende lo mismo. Todas comparten el conocimiento del negocio.</p></div><button class="btn osc" id="nueva">Agregar cuenta</button></div>
-    <div class="cuentas">${r.cuentas.map((c) => `<div class="cta"><div><div class="nom">${esc(c.nombre)}</div><div class="mut peq">${esc(c.razon_social ?? "Sin razón social")}${S.rol === "admin" && !S.empSel ? ", " + esc(empNom(c.cliente_id)) : ""}</div></div>
-      <div class="estado">${c.conectada ? `<span class="chip c-respondida">Conectada${c.ml_nickname ? " como " + esc(c.ml_nickname) : ""}</span>` : `<span class="chip c-error">Sin conectar</span>`}<span class="chip c-simulada">${MODOS[c.modo]}</span>${c.activa ? "" : `<span class="chip c-borrador">Pausada</span>`}</div>
-      <div class="peq mut">${esc(r.sitios.find((s) => s.id === c.sitio)?.pais ?? c.sitio)}. ${num(r.publicaciones?.[c.id] ?? 0)} publicaciones y ${num(r.historial?.[c.id] ?? 0)} respuestas guardadas.</div>
-      ${c.conectada ? estadoBase(c.id, r.aprendizajes?.[c.id]) : ""}
-      <div class="pie"><button class="btn ${c.conectada ? "lin" : "osc"} chico" data-cx="${c.id}">${c.conectada ? "Reconectar" : "Conectar con MercadoLibre"}</button>${c.conectada ? `<button class="btn lin chico" data-vf="${c.id}">Verificar</button>` : ""}<button class="btn lin chico" data-ed="${c.id}">Datos</button><button class="btn lin chico" data-cf="${c.id}">Configuración</button></div></div>`).join("") || `<div class="panel vacio"><b>No hay cuentas</b>Agregá la primera y conectala con MercadoLibre.</div>`}</div>`;
-  $("#nueva").onclick = () => datosCuenta(null);
-  $("#main").onclick = async (e) => {
-    const d = e.target.dataset;
-    if (d.ed) datosCuenta(r.cuentas.find((c) => c.id === d.ed));
-    if (d.cf) { S.confCta = d.cf; S.confNivel = "cuenta"; ir("config"); }
+// Cuentas conectadas (pedido de Leandro, 16/12/2026): ARCA, MercadoLibre, Mercado Pago, Tiendanube y Correo Argentino
+// de cada empresa, una tarjeta por conexión. Es el único lugar donde se conectan; con «Todos mis negocios», todas.
+async function irEmpresa(emp, tab) {
+  if (S.rol === "admin" && !S.soporte) { S.empSel = emp; }
+  else if (S.clienteId !== emp && clienteYo(emp)) { elegirCliente(emp); await recargar(); armarSelector(); armarNav(); }
+  ir(tab);
+}
+VISTAS.cuentas = async () => {
+  const pedida = S.rol === "admin" && !S.soporte ? S.empSel || null : null;
+  if (!$("#cxGrid")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas conectadas</h1></div></div><div class="panel" id="cxGrid">${buscandoTxt("Revisando las conexiones")}</div>`;
+  const r = await seguro(() => api("conexiones", { empresa: pedida }, 60_000));
+  if (!r || S.tab !== "cuentas") return;
+  const E = r.empresas ?? [];
+  const dia = (f) => f ? fechaCorta(f) : "";
+  const IC = { arca: ["AR", "cx-ar", "ARCA"], ml: ["ML", "cx-ml", "MercadoLibre"], mp: ["MP", "cx-mp", "Mercado Pago"], tn: ["TN", "cx-tn", "Tiendanube"], correo: ["CA", "cx-ca", "Correo Argentino"] };
+  const usa = (l) => `<div class="cx-usa">${l.map((x) => `<span class="chip c-gris">${x}</span>`).join("")}</div>`;
+  const tarjetas = (e) => {
+    const t = [], falta = [];
+    const pon = (k, sub, est, det, botones, avisa = false, extra = "") => t.push({ avisa, html: `<div class="cx-cta${avisa ? " avisa" : ""}" data-cxemp="${e.id}"><div class="cx-top"><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><div><b>${IC[k][2]}</b><span>${esc(sub ?? "")}</span></div></div>
+      <div>${est}</div>${det}${extra}<div class="cx-pie">${botones}</div></div>` });
+    const ok = (t) => `<span class="chip c-ok">${t}</span>`, mal = (t) => `<span class="chip c-mot">${t}</span>`;
+    const b = (t, attrs, osc = false) => `<button type="button" class="btn ${osc ? "osc" : "lin"} chico" data-emp="${e.id}" ${attrs}>${t}</button>`;
+    // ARCA
+    const a = e.arca;
+    if (a) {
+      const vence = a.dias_vence !== null && a.dias_vence !== undefined && a.dias_vence <= 30;
+      const est = !a.conectada ? mal("Sin conectar") : a.dias_vence !== null && a.dias_vence < 0 ? mal("El certificado venció") : vence ? mal("El certificado vence pronto") : ok("Conectada");
+      const pv = a.pvs.map((p) => `${String(p.numero).padStart(5, "0")}${p.nombre ? ` «${esc(p.nombre)}»` : ""}`).join(", ");
+      pon("arca", `CUIT ${a.cuit}`, est,
+        `<p class="cx-det">${a.delegacion ? "Servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el <b>${dia(a.vence)}</b>${a.dias_vence >= 0 ? ` (en ${num(a.dias_vence)} ${a.dias_vence === 1 ? "día" : "días"})` : ""}` : ""}` : "Sin certificado"}${pv ? ` · punto de venta <b>${pv}</b>` : ""}${a.condicion_iva ? ` · ${esc(a.condicion_iva)}` : ""}</p>
+        ${a.ultimo ? `<p class="cx-det">Último comprobante de Mostrador: <b>${esc(a.ultimo.nombre)}</b>, ${fecha(a.ultimo.at)}</p>` : ""}
+        ${vence || !a.conectada ? `<p class="cx-det">${!a.conectada ? "Sin la conexión con ARCA no se puede facturar." : "Si vence, se frena la facturación. Con la delegación a Mostrador no vence nunca: pedíselo a quien administra Mostrador."}</p>` : ""}${usa(["Facturación"])}`,
+        b("Ver en Facturación", `data-ir-emp="fact_config"`), !a.conectada || vence);
+    }
+    // MercadoLibre
+    for (const c of e.ml) {
+      const full = (S.res?.cuentas ?? []).find((x) => x.id === c.id);
+      const pubs = S.res?.publicaciones?.[c.id];
+      pon("ml", c.nickname || c.nombre, !c.conectada ? mal("Sin conectar") : c.activa ? ok("Conectada") : `<span class="chip c-gris">Pausada</span>`,
+        `<p class="cx-det">${esc(c.nombre)}${c.razon_social ? ` · ${esc(c.razon_social)}` : ""}${pubs !== undefined ? ` · <b>${num(pubs)}</b> publicaciones` : ""}</p>${usa(["Preguntas", "Ventas", "Despacho", "Facturación"])}`,
+        (c.conectada ? b("Verificar", `data-vf="${c.id}"`) : "") + b(c.conectada ? "Volver a conectar" : "Conectar", `data-cx="${c.id}"`, !c.conectada) + (full ? b("Datos", `data-ed="${c.id}"`) : "") + b("Ajustes del bot", `data-cf="${c.id}"`),
+        !c.conectada, c.conectada && S.res?.aprendizajes !== undefined ? `<details class="cx-mas"><summary>Base del bot</summary>${estadoBase(c.id, S.res.aprendizajes?.[c.id])}</details>` : "");
+    }
+    if (e.servicios.ml && !e.ml.length) falta.push(["ml", "Conectar MercadoLibre"]);
+    // Mercado Pago
+    if (e.servicios.facturacion) {
+      for (const m of e.mp) pon("mp", `Usuario ${m.user}`, m.conectada ? ok("Conectada") : mal("Hay que volver a conectar"),
+        `<p class="cx-det">${m.conectada ? `Autorizada el <b>${dia(m.autorizada_at)}</b> por el titular · lee cobros y devoluciones` : `Mercado Pago dejó de dar acceso${m.cambio_at ? ` el <b>${dia(m.cambio_at)}</b>` : ""}. Mientras tanto no entran cobros nuevos a Facturación.`}</p>${usa(["Facturación", "Rentabilidad"])}`,
+        b("Volver a conectar", `data-mp="1"`, !m.conectada), !m.conectada);
+      if (!e.mp.length) falta.push(["mp", "Conectar Mercado Pago"]);
+    }
+    // Tiendanube
+    if (e.tn) {
+      for (const x of e.tn) pon("tn", (x.url ?? "").replace(/^https?:\/\//, "") || x.nombre, ok("Conectada"),
+        `<p class="cx-det">${esc(x.nombre ?? "")}${x.conectada_at ? ` · conectada el ${dia(x.conectada_at)}` : ""} · avisos de pedidos: <b>${num(x.avisos_ok)} de ${num(x.avisos_total)}</b></p>${usa(["Ventas", "Despacho", "Facturación"])}`,
+        b("Volver a conectar", `data-tn="1"`), x.avisos_total > 0 && x.avisos_ok < x.avisos_total);
+      if (!e.tn.length) falta.push(["tn", "Conectar Tiendanube"]);
+    }
+    // Correo Argentino
+    if (e.correo) {
+      const k = e.correo;
+      if (k.cargado) pon("correo", k.cliente ? `MiCorreo · cliente ${k.cliente}` : "MiCorreo", k.error ? mal("Revisar") : k.validado_at ? ok("Conectada") : mal("Sin verificar"),
+        `<p class="cx-det">${k.error ? esc(k.error) : `Cotiza los envíos por Correo${k.cp ? ` · origen CP ${esc(k.cp)}` : ""}${k.validado_at ? ` · verificada el ${dia(k.validado_at)}` : ""}`}</p>${usa(["Despacho"])}`,
+        b("Datos", `data-ir-emp="correo"`), !!k.error);
+      else falta.push(["correo", "Conectar Correo Argentino"]);
+    }
+    t.sort((x, y) => Number(y.avisa) - Number(x.avisa));
+    return { t, falta };
+  };
+  const datos = E.map((e) => ({ e, ...tarjetas(e) }));
+  const total = datos.reduce((a, d) => a + d.t.length, 0), aten = datos.reduce((a, d) => a + d.t.filter((x) => x.avisa).length, 0);
+  const f = S.cxFiltro && (S.cxFiltro === "aten" || E.some((e) => e.id === S.cxFiltro)) ? S.cxFiltro : "";
+  const chips = `<div class="m-fil" id="cxFil" style="margin:0 0 14px"><button type="button" data-f="" class="${!f ? "on" : ""}">Todas (${num(total)})</button>${E.length > 1 ? E.map((e) => `<button type="button" data-f="${e.id}" class="${f === e.id ? "on" : ""}">${esc(e.nombre)}</button>`).join("") : ""}${aten ? `<button type="button" data-f="aten" class="${f === "aten" ? "on" : ""}">Necesitan atención (${num(aten)})</button>` : ""}</div>`;
+  const grupos = datos.filter((d) => !f || f === "aten" || d.e.id === f).map((d) => {
+    const ts = f === "aten" ? d.t.filter((x) => x.avisa) : d.t;
+    if (f === "aten" && !ts.length) return "";
+    const nueva = f !== "aten" && d.falta.length ? `<div class="cx-cta cx-nueva"><p>${esc(d.e.nombre)} no tiene ${d.falta.map(([k]) => IC[k][2]).join(", ").replace(/, ([^,]*)$/, " ni $1")} ${d.falta.length === 1 ? "conectado" : "conectados"}.</p><div class="cx-pie">${d.falta.map(([k, txt]) => `<button type="button" class="btn lin chico" data-emp="${d.e.id}" data-nueva="${k}">${txt}</button>`).join("")}</div></div>` : "";
+    return `<div class="cx-emp"><h2>${esc(d.e.nombre)}</h2>${d.e.arca?.cuit ? `<small>CUIT ${esc(d.e.arca.cuit)}</small>` : ""}</div><div class="cx-grid">${ts.map((x) => x.html).join("")}${nueva}</div>`;
+  }).join("");
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas conectadas</h1><p>ARCA, MercadoLibre, Mercado Pago, Tiendanube y Correo Argentino de ${E.length > 1 ? "cada empresa" : "la empresa"}. Mostrador solo lee: no mueve dinero ni cambia precios o stock.</p></div>${E.length ? `<button class="btn osc" id="cxNueva" type="button">Conectar una cuenta</button>` : ""}</div>
+    ${E.length ? chips + grupos : `<div class="panel vacio">Las conexiones las maneja quien administra cada empresa.</div>`}`;
+  $("#cxFil")?.addEventListener("click", (ev) => { const x = ev.target.closest("[data-f]"); if (x) { S.cxFiltro = x.dataset.f; VISTAS.cuentas(); } });
+  const conectarNueva = async (emp, k) => {
+    if (k === "ml") { if (S.rol !== "admin" && S.clienteId !== emp) await irEmpresa(emp, "cuentas"); datosCuenta(null); return; }
+    if (k === "mp") { const x = await seguro(() => api("fact_mp_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
+    if (k === "tn") { const x = await seguro(() => api("tn_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
+    if (k === "correo") { await irEmpresa(emp, "correo"); }
+  };
+  $("#cxNueva")?.addEventListener("click", () => {
+    const v = cajon(`<div class="cajon-cab"><h2>Conectar una cuenta</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
+      ${E.length > 1 ? `<label class="et" for="cxE">Empresa</label><select id="cxE">${E.map((e) => `<option value="${e.id}" ${e.id === f ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select>` : ""}
+      <div id="cxOps"></div><p class="mut peq" style="margin-top:10px">Al terminar volvés solo a esta pantalla.</p>`);
+    const pintar = () => {
+      const emp = v.querySelector("#cxE")?.value ?? E[0].id, d = datos.find((x) => x.e.id === emp), faltan = new Set(d.falta.map(([k]) => k));
+      const op = (k, txt) => `<button type="button" class="cx-op" data-k="${k}" ${faltan.has(k) || k === "ml" ? "" : "disabled"}><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><span><b>${IC[k][2]}</b><span class="peq mut" style="display:block">${faltan.has(k) || k === "ml" ? txt : "Ya conectada. Si dejó de andar, usá «Volver a conectar» en su tarjeta."}</span></span></button>`;
+      v.querySelector("#cxOps").innerHTML = [d.e.servicios.ml || d.e.ml.length ? op("ml", "Agregás la cuenta y se abre MercadoLibre para que la autorices con el usuario del vendedor.") : "",
+        d.e.servicios.facturacion ? op("mp", "Se abre Mercado Pago para que autorice el titular de la cuenta.") : "",
+        d.e.tn ? op("tn", "Se abre Tiendanube para que autorices con la cuenta de la tienda.") : "",
+        d.e.correo ? op("correo", "Cargás el usuario de MiCorreo y el número de cliente.") : ""].join("") || `<p class="mut">Esta empresa no tiene servicios que necesiten conectar otra cuenta.</p>`;
+      v.querySelectorAll(".cx-op").forEach((x) => x.onclick = () => { v.remove(); conectarNueva(emp, x.dataset.k); });
+    };
+    v.querySelector("#cxE")?.addEventListener("change", pintar); pintar();
+  });
+  $("#main").onclick = async (ev) => {
+    const el = ev.target.closest("button, [data-dudas]"); if (!el) return;
+    const d = el.dataset, emp = d.emp || el.closest("[data-cxemp]")?.dataset.cxemp;
+    if (d.nueva) return conectarNueva(emp, d.nueva);
+    if (d.irEmp) return irEmpresa(emp, d.irEmp);
+    if (d.ed) { if (S.rol !== "admin" && S.clienteId !== emp) await irEmpresa(emp, "cuentas"); const c = (S.res?.cuentas ?? []).find((x) => x.id === d.ed); if (c) datosCuenta(c); return; }
+    if (d.cf) { S.confCta = d.cf; S.confNivel = "cuenta"; return irEmpresa(emp, "config"); }
     if (d.ap) {
       if (!confirm(`El bot va a leer todas las publicaciones y preguntas respondidas de la cuenta y armar instrucciones y catálogo nuevos. Si el negocio ya tiene documentos activos, los nuevos quedan desactivados para que compares.${dueno() ? " Tiene un costo de IA." : ""} ¿Seguir?`)) return;
-      if (await seguro(() => api("aprender", { cuenta_id: d.ap }))) { aviso("Arrancó el armado de la base"); await recargar(); VISTAS.cuentas(); }
+      if (await seguro(() => api("aprender", { cuenta_id: d.ap, ...(emp ? { __cli: emp } : {}) }))) { aviso("Arrancó el armado de la base"); await recargar(); VISTAS.cuentas(); }
+      return;
     }
-    if (d.dudas) verDudas(d.dudas);
-    if (d.cx) { const x = await seguro(() => api("conectar", { cuenta_id: d.cx })); if (x) { window.open(x.url, "_blank", "noopener"); aviso("Autorizá en la pestaña de MercadoLibre y después tocá Verificar"); } }
-    if (d.vf) { const x = await seguro(() => api("verificar_conexion", { cuenta_id: d.vf })); if (x) { aviso(`Conectada como ${x.nickname}`); await recargar(); VISTAS.cuentas(); } }
+    if (d.dudas) return verDudas(d.dudas);
+    if (d.cx) { const x = await seguro(() => api("conectar", { cuenta_id: d.cx, __cli: emp })); if (x) { window.open(x.url, "_blank", "noopener"); aviso("Autorizá en la pestaña de MercadoLibre y después tocá Verificar"); } return; }
+    if (d.vf) { const listo = botonEspera(el, "Verificando"); const x = await seguro(() => api("verificar_conexion", { cuenta_id: d.vf, __cli: emp })); listo(); if (x) { aviso(`Conectada como ${x.nickname}`); await recargar(); VISTAS.cuentas(); } return; }
+    if (d.mp) return conectarNueva(emp, "mp");
+    if (d.tn) return conectarNueva(emp, "tn");
   };
   vigilarAltas();
 };
@@ -7802,7 +7915,7 @@ VISTAS.fact_config = async () => {
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">ARCA</h2>${a.conectado ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
         <p class="peq mut">${a.delegacion ? "Emite con el servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el ${fecha(a.vence)}` : ""}` : "Sin certificado"}${a.punto_venta ? ` · punto de venta ${a.punto_venta}${a.nombre_pv ? ` «${esc(a.nombre_pv)}»` : ""}` : ""}</p></div>
       <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0">Mercado Pago</h2>${mp?.conectada ? `<span class="chip c-ok">Conectado</span>` : `<span class="chip c-mot">Sin conectar</span>`}</div>
-        <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p><button class="btn ${mp?.conectada ? "lin" : "pri"} chico" id="fMpCon" type="button">${mp?.conectada ? "Volver a conectar" : "Conectar"}</button>${mp?.conectada ? `<p class="peq mut" style="margin:6px 0 0">Volvé a conectar si cambió la clave de Mercado Pago o si la conexión venció.</p>` : ""}</div>
+        <p class="peq mut">Lo autoriza el titular de la cuenta. Mostrador solo lee los cobros; no mueve dinero.${mp ? ` Autorizada el ${fecha(mp.autorizada_at)}.` : ""}</p><button class="btn lin chico" id="fMpCon" type="button">Ver en Cuentas conectadas</button><p class="peq mut" style="margin:6px 0 0">Se conecta y se vuelve a conectar desde Configuración › Cuentas conectadas.</p></div>
       <div class="panel"><h2>Qué vende</h2>
         <label class="et" for="fVen">Productos o servicios</label>${sel("fVen", o.que_vende, [["productos", "Productos"], ["servicios", "Servicios"], ["ambos", "Productos y servicios"]])}</div>
       <div class="panel" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">Cómo se ve la factura</h2><p class="peq mut" style="margin:4px 0 0">Logo, color, textos y enlaces de ${esc(e.razon_social)}. Lo que pide ARCA no se puede cambiar.</p></div><button class="btn lin" id="fDiseno" type="button">Diseñar la factura</button></div>
@@ -7840,7 +7953,7 @@ VISTAS.fact_config = async () => {
   });
   $("#main").querySelectorAll("[data-porque]").forEach((i) => i.onclick = (ev) => { ev.preventDefault(); const det = i.closest(".fact-comp").querySelector("details"); if (det) det.open = true; });
   $("#fDiseno").onclick = () => factDiseno();
-  $("#fMpCon").onclick = async (ev) => { const listo = botonEspera(ev.currentTarget, "Abriendo Mercado Pago"); const r = await seguro(() => api("fact_mp_conectar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id })); if (r?.url) location.href = r.url; else listo(); };
+  $("#fMpCon").onclick = () => ir("cuentas");
   factInterruptorAcciones(d, () => VISTAS.fact_config());
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
@@ -16666,7 +16779,7 @@ function leerDespacho(t) {
 function vistasPermitidas() {
   const mods = modsActuales();
   let l;
-  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura"); }
+  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "cuentas"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
   l.push("misnotif");
