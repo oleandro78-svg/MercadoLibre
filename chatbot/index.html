@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612162045";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612162101";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2097,6 +2097,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .fz-inp{display:flex;align-items:center;gap:6px}.fz-inp input{width:90px;text-align:right;font-weight:600}
 .fz-aviso{background:var(--ladrillo-2);border-radius:12px;padding:12px 14px;margin:14px 18px 0;font-size:14px}.fz-aviso>b:first-child{color:var(--ladrillo)}.fz-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fz-hist{padding:10px 18px 14px;border-top:1px solid var(--linea);font-size:13px}.fz-hist summary{cursor:pointer;font-weight:600}.fz-hist ul{margin:8px 0 0;padding-left:18px;opacity:.85}.fz-hist li{margin:3px 0}
+.eq-3niv{grid-column:1/-1;display:grid;gap:4px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;background:var(--sup,#fff)}.eq-3b{display:flex;flex-wrap:wrap;gap:4px}.eq-3b button{font:inherit;font-size:13px;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;background:none;color:inherit;cursor:pointer}.eq-3b button.on{background:var(--tinta);color:var(--papel,#fff);border-color:var(--tinta)}
 .eq-siem{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;cursor:pointer;font-size:14px}.eq-siem input{margin-top:3px;flex:none}.eq-siem span{display:flex;flex-direction:column;gap:2px;min-width:0}.eq-siem small{color:var(--piz);font-size:13px}
 .eq-aus-i{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
 .eq-aus-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.eq-aus-f>*{flex:1 1 150px;min-width:0}.eq-aus-f>button{flex:0 0 auto}
@@ -3673,6 +3674,7 @@ function eqPintar() {
 function eqEstado() {
   const { p } = eqPersona(S.eq.sel);
   if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})), empresas: JSON.parse(JSON.stringify(p.empresas ?? {})), en: { ...(p.en ?? { [S.eq.emp]: p.rol }) },
+    soloVer: new Set(p.solo_ver ?? []),
     opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, preguntas_siempre: !!p.preguntas_siempre, nivAdm: { ...(p.niveles_admin ?? {}) }, plantilla: p.plantilla, sucio: false };
   return S.eq.cambios;
 }
@@ -3680,6 +3682,12 @@ function eqEstado() {
 const EQ_FIJAS_ADM = new Set(["eq", "conf"]);
 // Opciones de Ventas que en Tiendanube no existen (Tiendanube no tiene mensajería ni el detalle del dinero de cada venta)
 const EQ_SOLO_ML = new Set(["msj_enviar", "msj_dinero"]);
+// Bot y conocimiento (incluye Bot por publicación) y Documentación para enviar: tres niveles en vez de una casilla
+const EQ_3NIV = { conocimiento: ["No lo ve", "Lo ve", "Además lo cambia"], material: ["No la ve", "La ve y la manda", "Además la carga y la cambia"] };
+function eq3Niv(c, o, t) {
+  const v = !c.opciones.has(o) ? 0 : c.soloVer.has(o) ? 1 : 2;
+  return `<div class="eq-3niv"><b>${esc(t)}</b><span class="eq-3b">${EQ_3NIV[o].map((x, i) => `<button type="button" class="${i === v ? "on" : ""}" data-eq3="${o}" data-v="${i}">${esc(x)}</button>`).join("")}</span>${o === "conocimiento" ? `<small class="mut">Incluye Bot por publicación: elegir si el bot responde solo, deja borrador o no usa IA.</small>` : ""}</div>`;
+}
 function eqAdm(c) { const sus = (S.eq.f.empresas ?? []).filter((e) => c.en[e.id]); return sus.length ? sus.every((e) => c.en[e.id] === "admin") : c.rol === "admin"; }
 function eqOpsDeNivel(a, n) { return a.ops.filter((o) => n > 0 && o[2] <= Math.max(1, n)).map((o) => o[0]); }
 function eqFicha() {
@@ -3704,7 +3712,7 @@ function eqFicha() {
       <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => (i === 3 && !a.txt?.[2]) || (soloMas && i === 2) ? "" : `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${fija ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
       ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && n >= 2 ? " on" : ""}${n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
       ${a.k === "preg" && c.horario.length && c.tareas.preg && n >= 2 ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Le llegan también fuera de su horario</b><small>Las que el bot no pudo responder y las que hay que aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
-      ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}${conTN && EQ_SOLO_ML.has(o) ? ` <small class="mut">(solo MercadoLibre)</small>` : ""}</label>`).join("")}
+      ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => EQ_3NIV[o] ? eq3Niv(c, o, t) : `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}${conTN && EQ_SOLO_ML.has(o) ? ` <small class="mut">(solo MercadoLibre)</small>` : ""}</label>`).join("")}
         ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${(susEmps.length > 1 ? susEmps : [null]).map((e) => { const l = cuentas.filter((q) => !e || q.empresa_id === e.id); return l.length ? `${e ? `<small class="eq-ctas-e">${esc(e.nombre)}</small>` : ""}${l.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(nomCta(q))}</label>`).join("")}` : ""; }).join("")}</div>` : ""}
         ${!a.cuentas && susEmps.length > 1 ? `<div class="eq-ctas"><b>En qué empresas</b>${susEmps.map((e) => `<label><input type="checkbox" data-eqemp="${a.k}" value="${esc(e.id)}"${!selE?.length || selE.includes(e.id) ? " checked" : ""}> ${esc(e.nombre)}</label>`).join("")}</div>` : ""}
         ${a.k === "fact" ? `<div class="eq-lim"><label>Puede emitir y hacer notas de crédito hasta $ <input data-eqfact="tope" inputmode="numeric" placeholder="sin tope" value="${c.fact.tope ? esc(String(c.fact.tope)) : ""}"></label>
@@ -3742,6 +3750,7 @@ async function eqClic(e) {
   const t = e.target, c = S.eq.sel ? eqEstado() : null;
   if (!t.closest(".menu-p")) document.querySelectorAll(".eq-acc[open]").forEach((o) => o.open = false);
   const pe = t.closest("[data-eqp]"); if (pe) { if (S.eq.cambios?.sucio && S.eq.cambios.uid !== pe.dataset.eqp && !confirm("Hay cambios sin guardar en esta persona. ¿Descartarlos?")) return; S.eq.sel = pe.dataset.eqp; S.eq.cambios = null; S.eq.abierta = null; eqPintar(); return; }
+  const t3 = t.closest("[data-eq3]"); if (t3) { if (!c) return; const o = t3.dataset.eq3, v = Number(t3.dataset.v); if (v === 0) { c.opciones.delete(o); c.soloVer.delete(o); } else { c.opciones.add(o); v === 1 ? c.soloVer.add(o) : c.soloVer.delete(o); } c.plantilla = null; eqSucio(); return; }
   if (t.closest("[data-eqvol]")) { if (c?.sucio && !confirm("Hay cambios sin guardar. ¿Descartarlos?")) return; S.eq.sel = null; S.eq.cambios = null; eqPintar(); return; }
   const re = t.closest("[data-eqre]"); if (re) { if (await seguro(() => api("miembro_reactivar", { id: Number(re.dataset.eqre), __cli: S.eq.r.miembros.find((x) => x.id === Number(re.dataset.eqre))?.cliente_id ?? S.eq.emp }))) { aviso("Volvió al equipo"); VISTAS.equipo(); } return; }
   if (!c) return;
@@ -3769,7 +3778,7 @@ async function eqClic(e) {
     return; }
   const gu = t.closest("[data-eqguardar]"); if (gu) {
     const listo = botonEspera(gu, "Guardando");
-    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, preguntas_siempre: c.preguntas_siempre, niveles_admin: eqAdm(c) ? c.nivAdm : null, plantilla: c.plantilla }));
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, preguntas_siempre: c.preguntas_siempre, solo_ver: [...c.soloVer], niveles_admin: eqAdm(c) ? c.nivAdm : null, plantilla: c.plantilla }));
     if (!y) { listo("Guardar cambios"); return; }
     aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
 }
