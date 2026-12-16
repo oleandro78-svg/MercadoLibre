@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612152327";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161255";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -667,14 +667,26 @@ input[type=file]{max-width:100%}
 .pasos i.hecho{background:var(--pino)}
 
 /* ---------- ingreso ---------- */
-.ingreso{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
-.ingreso .lado-a{background:#16202A;color:#F2F5F7;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
-.ingreso .lado-a h1{font-size:46px;line-height:1.04;max-width:12ch;letter-spacing:-.035em}
-.ingreso .demo{max-width:430px;margin-top:30px}
-.ingreso .demo .burbuja{background:rgba(242,245,247,.1);color:#F2F5F7}
-.ingreso .demo .resp{border-left:3px solid #38C29E;padding:2px 0 2px 14px;margin-top:12px;color:rgba(242,245,247,.85)}
-.ingreso .lado-b{display:grid;place-items:center;padding:32px}
-.ingreso form{width:min(360px,100%)}
+/* Diseño B (16/12/2026): fondo de color con luz suave, avisos del día que entran solos y el formulario flotando */
+.ingreso{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.25fr 1fr;gap:20px;padding:48px max(5vw,24px,env(safe-area-inset-right,0px)) 48px max(5vw,24px,env(safe-area-inset-left,0px));box-sizing:border-box;color:#F2F5F7;
+  background:radial-gradient(900px 520px at 12% 8%,rgba(56,194,158,.45),transparent 60%),radial-gradient(760px 620px at 88% 110%,rgba(46,91,208,.32),transparent 60%),#0E3B33}
+.ingreso .lado-a{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ingreso .marca{display:flex;align-items:center;gap:10px;font-size:20px}
+.ingreso .lado-a h1{font-size:58px;line-height:.98;letter-spacing:-.045em;font-weight:800;margin:28px 0 12px;max-width:11ch}
+.ingreso .lado-a h1 em{font-style:normal;color:#38C29E}
+.ingreso .ing-sub{font-size:17px;color:rgba(242,245,247,.75);max-width:44ch;margin:0}
+.ingreso .ing-pil{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.ingreso .ing-pil span{background:rgba(242,245,247,.1);border:1px solid rgba(242,245,247,.16);border-radius:999px;padding:6px 12px;font-size:14px}
+.ingreso .ing-feed{position:relative;height:270px;margin-top:22px;max-width:450px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000);mask-image:linear-gradient(transparent,#000 24%,#000)}
+.ingreso .ing-it{position:absolute;left:0;right:0;background:#fff;color:#16202A;border-radius:14px;padding:11px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.ingreso .ing-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px}
+.ingreso .ing-it b{display:block;font-size:14.5px}.ingreso .ing-it small{color:#5A6776;font-size:13px}
+.ingreso .ing-it .h{margin-left:auto;font-size:12px;color:#5A6776;white-space:nowrap}
+.ingreso .lado-b{display:grid;place-items:center;align-self:center;justify-self:end;width:min(400px,100%);background:var(--sup);color:var(--tinta);border-radius:20px;padding:28px;box-shadow:0 22px 56px rgba(0,0,0,.32);box-sizing:border-box}
+.ingreso form{width:100%}
+.ingreso #fOlvido{width:100%!important}
+@media (prefers-reduced-motion:reduce){.ingreso .ing-it{transition:none}}
+.ingreso .btn.osc{background:#38C29E;border-color:#38C29E;color:#08302A;font-weight:700}
 .enlaces{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
 .enlace{all:unset;cursor:pointer;color:var(--pino-t);font-weight:500;font-size:14px;padding:6px 0}
 .enlace.suave{color:var(--piz);font-weight:450;font-size:13px}
@@ -894,7 +906,8 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
   .conf{grid-template-columns:minmax(0,1fr)}.conf>*{min-width:0}.costo{position:static}
   .medidas{grid-template-columns:1fr 1fr}.medida:nth-child(2){border-right:0}.medida:nth-child(-n+2){border-bottom:1px solid var(--linea)}
   .g2,.g3,.g-planes{grid-template-columns:minmax(0,1fr)}
-  .ingreso{grid-template-columns:1fr}.ingreso .lado-a{padding:32px 24px}.ingreso .lado-a h1{font-size:34px}
+  .ingreso{grid-template-columns:1fr;gap:0;padding:0}.ingreso .lado-a{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 18px}.ingreso .lado-a h1{font-size:36px;margin:16px 0 6px}.ingreso .ing-sub,.ingreso .ing-pil{display:none}.ingreso .ing-feed{height:150px;margin-top:10px}
+  .ingreso .lado-b{justify-self:stretch;width:auto;border-radius:22px 22px 0 0;box-shadow:none;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));align-self:stretch;place-items:start stretch}
   .portada{grid-template-columns:1fr;gap:8px}.contador{font-size:64px}
   .ajuste{grid-template-columns:1fr}
   .franja{grid-template-columns:1fr 64px}.franja .barra{grid-column:1/-1;order:3}
@@ -2039,14 +2052,10 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 <section class="ingreso" id="ingreso">
   <div class="lado-a">
     <div class="marca"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="4" width="20" height="15" rx="5" fill="#38C29E"/><rect x="9" y="11" width="19" height="14" rx="5" fill="none" stroke="#F2F5F7" stroke-width="2"/></svg><b>Mostrador</b></div>
-    <div>
-      <h1>Cada pregunta, respondida a tiempo.</h1>
-      <div class="demo" aria-hidden="true">
-        <div class="burbuja">¿Sirve para una mesada de 2 cm de granito?</div>
-        <div class="resp">¡Hola! Sí, está pensado justo para mesadas de 2 cm de granito o mármol. ¡Saludos!</div>
-      </div>
-    </div>
-    <p class="peq" style="opacity:.6;margin:0">Respuestas automáticas para cuentas de MercadoLibre</p>
+    <h1>Tu cuenta, <em>trabajando en equipo.</em></h1>
+    <p class="ing-sub">Preguntas, ventas, despacho, posventa, facturación y rentabilidad de MercadoLibre y Tiendanube, en un solo lugar.</p>
+    <div class="ing-pil"><span>Responde en segundos</span><span>Factura sola en ARCA</span><span>Despacha sin errores</span></div>
+    <div class="ing-feed" id="ingFeed" aria-hidden="true"></div>
   </div>
   <div class="lado-b">
     <!-- Entrada con email y clave -->
@@ -2312,7 +2321,8 @@ function colorBarraSistema() {
   try {
     const cab = document.querySelector(".barra-movil");
     const el = cab && cab.offsetParent !== null ? cab : document.body;
-    let c = getComputedStyle(el).backgroundColor;
+    const ing = document.getElementById("ingreso");
+    let c = ing && !ing.classList.contains("oculto") && ing.offsetParent !== null ? "#0E3B33" : getComputedStyle(el).backgroundColor;
     if (!c || c === "transparent" || c === "rgba(0, 0, 0, 0)") c = getComputedStyle(document.body).backgroundColor;
     document.querySelectorAll('meta[name="theme-color"]').forEach((m, i) => { if (i) m.remove(); else { m.removeAttribute("media"); m.setAttribute("content", c); } });
     if (!document.querySelector('meta[name="theme-color"]')) document.head.insertAdjacentHTML("beforeend", `<meta name="theme-color" content="${c}">`);
@@ -2325,6 +2335,26 @@ new MutationObserver(() => requestAnimationFrame(colorBarraSistema)).observe(doc
 addEventListener("load", colorBarraSistema);
 
 // ---------- ingreso ----------
+// Avisos de ejemplo que entran solos en la pantalla de ingreso (solo mientras se ve)
+(() => {
+  const AV = [["💬", "#E2F2EC", "Pregunta respondida", "«¿Sirve para granito de 2 cm?» · 40 s", "10:41"], ["📦", "#E5ECFB", "Venta despachada", "Flex · armado, verificado y con foto", "10:42"],
+    ["🧾", "#FDF1D9", "Factura B emitida", "$ 66.334,00 · ARCA ✓ en 8 s", "10:43"], ["↩️", "#FBE7E3", "Reclamo resuelto", "Cambio aceptado · retiro coordinado", "10:45"],
+    ["📈", "#E2F2EC", "Ganancia de la venta", "$ 14.120,00 · 21 %", "10:46"], ["🛍️", "#E8E9FA", "Pedido de Tiendanube", "Pago Nube · facturado", "10:48"]];
+  const feed = document.getElementById("ingFeed"); if (!feed) return;
+  const items = []; let k = 0;
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const agregar = () => {
+    const alto = feed.clientHeight || 270, paso = 70, [ic, bg, t, s, h] = AV[k++ % AV.length];
+    const el = document.createElement("div"); el.className = "ing-it";
+    el.innerHTML = `<span class="ing-ic" style="background:${bg}">${ic}</span><span><b>${t}</b><small>${s}</small></span><span class="h">${h}</span>`;
+    el.style.transform = `translateY(${alto}px)`; el.style.opacity = "0";
+    feed.appendChild(el); items.unshift(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((x, i) => { x.style.transform = `translateY(${alto - paso * (i + 1)}px)`; x.style.opacity = "1"; })));
+    if (items.length > 6) items.pop().remove();
+  };
+  for (let i = 0; i < 4; i++) agregar();
+  if (!quieto) setInterval(() => { if (!document.hidden && !document.getElementById("ingreso").classList.contains("oculto")) agregar(); }, 2400);
+})();
 const FORMS = { usuario: "#fUsuario", codigo: "#fCodigo", olvido: "#fOlvido" };
 function modoIngreso(m) {
   for (const [k, sel] of Object.entries(FORMS)) $(sel).classList.toggle("oculto", k !== m);
