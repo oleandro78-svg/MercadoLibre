@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161412";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161414";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5208,6 +5208,8 @@ VISTAS.cuentas = async () => {
     return { t, falta };
   };
   const datos = E.map((e) => ({ e, ...tarjetas(e) }));
+  // En el celular, las empresas con algo que atender van primero
+  if (matchMedia("(max-width:700px)").matches) datos.sort((x, y) => Number(y.t.some((z) => z.avisa)) - Number(x.t.some((z) => z.avisa)));
   const total = datos.reduce((a, d) => a + d.t.length, 0), aten = datos.reduce((a, d) => a + d.t.filter((x) => x.avisa).length, 0);
   const f = S.cxFiltro && (S.cxFiltro === "aten" || E.some((e) => e.id === S.cxFiltro)) ? S.cxFiltro : "";
   const chips = `<div class="m-fil" id="cxFil" style="margin:0 0 14px"><button type="button" data-f="" class="${!f ? "on" : ""}">Todas (${num(total)})</button>${E.length > 1 ? E.map((e) => `<button type="button" data-f="${e.id}" class="${f === e.id ? "on" : ""}">${esc(e.nombre)}</button>`).join("") : ""}${aten ? `<button type="button" data-f="aten" class="${f === "aten" ? "on" : ""}">Necesitan atención (${num(aten)})</button>` : ""}</div>`;
