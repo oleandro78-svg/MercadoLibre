@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161512";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161516";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5189,7 +5189,7 @@ VISTAS.cuentas = async () => {
   const pv5 = (n) => String(n ?? "").padStart(5, "0");
   const tarjetas = (e) => {
     const t = [], falta = [];
-    const pon = (k, sub, est, det, botones, avisa = false, extra = "", grupo = null) => t.push({ avisa, grupo, html: `<div class="cx-cta${avisa ? " avisa" : ""}" data-cxemp="${e.id}"><div class="cx-top"><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><div><b>${IC[k][2]}</b><span>${esc(sub ?? "")}</span></div></div>
+    const pon = (k, sub, est, det, botones, avisa = false, extra = "", grupo = null) => t.push({ avisa, grupo, k, html: `<div class="cx-cta${avisa ? " avisa" : ""}" data-cxemp="${e.id}"><div class="cx-top"><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><div><b>${IC[k][2]}</b><span>${esc(sub ?? "")}</span></div></div>
       <div>${est}</div>${det}${extra}<div class="cx-pie">${botones}</div></div>` });
     const ok = (t) => `<span class="chip c-ok">${t}</span>`, mal = (t) => `<span class="chip c-mot">${t}</span>`;
     const b = (t, attrs, osc = false) => `<button type="button" class="btn ${osc ? "osc" : "lin"} chico" data-emp="${e.id}" ${attrs}>${t}</button>`;
@@ -5271,7 +5271,7 @@ VISTAS.cuentas = async () => {
     if (!d.bloques) return `${cab}<div class="cx-grid">${ts.map((x) => x.html).join("")}${nueva}</div>`;
     const COL = ["#1F5F7A", "#8A2F63", "#5C6418", "#6A4C93", "#A0522D", "#2F6B4F"];
     const comunes = ts.filter((x) => !x.grupo || !(d.e.ventas ?? []).some((v) => v.key === x.grupo));
-    const bl = (d.e.ventas ?? []).map((v, i) => { const l = ts.filter((x) => x.grupo === v.key); if (!l.length) return "";
+    const bl = (d.e.ventas ?? []).map((v, i) => { const ORD = { ml: 0, tn: 1, mp: 2 }, l = ts.filter((x) => x.grupo === v.key).sort((x, y) => (ORD[x.k] ?? 3) - (ORD[y.k] ?? 3)); if (!l.length) return "";
       return `<div class="cx-bloque" style="--c:${COL[i % COL.length]}"><div class="cx-bcab"><i></i><h3 style="margin:0">${esc(v.nombre)}</h3><small>${v.tipo === "tn" ? "tienda de Tiendanube" : v.tipo === "ml" ? "cuenta de MercadoLibre" : "Mercado Pago"} · factura en el punto de venta ${v.pv ? pv5(v.pv) : "sin elegir"}</small></div><div class="cx-grid">${l.map((x) => x.html).join("")}</div></div>`; }).join("");
     return `${cab}${comunes.length || nueva ? `<div class="cx-grid">${comunes.map((x) => x.html).join("")}${nueva}</div>` : ""}${bl}`;
   }).join("");
