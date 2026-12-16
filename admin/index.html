@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161552";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161602";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -665,7 +665,7 @@ input[type=file]{max-width:100%}
 .cob-sol button{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--sup);border:1px solid var(--linea);font:inherit;font-size:14px;color:inherit;cursor:pointer;white-space:nowrap}
 .cob-sol button.on{background:var(--tinta,#16202A);color:var(--sup);border-color:var(--tinta,#16202A)}
 .cob-sol .grp{font-size:12.5px;opacity:.75;padding-left:6px}
-.cob-sol .can{font-size:11px;font-weight:700;border-radius:5px;padding:1px 5px;font-style:normal}.cob-sol .can.ml{background:var(--ambar-2);color:var(--ambar-t)}.cob-sol .can.tn{background:#E8E9FA;color:#3B3FB6}
+.cob-sol .can{font-size:11px;font-weight:700;border-radius:5px;padding:1px 5px;font-style:normal}.cob-sol .can.ml{background:var(--ambar-2);color:var(--ambar-t)}.cob-sol .can.tn{background:#E8E9FA;color:#3B3FB6}.cob-sol .can.mp{background:var(--cielo-2);color:var(--cielo)}
 .cob-caja{margin-bottom:14px;overflow-x:auto}.cob-caja h2{margin:0 0 2px;font-size:17px}
 .cob-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:18px}.cob-res>*{min-width:0}
 .cob-rs h3{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.cob-rs h3 small{font-weight:500;color:var(--ladrillo)}
@@ -3764,19 +3764,37 @@ VISTAS.cobertura = async () => {
   const personaDe = (uid) => (f.personas ?? []).find((p) => p.usuario_id === uid) ?? {};
   const cortos = eqCortos(r.miembros);
   const empNom = (id) => String((f.empresas ?? []).find((e) => e.id === id)?.nombre ?? "").replace(/\s+S\.?R\.?L\.?|\s+S\.?A\.?$/i, "");
-  const PARTES = [["preguntas", "Preguntas", "preg"], ["mensajes", "Ventas", "vta"], ["despacho", "Despacho", "desp"], ["reclamos", "Reclamos", "pv"], ["devoluciones", "Devoluciones", "pv"], ["retiros_full", "Retiros Full", "pv"]];
+  const PARTES = [["preguntas", "Preguntas", "preg"], ["mensajes", "Ventas", "vta"], ["despacho", "Despacho", "desp"], ["reclamos", "Reclamos", "pv"], ["devoluciones", "Devoluciones", "pv"], ["retiros_full", "Retiros Full", "pv"], ["facturacion", "Facturación", "fact"]];
   const PARTES_TN = new Set(["mensajes", "despacho"]);
   const hoyISO = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
   const hoyDia = ((new Date(Date.now() - 3 * 3600_000).getUTCDay() + 6) % 7) + 1, ahora = new Date(Date.now() - 3 * 3600_000).getUTCHours();
   const cuentas = (f.cuentas ?? []);
-  const sol = S.cobCta && (S.cobCta === "*" || cuentas.some((c) => c.id === S.cobCta)) ? S.cobCta : "*";
-  const cta = cuentas.find((c) => c.id === sol) ?? null;
+  // Empresas sin cuenta de MercadoLibre ni tienda (por ejemplo, las que solo facturan Mercado Pago): su propia solapa
+  const empsSolas = (f.empresas ?? []).filter((e) => !cuentas.some((c) => String(c.empresa_id) === String(e.id)) && (f.personas ?? []).some((p) => p.en?.[e.id] && p.tareas?.fact));
+  const sol = S.cobCta && (S.cobCta === "*" || cuentas.some((c) => c.id === S.cobCta) || empsSolas.some((e) => `emp:${e.id}` === S.cobCta)) ? S.cobCta : "*";
+  const cta = cuentas.find((c) => c.id === sol) ?? null, empSola = sol.startsWith("emp:") ? sol.slice(4) : null;
   const dia = S.cobDia ?? hoyDia;
   const asig = (f.asignaciones_todas ?? f.asignaciones.map((a) => ({ ...a, cliente_id: emp }))).filter((a) => (!a.fecha_hasta || a.fecha_hasta >= hoyISO) && (!a.fecha_desde || a.fecha_desde <= hoyISO));
   const horas = (a) => { if (a.siempre) return [0, 24]; const h = (t) => { const [x, y] = String(t ?? "0:0").split(":").map(Number); return x + (y || 0) / 60; }; const d = h(a.desde), e = h(a.hasta); return [d, e > d ? e : 24]; };
   // Quién atiende una parte en un día (en la cuenta elegida o en todas): [{ m, d, h, donde, parcial }]
   const quienes = (mod, area, dd) => {
     const out = [];
+    // Facturación: no tiene asignaciones; está quien tiene «Le llegan…» prendido en Facturación, en su horario
+    if (mod === "facturacion") {
+      for (const p of f.personas ?? []) {
+        if (!p.tareas?.fact) continue;
+        const m = porUsuario.get(p.usuario_id); if (!m) continue;
+        let es = (f.empresas ?? []).filter((e) => p.en?.[e.id]);
+        if (cta) es = es.filter((e) => String(e.id) === String(cta.empresa_id)); else if (empSola) es = es.filter((e) => String(e.id) === empSola);
+        if (!es.length) continue;
+        const hor = Array.isArray(p.horario) && p.horario.length ? p.horario.find((x) => Number(x.dia) === dd) : { desde: "00:00", hasta: "24:00" };
+        if (!hor) continue;
+        const [d, h] = horas({ desde: hor.desde, hasta: hor.hasta, siempre: hor.desde === "00:00" && hor.hasta === "24:00" });
+        out.push({ m, d, h, donde: (f.empresas ?? []).length > 1 ? es.map((e) => empNom(e.id)).join(", ") : "todas las cuentas", parcial: false });
+      }
+      return out.sort((x, y) => x.d - y.d);
+    }
+    if (empSola) return out;
     for (const a of asig) {
       if (a.modulo !== mod || !(a.siempre || (a.dias ?? []).includes(dd))) continue;
       if (cta && String(a.cliente_id) !== String(cta.empresa_id)) continue;
@@ -3794,12 +3812,13 @@ VISTAS.cobertura = async () => {
     return out.sort((x, y) => x.d - y.d);
   };
   const porHora = (l) => { const c = Array(24).fill(0); for (let hh = 0; hh < 24; hh++) c[hh] = new Set(l.filter((x) => x.d < hh + 1 && x.h > hh).map((x) => x.m)).size; return c; };
-  const partes = PARTES.filter(([mo]) => (!cta || cta.canal !== "Tiendanube" || PARTES_TN.has(mo)) && (asig.some((a) => a.modulo === mo) || (f.areas ?? []).some((a) => a.mod === mo)));
+  const partes = PARTES.filter(([mo]) => mo === "facturacion" ? (f.personas ?? []).some((p) => p.tareas?.fact) : !empSola && (!cta || cta.canal !== "Tiendanube" || PARTES_TN.has(mo)) && (asig.some((a) => a.modulo === mo) || (f.areas ?? []).some((a) => a.mod === mo)));
   const cls = (n) => n === 0 ? "" : n === 1 ? "n1" : n === 2 ? "n2" : "n3";
   const hs = [...Array(24).keys()];
   // Solapas: Todo junto y una por cuenta, agrupadas por empresa
   const grupos = new Map(); for (const c of cuentas) (grupos.get(c.empresa_id) ?? grupos.set(c.empresa_id, []).get(c.empresa_id)).push(c);
-  const solapas = `<div class="cob-sol" id="cobSol"><button type="button" data-c="*" class="${sol === "*" ? "on" : ""}">Todo junto</button>${[...grupos].map(([eid, l]) => `${grupos.size > 1 ? `<span class="grp">${esc(empNom(eid) || "")}:</span>` : ""}${l.map((c) => `<button type="button" data-c="${esc(c.id)}" class="${sol === c.id ? "on" : ""}"><i class="can ${c.canal === "Tiendanube" ? "tn" : "ml"}">${c.canal === "Tiendanube" ? "TN" : "ML"}</i>${esc(c.nombre)}</button>`).join("")}`).join("")}</div>`;
+  for (const e of empsSolas) grupos.set(e.id, [{ id: `emp:${e.id}`, nombre: empNom(e.id), canal: "Mercado Pago", empresa_id: e.id }]);
+  const solapas = `<div class="cob-sol" id="cobSol"><button type="button" data-c="*" class="${sol === "*" ? "on" : ""}">Todo junto</button>${[...grupos].map(([eid, l]) => `${grupos.size > 1 ? `<span class="grp">${esc(empNom(eid) || "")}:</span>` : ""}${l.map((c) => `<button type="button" data-c="${esc(c.id)}" class="${sol === c.id ? "on" : ""}"><i class="can ${c.canal === "Tiendanube" ? "tn" : c.canal === "Mercado Pago" ? "mp" : "ml"}">${c.canal === "Tiendanube" ? "TN" : c.canal === "Mercado Pago" ? "MP" : "ML"}</i>${esc(c.nombre)}</button>`).join("")}`).join("")}</div>`;
   // La semana de un vistazo
   const heat = (mo, area) => `<span></span>${hs.map((h) => `<span class="hr">${h % 6 === 0 ? h : ""}</span>`).join("")}` + EQ_DIAS.map((d, i) => { const c = porHora(quienes(mo, area, i + 1));
     return `<button type="button" class="d${i + 1 === dia ? " on" : ""}" data-dia="${i + 1}">${d}</button>${c.map((n, h) => `<i class="${cls(n)}${i + 1 === dia ? " sel" : ""}" title="${d} ${h} h: ${n ? `${n} ${n === 1 ? "persona" : "personas"}` : "nadie"}"></i>`).join("")}`; }).join("");
@@ -3823,7 +3842,7 @@ VISTAS.cobertura = async () => {
       ${sin.length ? `<div class="x"><i style="background:var(--ladrillo)"></i><span><b style="color:var(--ladrillo)">Sin nadie</b><small>${sin.join(" y ")}</small></span></div>` : ""}</div>`; }).join("");
   const fechaDia = (() => { const d = new Date(Date.now() - 3 * 3600_000); d.setUTCDate(d.getUTCDate() + (dia - hoyDia)); return d.toISOString().slice(0, 10); })();
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Cobertura</h1><p>Quién atiende cada parte, hora por hora. Lo que queda sin nadie les llega a los administradores. Con * los que atienden solo algunas categorías o publicaciones.</p></div></div>
-    ${cuentas.length > 1 ? solapas : ""}
+    ${cuentas.length + empsSolas.length > 1 ? solapas : ""}
     <div class="panel cob-caja"><h2>La semana de un vistazo</h2><p class="mut peq" style="margin:0 0 10px">Cada cuadrito es una hora. Tocá un día para ver quién está.</p>
       <div class="cob-res">${resumen || `<p class="mut">Todavía no hay horarios cargados.</p>`}</div>
       <div class="cob-esc"><span><i style="background:var(--ladrillo)"></i>Nadie</span><span><i class="n1"></i>1 persona</span><span><i class="n2"></i>2</span><span><i class="n3"></i>3 o más</span></div></div>
