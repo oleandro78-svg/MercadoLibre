@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161255";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161349";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -6263,12 +6263,21 @@ VISTAS.facturacion = async () => {
   const tj = [["fact_por_emitir", "Por emitir", c.por_emitir, c.previa ? (c.por_emitir === null ? "cobros desde que la empresa usa Mostrador" : "cobros desde que la empresa usa Mostrador (vista previa)") : "cobros en la fila para facturar"], ["fact_revisar", "Para aprobar", c.para_aprobar, "esperan una decisión tuya"],
     ["fact_error", "Con error", c.con_error, "hay que corregir y volver a facturar"], ["fact_emitidas", "Emitidas", c.emitidas_mes, "facturas y notas de crédito de los últimos 30 días"]];
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Facturación</h1><p>Lo que entró, lo que falta y lo que necesita atención, en un solo lugar.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" disabled title="Disponible después de las pruebas">Buscar cobros sin facturar</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" id="fBuscar" type="button">Buscar cobros sin facturar</button></div></div>
     ${factPruebas(d)}${factFranja(d)}
     <div class="fact-tj">${tj.map(([k, t, v, x]) => `<button type="button" class="panel fact-t${k === "fact_error" && v ? " err" : ""}" data-ir="${k}"><span class="t">${t}</span><span class="v">${f(v)}</span><span class="x">${x}</span></button>`).join("")}</div>
     ${/monotribut/i.test(d.emisor.condicion_iva ?? "") ? `<div id="fMono" class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div>` : ""}
     <div class="panel" style="font-size:14px"><b>Cómo pasa un cobro de una lista a otra</b><p class="mut" style="margin:6px 0 0">Cada cobro de Mercado Pago entra en «Por emitir» y, al tener su CAE, pasa a «Emitidas». Si necesita una decisión (factura de crédito MiPyME, monto alto sin datos, transferencia nueva, nota de crédito con aprobación) va a «Para aprobar». Si ARCA la rechaza o se emitió con un dato mal, va a «Con error».</p></div>`;
   $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
+  const fb = $("#fBuscar");
+  if (fb) { if (!factPuede("fact_emitir")) fb.remove(); else fb.onclick = async (ev) => {
+    const listo = botonEspera(ev.currentTarget, "Buscando cobros");
+    const r = await seguro(() => api("fact_buscar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id }, 170_000)); listo();
+    if (!r) return;
+    S.factEstado = null;
+    if (r.emitidos || r.errores) { aviso(r.emitidos ? `Se ${r.emitidos === 1 ? "emitió 1 comprobante" : `emitieron ${num(r.emitidos)} comprobantes`}${r.errores ? ` · ${num(r.errores)} con error` : ""}` : `${num(r.errores)} con error`); ir(r.errores ? "fact_error" : "fact_emitidas"); }
+    else { aviso(r.automatica ? "No había cobros listos para emitir. Lo que falta está en «Por emitir»." : "Cobros actualizados. La facturación automática está apagada: lo que entró está en «Por emitir»."); ir("fact_por_emitir"); }
+  }; }
   if ($("#fMono")) { if (factPuede("fact_totales")) factMono(); else $("#fMono").closest(".panel")?.remove(); }
 };
 // Medidor de la categoría de monotributo: todos los comprobantes de todos los puntos de venta contra el tope (solo avisa)
@@ -7802,9 +7811,13 @@ VISTAS.fact_config = async () => {
           <label class="check"><input type="radio" name="fD_${k}" value="${k === "ml" ? "ml" : "mp"}"${(o[`desc_${k}`] ?? (k === "ml" ? "ml" : "mp")) !== "texto" ? " checked" : ""}> <span>${k === "ml" ? "Lo que se vendió en MercadoLibre" : "Lo que trae Mercado Pago"}<span class="peq mut" style="display:block" data-fdt="${k}">${k === "ml" ? "Un renglón por producto, con su cantidad y precio" : ""}</span></span></label>
           <label class="check"><input type="radio" name="fD_${k}" value="texto"${o[`desc_${k}`] === "texto" ? " checked" : ""}> Este texto</label>
           <input id="fDT_${k}" maxlength="120" value="${esc(o[`desc_${k}_texto`] ?? "")}" placeholder="Producto de ${esc(String(e.razon_social ?? "").replace(/\.$/, "").replace(/S\.R\.L$/i, "SRL"))}"></div></div>`).join("")}</div>
-      <div class="panel"><h2>Devoluciones y contracargos</h2><p class="peq mut">Se detectan en los movimientos de Mercado Pago. La ley pide la nota de crédito dentro de los 15 días corridos.</p>
+      <div class="panel" style="grid-column:1/-1"><h2>Renglones que no se facturan</h2><p class="peq mut" style="margin:0 0 6px">Si un cobro trae un renglón con esta descripción, ese renglón no va en la factura y el total baja en lo mismo. Uno por línea, escrito igual que en la venta (no importan mayúsculas ni acentos).</p>
+        <textarea id="fExcl" rows="3" maxlength="3000" placeholder="Por ejemplo: descuento meli">${esc((o.excluir_items ?? []).join("\n"))}</textarea></div>
+      <div class="panel"><h2>Devoluciones y contracargos</h2><p class="peq mut">Se detectan en los movimientos de Mercado Pago${d.servicio_tn ? " y en los pedidos de Tiendanube" : ""}. La ley pide la nota de crédito dentro de los 15 días corridos.</p>
         ${radio("fNc", o.nc, [["automatica", "Nota de crédito automática", "Por el monto exacto devuelto (total o parcial), cuando el dinero sale de tu cuenta. Si MercadoLibre cubre la devolución y el dinero queda para vos, no se hace."], ["aprobacion", "Pedir aprobación", "Llega un aviso para hacerla a mano desde «Emitidas»."]])}</div>
-      <div class="panel"><h2>Transferencias recibidas</h2>
+      <div class="panel"><h2>Qué cobros se facturan</h2><p class="peq mut" style="margin:0 0 6px">Marcá los que no son ventas de esta empresa. Las ventas de MercadoLibre y Tiendanube tienen su propio interruptor.</p>
+        ${[["QR", "No facturar los cobros con QR"], ["Point", "No facturar los cobros con Point"], ["Pago online", "No facturar los pagos online (link de pago, checkout, débito automático)"]].map(([k, t]) => `<label class="check"><input type="checkbox" name="fNoMed" value="${k}" ${(o.no_facturar_medios ?? []).includes(k) ? "checked" : ""}> ${t}</label>`).join("")}
+        <div class="et">Transferencias recibidas</div>
         ${radio("fTr", o.transferencias, [["revisar", "Para revisar", "Pueden no ser ventas. Se decide una vez por remitente y Mostrador lo recuerda."], ["siempre", "Facturar siempre", "Todas las transferencias se tratan como ventas."], ["nunca", "No facturar nunca", "Solo se factura lo cobrado con QR, Point o link de pago."]])}
         <p class="peq mut">Nunca se facturan transferencias entre cuentas propias, rendimientos, retiros ni préstamos.</p></div>
     </div></div>
@@ -7832,7 +7845,7 @@ VISTAS.fact_config = async () => {
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
       empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
-    const opciones = { envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML")?.checked ?? false, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
+    const opciones = { excluir_items: $("#fExcl").value.split("\n").map((x) => x.trim()).filter(Boolean), no_facturar_medios: [...$("#main").querySelectorAll("[name=fNoMed]:checked")].map((x) => x.value), envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML")?.checked ?? false, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
     if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
