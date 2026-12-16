@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161645";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161659";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3039,7 +3039,9 @@ function armarNav() {
     // Una empresa sin ningún servicio de MercadoLibre (por ejemplo, solo Facturador) no ve el resto como «No incluido»
     const sinML = !["preguntas", "mensajes", "despacho", "devoluciones"].some((m) => mods.has(m));
     // Lo que la empresa no tiene contratado no aparece (pedido de Leandro)
-    const l = TABS.filter((t) => t[4] !== "op" && !(t[3] && !mods.has(t[3])) && !(sinML && t[0] === "hoy"));
+    // Administrador que eligió no tener una sección en su ficha (Equipo): no aparece
+    const ok = (clienteYo(S.clienteId)?.ops_negadas ?? []).length ? vistasPermitidas() : null;
+    const l = TABS.filter((t) => t[4] !== "op" && !(t[3] && !mods.has(t[3])) && !(sinML && t[0] === "hoy") && (!ok || t[0] === "#" || ok.has(t[0]) || subtabsDe(t[0]).some(([k]) => ok.has(k))));
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t, !!t[3] && !mods.has(t[3]))).join("");
   }
   // Notificaciones (la campana): primero en el menú, con las que no se leyeron de todos los negocios
@@ -3651,9 +3653,12 @@ function eqPintar() {
 function eqEstado() {
   const { p } = eqPersona(S.eq.sel);
   if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})), empresas: JSON.parse(JSON.stringify(p.empresas ?? {})), en: { ...(p.en ?? { [S.eq.emp]: p.rol }) },
-    opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, preguntas_siempre: !!p.preguntas_siempre, plantilla: p.plantilla, sucio: false };
+    opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, preguntas_siempre: !!p.preguntas_siempre, nivAdm: { ...(p.niveles_admin ?? {}) }, plantilla: p.plantilla, sucio: false };
   return S.eq.cambios;
 }
+// Equipo y Configuración: al administrador no se le pueden sacar (nunca queda afuera de su negocio)
+const EQ_FIJAS_ADM = new Set(["eq", "conf"]);
+function eqAdm(c) { const sus = (S.eq.f.empresas ?? []).filter((e) => c.en[e.id]); return sus.length ? sus.every((e) => c.en[e.id] === "admin") : c.rol === "admin"; }
 function eqOpsDeNivel(a, n) { return a.ops.filter((o) => n > 0 && o[2] <= Math.max(1, n)).map((o) => o[0]); }
 function eqFicha() {
   const x = eqPersona(S.eq.sel); if (!x) return "";
@@ -3663,16 +3668,18 @@ function eqFicha() {
   const cuentas = (f.cuentas ?? []).filter((q) => !q.empresa_id || c.en[q.empresa_id]), nomCta = (q) => `${q.canal} · ${q.nombre}`;
   const area = (a) => {
     // Dos opciones que significan lo mismo no van: donde «Todo» no suma nada (Chat y calendario, Oportunidades) no aparece
-    const n0 = adm ? 3 : (c.niveles[a.k] ?? 0), n = !adm && n0 === 3 && !a.txt?.[2] ? 2 : n0, ab = S.eq.abierta === a.k, verbo = a.verbo;
-    const exp = adm ? "Ve y hace todo." : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
+    // Administrador: elige su nivel igual que un operador. Donde «Todo» solo agrega publicar sin aprobación (que un administrador ya tiene), no hay tercer botón.
+    const fija = adm && EQ_FIJAS_ADM.has(a.k), max = a.txt?.[2] ? 3 : 2, soloMas = adm && max === 3 && a.ops.filter((o) => o[2] === 3).every((o) => o[0].startsWith("+"));
+    const n1 = adm ? (fija ? 3 : (c.nivAdm[a.k] ?? 3)) : (c.niveles[a.k] ?? 0), n0 = soloMas && n1 === 2 ? 3 : n1, n = n0 === 3 && max === 2 ? 2 : n0, ab = S.eq.abierta === a.k, verbo = a.verbo;
+    const exp = adm && n >= max ? (fija ? "Ve y hace todo. Al administrador no se le puede sacar." : "Ve y hace todo.") : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
     const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa ${a.k === "preg" && c.preguntas_siempre && c.horario.length ? "a cualquier hora" : "en su horario"}.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
     const sel = c.cuentas[a.k], selE = c.empresas[a.k], ctxt = a.cuentas ? (cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`)
       : susEmps.length < 2 ? "" : !selE?.length ? "En todas las empresas" : `Solo en ${selE.map((id) => emps.find((e) => e.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
     return `<div class="eq-ar"><div class="eq-ar-t"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small><span class="eq-exp">${esc(exp)}${tarea}</span>
         ${!adm && n > 0 ? `<button type="button" class="enlace eq-mas" data-eqmas="${a.k}">${ab ? "Menos opciones" : `Más opciones${ctxt ? ` · ${esc(ctxt)}` : ""}`}</button>` : ""}</div>
-      <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => i === 3 && !a.txt?.[2] ? "" : `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
-      ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && (adm || n >= 2) ? " on" : ""}${!adm && n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
-      ${a.k === "preg" && c.horario.length && c.tareas.preg && (adm || n >= 2) ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Le llegan también fuera de su horario</b><small>Las que el bot no pudo responder y las que hay que aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
+      <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => (i === 3 && !a.txt?.[2]) || (soloMas && i === 2) ? "" : `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${fija ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
+      ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && n >= 2 ? " on" : ""}${n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
+      ${a.k === "preg" && c.horario.length && c.tareas.preg && n >= 2 ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Le llegan también fuera de su horario</b><small>Las que el bot no pudo responder y las que hay que aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
       ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
         ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${(susEmps.length > 1 ? susEmps : [null]).map((e) => { const l = cuentas.filter((q) => !e || q.empresa_id === e.id); return l.length ? `${e ? `<small class="eq-ctas-e">${esc(e.nombre)}</small>` : ""}${l.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(nomCta(q))}</label>`).join("")}` : ""; }).join("")}</div>` : ""}
         ${!a.cuentas && susEmps.length > 1 ? `<div class="eq-ctas"><b>En qué empresas</b>${susEmps.map((e) => `<label><input type="checkbox" data-eqemp="${a.k}" value="${esc(e.id)}"${!selE?.length || selE.includes(e.id) ? " checked" : ""}> ${esc(e.nombre)}</label>`).join("")}</div>` : ""}
@@ -3689,7 +3696,7 @@ function eqFicha() {
       <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
     ${multi ? `<section class="eq-blq eq-emps"><h3>En qué empresas trabaja</h3><p class="mut peq">Esta ficha vale para todas las empresas del cliente. En cada una elegís si está y con qué rol.</p>${emps.map((e) => { const r = c.en[e.id] ?? null, no = vos || !e.administra;
         return `<div class="eq-emp"><span><b>${esc(e.nombre)}</b>${e.administra ? "" : `<small>No la administrás</small>`}</span><span class="eq-seg">${[[null, "No está"], ["operador", "Operador"], ["admin", "Administrador"]].map(([v, t]) => `<button type="button" class="${r === v ? "on" : ""}" data-eqen="${esc(e.id)}" data-v="${v ?? ""}"${no ? " disabled" : ""}>${t}</button>`).join("")}</span></div>`; }).join("")}</section>` : ""}
-    ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador ve y hace todo, en todas las cuentas${multi ? " de las empresas donde lo es" : ""}. Igual se elige qué le llega y en qué horario.</p>`
+    ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador elige qué hace en cada área, igual que un operador${multi ? ", en las empresas donde lo es" : ""}. Equipo y Configuración quedan siempre en «Todo», para que nunca quede afuera de su negocio.</p>`
       : `<div class="eq-plan"><span>Empezar con un perfil:</span>${Object.keys(EQ_PERFILES).map((n) => `<button type="button" class="${c.plantilla === n ? "on" : ""}" data-eqplan="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="${c.plantilla ? "" : "on"}" data-eqplan="">A medida</button></div>
         <p class="mut peq" style="margin:6px 0 0">${c.plantilla ? `<b>${esc(c.plantilla)}:</b> ${esc(EQ_PERFILES[c.plantilla]?.txt ?? "")} Pone los niveles de abajo de una vez; si cambiás alguno, pasa a «A medida».` : "Cada nivel está elegido a mano. Un perfil los pone todos de una vez."}</p>`}
     <section class="eq-blq"><h3>Qué puede hacer</h3>
@@ -3715,8 +3722,9 @@ async function eqClic(e) {
   const re = t.closest("[data-eqre]"); if (re) { if (await seguro(() => api("miembro_reactivar", { id: Number(re.dataset.eqre), __cli: S.eq.r.miembros.find((x) => x.id === Number(re.dataset.eqre))?.cliente_id ?? S.eq.emp }))) { aviso("Volvió al equipo"); VISTAS.equipo(); } return; }
   if (!c) return;
   const { f } = S.eq, A = (k) => f.areas.find((a) => a.k === k);
-  const nv = t.closest("[data-eqniv]"); if (nv && !nv.disabled) { const a = A(nv.dataset.eqniv), n = Number(nv.dataset.v); c.niveles[a.k] = n; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, n)) c.opciones.add(o); if (n < 2) c.tareas[a.k] = false; c.plantilla = null; eqSucio(); return; }
-  const ta = t.closest("[data-eqtar]"); if (ta) { if (ta.classList.contains("off")) return aviso("Primero elegí que pueda hacer el trabajo (el tercer botón)"); c.tareas[ta.dataset.eqtar] = !c.tareas[ta.dataset.eqtar]; eqSucio(); return; }
+  const nv = t.closest("[data-eqniv]"); if (nv && !nv.disabled) { const a = A(nv.dataset.eqniv), n = Number(nv.dataset.v);
+    if (eqAdm(c)) { c.nivAdm[a.k] = n; if (n < 2) c.tareas[a.k] = false; eqSucio(); return; } c.niveles[a.k] = n; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, n)) c.opciones.add(o); if (n < 2) c.tareas[a.k] = false; c.plantilla = null; eqSucio(); return; }
+  const ta = t.closest("[data-eqtar]"); if (ta) { if (ta.classList.contains("off")) return aviso("Primero elegí que pueda hacer el trabajo (los botones de la izquierda)"); c.tareas[ta.dataset.eqtar] = !c.tareas[ta.dataset.eqtar]; eqSucio(); return; }
   const ma = t.closest("[data-eqmas]"); if (ma) { S.eq.abierta = S.eq.abierta === ma.dataset.eqmas ? null : ma.dataset.eqmas; eqRepintarFicha(); return; }
   const pl = t.closest("[data-eqplan]"); if (pl) { const n = pl.dataset.eqplan; if (!n) { c.plantilla = null; eqSucio(); return; }
     for (const a of f.areas) { const v = EQ_PERFILES[n].n[a.k] ?? 0; c.niveles[a.k] = v; for (const [o] of a.ops) c.opciones.delete(o); for (const o of eqOpsDeNivel(a, v)) c.opciones.add(o); c.tareas[a.k] = v >= 2 && !!a.llega; }
@@ -3737,7 +3745,7 @@ async function eqClic(e) {
     return; }
   const gu = t.closest("[data-eqguardar]"); if (gu) {
     const listo = botonEspera(gu, "Guardando");
-    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, preguntas_siempre: c.preguntas_siempre, plantilla: c.plantilla }));
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, preguntas_siempre: c.preguntas_siempre, niveles_admin: eqAdm(c) ? c.nivAdm : null, plantilla: c.plantilla }));
     if (!y) { listo("Guardar cambios"); return; }
     aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
 }
@@ -17018,7 +17026,12 @@ function vistasPermitidas() {
   let l;
   if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "cuentas"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
-  else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
+  else {
+    l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
+    // Administrador que eligió no tener algo en su ficha (Equipo): esas pantallas no aparecen
+    const neg = new Set(S.clienteId ? (clienteYo(S.clienteId)?.ops_negadas ?? []) : []);
+    if (neg.size) l = l.filter((v) => { const os = Object.keys(OPC_VISTAS).filter((o) => OPC_VISTAS[o].includes(v)); return !os.length || !os.every((o) => neg.has(o)); });
+  }
   l.push("misnotif");
   return new Set(l.filter((t) => VISTAS[t] && !(SOLO_TODOS.has(t) && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
