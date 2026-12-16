@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161734";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161819";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2085,6 +2085,18 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .eq-dia>button{all:unset;cursor:pointer;display:grid}.eq-dia small{color:var(--piz)}
 .eq-dia span{display:grid;gap:3px}.eq-dia input{font-size:12px;padding:3px;min-width:0;width:100%}
 .eq-aus{padding:0 16px 12px;display:grid;gap:6px;font-size:13.5px}
+.fz-emp{background:var(--sup);border:1px solid var(--linea);border-radius:16px;margin-bottom:18px;overflow:hidden}
+.fz-c{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--linea)}.fz-c h2{margin:0;font-size:19px}.fz-c small{opacity:.75}
+.fz-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.fz-col{padding:14px 18px;min-width:0}.fz-col+.fz-col{border-left:1px solid var(--linea)}
+@media (max-width:840px){.fz-col+.fz-col{border-left:0;border-top:1px solid var(--linea)}}
+.fz-col h3{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px}.fz-q{opacity:.75;font-size:13px;margin:0 0 10px}
+.fz-dato{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-bottom:10px}.fz-dato.fz-mano{border-color:var(--ambar,#8A5A00)}
+.fz-l{font-size:13px;opacity:.8}.fz-v{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:center;margin-top:2px}.fz-v b{font-size:17px}.fz-v select{max-width:240px}
+.fz-o{font-size:12.5px;opacity:.8;margin-top:4px}
+.fz-tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}.fz-tag.arca{background:var(--pino-2);color:var(--pino-t,var(--pino))}.fz-tag.mano{background:var(--ambar-2,#FFF1D6);color:var(--ambar-t,#8A5A00)}
+.fz-inp{display:flex;align-items:center;gap:6px}.fz-inp input{width:90px;text-align:right;font-weight:600}
+.fz-aviso{background:var(--ladrillo-2);border-radius:12px;padding:12px 14px;margin:14px 18px 0;font-size:14px}.fz-aviso>b:first-child{color:var(--ladrillo)}.fz-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fz-hist{padding:10px 18px 14px;border-top:1px solid var(--linea);font-size:13px}.fz-hist summary{cursor:pointer;font-weight:600}.fz-hist ul{margin:8px 0 0;padding-left:18px;opacity:.85}.fz-hist li{margin:3px 0}
 .eq-siem{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;cursor:pointer;font-size:14px}.eq-siem input{margin-top:3px;flex:none}.eq-siem span{display:flex;flex-direction:column;gap:2px;min-width:0}.eq-siem small{color:var(--piz);font-size:13px}
 .eq-aus-i{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
 .eq-aus-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.eq-aus-f>*{flex:1 1 150px;min-width:0}.eq-aus-f>button{flex:0 0 auto}
@@ -16366,25 +16378,62 @@ function editarComposicion(x, todas) {
 // ---------- Configuración fiscal por razón social ----------
 VISTAS.rent_fiscal = async () => {
   if (sinEmpRent("Configuración fiscal")) return;
-  const r = await seguro(() => rApi("rent_config")); if (!r || S.tab !== "rent_fiscal") return;
-  S.rentCfg = r.cuentas;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración fiscal</h1><p>Por razón social. Con esto se decide qué impuestos se recuperan y cuáles son costo.</p></div></div>
-    ${r.cuentas.map((c) => `<div class="panel" data-rfc="${c.cuenta_id}"><h2>${esc(c.nombre)}${c.nickname && c.nickname !== c.nombre ? ` <span class="mut peq">${esc(c.nickname)}</span>` : ""}</h2>
-      <div class="fila"><div><label class="et">Condición frente al IVA</label><select data-k="condicion_iva"><option value="ri" ${c.condicion_iva === "ri" ? "selected" : ""}>Responsable Inscripto</option><option value="monotributo" ${c.condicion_iva === "monotributo" ? "selected" : ""}>Monotributista</option><option value="exento" ${c.condicion_iva === "exento" ? "selected" : ""}>Exento</option></select></div>
-        <div><label class="et">IVA de las ventas (si la publicación no dice otro)</label><select data-k="iva_ventas">${[21, 10.5, 27, 0].map((n) => `<option value="${n}" ${Number(c.iva_ventas) === n ? "selected" : ""}>${String(n).replace(".", ",")}%</option>`).join("")}</select></div>
-        <div><label class="et">Impuesto a los débitos y créditos a cuenta de Ganancias</label><input data-k="pct_dyc_ganancias" type="number" min="0" max="100" step="0.01" value="${c.pct_dyc_ganancias}"></div></div>
-      <div class="fila" style="margin-top:12px"><div><label class="et" for="rfIibb${c.cuenta_id}">Alícuota de Ingresos Brutos (%)</label><input id="rfIibb${c.cuenta_id}" data-k="alicuota_iibb" inputmode="decimal" placeholder="Sin cargar" value="${c.alicuota_iibb != null ? String(c.alicuota_iibb).replace(".", ",") : ""}">
-        <p class="mut peq" style="margin:6px 0 0">La alícuota efectiva sobre las ventas sin IVA, la de las declaraciones juradas mensuales (en Convenio Multilateral, la del CM03). Se resta de cada venta como costo. Las retenciones de MercadoPago son pagos a cuenta de este impuesto.</p></div></div>
-      <label class="peq" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" data-k="recupera_iibb" ${c.recupera_iibb ? "checked" : ""}> Las retenciones y percepciones de Ingresos Brutos se recuperan</label>
-      <label class="peq" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-k="recupera_ganancias" ${c.recupera_ganancias ? "checked" : ""}> Las retenciones y percepciones de Ganancias se recuperan</label>
-      <div style="margin-top:14px"><button class="btn pri chico" type="button" data-rfg>Guardar</button></div></div>`).join("")}
-    <p class="mut peq">Para un monotributista o un exento, el IVA de los cargos y de las compras no se recupera: queda como costo. Conviene confirmar estos valores con el contador.</p>`;
-  $("#main").querySelectorAll("[data-rfg]").forEach((b) => b.onclick = async () => {
-    const p = b.closest("[data-rfc]"), val = {};
-    p.querySelectorAll("[data-k]").forEach((x) => { val[x.dataset.k] = x.type === "checkbox" ? x.checked : x.dataset.k === "alicuota_iibb" ? (x.value.trim() === "" ? "" : nAR(x.value)) : x.value; });
-    if (await seguro(() => rApi("rent_config_guardar", { cuenta_id: p.dataset.rfc, valores: val }))) { S.rentCfg = null; aviso("Guardado"); }
-  });
+  if (!$("#fzCaja")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración fiscal</h1><p>Los impuestos de la empresa. Los usa Rentabilidad para saber qué impuestos se recuperan y cuáles son costo.</p></div></div><div id="fzCaja">${buscandoTxt("Consultando ARCA")}</div>`;
+  const r = await seguro(() => rApi("fiscal_ver")); if (!r || S.tab !== "rent_fiscal") return;
+  fzPintar(r.empresa);
 };
+const FZ_COND = { ri: "Responsable Inscripto", monotributo: "Monotributo", exento: "Exento", no_inscripto: "No inscripto en IVA" };
+const fzCond = (v) => FZ_COND[v] ?? "—", fzGan = (v) => v === true ? "Inscripta" : v === false ? "No inscripta" : "—";
+const fzFecha = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${fechaDMA(new Date(d.getTime() - 3 * 3600_000).toISOString().slice(0, 10))} a las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" })}`; };
+function fzPintar(e) {
+  S.fz = e;
+  const a = e.arca ?? {}, m = e.mano ?? {};
+  const dato = (k, titulo, txt, extra = "") => {
+    const mn = m[k], arcaTxt = k === "condicion" ? fzCond(a[k]) : fzGan(a[k]);
+    if (mn) return `<div class="fz-dato fz-mano"><div class="fz-l">${titulo} <span class="fz-tag mano">corregido a mano</span></div>
+      <div class="fz-v">${k === "condicion" ? `<select data-fzsel="condicion">${Object.entries(FZ_COND).map(([v, t]) => `<option value="${v}"${mn.v === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<select data-fzsel="ganancias"><option value="1"${mn.v ? " selected" : ""}>Inscripta</option><option value="0"${mn.v ? "" : " selected"}>No inscripta</option></select>`}
+        <button type="button" class="enlace" data-fzarca="${k}">Volver a lo que dice ARCA</button></div>
+      <div class="fz-o">Lo cambió ${esc(mn.por_nombre ?? "alguien")} el ${esc(fechaDMA(String(mn.at).slice(0, 10)))}. ARCA dice <b>${esc(arcaTxt)}</b>: mientras esté a mano, la consulta diaria no lo pisa.</div></div>`;
+    return `<div class="fz-dato"><div class="fz-l">${titulo}</div><div class="fz-v"><b>${esc(txt)}</b><button type="button" class="enlace" data-fzmano="${k}">Corregir a mano</button></div>${extra}</div>`;
+  };
+  const ganExtra = a.ganancias === true ? `<div class="fz-o">Lo que retienen a cuenta de Ganancias se recupera.</div>` : a.ganancias === false ? `<div class="fz-o">Lo que retienen a cuenta de Ganancias es costo.</div>` : "";
+  const aviso = e.aviso?.cambios?.length ? `<div class="fz-aviso"><b>ARCA cambió ${e.aviso.cambios.length > 1 ? "datos fiscales" : e.aviso.cambios[0].campo === "condicion" ? "la condición frente al IVA" : "la inscripción en Ganancias"}.</b> ${e.aviso.cambios.map((c) => `En la consulta del ${esc(fechaDMA(e.aviso.dia))}, ${c.campo === "condicion" ? "la condición frente al IVA" : "Ganancias"} figura como <b>${esc(c.campo === "condicion" ? fzCond(c.ahora) : fzGan(c.ahora))}</b>; antes era <b>${esc(c.campo === "condicion" ? fzCond(c.antes) : fzGan(c.antes))}</b>.${c.a_mano ? " Como está corregido a mano, no se cambió." : ""}`).join(" ")} ${e.aviso.cambios.some((c) => !c.a_mano) ? "Desde ese día, Rentabilidad usa el dato nuevo; los meses anteriores no cambian." : ""}
+    <div class="fz-acc"><button type="button" class="btn lin chico" data-fzok>Entendido</button>${e.aviso.cambios.some((c) => !c.a_mano) ? `<button type="button" class="btn lin chico" data-fzmano="${e.aviso.cambios.find((c) => !c.a_mano).campo}">No es así: corregir a mano</button>` : ""}</div></div>` : "";
+  const num = (v) => v == null || v === "" ? "" : String(v).replace(".", ",");
+  $("#fzCaja").innerHTML = `<section class="fz-emp">
+    <div class="fz-c"><h2>${esc(e.nombre)}</h2><small>${e.cuit ? `CUIT ${esc(e.cuit)}` : "Sin CUIT"}${e.canales.length ? ` · cuentas: ${esc(e.canales.join(", "))}` : ""}</small></div>
+    ${aviso}
+    <div class="fz-cols">
+      <div class="fz-col"><h3>Lo trae ARCA <span class="fz-tag arca">automático</span></h3>
+        <p class="fz-q">${a.at ? `Consultado el ${esc(fzFecha(a.at))}. Se revisa todos los días.` : "Todavía no se consultó."}${a.error ? ` <span style="color:var(--ladrillo)">${esc(a.error)}</span>` : ""}</p>
+        ${dato("condicion", "Condición frente al IVA", fzCond(a.condicion))}
+        ${dato("ganancias", "Ganancias", fzGan(a.ganancias), ganExtra)}
+        <button type="button" class="btn lin chico" data-fzconsultar>Consultar ARCA ahora</button></div>
+      <div class="fz-col"><h3>Lo cargás vos <span class="fz-tag mano">a mano</span></h3>
+        <p class="fz-q">No lo informa nadie: sale de tus declaraciones juradas.</p>
+        <div class="fz-dato"><div class="fz-l">Alícuota de Ingresos Brutos</div><div class="fz-v"><span class="fz-inp"><input id="fzIibb" inputmode="decimal" value="${esc(num(e.alicuota_iibb))}" aria-label="Alícuota de Ingresos Brutos" placeholder="—">%</span></div>
+          ${e.alicuota_iibb == null ? `<div class="fz-o" style="color:var(--ladrillo)">Falta cargarla: mientras tanto, Rentabilidad no descuenta Ingresos Brutos.</div>` : `<div class="fz-o">La de la declaración jurada mensual. En Convenio Multilateral, la promedio.</div>`}</div>
+        <div class="fz-dato"><div class="fz-l">Débitos y créditos a cuenta de Ganancias</div><div class="fz-v"><span class="fz-inp"><input id="fzDyc" inputmode="decimal" value="${esc(num(e.pct_dyc))}" aria-label="Débitos y créditos a cuenta de Ganancias">%</span></div><div class="fz-o">33 % es lo general. Con certificado MiPyME puede ser más.</div></div>
+        ${e.actualizado_por ? `<div class="fz-o">Cambiado por ${esc(e.actualizado_por)} el ${esc(fechaDMA(String(e.actualizado_at).slice(0, 10)))}.</div>` : ""}</div>
+    </div>
+    ${e.historial?.length ? `<details class="fz-hist"><summary>Historial</summary><ul>${e.historial.map((h) => `<li>${esc(fechaDMA(String(h.at).slice(0, 10)))} · ${esc(h.txt)}</li>`).join("")}</ul></details>` : ""}
+  </section>`;
+  const guardar = async (datos) => { const x = await seguro(() => rApi("fiscal_guardar", datos)); if (x) { S.rentCfg = null; fzPintar(x.empresa); aviso("Guardado"); } };
+  $("#fzCaja").onclick = async (ev) => {
+    const t = ev.target;
+    if (t.closest("[data-fzconsultar]")) { t.disabled = true; t.textContent = "Consultando…"; const x = await seguro(() => rApi("fiscal_consultar")); if (x) { S.rentCfg = null; fzPintar(x.empresa); aviso("Consultado en ARCA"); } else { t.disabled = false; t.textContent = "Consultar ARCA ahora"; } return; }
+    if (t.closest("[data-fzok]")) { const x = await seguro(() => rApi("fiscal_aviso_ok")); if (x) fzPintar(x.empresa); return; }
+    const ar = t.closest("[data-fzarca]"); if (ar) return guardar({ campo: ar.dataset.fzarca, valor: null });
+    const mn = t.closest("[data-fzmano]"); if (mn) { const k = mn.dataset.fzmano; return guardar({ campo: k, valor: k === "condicion" ? (S.fz.arca?.condicion ?? "ri") : (S.fz.arca?.ganancias ?? true) }); }
+  };
+  $("#fzCaja").onchange = (ev) => {
+    const t = ev.target;
+    if (t.dataset.fzsel === "condicion") return guardar({ campo: "condicion", valor: t.value });
+    if (t.dataset.fzsel === "ganancias") return guardar({ campo: "ganancias", valor: t.value === "1" });
+    if (t.id === "fzIibb") { const v = t.value.trim(); return guardar({ campo: "iibb", valor: v === "" ? null : nAR(v) }); }
+    if (t.id === "fzDyc") return guardar({ campo: "dyc", valor: nAR(t.value) });
+  };
+}
 
 // ---------- Ordenar tablas por columna (tocar el título: ascendente / descendente) ----------
 // Las tablas con data-ord="clave" se ordenan; el orden elegido se recuerda mientras dure la sesión.
