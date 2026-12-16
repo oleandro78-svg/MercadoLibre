@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161420";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161512";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -655,6 +655,14 @@ details summary{cursor:pointer;font-weight:500;font-size:14px}
 
 /* ---------- cuentas ---------- */
 input[type=file]{max-width:100%}
+.fact-ctas{display:flex;gap:0;border-bottom:1px solid var(--linea);margin:0 0 14px;overflow-x:auto}
+.fact-ctas button{display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;font:600 15px/1.2 inherit;white-space:nowrap;cursor:pointer;opacity:.7}
+.fact-ctas button i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+.fact-ctas button small{font-weight:400;font-size:12.5px;opacity:.8}
+.fact-ctas button[aria-selected="true"]{opacity:1;border-bottom-color:var(--c)}
+.cx-bloque{border:2px solid var(--c,var(--linea));border-radius:18px;padding:14px;margin-top:12px}.cx-bcab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cx-bcab i{width:12px;height:12px;border-radius:50%;background:var(--c)}.cx-bcab small{opacity:.75}
+.eq-leyenda{margin-top:12px}.eq-leyenda>div{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+.eq-ley{display:flex;align-items:center;gap:8px;font-size:14px}.eq-ley i{font-style:normal;color:#fff;font-weight:600;font-size:12.5px;border-radius:7px;padding:2px 7px}.eq-ley small{display:block;opacity:.75;font-size:12.5px}
 .cx-emp{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px}.cx-emp h2{margin:0;font-size:17px}.cx-emp small{color:var(--mut,#5A6776);font-size:13px}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}.cx-grid>*{min-width:0}
 .cx-cta{background:var(--sup);border:1px solid var(--linea);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -3046,6 +3054,12 @@ function pintarPerfil() {
     const e = { nombre: S.soporteNom, color: S.plat?.clientes?.find((x) => x.id === S.soporte)?.color };
     clase = "p-soporte"; color = e.color; corto = e.nombre;
     html = tarjeta(e, "Como su administrador");
+  } else if (!S.clienteId && S.rolReal === "operador") {
+    // «Todos mis negocios» (también en las pantallas de administrador, que se ven con el rol de cada empresa)
+    const cs = S.yo?.clientes ?? [], adm = cs.filter((x) => x.rol === "admin").length;
+    const rol = adm && adm === cs.length ? "Administrador" : adm ? "Administrador u operador, según la empresa" : "Operador";
+    clase = adm === cs.length && adm ? "p-cliente" : "p-operador"; corto = "Todos mis negocios";
+    html = `<div><b>Todos mis negocios</b><span>${rol}</span></div>`;
   } else if (S.rol === "cliente") {
     const r = S.res?.clientes?.[0] ?? {};
     const e = clienteYo(S.clienteId) ?? { nombre: r.nombre ?? S.cliente, color: r.color };
@@ -3054,7 +3068,7 @@ function pintarPerfil() {
   } else {
     const e = S.clienteId ? clienteYo(S.clienteId) : null;
     clase = "p-operador"; color = e?.color ?? ""; corto = e ? e.nombre : "Todos mis negocios";
-    html = e ? tarjeta(e, "Operador") : `<div><b>Todos mis negocios</b><span>Operador</span></div>`;
+    html = e ? tarjeta(e, "Operador") : `<div><b>Todos mis negocios</b><span>Operador</span></div>`; // (sin empresa elegida ya lo resuelve el caso de arriba)
   }
   app.classList.add(clase);
   caja.style.setProperty("--emp", color || "");
@@ -3567,10 +3581,18 @@ VISTAS.equipo = async () => {
 };
 function eqEmpsTxt(p) { const es = S.eq.f.empresas ?? []; if (es.length < 2) return ""; const n = es.filter((e) => p.en?.[e.id]); return n.length === es.length ? " · Todas las empresas" : ` · ${esc(n.map((e) => e.nombre.replace(/\s+S\.?R\.?L\.?|\s+S\.?A\.?$/i, "")).join(", "))}`; }
 function eqPersona(uid) { const { r, f } = S.eq; const m = r.miembros.find((x) => x.usuario_id === uid); const p = f.personas.find((x) => x.usuario_id === uid); return m && p ? { m, p } : null; }
+// Iniciales de cada persona del equipo, sin repetir: si dos coinciden (Leandro y Leticia → «LE»), van las tres primeras letras del nombre
+function eqCortos(ms) {
+  const base = new Map(ms.map((m) => [m.id, iniciales(m.nombre || m.email)])), cuenta = new Map();
+  for (const v of base.values()) cuenta.set(v, (cuenta.get(v) ?? 0) + 1);
+  const out = new Map();
+  for (const m of ms) { let v = base.get(m.id); if (cuenta.get(v) > 1) { const n = String(m.nombre || m.email).trim(); v = (n.slice(0, 1).toUpperCase() + n.slice(1, 3).toLowerCase()); } out.set(m.id, v); }
+  return out;
+}
 function eqPintar() {
   const { r, f } = S.eq, vivos = r.miembros.filter((m) => m.estado !== "baja" && f.personas.some((p) => p.usuario_id === m.usuario_id)), bajas = r.miembros.filter((m) => m.estado === "baja");
   const libres = Math.max(0, r.limite - r.usados);
-  const ini = (m) => esc(iniciales(m.nombre || m.email));
+  const cortos = eqCortos(r.miembros), ini = (m) => esc(cortos.get(m.id) ?? iniciales(m.nombre || m.email));
   const fila = (m) => { const p = f.personas.find((x) => x.usuario_id === m.usuario_id), cel = S.eq.sel === m.usuario_id;
     return `<button type="button" class="eq-per${cel ? " on" : ""}" data-eqp="${esc(m.usuario_id)}"><span class="eq-av" style="background:${m.color}">${ini(m)}</span><span style="min-width:0"><b>${esc(m.vos ? `${m.nombre || m.email} (vos)` : m.nombre || m.email)}</b>
       <small>${m.estado === "invitado" ? "Invitado: todavía no entró" : p.rol === "admin" ? "Administrador" : esc(p.plantilla || "Operador")}${eqEmpsTxt(p)} · ${esc(eqHorTxt(p.horario))}</small></span></button>`; };
@@ -3702,12 +3724,20 @@ VISTAS.cobertura = async () => {
   const porMiembro = new Map(r.miembros.map((m) => [Number(m.id), m]));
   const PARTES = [["preguntas", "Preguntas"], ["mensajes", "Ventas"], ["despacho", "Despacho"], ["reclamos", "Reclamos"], ["devoluciones", "Devoluciones"], ["retiros_full", "Retiros Full"]].filter(([mo]) => f.asignaciones.some((a) => a.modulo === mo) || f.areas.some((a) => a.mod === mo));
   const hoy = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  const cortos = eqCortos(r.miembros), enTabla = new Set();
   const celda = (mo, d) => { const xs = f.asignaciones.filter((a) => a.modulo === mo && (!a.fecha_hasta || a.fecha_hasta >= hoy) && (a.siempre || (a.dias ?? []).includes(d)));
-    const ms = []; for (const a of xs) for (const id of a.miembro_ids ?? []) { const m = porMiembro.get(Number(id)); if (m && m.estado !== "baja") ms.push(`<i style="background:${m.color}" title="${esc(m.nombre || m.email)}">${esc(iniciales(m.nombre || m.email))} ${a.siempre ? "todo el día" : `${esc(a.desde.replace(":00", ""))}–${esc(a.hasta.replace(":00", ""))}`}${a.alcance !== "todo" ? "*" : ""}</i>`); }
+    const ms = []; for (const a of xs) for (const id of a.miembro_ids ?? []) { const m = porMiembro.get(Number(id)); if (m && m.estado !== "baja") { enTabla.add(m); ms.push(`<i style="background:${m.color}" title="${esc(m.nombre || m.email)}">${esc(cortos.get(m.id))} ${a.siempre ? "todo el día" : `${esc(a.desde.replace(":00", ""))}–${esc(a.hasta.replace(":00", ""))}`}${a.alcance !== "todo" ? "*" : ""}</i>`); } }
     return ms.length ? `<td><div class="eq-cel">${ms.join("")}</div></td>` : `<td class="eq-hueco">Sin nadie</td>`; };
+  // Quién es cada uno: iniciales, nombre, rol y en qué empresas trabaja
+  const leyenda = () => { const es = f.empresas ?? [];
+    const l = r.miembros.filter((m) => m.estado !== "baja" && enTabla.has(m)).map((m) => { const p = (f.personas ?? []).find((x) => x.usuario_id === m.usuario_id) ?? {};
+      const n = es.filter((e) => p.en?.[e.id]).map((e) => e.nombre.replace(/\s+S\.?R\.?L\.?|\s+S\.?A\.?$/i, ""));
+      return `<span class="eq-ley"><i style="background:${m.color}">${esc(cortos.get(m.id))}</i><span><b>${esc(m.nombre || m.email)}</b><small>${p.rol === "admin" ? "Administrador" : "Operador"}${es.length > 1 && n.length ? ` · ${n.length === es.length ? "todas las empresas" : esc(n.join(", "))}` : ""}</small></span></span>`; });
+    return l.length ? `<div class="panel eq-leyenda"><b class="peq">Quién es cada uno</b><div>${l.join("")}</div></div>` : ""; };
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Cobertura</h1><p>Quién atiende cada parte cada día. En rojo, los días sin nadie: ahí lo nuevo les llega a los administradores. Con * los que atienden solo algunas categorías o publicaciones.</p></div></div>
     <div class="panel" style="padding:0;overflow-x:auto"><table class="tabla eq-cob"><thead><tr><th>Parte</th>${EQ_DIAS.map((d) => `<th>${d}</th>`).join("")}</tr></thead>
     <tbody>${PARTES.map(([mo, t]) => `<tr><th>${t}</th>${EQ_DIAS.map((_, i) => celda(mo, i + 1)).join("")}</tr>`).join("")}</tbody></table></div>
+    ${leyenda()}
     ${f.feriados.length ? `<p class="mut peq">Feriados sin nadie: ${f.feriados.map((x) => `<b>${esc(fechaDMA(x.desde))}</b>`).join(", ")}.</p>` : ""}`;
 };
 
@@ -5156,45 +5186,62 @@ VISTAS.cuentas = async () => {
   const dia = (f) => f ? fechaCorta(f) : "";
   const IC = { arca: ["AR", "cx-ar", "ARCA"], ml: ["ML", "cx-ml", "MercadoLibre"], mp: ["MP", "cx-mp", "Mercado Pago"], tn: ["TN", "cx-tn", "Tiendanube"], correo: ["CA", "cx-ca", "Correo Argentino"] };
   const usa = (l) => `<div class="cx-usa">${l.map((x) => `<span class="chip c-gris">${x}</span>`).join("")}</div>`;
+  const pv5 = (n) => String(n ?? "").padStart(5, "0");
   const tarjetas = (e) => {
     const t = [], falta = [];
-    const pon = (k, sub, est, det, botones, avisa = false, extra = "") => t.push({ avisa, html: `<div class="cx-cta${avisa ? " avisa" : ""}" data-cxemp="${e.id}"><div class="cx-top"><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><div><b>${IC[k][2]}</b><span>${esc(sub ?? "")}</span></div></div>
+    const pon = (k, sub, est, det, botones, avisa = false, extra = "", grupo = null) => t.push({ avisa, grupo, html: `<div class="cx-cta${avisa ? " avisa" : ""}" data-cxemp="${e.id}"><div class="cx-top"><span class="cx-ic ${IC[k][1]}">${IC[k][0]}</span><div><b>${IC[k][2]}</b><span>${esc(sub ?? "")}</span></div></div>
       <div>${est}</div>${det}${extra}<div class="cx-pie">${botones}</div></div>` });
     const ok = (t) => `<span class="chip c-ok">${t}</span>`, mal = (t) => `<span class="chip c-mot">${t}</span>`;
     const b = (t, attrs, osc = false) => `<button type="button" class="btn ${osc ? "osc" : "lin"} chico" data-emp="${e.id}" ${attrs}>${t}</button>`;
+    const venta = (key) => (e.ventas ?? []).find((v) => v.key === key);
+    // Punto de venta de una cuenta de venta (lo elige un administrador; ARCA permite compartirlo)
+    const pvDe = (key) => { const v = venta(key); if (!v || !e.servicios.facturacion) return ""; return `<p class="cx-det">Factura en el punto de venta <b>${v.pv ? pv5(v.pv) : "sin elegir"}</b>${v.comparte?.length ? ` · compartido con ${esc(v.comparte.join(", "))}` : ""}</p>`; };
+    const pvBtn = (key) => venta(key) && e.servicios.facturacion ? b("Punto de venta", `data-pv="${esc(key)}"`) : "";
     // ARCA
     const a = e.arca;
     if (a) {
       const vence = a.dias_vence !== null && a.dias_vence !== undefined && a.dias_vence <= 30;
       const est = !a.conectada ? mal("Sin conectar") : a.dias_vence !== null && a.dias_vence < 0 ? mal("El certificado venció") : vence ? mal("El certificado vence pronto") : ok("Conectada");
-      const pv = a.pvs.map((p) => `${String(p.numero).padStart(5, "0")}${p.nombre ? ` «${esc(p.nombre)}»` : ""}`).join(", ");
-      pon("arca", `CUIT ${a.cuit}`, est,
-        `<p class="cx-det">${a.delegacion ? "Servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el <b>${dia(a.vence)}</b>${a.dias_vence >= 0 ? ` (en ${num(a.dias_vence)} ${a.dias_vence === 1 ? "día" : "días"})` : ""}` : ""}` : "Sin certificado"}${pv ? ` · punto de venta <b>${pv}</b>` : ""}${a.condicion_iva ? ` · ${esc(a.condicion_iva)}` : ""}</p>
+      pon("arca", `CUIT ${a.cuit}${(e.ventas ?? []).length > 1 ? " · común a todas las cuentas" : ""}`, est,
+        `<p class="cx-det">${a.delegacion ? "Servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el <b>${dia(a.vence)}</b>${a.dias_vence >= 0 ? ` (en ${num(a.dias_vence)} ${a.dias_vence === 1 ? "día" : "días"})` : ""}` : ""}` : "Sin certificado"}${a.condicion_iva ? ` · ${esc(a.condicion_iva)}` : ""}</p>
         ${a.ultimo ? `<p class="cx-det">Último comprobante de Mostrador: <b>${esc(a.ultimo.nombre)}</b>, ${fecha(a.ultimo.at)}</p>` : ""}
         ${vence || !a.conectada ? `<p class="cx-det">${!a.conectada ? "Sin la conexión con ARCA no se puede facturar." : "Si vence, se frena la facturación. Con la delegación a Mostrador no vence nunca: pedíselo a quien administra Mostrador."}</p>` : ""}${usa(["Facturación"])}`,
         b("Ver en Facturación", `data-ir-emp="fact_config"`), !a.conectada || vence);
     }
-    // MercadoLibre
+    // MercadoLibre, cada cuenta con su Mercado Pago (es el mismo usuario)
+    const mpUsados = new Set();
     for (const c of e.ml) {
-      const pubs = S.res?.publicaciones?.[c.id];
+      const key = `ml:${c.id}`, pubs = S.res?.publicaciones?.[c.id];
       pon("ml", c.nickname || c.nombre, !c.conectada ? mal("Sin conectar") : c.activa ? ok("Conectada") : `<span class="chip c-gris">Pausada</span>`,
-        `<p class="cx-det">${esc(c.nombre)}${c.razon_social ? ` · ${esc(c.razon_social)}` : ""}${pubs !== undefined ? ` · <b>${num(pubs)}</b> publicaciones` : ""}</p>${usa(["Preguntas", "Ventas", "Despacho", "Facturación"])}`,
-        (c.conectada ? b("Verificar", `data-vf="${c.id}"`) : "") + b(c.conectada ? "Volver a conectar" : "Conectar", `data-cx="${c.id}"`, !c.conectada) + b("Datos", `data-ed="${c.id}"`) + b("Ajustes del bot", `data-cf="${c.id}"`),
-        !c.conectada, c.conectada && S.res?.aprendizajes !== undefined ? `<details class="cx-mas"><summary>Base del bot</summary>${estadoBase(c.id, S.res.aprendizajes?.[c.id])}</details>` : "");
+        `<p class="cx-det">${esc(c.nombre)}${c.razon_social ? ` · ${esc(c.razon_social)}` : ""}${pubs !== undefined ? ` · <b>${num(pubs)}</b> publicaciones` : ""}</p>${pvDe(key)}${usa(["Preguntas", "Ventas", "Despacho", "Facturación"])}`,
+        (c.conectada ? b("Verificar", `data-vf="${c.id}"`) : "") + b(c.conectada ? "Volver a conectar" : "Conectar", `data-cx="${c.id}"`, !c.conectada) + b("Datos", `data-ed="${c.id}"`) + b("Ajustes del bot", `data-cf="${c.id}"`) + pvBtn(key),
+        !c.conectada, c.conectada && S.res?.aprendizajes !== undefined ? `<details class="cx-mas"><summary>Base del bot</summary>${estadoBase(c.id, S.res.aprendizajes?.[c.id])}</details>` : "", key);
+      if (!e.servicios.facturacion) continue;
+      const m = e.mp.find((x) => c.ml_user && x.user === c.ml_user);
+      if (m) {
+        mpUsados.add(m.user);
+        pon("mp", `de ${c.nickname || c.nombre}`, m.conectada ? ok("Conectada") : mal("Hay que volver a conectar"),
+          `<p class="cx-det">${m.conectada ? `Autorizada el <b>${dia(m.autorizada_at)}</b> por el titular · cobra las ventas de ${esc(c.nickname || c.nombre)}` : `Mercado Pago dejó de dar acceso${m.cambio_at ? ` el <b>${dia(m.cambio_at)}</b>` : ""}. Mientras tanto no entran cobros nuevos a Facturación.`}</p>${usa(["Facturación", "Rentabilidad"])}`,
+          b("Volver a conectar", `data-mp="1"`, !m.conectada), !m.conectada, "", key);
+      } else pon("mp", `de ${c.nickname || c.nombre}`, mal("Falta conectar"),
+        `<p class="cx-det">Las ventas de ${esc(c.nickname || c.nombre)} <b>no se facturan</b> hasta que conectes su Mercado Pago. Lo autoriza el titular de esa cuenta.</p>`,
+        b("Conectar el Mercado Pago", `data-mp="1"`, true), true, "", key);
     }
     if (e.servicios.ml && !e.ml.length) falta.push(["ml", "Conectar MercadoLibre"]);
-    // Mercado Pago
+    // Mercado Pago que no es de una cuenta de MercadoLibre (por ejemplo, una empresa que solo cobra con QR o Point)
     if (e.servicios.facturacion) {
-      for (const m of e.mp) pon("mp", `Usuario ${m.user}`, m.conectada ? ok("Conectada") : mal("Hay que volver a conectar"),
-        `<p class="cx-det">${m.conectada ? `Autorizada el <b>${dia(m.autorizada_at)}</b> por el titular · lee cobros y devoluciones` : `Mercado Pago dejó de dar acceso${m.cambio_at ? ` el <b>${dia(m.cambio_at)}</b>` : ""}. Mientras tanto no entran cobros nuevos a Facturación.`}</p>${usa(["Facturación", "Rentabilidad"])}`,
-        b("Volver a conectar", `data-mp="1"`, !m.conectada), !m.conectada);
-      if (!e.mp.length) falta.push(["mp", "Conectar Mercado Pago"]);
+      for (const m of e.mp.filter((x) => !mpUsados.has(x.user))) { const key = `mp:${m.user}`;
+        pon("mp", `Usuario ${m.user}`, m.conectada ? ok("Conectada") : mal("Hay que volver a conectar"),
+          `<p class="cx-det">${m.conectada ? `Autorizada el <b>${dia(m.autorizada_at)}</b> por el titular · lee cobros y devoluciones` : `Mercado Pago dejó de dar acceso${m.cambio_at ? ` el <b>${dia(m.cambio_at)}</b>` : ""}. Mientras tanto no entran cobros nuevos a Facturación.`}</p>${pvDe(key)}${usa(["Facturación", "Rentabilidad"])}`,
+          b("Volver a conectar", `data-mp="1"`, !m.conectada) + pvBtn(key), !m.conectada, "", venta(key) ? key : null); }
+      if (!e.mp.length && !e.ml.length) falta.push(["mp", "Conectar Mercado Pago"]);
     }
     // Tiendanube
     if (e.tn) {
-      for (const x of e.tn) pon("tn", (x.url ?? "").replace(/^https?:\/\//, "") || x.nombre, ok("Conectada"),
-        `<p class="cx-det">${esc(x.nombre ?? "")}${x.conectada_at ? ` · conectada el ${dia(x.conectada_at)}` : ""} · avisos de pedidos: <b>${num(x.avisos_ok)} de ${num(x.avisos_total)}</b></p>${usa(["Ventas", "Despacho", "Facturación"])}`,
-        b("Volver a conectar", `data-tn="1"`), x.avisos_total > 0 && x.avisos_ok < x.avisos_total);
+      for (const x of e.tn) { const key = `tn:${x.store_id}`;
+        pon("tn", (x.url ?? "").replace(/^https?:\/\//, "") || x.nombre, ok("Conectada"),
+          `<p class="cx-det">${esc(x.nombre ?? "")}${x.conectada_at ? ` · conectada el ${dia(x.conectada_at)}` : ""} · avisos de pedidos: <b>${num(x.avisos_ok)} de ${num(x.avisos_total)}</b></p>${pvDe(key)}${usa(["Ventas", "Despacho", "Facturación"])}`,
+          b("Volver a conectar", `data-tn="1"`) + pvBtn(key), x.avisos_total > 0 && x.avisos_ok < x.avisos_total, "", key); }
       if (!e.tn.length) falta.push(["tn", "Conectar Tiendanube"]);
     }
     // Correo Argentino
@@ -5206,7 +5253,9 @@ VISTAS.cuentas = async () => {
       else falta.push(["correo", "Conectar Correo Argentino"]);
     }
     t.sort((x, y) => Number(y.avisa) - Number(x.avisa));
-    return { t, falta };
+    // Dos o más cuentas del mismo canal: cada cuenta en su bloque, como si fuera otra empresa
+    const v = e.ventas ?? [], bloques = ["ml", "tn"].some((tp) => v.filter((x) => x.tipo === tp).length > 1);
+    return { t, falta, bloques };
   };
   const datos = E.map((e) => ({ e, ...tarjetas(e) }));
   // En el celular, las empresas con algo que atender van primero
@@ -5218,7 +5267,13 @@ VISTAS.cuentas = async () => {
     const ts = f === "aten" ? d.t.filter((x) => x.avisa) : d.t;
     if (f === "aten" && !ts.length) return "";
     const nueva = f !== "aten" && d.falta.length ? `<div class="cx-cta cx-nueva"><p>${esc(d.e.nombre)} no tiene ${d.falta.map(([k]) => IC[k][2]).join(", ").replace(/, ([^,]*)$/, " ni $1")} ${d.falta.length === 1 ? "conectado" : "conectados"}.</p><div class="cx-pie">${d.falta.map(([k, txt]) => `<button type="button" class="btn lin chico" data-emp="${d.e.id}" data-nueva="${k}">${txt}</button>`).join("")}</div></div>` : "";
-    return `<div class="cx-emp"><h2>${esc(d.e.nombre)}</h2>${d.e.arca?.cuit ? `<small>CUIT ${esc(d.e.arca.cuit)}</small>` : ""}</div><div class="cx-grid">${ts.map((x) => x.html).join("")}${nueva}</div>`;
+    const cab = `<div class="cx-emp"><h2>${esc(d.e.nombre)}</h2>${d.e.arca?.cuit ? `<small>CUIT ${esc(d.e.arca.cuit)}</small>` : ""}</div>`;
+    if (!d.bloques) return `${cab}<div class="cx-grid">${ts.map((x) => x.html).join("")}${nueva}</div>`;
+    const COL = ["#1F5F7A", "#8A2F63", "#5C6418", "#6A4C93", "#A0522D", "#2F6B4F"];
+    const comunes = ts.filter((x) => !x.grupo || !(d.e.ventas ?? []).some((v) => v.key === x.grupo));
+    const bl = (d.e.ventas ?? []).map((v, i) => { const l = ts.filter((x) => x.grupo === v.key); if (!l.length) return "";
+      return `<div class="cx-bloque" style="--c:${COL[i % COL.length]}"><div class="cx-bcab"><i></i><h3 style="margin:0">${esc(v.nombre)}</h3><small>${v.tipo === "tn" ? "tienda de Tiendanube" : v.tipo === "ml" ? "cuenta de MercadoLibre" : "Mercado Pago"} · factura en el punto de venta ${v.pv ? pv5(v.pv) : "sin elegir"}</small></div><div class="cx-grid">${l.map((x) => x.html).join("")}</div></div>`; }).join("");
+    return `${cab}${comunes.length || nueva ? `<div class="cx-grid">${comunes.map((x) => x.html).join("")}${nueva}</div>` : ""}${bl}`;
   }).join("");
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas conectadas</h1><p>ARCA, MercadoLibre, Mercado Pago, Tiendanube y Correo Argentino de ${E.length > 1 ? "cada empresa" : "la empresa"}. Mostrador solo lee: no mueve dinero ni cambia precios o stock.</p></div>${E.length ? `<button class="btn osc" id="cxNueva" type="button">Conectar una cuenta</button>` : ""}</div>
     ${E.length ? chips + grupos : `<div class="panel vacio">Las conexiones las maneja quien administra cada empresa.</div>`}`;
@@ -5228,6 +5283,34 @@ VISTAS.cuentas = async () => {
     if (k === "mp") { const x = await seguro(() => api("fact_mp_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
     if (k === "tn") { const x = await seguro(() => api("tn_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
     if (k === "correo") { await irEmpresa(emp, "correo"); }
+  };
+  // Elegir el punto de venta de una cuenta: Mostrador lee en ARCA los de la empresa y dice quién usa cada uno
+  const elegirPV = async (emp, key) => {
+    const e = E.find((x) => x.id === emp), v = (e?.ventas ?? []).find((x) => x.key === key); if (!v) return;
+    const cj = cajon(`<div class="cajon-cab"><h2>Punto de venta de ${esc(v.nombre)}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div><div id="pvL">${buscandoTxt("Leyendo los puntos de venta en ARCA")}</div>`);
+    const leer = async () => {
+      cj.querySelector("#pvL").innerHTML = buscandoTxt("Leyendo los puntos de venta en ARCA");
+      const r = await seguro(() => api("fact_pvs", { cliente_id: emp, __cli: emp }, 70_000)); if (!r || !document.body.contains(cj)) return;
+      let sel = v.pv;
+      const pintar = () => {
+        const p = r.pvs.find((x) => x.numero === sel), otros = (p?.usan ?? []).filter((n) => n !== v.nombre);
+        cj.querySelector("#pvL").innerHTML = `<p class="mut peq" style="margin:0 0 8px">Solo sirven los de factura electrónica por web service. Dos cuentas pueden usar el mismo: sus facturas salen en la misma numeración.</p>
+          ${r.pvs.map((x) => `<button type="button" class="cx-op" data-n="${x.numero}" ${x.sirve ? "" : "disabled"} style="${x.numero === sel ? "outline:2px solid var(--pino);" : ""}"><span><b>${pv5(x.numero)}</b>${x.nombre ? ` «${esc(x.nombre)}»` : ""}<span class="peq mut" style="display:block">${!x.sirve ? esc(x.porque ?? "No sirve") : x.usan.length ? `Lo usa ${esc(x.usan.join(", "))}` : x.otro_sistema ? `Lo usa otro sistema (última factura número ${num(x.otro_sistema.ultimo)})` : "Libre"}</span></span></button>`).join("") || `<p class="mut">ARCA no informa puntos de venta de esta empresa.</p>`}
+          ${otros.length ? `<p class="peq" style="background:var(--cielo-2);border-radius:10px;padding:8px 10px;margin-top:10px">También lo usa <b>${esc(otros.join(", "))}</b>: las facturas de las dos cuentas van a salir en la misma numeración.</p>` : ""}
+          <p class="mut peq" style="margin-top:10px">¿No está el que necesitás? Dalo de alta en ARCA con tu clave fiscal («RECE para aplicativo y web services») y tocá «Volver a leer».</p>
+          <div class="cx-pie" style="margin-top:10px"><button type="button" class="btn lin chico" id="pvRe">Volver a leer</button><button type="button" class="btn osc chico" id="pvOk" ${sel && sel !== v.pv ? "" : "disabled"}>Guardar</button></div><p class="peq" id="pvErr" style="color:var(--ladrillo)"></p>`;
+        cj.querySelectorAll(".cx-op[data-n]").forEach((x) => x.onclick = () => { sel = Number(x.dataset.n); pintar(); });
+        cj.querySelector("#pvRe").onclick = leer;
+        cj.querySelector("#pvOk").onclick = async (ev) => {
+          if (p?.otro_sistema && !p.usan.length && !confirm(`El punto de venta ${pv5(sel)} lo usa otro sistema. Si Mostrador también factura ahí, las dos numeraciones se mezclan. ¿Usarlo igual?`)) return;
+          const listo = botonEspera(ev.currentTarget, "Guardando");
+          try { await api("fact_cuenta_guardar", { cliente_id: emp, __cli: emp, cuenta: key, pv: sel }, 70_000); cj.remove(); aviso(`${v.nombre} factura en el punto de venta ${pv5(sel)}`); S.factEstado = null; VISTAS.cuentas(); }
+          catch (err) { listo(); cj.querySelector("#pvErr").textContent = err.message ?? String(err); }
+        };
+      };
+      pintar();
+    };
+    leer();
   };
   $("#cxNueva")?.addEventListener("click", () => {
     const v = cajon(`<div class="cajon-cab"><h2>Conectar una cuenta</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
@@ -5263,6 +5346,7 @@ VISTAS.cuentas = async () => {
     if (d.dudas) return verDudas(d.dudas);
     if (d.cx) { const x = await seguro(() => api("conectar", { cuenta_id: d.cx, __cli: emp })); if (x) { window.open(x.url, "_blank", "noopener"); aviso("Autorizá en la pestaña de MercadoLibre y después tocá Verificar"); } return; }
     if (d.vf) { const listo = botonEspera(el, "Verificando"); const x = await seguro(() => api("verificar_conexion", { cuenta_id: d.vf, __cli: emp })); listo(); if (x) { aviso(`Conectada como ${x.nickname}`); await recargar(); VISTAS.cuentas(); } return; }
+    if (d.pv) return elegirPV(emp, d.pv);
     if (d.mp) return conectarNueva(emp, "mp");
     if (d.tn) return conectarNueva(emp, "tn");
   };
@@ -6360,8 +6444,31 @@ async function factEstado() {
   if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
   if (d && !!d.prueba !== !!S.factPrueba) { S.factPrueba = d.prueba ?? null; pintarSubNav(); }
   if (d) { S.factAuto = d.automatica !== false; S.factAutoMP = d.automatica_mp !== false; S.factAutoML = d.automatica_ml === true; S.factAutoTN = d.automatica_tn === true; }
+  if (d) {
+    // Solapas por cuenta: solo cuando la empresa tiene dos o más cuentas del mismo canal (dos de MercadoLibre, dos tiendas…)
+    const cv = d.cuentas_venta ?? [], dos = ["ml", "tn"].some((t) => cv.filter((c) => c.tipo === t).length > 1);
+    const antes = JSON.stringify(S.factCuentas ?? null);
+    S.factCuentas = dos ? cv : null; S.factCuentasEmp = emp;
+    if (!dos || !cv.some((c) => c.key === S.factCuentaSel)) S.factCuentaSel = dos ? cv[0].key : null;
+    if (antes !== JSON.stringify(S.factCuentas)) setTimeout(factSolapas, 0);
+  }
   return d;
 }
+// Facturación con varias cuentas de venta: una solapa por cuenta; cada lista muestra solo lo de la cuenta elegida
+const FACT_SOLAPA_TABS = new Set(["facturacion", "fact_cobros", "fact_por_emitir", "fact_revisar", "fact_error", "fact_emitidas"]);
+const factDeCuenta = (x) => { if (x && S.factCuentas && S.factCuentaSel && Array.isArray(x.filas)) x.filas = x.filas.filter((f) => !f.cuenta || f.cuenta === S.factCuentaSel); return x; };
+function factSolapas() {
+  const m = $("#main"); if (!m) return;
+  const ya = m.querySelector("#factCtas");
+  if (!S.factCuentas || !FACT_SOLAPA_TABS.has(S.tab)) { ya?.remove(); return; }
+  if (ya && ya.dataset.sel === S.factCuentaSel) return;
+  ya?.remove();
+  const COL = ["#1F5F7A", "#8A2F63", "#5C6418", "#6A4C93", "#A0522D", "#2F6B4F"];
+  const html = `<div id="factCtas" class="fact-ctas" role="tablist" data-sel="${esc(S.factCuentaSel ?? "")}">${S.factCuentas.map((c, i) => `<button type="button" role="tab" aria-selected="${c.key === S.factCuentaSel}" data-cta="${esc(c.key)}" style="--c:${COL[i % COL.length]}"><i></i>${esc(c.nombre)}<small>${c.tipo === "tn" ? "Tiendanube" : c.tipo === "ml" ? "MercadoLibre" : "Mercado Pago"} · PV ${String(c.pv ?? "").padStart(5, "0")}</small></button>`).join("")}</div>`;
+  m.insertAdjacentHTML("afterbegin", html);
+  m.querySelector("#factCtas").onclick = (ev) => { const b = ev.target.closest("[data-cta]"); if (!b || b.dataset.cta === S.factCuentaSel) return; S.factCuentaSel = b.dataset.cta; S.factCache = {}; VISTAS[S.tab]?.(); };
+}
+new MutationObserver(() => { if (S.factCuentas && FACT_SOLAPA_TABS.has(S.tab) && !document.getElementById("factCtas")) factSolapas(); }).observe(document.getElementById("main") ?? document.body, { childList: true });
 function factFranja(d) {
   const mp = d.mp?.[0], a = d.arca;
   return `<div class="panel fact-franja"><div>${mp?.conectada ? `<span class="chip c-ok">Mercado Pago conectado</span> desde el ${fechaLarga(mp.autorizada_at)}` : `<span class="chip c-mot">Mercado Pago sin conectar</span>`}</div>
@@ -7023,7 +7130,7 @@ const factLista = (k) => async () => {
     // Períodos largos: se pide de a 30 días (3 a la vez) y se van juntando, con el avance en pantalla
     const partes = Math.ceil(S.factDias / 30), pedido = S.factPedido = Date.now(); let listas = 0;
     const tx = $("#main .cabecera p");
-    const una = async (i) => { const x = await api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, dias: Math.min(30, S.factDias - i * 30), atras: i * 30 }); listas++; if (tx && S.factPedido === pedido) tx.innerHTML = buscandoTxt(`Leyendo los cobros de Mercado Pago y consultando a ARCA: ${listas} de ${partes} meses`); return x; };
+    const una = async (i) => { const x = factDeCuenta(await api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, dias: Math.min(30, S.factDias - i * 30), atras: i * 30 })); listas++; if (tx && S.factPedido === pedido) tx.innerHTML = buscandoTxt(`Leyendo los cobros de Mercado Pago y consultando a ARCA: ${listas} de ${partes} meses`); return x; };
     try {
       const res = [];
       for (let i = 0; i < partes; i += 3) res.push(...await Promise.all([i, i + 1, i + 2].filter((j) => j < partes).map(una)));
@@ -7033,7 +7140,7 @@ const factLista = (k) => async () => {
       r = { filas, total: filas.length, previa: true, arca: res.some((x) => x.arca), aviso: res.map((x) => x.aviso).find(Boolean) ?? null, total_pesos: Math.round(filas.reduce((a, f) => a + Number(f.total ?? 0), 0) * 100) / 100 };
     } catch (e) { if (S.tab === k) $("#main").innerHTML = `<div class="cabecera"><div><h1>${L.tit}</h1></div></div><div class="panel vacio">No se pudieron leer todos los cobros: ${esc(e.message ?? String(e))}. Probá con un período más corto.</div>`; return; }
   } else {
-    r = await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 200 })); if (!r || S.tab !== k) return;
+    r = factDeCuenta(await seguro(() => api("fact_lista", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, lista: L.lista, limite: 200 }))); if (!r || S.tab !== k) return;
   }
   const l = r.filas ?? [];
   factMarcarNuevos(k, l);
@@ -7231,7 +7338,7 @@ async function factVista(k, op = {}) {
     if (cambio || Date.now() - (st.nuevosAt ?? 0) > 60_000) {
       st.nuevosAt = Date.now();
       try {
-        const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", desde_fecha: hoyAR(), hasta_fecha: hoyAR(), sin_arca: true, ...(cobros ? { con_ml: true } : {}) });
+        const x = factDeCuenta(await api("fact_lista", { cliente_id: emp, lista: "por_emitir", desde_fecha: hoyAR(), hasta_fecha: hoyAR(), sin_arca: true, ...(cobros ? { con_ml: true } : {}) }));
         if (S.tab !== k) return;
         const ya = new Set(st.filas.map((f) => String(f.ref_externa))), nuevos = [];
         for (const f of x.filas ?? []) {
@@ -7265,7 +7372,7 @@ async function factVista(k, op = {}) {
   const vistos = new Set();
   const leer = async (p) => {
     if (st.parado || !vivo()) return;
-    const x = await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true, ...(cobros ? { con_ml: true } : {}) });
+    const x = factDeCuenta(await api("fact_lista", { cliente_id: emp, lista: "por_emitir", ...p, sin_arca: true, ...(cobros ? { con_ml: true } : {}) }));
     if (!vivo()) return;
     if (x.aviso) st.aviso = x.aviso;
     for (const f of x.filas ?? []) if (!vistos.has(f.ref_externa)) { vistos.add(f.ref_externa); estado(f); if (cobros || !f.comprobante) st.filas.push(f); }
