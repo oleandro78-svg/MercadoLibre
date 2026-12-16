@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161659";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161709";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2937,6 +2937,7 @@ function confEmpresa() { const e = S.clienteId ? clienteYo(S.clienteId) : S.res?
 function confTitulo(n) {
   const e = confEmpresa();
   if (n === "yo") return "Mi usuario";
+  if (!S.clienteId && !(S.rol === "admin" && !S.soporte)) return "Todos mis negocios";
   if (n === "cli") return (e?.empresas_cliente ?? 1) > 1 ? `${e?.cliente_nombre ?? "Cliente"} · todas sus empresas` : (e?.cliente_nombre ? `Cliente: ${e.cliente_nombre}` : "Del cliente");
   return `Empresa: ${e?.nombre ?? ""}`;
 }
@@ -2944,7 +2945,8 @@ function confTitulo(n) {
 function subtabsAgrupadas(sec, l) {
   if (sec !== "cuentas") return null;
   const gs = [];
-  for (const [k, t] of l) { const n = CONF_NIVEL[k] ?? "emp"; let g = gs.find((x) => x.n === n); if (!g) gs.push(g = { n, items: [] }); g.items.push([k, t]); }
+  // En «Todos mis negocios» no hay una empresa elegida: lo de empresa (Cuentas conectadas) es de todas
+  for (const [k, t] of l) { const n0 = CONF_NIVEL[k] ?? "emp", n = n0 === "emp" && !S.clienteId ? "cli" : n0; let g = gs.find((x) => x.n === n); if (!g) gs.push(g = { n, items: [] }); g.items.push([k, t]); }
   return ["yo", "cli", "emp"].map((n) => gs.find((g) => g.n === n)).filter(Boolean);
 }
 function pintarSubNav() {
