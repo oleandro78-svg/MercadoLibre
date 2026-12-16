@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612162103";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612162114";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3725,7 +3725,7 @@ function eqFicha() {
   return `<button type="button" class="btn lin chico eq-vol" data-eqvol>‹ Equipo</button>
     <div class="eq-fh"><span class="eq-av g" style="background:${m.color}">${esc(iniciales(m.nombre || m.email))}</span><div style="flex:1;min-width:180px"><h2>${esc(m.nombre || m.email)}${vos ? " (vos)" : ""}</h2><p class="mut peq" style="margin:2px 0 0">${esc(m.email ?? "")}${m.estado === "invitado" ? " · Invitado: todavía no entró" : ""} · ${disp ? `Notificaciones activas en ${disp === 1 ? "1 dispositivo" : `${disp} dispositivos`}` : "Sin notificaciones activadas"}</p></div>
       ${multi ? "" : `<span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>`}
-      <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
+      <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="actividad">Ver su actividad</button><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
     ${multi ? `<section class="eq-blq eq-emps"><h3>En qué empresas trabaja</h3><p class="mut peq">Esta ficha vale para todas las empresas del cliente. En cada una elegís si está y con qué rol.</p>${emps.map((e) => { const r = c.en[e.id] ?? null, no = vos || !e.administra;
         return `<div class="eq-emp"><span><b>${esc(e.nombre)}</b>${e.administra ? "" : `<small>No la administrás</small>`}</span><span class="eq-seg">${[[null, "No está"], ["operador", "Operador"], ["admin", "Administrador"]].map(([v, t]) => `<button type="button" class="${r === v ? "on" : ""}" data-eqen="${esc(e.id)}" data-v="${v ?? ""}"${no ? " disabled" : ""}>${t}</button>`).join("")}</span></div>`; }).join("")}</section>` : ""}
     ${adm ? `<p class="mut peq" style="margin:12px 0 0">Un administrador elige qué hace en cada área, igual que un operador${multi ? ", en las empresas donde lo es" : ""}. Equipo y Configuración quedan siempre en «Todo», para que nunca quede afuera de su negocio.</p>`
@@ -3771,6 +3771,7 @@ async function eqClic(e) {
   if (t.closest("[data-eqaus]")) { const d = $("#eqAusD").value, h = $("#eqAusH").value || d; if (!d) return aviso("Elegí desde qué día");
     if (await seguro(() => api("equipo_ausencia", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, desde: d, hasta: h, motivo: $("#eqAusM").value }))) { aviso("Ausencia agregada"); eqRecargar(); } return; }
   const ac = t.closest("[data-eqa]"); if (ac) { const { m } = eqPersona(S.eq.sel), quien = m.nombre || m.email; ac.closest("details")?.removeAttribute("open");
+    if (ac.dataset.eqa === "actividad") { S.actQuien = m.usuario_id; S.actPer = "7d"; S.actMod = ""; ir("actividad"); return; }
     if (ac.dataset.eqa === "nombre") { const nuevo = prompt(`Nombre de ${m.email}:`, m.nombre ?? ""); if (nuevo?.trim() && nuevo.trim() !== m.nombre && await seguro(() => api("miembro_cambiar", { id: m.id, nombre: nuevo.trim(), __cli: m.cliente_id }))) { aviso("Nombre cambiado"); VISTAS.equipo(); } }
     else if (ac.dataset.eqa === "codigo") { const x = await seguro(() => api("miembro_codigo", { id: m.id, __cli: m.cliente_id })); if (x) mostrarCodigo(quien, x.email, x.codigo, m.estado === "invitado"); }
     else if (ac.dataset.eqa === "probar") probarAvisos(m.cliente_id ?? S.eq.emp, m);
@@ -4197,11 +4198,29 @@ function rangoAct(k) {
   if (k === "7d") d.setDate(d.getDate() - 6); else if (k === "30d") d.setDate(d.getDate() - 29);
   return { desde: d.toISOString(), hasta: a.toISOString() };
 }
+// Dentro de una empresa: lo que hizo cada persona en esa empresa. En «Todos mis negocios»: lo que hizo en todas (se juntan)
+async function actLeer() {
+  const pedir = (emp, cli) => seguro(() => api("actividad_lista", { cliente_id: emp, ...(cli ? { __cli: emp } : {}), ...rangoAct(S.actPer), usuario_id: S.actQuien || null, modulo: S.actMod || null }));
+  const todos = esOp() && !S.clienteId && !(S.rol === "admin" && !S.soporte);
+  const emps = todos ? (S.yo?.clientes ?? []).filter((x) => x.rol === "admin") : [];
+  if (!todos || emps.length < 2) { const emp = todos ? emps[0]?.id : empRec(); return emp ? { r: await pedir(emp, todos), varias: false } : { r: null, sin: true }; }
+  const rs = (await Promise.all(emps.map(async (e) => ({ e, r: await pedir(e.id, true) })))).filter((x) => x.r);
+  if (!rs.length) return { r: null };
+  const per = new Map(), ev = [], mods = new Set(); let total = 0;
+  for (const { e, r } of rs) {
+    for (const p of r.personas) { const a = per.get(p.id); if (!a) { per.set(p.id, { ...p }); continue; }
+      a.segundos = (a.segundos ?? 0) + (p.segundos ?? 0); a.acciones = (a.acciones ?? 0) + (p.acciones ?? 0); a.chat = (a.chat ?? 0) + (p.chat ?? 0); a.conectado = a.conectado || p.conectado;
+      if (p.entro && (!a.entro || p.entro < a.entro)) a.entro = p.entro; if (p.ultima_conexion && (!a.ultima_conexion || p.ultima_conexion > a.ultima_conexion)) a.ultima_conexion = p.ultima_conexion; }
+    for (const x of r.eventos) ev.push({ ...x, emp: e.id, empNom: e.nombre, ir: x.ir ? `${x.ir}${x.ir.includes("?") ? "&" : "?"}e=${e.id}` : null });
+    for (const m of r.modulos ?? []) mods.add(m); total += r.total ?? r.eventos.length;
+  }
+  ev.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { r: { personas: [...per.values()], eventos: ev, modulos: [...mods], total }, varias: true };
+}
 VISTAS.actividad = async () => {
-  const emp = empRec();
-  if (!emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Actividad</h1><p>Elegí un cliente.</p></div></div>`; return; }
   S.actPer ??= "hoy"; S.actQuien ??= ""; S.actMod ??= "";
-  const r = await seguro(() => api("actividad_lista", { cliente_id: emp, ...rangoAct(S.actPer), usuario_id: S.actQuien || null, modulo: S.actMod || null }));
+  const { r, sin, varias } = await actLeer();
+  if (sin) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Actividad</h1><p>Elegí un cliente.</p></div></div>`; return; }
   if (!r || S.tab !== "actividad") return;
   const pers = r.personas;
   const nom = new Map(pers.map((p) => [p.id, p]));
@@ -4212,9 +4231,9 @@ VISTAS.actividad = async () => {
     const dia = new Date(e.at).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
     const cab = !unDia && dia !== diaAnt ? `<li class="act-dia">${esc(dia)}</li>` : ""; diaAnt = dia;
     const p = nom.get(e.uid), [mt, mc] = ACT_MOD[e.modulo] ?? [e.modulo, "m-s"];
-    return `${cab}<li class="act-l"><span class="act-h">${horaAct(e.at)}</span>${avAct(p, colorDe(pers, e.uid))}<span><b class="act-q">${esc(p?.nombre ?? "Ex integrante")}</b> <span class="act-m ${mc}">${esc(mt)}</span><span class="${e.alerta ? "act-al" : ""}">${esc(e.texto)}</span>${e.nota ? `<span class="peq mut" style="display:block">${esc(e.nota)}</span>` : ""}</span>${e.ir ? `<button type="button" class="enlace" data-ir="${esc(e.ir)}">Ver</button>` : "<span></span>"}</li>`;
+    return `${cab}<li class="act-l"><span class="act-h">${horaAct(e.at)}</span>${avAct(p, colorDe(pers, e.uid))}<span><b class="act-q">${esc(p?.nombre ?? "Ex integrante")}</b> <span class="act-m ${mc}">${esc(mt)}</span>${varias ? `<span class="peq mut">${esc(e.empNom ?? "")} · </span>` : ""}<span class="${e.alerta ? "act-al" : ""}">${esc(e.texto)}</span>${e.nota ? `<span class="peq mut" style="display:block">${esc(e.nota)}</span>` : ""}</span>${e.ir ? `<button type="button" class="enlace" data-ir="${esc(e.ir)}">Ver</button>` : "<span></span>"}</li>`;
   }).join("");
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Actividad</h1><p>Qué hizo cada persona del equipo, con fecha y hora. Del chat del equipo solo se cuenta cuántos mensajes escribió cada uno, no qué escribió.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Actividad</h1><p>${varias ? "Qué hizo cada persona en todas tus empresas" : "Qué hizo cada persona del equipo"}, con fecha y hora. Del chat del equipo solo se cuenta cuántos mensajes escribió cada uno, no qué escribió.</p></div></div>
     <div class="act-fil">${botonPer("actPer", ACT_PER.find(([k]) => k === S.actPer)?.[1] ?? "")}
       <select id="actQuien" aria-label="Persona"><option value="">Todo el equipo</option>${pers.map((p) => `<option value="${p.id}" ${S.actQuien === p.id ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>
       <select id="actMod" aria-label="Módulo"><option value="">Todos los módulos</option>${modsHay.map((k) => `<option value="${k}" ${S.actMod === k ? "selected" : ""}>${ACT_MOD[k][0]}</option>`).join("")}</select></div>
@@ -17136,7 +17155,7 @@ function leerDespacho(t) {
 function vistasPermitidas() {
   const mods = modsActuales();
   let l;
-  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "cuentas", "rent_fiscal"); }
+  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "actividad", "cuentas", "rent_fiscal"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else {
     l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
