@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612162114";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612162201";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1174,6 +1174,14 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .ev-pie{display:flex;gap:10px;margin-top:16px}.ev-pie .btn{flex:1;justify-content:center;text-align:center}
 .ev-ed{display:flex;flex-direction:column;gap:14px}.ev-lab{display:block;font-size:13px;font-weight:500;color:var(--piz);margin-bottom:6px}
 .ev-ed .ev-tit{min-height:0;height:auto;font-size:18px;font-weight:500;resize:none;border:none;border-bottom:2px solid var(--pino);border-radius:0;padding:4px 0;width:100%;background:transparent}
+.ev-hl{display:grid;gap:2px;min-width:0}.ev-hl small{font-size:12px;opacity:.7}.ev-hl input{cursor:pointer;font-variant-numeric:tabular-nums}.ev-hl input.on{border-color:var(--pino);box-shadow:0 0 0 1px var(--pino) inset}
+.rd{margin-top:8px;border:1px solid var(--borde,#d5dbe3);border-radius:14px;padding:8px;background:var(--fondo2,rgba(0,0,0,.03))}
+.rd-r{display:flex;justify-content:center;align-items:center;gap:6px;position:relative;height:200px;overflow:hidden}
+.rd-r::before{content:"";position:absolute;left:8px;right:8px;top:80px;height:40px;border-radius:10px;background:var(--pino-2);pointer-events:none}
+.rd-r>b{font-size:26px;z-index:1}
+.rd-w{position:relative;z-index:1;width:84px;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}.rd-w::-webkit-scrollbar{display:none}
+.rd-w div{height:40px;display:grid;place-items:center;font-size:22px;opacity:.5;scroll-snap-align:center;font-variant-numeric:tabular-nums;cursor:pointer}.rd-w div.on{opacity:1;font-weight:700;font-size:26px}.rd-w .pad{scroll-snap-align:none;cursor:default}
+.rd-a{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.rd-a [hidden]{display:none}.ev-cuando>:first-child{grid-column:1/-1}
 .ev-cuando input{border:1px solid var(--borde,#d5dbe3);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--sup)}.ev-cuando{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ev-cuando #evF{grid-column:1/-1}.ev-cuando input{min-width:0;width:100%}
 .ev-ed .ev-sw{display:flex;flex-direction:row;justify-content:space-between;align-items:center;font-size:15px;padding:4px 0;margin:0}
 .ev-ed .ev-sw input{flex:none;min-width:0;max-width:44px;padding:0;border:none;appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--borde,#cbd5e1);position:relative;cursor:pointer;margin:0;transition:background .15s}
@@ -4184,6 +4192,34 @@ VISTAS.misnotif = async () => {
     guardar();
   };
 };
+
+// Hora con ruedas (Calendario › evento): hora de 0 a 23 y minutos de a 5, en formato de 24 h
+function ruedasHora(v) {
+  const caja = $("#evRu", v); if (!caja) return;
+  let campo = null;
+  const armar = (w, vals, ini, alCambiar) => {
+    w.innerHTML = `<div class="pad"></div><div class="pad"></div>${vals.map((x) => `<div>${String(x).padStart(2, "0")}</div>`).join("")}<div class="pad"></div><div class="pad"></div>`;
+    const its = [...w.children].filter((x) => !x.classList.contains("pad"));
+    const marcar = () => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(w.scrollTop / 40))); its.forEach((x, k) => x.classList.toggle("on", k === i)); alCambiar(vals[i]); };
+    its.forEach((x, k) => x.onclick = () => w.scrollTo({ top: k * 40, behavior: "smooth" }));
+    w.onscroll = marcar; requestAnimationFrame(() => { w.scrollTop = Math.max(0, vals.indexOf(ini)) * 40; marcar(); });
+  };
+  const abrir = (inp) => {
+    if (inp.disabled) return;
+    campo = inp; v.querySelectorAll("[data-rueda]").forEach((x) => x.classList.toggle("on", x === inp));
+    let [h, m] = (inp.value || "").split(":").map(Number);
+    if (!inp.value) { const [h0, m0] = ($("#evH", v).value || "09:00").split(":").map(Number); h = (h0 + 1) % 24; m = m0; }
+    m = Math.round((m || 0) / 5) * 5; if (m === 60) { m = 0; h = (h + 1) % 24; }
+    const st = { h, m }, poner = () => { campo.value = `${String(st.h).padStart(2, "0")}:${String(st.m).padStart(2, "0")}`; };
+    caja.hidden = false; $("#evRuSin", v).hidden = inp.dataset.rueda !== "fin";
+    armar($("#evRuH", v), Array.from({ length: 24 }, (_, i) => i), h, (x) => { st.h = x; poner(); });
+    armar($("#evRuM", v), Array.from({ length: 12 }, (_, i) => i * 5), m, (x) => { st.m = x; poner(); });
+  };
+  const cerrar = () => { caja.hidden = true; campo = null; v.querySelectorAll("[data-rueda]").forEach((x) => x.classList.remove("on")); };
+  v.querySelectorAll("[data-rueda]").forEach((inp) => inp.onclick = () => (campo === inp && !caja.hidden ? cerrar() : abrir(inp)));
+  $("#evRuOk", v).onclick = cerrar;
+  $("#evRuSin", v).onclick = () => { if (campo) campo.value = ""; cerrar(); };
+}
 
 // ---------- Equipo → Actividad (registro de lo que hizo cada persona) ----------
 const ACT_MOD = { preguntas: ["Preguntas", "m-p"], ventas: ["Ventas", "m-v"], despacho: ["Despacho", "m-d"], reclamos: ["Reclamos", "m-r"], devoluciones: ["Devoluciones", "m-r"], retiros_full: ["Retiros Full", "m-r"], notas: ["Notas", "m-s"], conocimiento: ["Conocimiento", "m-s"], calendario: ["Calendario", "m-s"], equipo: ["Equipo", "m-s"], chat: ["Chat", "m-s"], configuracion: ["Configuración", "m-s"], facturacion: ["Facturación", "m-s"], rentabilidad: ["Rentabilidad", "m-s"], app: ["App", "m-s"] };
@@ -12136,8 +12172,10 @@ async function editarEvento(ev, previo = {}, editar = false) {
     <div class="ev-form ev-ed">
       <label><span class="ev-lab">Título</span><textarea id="evT" class="ev-tit" rows="2" maxlength="200" placeholder="Qué hay que hacer">${esc(e.titulo ?? "")}</textarea></label>
       <div><span class="ev-lab">Cuándo</span><div class="ev-cuando"><input type="date" id="evF" value="${ymd(ini)}" aria-label="Fecha">
-        <input type="time" id="evH" value="${hmCal(ini)}" aria-label="Hora" ${e.todo_dia ? "disabled" : ""}>
-        <input type="time" id="evHf" value="${e.fin ? hmCal(new Date(e.fin)) : ""}" aria-label="Hasta" title="Hasta" ${e.todo_dia ? "disabled" : ""}></div></div>
+        <label class="ev-hl"><small>Hora</small><input type="text" readonly inputmode="none" id="evH" data-rueda="ini" value="${hmCal(ini)}" aria-label="Hora" ${e.todo_dia ? "disabled" : ""}></label>
+        <label class="ev-hl"><small>Hasta</small><input type="text" readonly inputmode="none" id="evHf" data-rueda="fin" value="${e.fin ? hmCal(new Date(e.fin)) : ""}" placeholder="Sin hora de fin" aria-label="Hasta" ${e.todo_dia ? "disabled" : ""}></label></div>
+        <div class="rd" id="evRu" hidden><div class="rd-r"><div class="rd-w" id="evRuH"></div><b>:</b><div class="rd-w" id="evRuM"></div></div>
+          <div class="rd-a"><button type="button" class="btn lin chico" id="evRuSin" hidden>Sin hora de fin</button><button type="button" class="btn chico" id="evRuOk">Listo</button></div></div></div>
       <label class="ev-sw"><span>Todo el día</span><input type="checkbox" role="switch" id="evTd" ${e.todo_dia ? "checked" : ""}></label>
       <div><span class="ev-lab">Avisarme</span><div class="nt-men ev-rec" id="evR">${RECORDAR.map(([k]) => `<button type="button" data-rec="${k}" aria-pressed="${rec === k}">${RECORDAR_CORTO[k]}</button>`).join("")}</div></div>
       <div><span class="ev-lab">Invitados</span><div class="nt-men" id="evI">${invitadosHTML(eq, yo, e.invitados ?? [], S.calDatos?.grupos ?? grp)}</div></div>
@@ -12145,7 +12183,8 @@ async function editarEvento(ev, previo = {}, editar = false) {
       ${ficha ? `<div><span class="ev-lab">Referencia</span>${fichaHtml(ficha)}</div>` : ""}
       ${!nuevo ? `<button class="ev-borrar" id="evB" type="button">Borrar evento</button>` : ""}
     </div>`);
-  $("#evTd", v).onchange = (x) => { $("#evH", v).disabled = $("#evHf", v).disabled = x.target.checked; };
+  $("#evTd", v).onchange = (x) => { $("#evH", v).disabled = $("#evHf", v).disabled = x.target.checked; if (x.target.checked) $("#evRu", v).hidden = true; };
+  ruedasHora(v);
   $("#evR", v).onclick = (x) => { const b = x.target.closest("[data-rec]"); if (!b) return; v.querySelectorAll("[data-rec]").forEach((y) => y.setAttribute("aria-pressed", y === b)); };
   escucharInvitados($("#evI", v));
   $("#evG", v).onclick = async () => {
