@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161414";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161420";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -5145,7 +5145,9 @@ async function irEmpresa(emp, tab) {
   else if (S.clienteId !== emp && clienteYo(emp)) { elegirCliente(emp); await recargar(); armarSelector(); armarNav(); }
   ir(tab);
 }
+const cuentasSoloTodos = () => !(S.rol === "admin" && !S.soporte) && !!S.clienteId && (S.yo?.clientes?.length ?? 0) > 1;
 VISTAS.cuentas = async () => {
+  if (cuentasSoloTodos()) { elegirCliente("*"); await recargar(); armarSelector(); armarNav(); return ir("cuentas"); }
   const pedida = S.rol === "admin" && !S.soporte ? S.empSel || null : null;
   if (!$("#cxGrid")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas conectadas</h1></div></div><div class="panel" id="cxGrid">${buscandoTxt("Revisando las conexiones")}</div>`;
   const r = await seguro(() => api("conexiones", { empresa: pedida }, 60_000));
@@ -5174,11 +5176,10 @@ VISTAS.cuentas = async () => {
     }
     // MercadoLibre
     for (const c of e.ml) {
-      const full = (S.res?.cuentas ?? []).find((x) => x.id === c.id);
       const pubs = S.res?.publicaciones?.[c.id];
       pon("ml", c.nickname || c.nombre, !c.conectada ? mal("Sin conectar") : c.activa ? ok("Conectada") : `<span class="chip c-gris">Pausada</span>`,
         `<p class="cx-det">${esc(c.nombre)}${c.razon_social ? ` · ${esc(c.razon_social)}` : ""}${pubs !== undefined ? ` · <b>${num(pubs)}</b> publicaciones` : ""}</p>${usa(["Preguntas", "Ventas", "Despacho", "Facturación"])}`,
-        (c.conectada ? b("Verificar", `data-vf="${c.id}"`) : "") + b(c.conectada ? "Volver a conectar" : "Conectar", `data-cx="${c.id}"`, !c.conectada) + (full ? b("Datos", `data-ed="${c.id}"`) : "") + b("Ajustes del bot", `data-cf="${c.id}"`),
+        (c.conectada ? b("Verificar", `data-vf="${c.id}"`) : "") + b(c.conectada ? "Volver a conectar" : "Conectar", `data-cx="${c.id}"`, !c.conectada) + b("Datos", `data-ed="${c.id}"`) + b("Ajustes del bot", `data-cf="${c.id}"`),
         !c.conectada, c.conectada && S.res?.aprendizajes !== undefined ? `<details class="cx-mas"><summary>Base del bot</summary>${estadoBase(c.id, S.res.aprendizajes?.[c.id])}</details>` : "");
     }
     if (e.servicios.ml && !e.ml.length) falta.push(["ml", "Conectar MercadoLibre"]);
@@ -5223,7 +5224,7 @@ VISTAS.cuentas = async () => {
     ${E.length ? chips + grupos : `<div class="panel vacio">Las conexiones las maneja quien administra cada empresa.</div>`}`;
   $("#cxFil")?.addEventListener("click", (ev) => { const x = ev.target.closest("[data-f]"); if (x) { S.cxFiltro = x.dataset.f; VISTAS.cuentas(); } });
   const conectarNueva = async (emp, k) => {
-    if (k === "ml") { if (S.rol !== "admin" && S.clienteId !== emp) await irEmpresa(emp, "cuentas"); datosCuenta(null); return; }
+    if (k === "ml") { datosCuenta(null, S.rol === "admin" && !S.soporte ? null : emp); return; }
     if (k === "mp") { const x = await seguro(() => api("fact_mp_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
     if (k === "tn") { const x = await seguro(() => api("tn_conectar", { cliente_id: emp, __cli: emp })); if (x?.url) location.href = x.url; return; }
     if (k === "correo") { await irEmpresa(emp, "correo"); }
@@ -5248,7 +5249,11 @@ VISTAS.cuentas = async () => {
     const d = el.dataset, emp = d.emp || el.closest("[data-cxemp]")?.dataset.cxemp;
     if (d.nueva) return conectarNueva(emp, d.nueva);
     if (d.irEmp) return irEmpresa(emp, d.irEmp);
-    if (d.ed) { if (S.rol !== "admin" && S.clienteId !== emp) await irEmpresa(emp, "cuentas"); const c = (S.res?.cuentas ?? []).find((x) => x.id === d.ed); if (c) datosCuenta(c); return; }
+    if (d.ed) {
+      let c = (S.res?.cuentas ?? []).find((x) => x.id === d.ed);
+      if (!c) { const rr = await seguro(() => api("resumen", { cliente_id: emp, __cli: emp })); c = (rr?.cuentas ?? []).find((x) => x.id === d.ed); }
+      if (c) datosCuenta(c, S.rol === "admin" && !S.soporte ? null : emp); return;
+    }
     if (d.cf) { S.confCta = d.cf; S.confNivel = "cuenta"; return irEmpresa(emp, "config"); }
     if (d.ap) {
       if (!confirm(`El bot va a leer todas las publicaciones y preguntas respondidas de la cuenta y armar instrucciones y catálogo nuevos. Si el negocio ya tiene documentos activos, los nuevos quedan desactivados para que compares.${dueno() ? " Tiene un costo de IA." : ""} ¿Seguir?`)) return;
@@ -5290,7 +5295,7 @@ function vigilarAltas() {
   if (S.tab === "cuentas" && document.querySelector("[data-sondeo]")) sondeo = setTimeout(async () => { if (S.tab !== "cuentas") return; await recargar(); VISTAS.cuentas(); }, 6000);
 }
 
-function datosCuenta(c) {
+function datosCuenta(c, emp = null) {
   const adm = S.rol === "admin"; const v0 = c ?? { activa: true, sitio: "MLA", modo: "simulacion" };
   const v = cajon(`<div class="cajon-cab"><h2>${c ? "Datos de la cuenta" : "Agregar cuenta"}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
     ${!c && adm ? `<label class="et" for="cE">Cliente</label><select id="cE">${S.res.clientes.map((e) => `<option value="${e.id}" ${e.id === S.empSel ? "selected" : ""}>${esc(e.nombre)}</option>`).join("")}</select>` : ""}
@@ -5304,7 +5309,7 @@ function datosCuenta(c) {
   $("#cG", v).onclick = async () => {
     const campos = { nombre: $("#cN", v).value, razon_social: $("#cRS", v).value, activa: $("#cA", v).checked, notas: $("#cNo", v).value };
     if (!c?.ml_user_id) campos.sitio = $("#cS", v).value;
-    if (await seguro(() => api("cuenta_guardar", { id: c?.id, cliente_id: $("#cE", v)?.value ?? S.empSel ?? null, campos }))) { aviso("Cuenta guardada"); v.remove(); await recargar(); VISTAS.cuentas(); }
+    if (await seguro(() => api("cuenta_guardar", { id: c?.id, cliente_id: $("#cE", v)?.value ?? emp ?? S.empSel ?? null, campos, ...(emp ? { __cli: emp } : {}) }))) { aviso("Cuenta guardada"); v.remove(); await recargar(); VISTAS.cuentas(); }
   };
 }
 
@@ -16785,7 +16790,7 @@ function vistasPermitidas() {
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
   l.push("misnotif");
-  return new Set(l.filter((t) => VISTAS[t] && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
+  return new Set(l.filter((t) => VISTAS[t] && !(t === "cuentas" && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
 // Notificación tocada con la app ya abierta: llega la dirección completa; se usa solo lo que va después de "#"
 navigator.serviceWorker?.addEventListener("message", (e) => {
