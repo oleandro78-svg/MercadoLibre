@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161629";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161645";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2081,7 +2081,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .eq-dia>button{all:unset;cursor:pointer;display:grid}.eq-dia small{color:var(--piz)}
 .eq-dia span{display:grid;gap:3px}.eq-dia input{font-size:12px;padding:3px;min-width:0;width:100%}
 .eq-aus{padding:0 16px 12px;display:grid;gap:6px;font-size:13.5px}
-.eq-siem{display:flex;gap:10px;align-items:flex-start;margin:0 16px 10px;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;cursor:pointer;font-size:14px}.eq-siem input{margin-top:3px;flex:none}.eq-siem span{display:flex;flex-direction:column;gap:2px;min-width:0}.eq-siem small{color:var(--piz);font-size:13px}
+.eq-siem{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;cursor:pointer;font-size:14px}.eq-siem input{margin-top:3px;flex:none}.eq-siem span{display:flex;flex-direction:column;gap:2px;min-width:0}.eq-siem small{color:var(--piz);font-size:13px}
 .eq-aus-i{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
 .eq-aus-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.eq-aus-f>*{flex:1 1 150px;min-width:0}.eq-aus-f>button{flex:0 0 auto}
 .eq-llega{padding:12px 16px;display:grid;gap:6px;font-size:14px}.eq-llega ul{margin:0;padding-left:18px}
@@ -3665,13 +3665,14 @@ function eqFicha() {
     // Dos opciones que significan lo mismo no van: donde «Todo» no suma nada (Chat y calendario, Oportunidades) no aparece
     const n0 = adm ? 3 : (c.niveles[a.k] ?? 0), n = !adm && n0 === 3 && !a.txt?.[2] ? 2 : n0, ab = S.eq.abierta === a.k, verbo = a.verbo;
     const exp = adm ? "Ve y hace todo." : n === 0 ? `No ve ${a.txt[0]}: no le aparece en el menú.` : n === 1 ? `Entra y mira ${a.txt[0]}, sin cambiar nada.` : n === 2 ? a.txt[1] : `${a.txt[1]} ${a.txt[2]}`.trim();
-    const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa en su horario.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
+    const tarea = a.llega ? (n >= 2 ? (c.tareas[a.k] ? ` Además <b>${esc(a.llega.toLowerCase())}</b> y le avisa ${a.k === "preg" && c.preguntas_siempre && c.horario.length ? "a cualquier hora" : "en su horario"}.` : ` Puede hacerlo, pero <b>no le llegan</b>: lo atiende otra persona.`) : "") : "";
     const sel = c.cuentas[a.k], selE = c.empresas[a.k], ctxt = a.cuentas ? (cuentas.length < 2 ? "" : !sel?.length ? "En todas las cuentas" : `Solo en ${sel.map((id) => cuentas.find((q) => q.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`)
       : susEmps.length < 2 ? "" : !selE?.length ? "En todas las empresas" : `Solo en ${selE.map((id) => emps.find((e) => e.id === id)?.nombre ?? "").filter(Boolean).join(", ")}`;
     return `<div class="eq-ar"><div class="eq-ar-t"><b>${esc(a.t)}</b><small>${esc(a.sub)}</small><span class="eq-exp">${esc(exp)}${tarea}</span>
         ${!adm && n > 0 ? `<button type="button" class="enlace eq-mas" data-eqmas="${a.k}">${ab ? "Menos opciones" : `Más opciones${ctxt ? ` · ${esc(ctxt)}` : ""}`}</button>` : ""}</div>
       <span class="eq-niv" role="group" aria-label="${esc(a.t)}">${[EQ_NIV[0], EQ_NIV[1], verbo, EQ_NIV[3]].map((t, i) => i === 3 && !a.txt?.[2] ? "" : `<button type="button" class="${i === n ? "on" : ""}${i === 0 && n === 0 ? " no" : ""}" data-eqniv="${a.k}" data-v="${i}"${adm ? " disabled" : ""}>${esc(t)}</button>`).join("")}</span>
       ${a.llega ? `<label class="eq-tar"><button type="button" class="eq-sw${c.tareas[a.k] && (adm || n >= 2) ? " on" : ""}${!adm && n < 2 ? " off" : ""}" data-eqtar="${a.k}" aria-label="${esc(a.llega)}"></button>${esc(a.llega)}</label>` : "<span></span>"}
+      ${a.k === "preg" && c.horario.length && c.tareas.preg && (adm || n >= 2) ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Le llegan también fuera de su horario</b><small>Las que el bot no pudo responder y las que hay que aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
       ${!adm && n > 0 && ab ? `<div class="eq-det">${a.ops.map(([o, t]) => `<label><input type="checkbox" data-eqop="${esc(o)}"${c.opciones.has(o) ? " checked" : ""}${o === a.ops[0][0] ? " disabled" : ""}> ${esc(t)}</label>`).join("")}
         ${a.cuentas && cuentas.length > 1 ? `<div class="eq-ctas"><b>En qué cuentas</b>${(susEmps.length > 1 ? susEmps : [null]).map((e) => { const l = cuentas.filter((q) => !e || q.empresa_id === e.id); return l.length ? `${e ? `<small class="eq-ctas-e">${esc(e.nombre)}</small>` : ""}${l.map((q) => `<label><input type="checkbox" data-eqcta="${a.k}" value="${esc(q.id)}"${!sel?.length || sel.includes(q.id) ? " checked" : ""}> ${esc(nomCta(q))}</label>`).join("")}` : ""; }).join("")}</div>` : ""}
         ${!a.cuentas && susEmps.length > 1 ? `<div class="eq-ctas"><b>En qué empresas</b>${susEmps.map((e) => `<label><input type="checkbox" data-eqemp="${a.k}" value="${esc(e.id)}"${!selE?.length || selE.includes(e.id) ? " checked" : ""}> ${esc(e.nombre)}</label>`).join("")}</div>` : ""}
@@ -3696,7 +3697,6 @@ function eqFicha() {
       ${f.areas.filter((a) => eqAreaSirve(a, susEmps.length ? susEmps : emps)).map(area).join("")}</section>
     <section class="eq-blq"><h3>Cuándo trabaja</h3>
       <div class="eq-sem">${EQ_DIAS.map((d, i) => { const x = h(i + 1); return `<div class="eq-dia${x ? " on" : ""}"><button type="button" data-eqdia="${i + 1}"><b>${d}</b>${x ? "" : "<small>No trabaja</small>"}</button>${x ? `<span><input type="time" data-eqh="${i + 1}" data-c="desde" value="${esc(x.desde)}"><input type="time" data-eqh="${i + 1}" data-c="hasta" value="${esc(x.hasta)}"></span>` : ""}</div>`; }).join("")}</div>
-      ${hor.length && f.areas.some((a) => a.k === "preg" && eqAreaSirve(a, susEmps.length ? susEmps : emps)) && (adm || (c.niveles.preg ?? 0) >= 2) ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Las preguntas le llegan también fuera de este horario</b><small>Las que hay que responder o aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
       <p class="mut peq" style="margin:0 16px 10px">${hor.length ? "Fuera de estos horarios no le llegan notificaciones (salvo lo urgente) y lo nuevo pasa a quien esté trabajando." : "Sin horario: le llega todo, a cualquier hora. Tocá los días que trabaja para ponerle horario."}</p>
       <div class="eq-aus"><b>Ausencias y vacaciones</b>${p.ausencias.length ? p.ausencias.map((a) => `<div class="eq-aus-i"><span>${esc(fechaDMA(a.desde))}${a.hasta !== a.desde ? ` al ${esc(fechaDMA(a.hasta))}` : ""}${a.motivo ? ` · ${esc(a.motivo)}` : ""}</span><button type="button" class="enlace" data-eqausx="${a.id}">Quitar</button></div>`).join("") : `<span class="mut peq">No tiene ausencias cargadas.</span>`}
         <div class="eq-aus-f"><input type="date" id="eqAusD" aria-label="Desde"><input type="date" id="eqAusH" aria-label="Hasta"><input id="eqAusM" placeholder="Motivo (opcional)" maxlength="60"><button type="button" class="btn lin chico" data-eqaus>Agregar</button></div></div>
@@ -3753,7 +3753,7 @@ function eqInput(e) {
     if (!marcadas.length) { t.checked = true; return aviso("Tiene que quedar al menos una cuenta"); }
     c.cuentas[k] = marcadas.length === todas ? null : marcadas; eqSucio(); return; }
   if (t.dataset.eqh) { const x = c.horario.find((y) => y.dia === Number(t.dataset.eqh)); if (x && t.value) { x[t.dataset.c] = t.value; if (e.type === "change") eqSucio(); else { c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } } } return; }
-  if (t.dataset.eqps !== undefined && e.type === "change") { c.preguntas_siempre = t.checked; c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } return; }
+  if (t.dataset.eqps !== undefined) { if (e.type !== "change") return; c.preguntas_siempre = t.checked; eqSucio(); return; }
   if (t.dataset.eqfact) { if (t.type === "checkbox" && e.type !== "change") return; c.fact[t.dataset.eqfact] = t.type === "checkbox" ? t.checked : t.value.replace(/\D/g, ""); c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } }
 }
 async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", { cliente_id: S.eq.emp, __cli: S.eq.emp })); if (!f) return; S.eq.f = f; S.eq.cambios = null; eqPintar(); }
