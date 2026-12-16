@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161709";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161734";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -676,6 +676,10 @@ input[type=file]{max-width:100%}
 .cob-heat i,.cob-esc i{height:14px;border-radius:3px;background:var(--ladrillo)}
 .cob-heat i.n1,.cob-esc i.n1{background:#CDEBDF}.cob-heat i.n2,.cob-esc i.n2{background:#7CC7A8}.cob-heat i.n3,.cob-esc i.n3{background:#2E9C77}
 .cob-heat i.sel{outline:1.5px solid currentColor}
+.cob-heat i.fh,.cob-esc i.fh{background:var(--ladrillo-2);outline:1px solid var(--ladrillo);outline-offset:-1px;position:relative}.cob-heat i.fh::after,.cob-esc i.fh::after{content:"🔔";position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;line-height:1;font-style:normal}
+.cob-t .h.fh.fh{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 7px);opacity:.5}
+.cob-mv .mini i.fh,.cob-mv .x>i.fh{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px)}
+.cob-avley{display:flex;align-items:center;gap:8px;margin:10px 0 0}.cob-avley i.fh{width:24px;height:12px;border-radius:3px;flex:none;background:repeating-linear-gradient(135deg,var(--piz) 0 3px,transparent 3px 7px);opacity:.6}
 .cob-esc{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;opacity:.85;margin-top:10px}.cob-esc span{display:flex;align-items:center;gap:5px}.cob-esc i{width:14px;height:10px;display:inline-block}
 .cob-dcab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
 .cob-tw{overflow-x:auto}
@@ -3829,6 +3833,20 @@ VISTAS.cobertura = async () => {
     }
     return out.sort((x, y) => x.d - y.d);
   };
+  // Preguntas: personas a las que les siguen llegando fuera de su horario (Equipo › ficha › Preguntas). Devuelve [{ m, hs:Set }] con las horas sin trabajar
+  const avisados = (mo, l, dd) => {
+    if (mo !== "preguntas" || empSola) return [];
+    const out = [];
+    for (const p of f.personas ?? []) {
+      if (!p.preguntas_siempre || !p.tareas?.preg || !Array.isArray(p.horario) || !p.horario.length) continue;
+      const m = porUsuario.get(p.usuario_id); if (!m) continue;
+      if (cta && !p.en?.[cta.empresa_id]) continue;
+      const suyas = l.filter((x) => x.m === m), hs2 = new Set();
+      for (let h = 0; h < 24; h++) if (!suyas.some((x) => x.d < h + 1 && x.h > h)) hs2.add(h);
+      if (hs2.size) out.push({ m, hs: hs2 });
+    }
+    return out;
+  };
   const porHora = (l) => { const c = Array(24).fill(0); for (let hh = 0; hh < 24; hh++) c[hh] = new Set(l.filter((x) => x.d < hh + 1 && x.h > hh).map((x) => x.m)).size; return c; };
   const partes = PARTES.filter(([mo]) => mo === "facturacion" ? (f.personas ?? []).some((p) => p.tareas?.fact) : !empSola && (!cta || cta.canal !== "Tiendanube" || PARTES_TN.has(mo)) && (asig.some((a) => a.modulo === mo) || (f.areas ?? []).some((a) => a.mod === mo)));
   const cls = (n) => n === 0 ? "" : n === 1 ? "n1" : n === 2 ? "n2" : "n3";
@@ -3838,34 +3856,41 @@ VISTAS.cobertura = async () => {
   for (const e of empsSolas) grupos.set(e.id, [{ id: `emp:${e.id}`, nombre: empNom(e.id), canal: "Mercado Pago", empresa_id: e.id }]);
   const solapas = `<div class="cob-sol" id="cobSol"><button type="button" data-c="*" class="${sol === "*" ? "on" : ""}">Todo junto</button>${[...grupos].map(([eid, l]) => `${grupos.size > 1 ? `<span class="grp">${esc(empNom(eid) || "")}:</span>` : ""}${l.map((c) => `<button type="button" data-c="${esc(c.id)}" class="${sol === c.id ? "on" : ""}"><i class="can ${c.canal === "Tiendanube" ? "tn" : c.canal === "Mercado Pago" ? "mp" : "ml"}">${c.canal === "Tiendanube" ? "TN" : c.canal === "Mercado Pago" ? "MP" : "ML"}</i>${esc(c.nombre)}</button>`).join("")}`).join("")}</div>`;
   // La semana de un vistazo
-  const heat = (mo, area) => `<span></span>${hs.map((h) => `<span class="hr">${h % 6 === 0 ? h : ""}</span>`).join("")}` + EQ_DIAS.map((d, i) => { const c = porHora(quienes(mo, area, i + 1));
-    return `<button type="button" class="d${i + 1 === dia ? " on" : ""}" data-dia="${i + 1}">${d}</button>${c.map((n, h) => `<i class="${cls(n)}${i + 1 === dia ? " sel" : ""}" title="${d} ${h} h: ${n ? `${n} ${n === 1 ? "persona" : "personas"}` : "nadie"}"></i>`).join("")}`; }).join("");
+  const heat = (mo, area) => `<span></span>${hs.map((h) => `<span class="hr">${h % 6 === 0 ? h : ""}</span>`).join("")}` + EQ_DIAS.map((d, i) => { const l = quienes(mo, area, i + 1), c = porHora(l), av = avisados(mo, l, i + 1);
+    return `<button type="button" class="d${i + 1 === dia ? " on" : ""}" data-dia="${i + 1}">${d}</button>${c.map((n, h) => { const a = !n ? av.filter((x) => x.hs.has(h)) : [];
+      return `<i class="${cls(n)}${a.length ? " fh" : ""}${i + 1 === dia ? " sel" : ""}" title="${d} ${h} h: ${n ? `${n} ${n === 1 ? "persona" : "personas"}` : a.length ? `nadie trabajando, pero las preguntas le llegan a ${esc(a.map((x) => x.m.nombre || x.m.email).join(" y "))}` : "nadie"}"></i>`; }).join("")}`; }).join("");
   const resumen = partes.map(([mo, t, area]) => { const sin = EQ_DIAS.reduce((a, _, i) => a + porHora(quienes(mo, area, i + 1)).filter((n) => !n).length, 0);
     return `<div class="cob-rs"><h3>${t}<small>${sin ? `${num(sin)} h sin nadie en la semana` : "cubierta toda la semana"}</small></h3><div class="cob-heat">${heat(mo, area)}</div></div>`; }).join("");
   // Detalle del día
   const BANDAS = [["Madrugada", 0, 6], ["Mañana", 6, 12], ["Tarde", 12, 18], ["Noche", 18, 24]], fr = (h) => h < 6 || (h >= 12 && h < 18);
   const hh = (x) => `${Math.floor(x)}${x % 1 ? `:${String(Math.round((x % 1) * 60)).padStart(2, "0")}` : ""}`;
   const usados = new Set();
-  const detalle = partes.map(([mo, t, area]) => { const l = quienes(mo, area, dia), c = porHora(l), cub = c.filter(Boolean).length;
-    const per = l.map((x) => { usados.add(x.m); return `<tr class="per"><td class="n"><b>${esc(x.m.nombre || x.m.email)}${x.parcial ? "*" : ""}</b><small>${esc(sol === "*" ? x.donde : x.parcial ? "algunas categorías o publicaciones" : "")}</small></td>${hs.map((h) => { const on = x.d < h + 1 && x.h > h, ini = on && !(x.d < h && x.h > h - 1), fin = on && !(x.d < h + 2 && x.h > h + 1);
-      return `<td class="h${fr(h) ? " fr" : ""}${on ? " on" : ""}${ini ? " ini" : ""}${fin ? " fin" : ""}${dia === hoyDia && h === ahora ? " ahora" : ""}" style="--c:${x.m.color}">${ini ? `<span class="lb">${x.d === 0 && x.h === 24 ? "todo el día" : `${hh(x.d)} a ${hh(x.h)} h`}</span>` : ""}</td>`; }).join("")}</tr>`; }).join("");
+  const detalle = partes.map(([mo, t, area]) => { const l0 = quienes(mo, area, dia), c = porHora(l0), cub = c.filter(Boolean).length, av = avisados(mo, l0, dia);
+    // Quien no trabaja ese día pero recibe las preguntas igual: una fila solo con lo rayado
+    const l = [...l0, ...av.filter((y) => !l0.some((x) => x.m === y.m)).map((y) => ({ m: y.m, d: 0, h: 0, donde: "", parcial: false, solo: true }))];
+    const avDe = (m) => av.find((y) => y.m === m)?.hs ?? null;
+    const per = l.map((x) => { usados.add(x.m); const ah = avDe(x.m); return `<tr class="per"><td class="n"><b>${esc(x.m.nombre || x.m.email)}${x.parcial ? "*" : ""}</b><small>${esc(x.solo ? "no trabaja; le avisan" : sol === "*" ? x.donde : x.parcial ? "algunas categorías o publicaciones" : "")}</small></td>${hs.map((h) => { const on = !x.solo && x.d < h + 1 && x.h > h, ini = on && !(x.d < h && x.h > h - 1), fin = on && !(x.d < h + 2 && x.h > h + 1), a = !on && !!ah?.has(h);
+      return `<td class="h${fr(h) ? " fr" : ""}${on ? " on" : ""}${a ? " fh" : ""}${ini ? " ini" : ""}${fin ? " fin" : ""}${dia === hoyDia && h === ahora ? " ahora" : ""}" style="--c:${x.m.color}">${ini ? `<span class="lb">${x.d === 0 && x.h === 24 ? "todo el día" : `${hh(x.d)} a ${hh(x.h)} h`}</span>` : ""}</td>`; }).join("")}</tr>`; }).join("");
     const cnt = `<tr class="cnt"><td class="n">Personas por hora</td>${c.map((n, h) => `<td class="h${n ? "" : " z"}${dia === hoyDia && h === ahora ? " ahora" : ""}">${n}</td>`).join("")}</tr>`;
     return `<tr class="parte"><td colspan="25">${t}<small class="${cub < 24 ? "mal" : ""}">${cub ? `cubre ${cub} de 24 h` : "sin nadie en todo el día"}</small></td></tr>${per}${cnt}`; }).join("");
   const tabla = `<div class="cob-tw"><table class="cob-t"><thead><tr class="bandas"><th></th>${BANDAS.map(([n, a, b]) => `<th colspan="${b - a}">${n}</th>`).join("")}</tr><tr><th class="n"></th>${hs.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${detalle}</tbody></table></div>`;
   const ley = [...usados].map((m) => { const p = personaDe(m.usuario_id), es = (f.empresas ?? []), n = es.filter((e) => p.en?.[e.id]).map((e) => empNom(e.id));
     return `<span class="eq-quien"><i style="background:${m.color}">${esc(cortos.get(m.id))}</i><span><b>${esc(m.nombre || m.email)}</b><small>${p.rol === "admin" ? "Administrador" : "Operador"}${es.length > 1 && n.length ? ` · ${n.length === es.length ? "todas las empresas" : esc(n.join(", "))}` : ""}</small></span></span>`; }).join("");
   // Celular: la lista del día por parte, con una mini barra de 24 h
-  const movil = partes.map(([mo, t, area]) => { const l = quienes(mo, area, dia), c = porHora(l), sin = []; for (let h = 0; h < 24;) { if (!c[h]) { let e = h; while (e < 24 && !c[e]) e++; sin.push(`${h} a ${e} h`); h = e; } else h++; }
+  const movil = partes.map(([mo, t, area]) => { const l = quienes(mo, area, dia), c = porHora(l), sin = [], av = avisados(mo, l, dia); for (let h = 0; h < 24;) { if (!c[h]) { let e = h; while (e < 24 && !c[e]) e++; sin.push(`${h} a ${e} h`); h = e; } else h++; }
     return `<div class="cob-mv"><b>${t}</b>${l.map((x) => `<div class="x"><i style="background:${x.m.color}"></i><span><b>${esc(x.m.nombre || x.m.email)}</b><small>${x.d === 0 && x.h === 24 ? "todo el día" : `${hh(x.d)} a ${hh(x.h)} h`}${sol === "*" && x.donde !== "todas las cuentas" ? ` · ${esc(x.donde)}` : ""}</small></span><span class="mini">${hs.map((h) => `<i class="${x.d < h + 1 && x.h > h ? "on" : ""}" style="--c:${x.m.color}"></i>`).join("")}</span></div>`).join("")}
-      ${sin.length ? `<div class="x"><i style="background:var(--ladrillo)"></i><span><b style="color:var(--ladrillo)">Sin nadie</b><small>${sin.join(" y ")}</small></span></div>` : ""}</div>`; }).join("");
+      ${av.map((y) => `<div class="x"><i class="fh" style="--c:${y.m.color}"></i><span><b>${esc(y.m.nombre || y.m.email)}</b><small>Fuera de su horario le siguen llegando las preguntas</small></span><span class="mini">${hs.map((h) => `<i class="${y.hs.has(h) ? "fh" : ""}" style="--c:${y.m.color}"></i>`).join("")}</span></div>`).join("")}
+      ${sin.length ? `<div class="x"><i style="background:var(--ladrillo)"></i><span><b style="color:var(--ladrillo)">Sin nadie trabajando</b><small>${sin.join(" y ")}</small></span></div>` : ""}</div>`; }).join("");
+  const hayAv = partes.some(([mo]) => mo === "preguntas") && (f.personas ?? []).some((p) => p.preguntas_siempre && p.tareas?.preg && p.horario?.length && (!cta || p.en?.[cta.empresa_id]));
   const fechaDia = (() => { const d = new Date(Date.now() - 3 * 3600_000); d.setUTCDate(d.getUTCDate() + (dia - hoyDia)); return d.toISOString().slice(0, 10); })();
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Cobertura</h1><p>Quién atiende cada parte, hora por hora. Lo que queda sin nadie les llega a los administradores. Con * los que atienden solo algunas categorías o publicaciones.</p></div></div>
     ${cuentas.length + empsSolas.length > 1 ? solapas : ""}
     <div class="panel cob-caja"><h2>La semana de un vistazo</h2><p class="mut peq" style="margin:0 0 10px">Cada cuadrito es una hora. Tocá un día para ver quién está.</p>
       <div class="cob-res">${resumen || `<p class="mut">Todavía no hay horarios cargados.</p>`}</div>
-      <div class="cob-esc"><span><i style="background:var(--ladrillo)"></i>Nadie</span><span><i class="n1"></i>1 persona</span><span><i class="n2"></i>2</span><span><i class="n3"></i>3 o más</span></div></div>
+      <div class="cob-esc"><span><i style="background:var(--ladrillo)"></i>Nadie</span>${hayAv ? `<span><i class="fh"></i>Nadie trabajando, pero las preguntas le llegan a alguien</span>` : ""}<span><i class="n1"></i>1 persona</span><span><i class="n2"></i>2</span><span><i class="n3"></i>3 o más</span></div></div>
     <div class="panel cob-caja"><div class="cob-dcab"><h2>${EQ_DIAS[dia - 1] === "Mié" ? "Miércoles" : { Lun: "Lunes", Mar: "Martes", Jue: "Jueves", Vie: "Viernes", Sáb: "Sábado", Dom: "Domingo" }[EQ_DIAS[dia - 1]]} ${fechaDMA(fechaDia)}</h2>${dia === hoyDia ? `<span class="mut peq">Hoy · la raya verde es la hora actual</span>` : ""}</div>
       <div class="cob-pc">${tabla}</div><div class="cob-cel">${movil}</div>
+      ${hayAv ? `<p class="mut peq cob-avley"><i class="fh"></i>Rayado: no trabaja, pero le siguen llegando las preguntas para responder o aprobar.</p>` : ""}
       ${ley ? `<div class="eq-leyenda" style="border:0;padding:0"><b class="peq">Quién es cada uno</b><div>${ley}</div></div>` : ""}</div>
     ${f.feriados.length ? `<p class="mut peq">Feriados sin nadie: ${f.feriados.map((x) => `<b>${esc(fechaDMA(x.desde))}</b>`).join(", ")}.</p>` : ""}`;
   $("#main").onclick = (ev) => { const b = ev.target.closest("[data-dia],[data-c]"); if (!b) return; if (b.dataset.dia) S.cobDia = Number(b.dataset.dia); if (b.dataset.c) S.cobCta = b.dataset.c; VISTAS.cobertura(); };
