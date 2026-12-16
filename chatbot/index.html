@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161620";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612161629";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2081,6 +2081,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .eq-dia>button{all:unset;cursor:pointer;display:grid}.eq-dia small{color:var(--piz)}
 .eq-dia span{display:grid;gap:3px}.eq-dia input{font-size:12px;padding:3px;min-width:0;width:100%}
 .eq-aus{padding:0 16px 12px;display:grid;gap:6px;font-size:13.5px}
+.eq-siem{display:flex;gap:10px;align-items:flex-start;margin:0 16px 10px;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;cursor:pointer;font-size:14px}.eq-siem input{margin-top:3px;flex:none}.eq-siem span{display:flex;flex-direction:column;gap:2px;min-width:0}.eq-siem small{color:var(--piz);font-size:13px}
 .eq-aus-i{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--linea);border-radius:10px;padding:7px 10px;flex-wrap:wrap}
 .eq-aus-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.eq-aus-f>*{flex:1 1 150px;min-width:0}.eq-aus-f>button{flex:0 0 auto}
 .eq-llega{padding:12px 16px;display:grid;gap:6px;font-size:14px}.eq-llega ul{margin:0;padding-left:18px}
@@ -3650,7 +3651,7 @@ function eqPintar() {
 function eqEstado() {
   const { p } = eqPersona(S.eq.sel);
   if (!S.eq.cambios || S.eq.cambios.uid !== p.usuario_id) S.eq.cambios = { uid: p.usuario_id, rol: p.rol, niveles: { ...p.niveles }, tareas: { ...p.tareas }, cuentas: JSON.parse(JSON.stringify(p.cuentas ?? {})), empresas: JSON.parse(JSON.stringify(p.empresas ?? {})), en: { ...(p.en ?? { [S.eq.emp]: p.rol }) },
-    opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, plantilla: p.plantilla, sucio: false };
+    opciones: new Set([...p.opciones, ...(p.flags.preg_publicar ? ["+preg_publicar"] : []), ...(p.flags.pv_dev_aprob ? ["+pv_dev_aprob"] : [])]), horario: JSON.parse(JSON.stringify(p.horario ?? [])), fact: { ...(p.fact ?? {}) }, preguntas_siempre: !!p.preguntas_siempre, plantilla: p.plantilla, sucio: false };
   return S.eq.cambios;
 }
 function eqOpsDeNivel(a, n) { return a.ops.filter((o) => n > 0 && o[2] <= Math.max(1, n)).map((o) => o[0]); }
@@ -3695,12 +3696,13 @@ function eqFicha() {
       ${f.areas.filter((a) => eqAreaSirve(a, susEmps.length ? susEmps : emps)).map(area).join("")}</section>
     <section class="eq-blq"><h3>Cuándo trabaja</h3>
       <div class="eq-sem">${EQ_DIAS.map((d, i) => { const x = h(i + 1); return `<div class="eq-dia${x ? " on" : ""}"><button type="button" data-eqdia="${i + 1}"><b>${d}</b>${x ? "" : "<small>No trabaja</small>"}</button>${x ? `<span><input type="time" data-eqh="${i + 1}" data-c="desde" value="${esc(x.desde)}"><input type="time" data-eqh="${i + 1}" data-c="hasta" value="${esc(x.hasta)}"></span>` : ""}</div>`; }).join("")}</div>
+      ${hor.length && f.areas.some((a) => a.k === "preg" && eqAreaSirve(a, susEmps.length ? susEmps : emps)) && (adm || (c.niveles.preg ?? 0) >= 2) ? `<label class="eq-siem"><input type="checkbox" data-eqps${c.preguntas_siempre ? " checked" : ""}> <span><b>Las preguntas le llegan también fuera de este horario</b><small>Las que hay que responder o aprobar le avisan a cualquier hora, aunque no le toquen.</small></span></label>` : ""}
       <p class="mut peq" style="margin:0 16px 10px">${hor.length ? "Fuera de estos horarios no le llegan notificaciones (salvo lo urgente) y lo nuevo pasa a quien esté trabajando." : "Sin horario: le llega todo, a cualquier hora. Tocá los días que trabaja para ponerle horario."}</p>
       <div class="eq-aus"><b>Ausencias y vacaciones</b>${p.ausencias.length ? p.ausencias.map((a) => `<div class="eq-aus-i"><span>${esc(fechaDMA(a.desde))}${a.hasta !== a.desde ? ` al ${esc(fechaDMA(a.hasta))}` : ""}${a.motivo ? ` · ${esc(a.motivo)}` : ""}</span><button type="button" class="enlace" data-eqausx="${a.id}">Quitar</button></div>`).join("") : `<span class="mut peq">No tiene ausencias cargadas.</span>`}
         <div class="eq-aus-f"><input type="date" id="eqAusD" aria-label="Desde"><input type="date" id="eqAusH" aria-label="Hasta"><input id="eqAusM" placeholder="Motivo (opcional)" maxlength="60"><button type="button" class="btn lin chico" data-eqaus>Agregar</button></div></div>
       ${p.especiales.length ? `<div class="eq-aus"><b>Además atiende (casos especiales)</b>${p.especiales.map((e) => `<div class="eq-aus-i"><span>${esc({ preguntas: "Preguntas", mensajes: "Ventas", despacho: "Despacho", reclamos: "Reclamos", devoluciones: "Devoluciones", retiros_full: "Retiros Full" }[e.modulo] ?? e.modulo)}${e.alcance !== "todo" ? ` · ${e.n} ${e.alcance === "categorias" ? "categorías" : "publicaciones"}` : ""}${e.fecha_desde || e.fecha_hasta ? ` · ${esc(fechaDMA(e.fecha_desde) || "…")} al ${esc(fechaDMA(e.fecha_hasta) || "…")}` : ""}</span><button type="button" class="enlace" data-ir="asignaciones">Ver</button></div>`).join("")}</div>` : ""}</section>
     <section class="eq-blq"><h3>Qué le llega</h3><div class="eq-llega">${llega.length ? `<ul>${llega.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<span class="mut">No le llega ninguna tarea: puede entrar y mirar lo que tiene habilitado.</span>`}
-      ${!adm && llega.length ? `<span class="mut peq">${hor.length ? "Solo en su horario. Lo urgente (un reclamo que vence, una factura que no salió) le llega igual." : "A cualquier hora: no tiene horario."}</span>` : ""}</div></section>
+      ${!adm && llega.length ? `<span class="mut peq">${hor.length ? `Solo en su horario${c.preguntas_siempre ? ", salvo las preguntas, que le llegan a cualquier hora" : ""}. Lo urgente (un reclamo que vence, una factura que no salió) le llega igual.` : "A cualquier hora: no tiene horario."}</span>` : ""}</div></section>
     <div class="eq-pie${c.sucio ? " sucio" : ""}" id="eqPie"><span>${c.sucio ? "Hay cambios sin guardar" : "Todo guardado"}</span><button type="button" class="btn pri" data-eqguardar${c.sucio ? "" : " disabled"}>Guardar cambios</button></div>`;
 }
 function eqRepintarFicha() { const st = $("#eqFic")?.scrollTop ?? 0, y = scrollY; $("#eqFic").innerHTML = eqFicha(); $("#eqFic").scrollTop = st; scrollTo(0, y); }
@@ -3735,7 +3737,7 @@ async function eqClic(e) {
     return; }
   const gu = t.closest("[data-eqguardar]"); if (gu) {
     const listo = botonEspera(gu, "Guardando");
-    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, plantilla: c.plantilla }));
+    const y = await seguro(() => api("equipo_ficha_guardar", { cliente_id: S.eq.emp, __cli: S.eq.emp, usuario_id: c.uid, rol: c.rol, en: c.en, niveles: c.niveles, tareas: c.tareas, cuentas: c.cuentas, empresas: c.empresas, opciones: [...c.opciones], horario: c.horario, fact: c.fact, preguntas_siempre: c.preguntas_siempre, plantilla: c.plantilla }));
     if (!y) { listo("Guardar cambios"); return; }
     aviso("Guardado"); S.eq.cambios = null; eqRecargar(); return; }
 }
@@ -3751,6 +3753,7 @@ function eqInput(e) {
     if (!marcadas.length) { t.checked = true; return aviso("Tiene que quedar al menos una cuenta"); }
     c.cuentas[k] = marcadas.length === todas ? null : marcadas; eqSucio(); return; }
   if (t.dataset.eqh) { const x = c.horario.find((y) => y.dia === Number(t.dataset.eqh)); if (x && t.value) { x[t.dataset.c] = t.value; if (e.type === "change") eqSucio(); else { c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } } } return; }
+  if (t.dataset.eqps !== undefined && e.type === "change") { c.preguntas_siempre = t.checked; c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } return; }
   if (t.dataset.eqfact) { if (t.type === "checkbox" && e.type !== "change") return; c.fact[t.dataset.eqfact] = t.type === "checkbox" ? t.checked : t.value.replace(/\D/g, ""); c.sucio = true; const p = $("#eqPie"); if (p) { p.classList.add("sucio"); p.querySelector("span").textContent = "Hay cambios sin guardar"; p.querySelector("button").disabled = false; } }
 }
 async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", { cliente_id: S.eq.emp, __cli: S.eq.emp })); if (!f) return; S.eq.f = f; S.eq.cambios = null; eqPintar(); }
