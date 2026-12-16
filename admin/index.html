@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161819";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161830";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2916,7 +2916,7 @@ const SUBTABS = {
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
   equipo: [["equipo", "Personas"], ["cobertura", "Cobertura"], ["chat", "Chat"], ["calendario", "Calendario"], ["rendimiento", "Desempeño"], ["actividad", "Actividad"]],
-  cuentas: [["cuentas", "Cuentas conectadas"], ["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"], ["rent_fiscal", "Configuración fiscal"]],
+  cuentas: [["cuentas", "Cuentas conectadas"], ["rent_fiscal", "Configuración fiscal"], ["misnotif", "Mis notificaciones"], ["conocimiento", "Bot y conocimiento"], ["material", "Documentación para enviar"], ["listas", "Listas"], ["impresoras", "Impresoras"], ["circuito", "Circuito de despacho"], ["uso", "Plan y uso"], ["config", "Ajustes del bot"]],
 };
 const seccionDe = (t) => t === "bandeja" ? "preguntas" : t === "flex_dev" ? "mensajes" : Object.keys(SUBTABS).find((k) => SUBTABS[k].some((x) => x[0] === t)) ?? t;
 // Operadores: qué ve cada uno sale de Equipo → Permisos (opciones prendidas). La bandeja de Preguntas del operador es "bandeja".
@@ -5343,7 +5343,7 @@ async function irEmpresa(emp, tab) {
   ir(tab);
 }
 // Con varias empresas, Cuentas conectadas y el equipo (Personas y Cobertura) están solo en «Todos mis negocios»
-const SOLO_TODOS = new Set(["cuentas", "equipo", "cobertura"]);
+const SOLO_TODOS = new Set(["cuentas", "equipo", "cobertura", "rent_fiscal"]);
 const cuentasSoloTodos = () => !(S.rol === "admin" && !S.soporte) && !!S.clienteId && (S.yo?.clientes?.length ?? 0) > 1;
 async function aTodos(tab) { elegirCliente("*"); await recargar(); armarSelector(); armarNav(); return ir(tab); }
 VISTAS.cuentas = async () => {
@@ -5373,10 +5373,10 @@ VISTAS.cuentas = async () => {
       const vence = a.dias_vence !== null && a.dias_vence !== undefined && a.dias_vence <= 30;
       const est = !a.conectada ? mal("Sin conectar") : a.dias_vence !== null && a.dias_vence < 0 ? mal("El certificado venció") : vence ? mal("El certificado vence pronto") : ok("Conectada");
       pon("arca", `CUIT ${a.cuit}${(e.ventas ?? []).length > 1 ? " · común a todas las cuentas" : ""}`, est,
-        `<p class="cx-det">${a.delegacion ? "Servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el <b>${dia(a.vence)}</b>${a.dias_vence >= 0 ? ` (en ${num(a.dias_vence)} ${a.dias_vence === 1 ? "día" : "días"})` : ""}` : ""}` : "Sin certificado"}${a.condicion_iva ? ` · ${esc(a.condicion_iva)}` : ""}</p>
+        `<p class="cx-det">${a.delegacion ? "Servicio delegado a Mostrador" : a.alias ? `Certificado «${esc(a.alias)}»${a.vence ? ` · vence el <b>${dia(a.vence)}</b>${a.dias_vence >= 0 ? ` (en ${num(a.dias_vence)} ${a.dias_vence === 1 ? "día" : "días"})` : ""}` : ""}` : "Sin certificado"}${e.fiscal?.condicion ? ` · <b>${esc(FZ_COND[e.fiscal.condicion] ?? e.fiscal.condicion)}</b>` : a.condicion_iva ? ` · ${esc(a.condicion_iva)}` : ""}${e.fiscal?.iibb != null ? ` · Ingresos Brutos ${esc(String(e.fiscal.iibb).replace(".", ","))} %` : ""}</p>
         ${a.ultimo ? `<p class="cx-det">Último comprobante de Mostrador: <b>${esc(a.ultimo.nombre)}</b>, ${fecha(a.ultimo.at)}</p>` : ""}
         ${vence || !a.conectada ? `<p class="cx-det">${!a.conectada ? "Sin la conexión con ARCA no se puede facturar." : "Si vence, se frena la facturación. Con la delegación a Mostrador no vence nunca: pedíselo a quien administra Mostrador."}</p>` : ""}${usa(["Facturación"])}`,
-        b("Ver en Facturación", `data-ir-emp="fact_config"`), !a.conectada || vence);
+        b("Ver en Facturación", `data-ir-emp="fact_config"`) + b("Configuración fiscal", `data-fzir="${esc(e.id)}"`), !a.conectada || vence);
     }
     // MercadoLibre, cada cuenta con su Mercado Pago (es el mismo usuario)
     const mpUsados = new Set();
@@ -5502,6 +5502,7 @@ VISTAS.cuentas = async () => {
     const d = el.dataset, emp = d.emp || el.closest("[data-cxemp]")?.dataset.cxemp;
     if (d.nueva) return conectarNueva(emp, d.nueva);
     if (d.irEmp) return irEmpresa(emp, d.irEmp);
+    if (d.fzir) { S.fzSel = d.fzir; return ir("rent_fiscal"); }
     if (d.ed) {
       let c = (S.res?.cuentas ?? []).find((x) => x.id === d.ed);
       if (!c) { const rr = await seguro(() => api("resumen", { cliente_id: emp, __cli: emp })); c = (rr?.cuentas ?? []).find((x) => x.id === d.ed); }
@@ -8936,7 +8937,7 @@ const SERV_TXT = { facturacion: "Factura en ARCA los cobros de Mercado Pago (QR,
 const ML_TODOS = ["preguntas", "mensajes", "despacho", "devoluciones", "rentabilidad"];
 const VISTA_ML = { config: ["preguntas", "mensajes"], cuentas: ML_TODOS, conocimiento: ["preguntas", "mensajes"], listas: ["despacho"], asignaciones: ML_TODOS };
 const SERV_VISTA = { oportunidades: "rentabilidad", rentabilidad: "rentabilidad", rent_simulador: "rentabilidad", rent_precios: "rentabilidad", rent_publicidad: "rentabilidad", rent_envio: "rentabilidad", rent_juntos: "rentabilidad",
-  rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad", rent_fiscal: "rentabilidad",
+  rent_compras: "rentabilidad", rent_productos: "rentabilidad", rent_reposicion: "rentabilidad", rent_publicaciones: "rentabilidad", rent_revisiones: "rentabilidad",
   facturacion: "facturacion", fact_cobros: "facturacion", fact_por_emitir: "facturacion", fact_revisar: "facturacion", fact_error: "facturacion", fact_emitidas: "facturacion", fact_nc: "facturacion", fact_reglas: "facturacion", fact_config: "facturacion",
   tiendanube: "tiendanube", correo: "correo", chat: "equipo", calendario: "equipo", rendimiento: "equipo", numeros: "equipo" };
 function servActuales() {
@@ -16376,32 +16377,64 @@ function editarComposicion(x, todas) {
 }
 
 // ---------- Configuración fiscal por razón social ----------
+// Configuración fiscal: en «Todos mis negocios», una tarjeta por empresa (con varias empresas no está adentro de cada una)
+const fzEmpresas = () => S.rol === "admin" && !S.soporte ? (S.empSel ? [S.empSel] : []) : S.clienteId ? [S.clienteId] : (S.yo?.clientes ?? []).filter((x) => x.rol === "admin").map((x) => x.id);
+const fzConRent = (id) => S.rol === "admin" && !S.soporte ? true : !!clienteYo(id)?.servicios?.includes("rentabilidad");
+const fzApi = (accion, emp, datos = {}) => api(accion, { cliente_id: emp, __cli: emp, ...datos });
 VISTAS.rent_fiscal = async () => {
+  if (cuentasSoloTodos()) { S.fzSel = S.clienteId; return aTodos("rent_fiscal"); }
   if (sinEmpRent("Configuración fiscal")) return;
-  if (!$("#fzCaja")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración fiscal</h1><p>Los impuestos de la empresa. Los usa Rentabilidad para saber qué impuestos se recuperan y cuáles son costo.</p></div></div><div id="fzCaja">${buscandoTxt("Consultando ARCA")}</div>`;
-  const r = await seguro(() => rApi("fiscal_ver")); if (!r || S.tab !== "rent_fiscal") return;
-  fzPintar(r.empresa);
+  const ids = fzEmpresas();
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración fiscal</h1><p>Los impuestos de cada empresa. Los usa Rentabilidad para saber qué impuestos se recuperan y cuáles son costo.</p></div></div><div id="fzFil"></div><div id="fzCaja">${buscandoTxt("Consultando ARCA")}</div>`;
+  const rs = await Promise.all(ids.map((id) => seguro(() => fzApi("fiscal_ver", id)).then((r) => r?.empresa ?? null)));
+  if (S.tab !== "rent_fiscal") return;
+  S.fzList = rs.filter(Boolean);
+  fzPintarTodo();
 };
 const FZ_COND = { ri: "Responsable Inscripto", monotributo: "Monotributo", exento: "Exento", no_inscripto: "No inscripto en IVA" };
 const fzCond = (v) => FZ_COND[v] ?? "—", fzGan = (v) => v === true ? "Inscripta" : v === false ? "No inscripta" : "—";
 const fzFecha = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${fechaDMA(new Date(d.getTime() - 3 * 3600_000).toISOString().slice(0, 10))} a las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" })}`; };
-function fzPintar(e) {
-  S.fz = e;
-  const a = e.arca ?? {}, m = e.mano ?? {};
+const fzAtencion = (e) => !!e.aviso?.cambios?.length || (fzConRent(e.cliente_id) && e.alicuota_iibb == null);
+const fzCorto = (n) => String(n ?? "").replace(/\s+S\.?R\.?L\.?$|\s+S\.?A\.?$/i, "");
+function fzPintarTodo() {
+  const l = S.fzList ?? [], sel = S.fzSel && (S.fzSel === "atencion" || l.some((e) => e.cliente_id === S.fzSel)) ? S.fzSel : "*", aten = l.filter(fzAtencion).length;
+  $("#fzFil").innerHTML = l.length > 1 ? `<div class="m-fil" style="margin:0 0 14px">${[["*", `Todas (${l.length})`], ...l.map((e) => [e.cliente_id, e.nombre]), ...(aten ? [["atencion", `Necesitan atención (${aten})`]] : [])].map(([k, t]) => `<button type="button" class="${k === sel ? "on" : ""}" data-fzfil="${esc(k)}">${esc(t)}</button>`).join("")}</div>` : "";
+  const vis = l.filter((e) => sel === "*" || (sel === "atencion" ? fzAtencion(e) : e.cliente_id === sel));
+  $("#fzCaja").innerHTML = vis.length ? vis.map(fzTarjeta).join("") : `<p class="mut">No hay empresas para mostrar.</p>`;
+  $("#fzFil").onclick = (ev) => { const b = ev.target.closest("[data-fzfil]"); if (!b) return; S.fzSel = b.dataset.fzfil; fzPintarTodo(); };
+  const reemplazar = (x) => { S.fzList = (S.fzList ?? []).map((e) => e.cliente_id === x.cliente_id ? x : e); fzPintarTodo(); };
+  const guardar = async (emp, datos) => { const x = await seguro(() => fzApi("fiscal_guardar", emp, datos)); if (x) { S.rentCfg = null; reemplazar(x.empresa); aviso("Guardado"); } };
+  $("#fzCaja").onclick = async (ev) => {
+    const t = ev.target, sec = t.closest("[data-fzemp]"); if (!sec) return; const emp = sec.dataset.fzemp, e = (S.fzList ?? []).find((x) => x.cliente_id === emp);
+    if (t.closest("[data-fzconsultar]")) { t.disabled = true; t.textContent = "Consultando…"; const x = await seguro(() => fzApi("fiscal_consultar", emp)); if (x) { S.rentCfg = null; reemplazar(x.empresa); aviso("Consultado en ARCA"); } else { t.disabled = false; t.textContent = "Consultar ARCA ahora"; } return; }
+    if (t.closest("[data-fzok]")) { const x = await seguro(() => fzApi("fiscal_aviso_ok", emp)); if (x) reemplazar(x.empresa); return; }
+    const ar = t.closest("[data-fzarca]"); if (ar) return guardar(emp, { campo: ar.dataset.fzarca, valor: null });
+    const mn = t.closest("[data-fzmano]"); if (mn) { const k = mn.dataset.fzmano; return guardar(emp, { campo: k, valor: k === "condicion" ? (e?.arca?.condicion ?? "ri") : (e?.arca?.ganancias ?? true) }); }
+  };
+  $("#fzCaja").onchange = (ev) => {
+    const t = ev.target, sec = t.closest("[data-fzemp]"); if (!sec) return; const emp = sec.dataset.fzemp;
+    if (t.dataset.fzsel === "condicion") return guardar(emp, { campo: "condicion", valor: t.value });
+    if (t.dataset.fzsel === "ganancias") return guardar(emp, { campo: "ganancias", valor: t.value === "1" });
+    if (t.dataset.fz === "iibb") { const v = t.value.trim(); return guardar(emp, { campo: "iibb", valor: v === "" ? null : nAR(v) }); }
+    if (t.dataset.fz === "dyc") return guardar(emp, { campo: "dyc", valor: nAR(t.value) });
+  };
+}
+function fzTarjeta(e) {
+  const a = e.arca ?? {}, m = e.mano ?? {}, rent = fzConRent(e.cliente_id);
   const dato = (k, titulo, txt, extra = "") => {
     const mn = m[k], arcaTxt = k === "condicion" ? fzCond(a[k]) : fzGan(a[k]);
     if (mn) return `<div class="fz-dato fz-mano"><div class="fz-l">${titulo} <span class="fz-tag mano">corregido a mano</span></div>
-      <div class="fz-v">${k === "condicion" ? `<select data-fzsel="condicion">${Object.entries(FZ_COND).map(([v, t]) => `<option value="${v}"${mn.v === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<select data-fzsel="ganancias"><option value="1"${mn.v ? " selected" : ""}>Inscripta</option><option value="0"${mn.v ? "" : " selected"}>No inscripta</option></select>`}
+      <div class="fz-v">${k === "condicion" ? `<select data-fzsel="condicion" aria-label="${titulo}">${Object.entries(FZ_COND).map(([v, t]) => `<option value="${v}"${mn.v === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : `<select data-fzsel="ganancias" aria-label="${titulo}"><option value="1"${mn.v ? " selected" : ""}>Inscripta</option><option value="0"${mn.v ? "" : " selected"}>No inscripta</option></select>`}
         <button type="button" class="enlace" data-fzarca="${k}">Volver a lo que dice ARCA</button></div>
       <div class="fz-o">Lo cambió ${esc(mn.por_nombre ?? "alguien")} el ${esc(fechaDMA(String(mn.at).slice(0, 10)))}. ARCA dice <b>${esc(arcaTxt)}</b>: mientras esté a mano, la consulta diaria no lo pisa.</div></div>`;
     return `<div class="fz-dato"><div class="fz-l">${titulo}</div><div class="fz-v"><b>${esc(txt)}</b><button type="button" class="enlace" data-fzmano="${k}">Corregir a mano</button></div>${extra}</div>`;
   };
   const ganExtra = a.ganancias === true ? `<div class="fz-o">Lo que retienen a cuenta de Ganancias se recupera.</div>` : a.ganancias === false ? `<div class="fz-o">Lo que retienen a cuenta de Ganancias es costo.</div>` : "";
-  const aviso = e.aviso?.cambios?.length ? `<div class="fz-aviso"><b>ARCA cambió ${e.aviso.cambios.length > 1 ? "datos fiscales" : e.aviso.cambios[0].campo === "condicion" ? "la condición frente al IVA" : "la inscripción en Ganancias"}.</b> ${e.aviso.cambios.map((c) => `En la consulta del ${esc(fechaDMA(e.aviso.dia))}, ${c.campo === "condicion" ? "la condición frente al IVA" : "Ganancias"} figura como <b>${esc(c.campo === "condicion" ? fzCond(c.ahora) : fzGan(c.ahora))}</b>; antes era <b>${esc(c.campo === "condicion" ? fzCond(c.antes) : fzGan(c.antes))}</b>.${c.a_mano ? " Como está corregido a mano, no se cambió." : ""}`).join(" ")} ${e.aviso.cambios.some((c) => !c.a_mano) ? "Desde ese día, Rentabilidad usa el dato nuevo; los meses anteriores no cambian." : ""}
+  const aviso = e.aviso?.cambios?.length ? `<div class="fz-aviso"><b>ARCA cambió ${e.aviso.cambios.length > 1 ? "datos fiscales" : e.aviso.cambios[0].campo === "condicion" ? "la condición frente al IVA" : "la inscripción en Ganancias"}.</b> ${e.aviso.cambios.map((c) => `En la consulta del ${esc(fechaDMA(e.aviso.dia))}, ${c.campo === "condicion" ? "la condición frente al IVA" : "Ganancias"} figura como <b>${esc(c.campo === "condicion" ? fzCond(c.ahora) : fzGan(c.ahora))}</b>; antes era <b>${esc(c.campo === "condicion" ? fzCond(c.antes) : fzGan(c.antes))}</b>.${c.a_mano ? " Como está corregido a mano, no se cambió." : ""}`).join(" ")} ${e.aviso.cambios.some((c) => !c.a_mano) && rent ? "Desde ese día, Rentabilidad usa el dato nuevo; los meses anteriores no cambian." : ""}
     <div class="fz-acc"><button type="button" class="btn lin chico" data-fzok>Entendido</button>${e.aviso.cambios.some((c) => !c.a_mano) ? `<button type="button" class="btn lin chico" data-fzmano="${e.aviso.cambios.find((c) => !c.a_mano).campo}">No es así: corregir a mano</button>` : ""}</div></div>` : "";
   const num = (v) => v == null || v === "" ? "" : String(v).replace(".", ",");
-  $("#fzCaja").innerHTML = `<section class="fz-emp">
-    <div class="fz-c"><h2>${esc(e.nombre)}</h2><small>${e.cuit ? `CUIT ${esc(e.cuit)}` : "Sin CUIT"}${e.canales.length ? ` · cuentas: ${esc(e.canales.join(", "))}` : ""}</small></div>
+  return `<section class="fz-emp" data-fzemp="${esc(e.cliente_id)}">
+    <div class="fz-c"><h2>${esc(e.nombre)}</h2><small>${e.cuit ? `CUIT ${esc(e.cuit)}` : "Sin CUIT"}${e.canales.length ? ` · ${esc(e.canales.join(", "))}` : ""}${rent ? "" : " · sin Rentabilidad"}</small></div>
     ${aviso}
     <div class="fz-cols">
       <div class="fz-col"><h3>Lo trae ARCA <span class="fz-tag arca">automático</span></h3>
@@ -16409,30 +16442,16 @@ function fzPintar(e) {
         ${dato("condicion", "Condición frente al IVA", fzCond(a.condicion))}
         ${dato("ganancias", "Ganancias", fzGan(a.ganancias), ganExtra)}
         <button type="button" class="btn lin chico" data-fzconsultar>Consultar ARCA ahora</button></div>
-      <div class="fz-col"><h3>Lo cargás vos <span class="fz-tag mano">a mano</span></h3>
+      ${rent ? `<div class="fz-col"><h3>Lo cargás vos <span class="fz-tag mano">a mano</span></h3>
         <p class="fz-q">No lo informa nadie: sale de tus declaraciones juradas.</p>
-        <div class="fz-dato"><div class="fz-l">Alícuota de Ingresos Brutos</div><div class="fz-v"><span class="fz-inp"><input id="fzIibb" inputmode="decimal" value="${esc(num(e.alicuota_iibb))}" aria-label="Alícuota de Ingresos Brutos" placeholder="—">%</span></div>
+        <div class="fz-dato"><div class="fz-l">Alícuota de Ingresos Brutos</div><div class="fz-v"><span class="fz-inp"><input data-fz="iibb" inputmode="decimal" value="${esc(num(e.alicuota_iibb))}" aria-label="Alícuota de Ingresos Brutos" placeholder="—">%</span></div>
           ${e.alicuota_iibb == null ? `<div class="fz-o" style="color:var(--ladrillo)">Falta cargarla: mientras tanto, Rentabilidad no descuenta Ingresos Brutos.</div>` : `<div class="fz-o">La de la declaración jurada mensual. En Convenio Multilateral, la promedio.</div>`}</div>
-        <div class="fz-dato"><div class="fz-l">Débitos y créditos a cuenta de Ganancias</div><div class="fz-v"><span class="fz-inp"><input id="fzDyc" inputmode="decimal" value="${esc(num(e.pct_dyc))}" aria-label="Débitos y créditos a cuenta de Ganancias">%</span></div><div class="fz-o">33 % es lo general. Con certificado MiPyME puede ser más.</div></div>
-        ${e.actualizado_por ? `<div class="fz-o">Cambiado por ${esc(e.actualizado_por)} el ${esc(fechaDMA(String(e.actualizado_at).slice(0, 10)))}.</div>` : ""}</div>
+        <div class="fz-dato"><div class="fz-l">Débitos y créditos a cuenta de Ganancias</div><div class="fz-v"><span class="fz-inp"><input data-fz="dyc" inputmode="decimal" value="${esc(num(e.pct_dyc))}" aria-label="Débitos y créditos a cuenta de Ganancias">%</span></div><div class="fz-o">33 % es lo general. Con certificado MiPyME puede ser más.</div></div>
+        ${e.actualizado_por ? `<div class="fz-o">Cambiado por ${esc(e.actualizado_por)} el ${esc(fechaDMA(String(e.actualizado_at).slice(0, 10)))}.</div>` : ""}</div>`
+      : `<div class="fz-col" style="opacity:.65"><h3>Lo cargás vos</h3><p class="fz-q">Se usa cuando la empresa tenga Rentabilidad. Por ahora no hace falta cargar nada.</p></div>`}
     </div>
     ${e.historial?.length ? `<details class="fz-hist"><summary>Historial</summary><ul>${e.historial.map((h) => `<li>${esc(fechaDMA(String(h.at).slice(0, 10)))} · ${esc(h.txt)}</li>`).join("")}</ul></details>` : ""}
   </section>`;
-  const guardar = async (datos) => { const x = await seguro(() => rApi("fiscal_guardar", datos)); if (x) { S.rentCfg = null; fzPintar(x.empresa); aviso("Guardado"); } };
-  $("#fzCaja").onclick = async (ev) => {
-    const t = ev.target;
-    if (t.closest("[data-fzconsultar]")) { t.disabled = true; t.textContent = "Consultando…"; const x = await seguro(() => rApi("fiscal_consultar")); if (x) { S.rentCfg = null; fzPintar(x.empresa); aviso("Consultado en ARCA"); } else { t.disabled = false; t.textContent = "Consultar ARCA ahora"; } return; }
-    if (t.closest("[data-fzok]")) { const x = await seguro(() => rApi("fiscal_aviso_ok")); if (x) fzPintar(x.empresa); return; }
-    const ar = t.closest("[data-fzarca]"); if (ar) return guardar({ campo: ar.dataset.fzarca, valor: null });
-    const mn = t.closest("[data-fzmano]"); if (mn) { const k = mn.dataset.fzmano; return guardar({ campo: k, valor: k === "condicion" ? (S.fz.arca?.condicion ?? "ri") : (S.fz.arca?.ganancias ?? true) }); }
-  };
-  $("#fzCaja").onchange = (ev) => {
-    const t = ev.target;
-    if (t.dataset.fzsel === "condicion") return guardar({ campo: "condicion", valor: t.value });
-    if (t.dataset.fzsel === "ganancias") return guardar({ campo: "ganancias", valor: t.value === "1" });
-    if (t.id === "fzIibb") { const v = t.value.trim(); return guardar({ campo: "iibb", valor: v === "" ? null : nAR(v) }); }
-    if (t.id === "fzDyc") return guardar({ campo: "dyc", valor: nAR(t.value) });
-  };
 }
 
 // ---------- Ordenar tablas por columna (tocar el título: ascendente / descendente) ----------
@@ -17100,7 +17119,7 @@ function leerDespacho(t) {
 function vistasPermitidas() {
   const mods = modsActuales();
   let l;
-  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "cuentas"); }
+  if (esOp()) { l = [...opsOp()].flatMap((k) => OPC_VISTAS[k] ?? []); if ((S.yo?.clientes ?? []).some((x) => x.rol === "admin")) l.push("equipo", "cobertura", "cuentas", "rent_fiscal"); }
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else {
     l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
