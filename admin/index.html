@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612162101";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612162103";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -14586,6 +14586,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 function abrirDesdeEnlace(h) {
   // Dueño de la app: una notificación de Salud abre ese problema
   { const m = String(h || "").match(/^#salud(?:\/(\d+))?/); if (m && S.rol === "admin" && !S.soporte) { S.saludVista = null; S.saludDet = m[1] ?? null; ir("salud"); return true; } }
+  // Equipo con una persona abierta (desde Actividad: «Cambió la ficha de una persona»)
+  { const m = String(h || "").match(/^#equipo\/([0-9a-f-]{36})/); if (m) { S.eq = { ...(S.eq ?? {}), sel: m[1], emp: empEquipo() }; ir("equipo"); return true; } }
   // Atajo del ícono de la app: Ventas con el escáner de etiquetas abierto
   if (String(h || "") === "#escanear") {
     if (!vistasPermitidas().has("mensajes")) return false;
