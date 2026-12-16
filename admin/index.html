@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161609";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612161611";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -3605,6 +3605,7 @@ function empEquipo() {
   return (S.clienteId && clienteYo(S.clienteId)?.rol === "admin" ? S.clienteId : yo.find((x) => x.rol === "admin")?.id) || S.clienteId || null;
 }
 VISTAS.equipo = async () => {
+  if (cuentasSoloTodos()) return aTodos("equipo");
   const emp = empEquipo();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1><p>Elegí un cliente arriba a la izquierda para ver y sumar a su equipo.</p></div></div>`; return; }
   if (!$("#eqApp")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Equipo</h1></div></div><p class="mut">${buscandoTxt("Leyendo el equipo")}</p>`;
@@ -3758,6 +3759,7 @@ async function eqRecargar() { const f = await seguro(() => api("equipo_ficha", {
 // por parte, según cuánta gente hay) y abajo el detalle del día elegido (una fila por persona con sus 24 horas).
 // «Todo junto» (todas las empresas y cuentas) va primero; después, una solapa por cuenta.
 VISTAS.cobertura = async () => {
+  if (cuentasSoloTodos()) return aTodos("cobertura");
   const emp = empEquipo();
   const [r, f] = await Promise.all([seguro(() => api("equipo", { cliente_id: emp, __cli: emp })), seguro(() => api("equipo_ficha", { cliente_id: emp, __cli: emp }))]);
   if (!r || !f || S.tab !== "cobertura") return;
@@ -5290,9 +5292,12 @@ async function irEmpresa(emp, tab) {
   else if (S.clienteId !== emp && clienteYo(emp)) { elegirCliente(emp); await recargar(); armarSelector(); armarNav(); }
   ir(tab);
 }
+// Con varias empresas, Cuentas conectadas y el equipo (Personas y Cobertura) están solo en «Todos mis negocios»
+const SOLO_TODOS = new Set(["cuentas", "equipo", "cobertura"]);
 const cuentasSoloTodos = () => !(S.rol === "admin" && !S.soporte) && !!S.clienteId && (S.yo?.clientes?.length ?? 0) > 1;
+async function aTodos(tab) { elegirCliente("*"); await recargar(); armarSelector(); armarNav(); return ir(tab); }
 VISTAS.cuentas = async () => {
-  if (cuentasSoloTodos()) { elegirCliente("*"); await recargar(); armarSelector(); armarNav(); return ir("cuentas"); }
+  if (cuentasSoloTodos()) return aTodos("cuentas");
   const pedida = S.rol === "admin" && !S.soporte ? S.empSel || null : null;
   if (!$("#cxGrid")) $("#main").innerHTML = `<div class="cabecera"><div><h1>Cuentas conectadas</h1></div></div><div class="panel" id="cxGrid">${buscandoTxt("Revisando las conexiones")}</div>`;
   const r = await seguro(() => api("conexiones", { empresa: pedida }, 60_000));
@@ -17012,7 +17017,7 @@ function vistasPermitidas() {
   else if (S.rol === "admin" && !S.soporte) l = TABS_APP.map((t) => t[0]).filter((t) => t !== "-");
   else l = [...TABS.filter((t) => t[4] !== "op").map((t) => t[0]), ...Object.values(SUBTABS).flat().map((x) => x[0]), "primeros_pasos"];
   l.push("misnotif");
-  return new Set(l.filter((t) => VISTAS[t] && !(t === "cuentas" && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
+  return new Set(l.filter((t) => VISTAS[t] && !(SOLO_TODOS.has(t) && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
 // Notificación tocada con la app ya abierta: llega la dirección completa; se usa solo lo que va después de "#"
 navigator.serviceWorker?.addEventListener("message", (e) => {
