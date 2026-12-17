@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170703";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171152";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -6114,7 +6114,7 @@ VISTAS.envios_correo = async () => {
       <p class="peq mut" style="margin:0">De todas tus cuentas.${st.correo ? "" : " Correo Argentino no aparece porque no hay una cuenta de Correo conectada."}${st.hayFlex ? "" : " Flex no aparece porque la cuenta no tiene Envíos Flex activo en MercadoLibre."}</p>
       ${st.correo ? `<span class="et">Las publicaciones nuevas</span>
       <div class="ec-seg" id="ecNv"><button type="button" data-v="marcadas" class="${st.modo !== "todas" ? "on" : ""}">No cotizan</button><button type="button" data-v="todas" class="${st.modo === "todas" ? "on" : ""}">Se cotizan con Correo</button></div>` : ""}
-      <div class="ec-barra"><input type="search" id="ecQ" placeholder="Buscar por título o código" aria-label="Buscar publicación"></div>
+      <div class="ec-barra"><input type="search" id="ecQ" placeholder="Buscar por título, SKU o código" aria-label="Buscar publicación"></div>
       <div class="peq mut" id="ecRs"></div><div id="ecL"><p class="mut">Buscando tus publicaciones con entrega a acordar…</p></div>
       <div class="imp-bt"><button class="btn pri" type="button" id="ecG2">Guardar</button></div></section>
     <section class="panel" data-sec="tar"><h3 style="margin-top:0">Tarifas Flex</h3>
@@ -6193,12 +6193,12 @@ VISTAS.envios_correo = async () => {
     if (!st.pubs) return;
     if (!st.pubs.length) { $("#ecL").innerHTML = `<p class="mut">No tenés publicaciones activas con la entrega a acordar con el vendedor. Solo esas se cotizan.</p>`; $("#ecRs").textContent = ""; return; }
     const q = st.q.trim().toLowerCase();
-    const vis = st.pubs.filter((p) => !q || p.titulo.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+    const vis = st.pubs.filter((p) => !q || p.titulo.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || String(p.sku ?? "").toLowerCase().includes(q));
     const cnt = { c: 0, f: 0 }; for (const p of st.pubs) { const v = val(p); if (v.m === "c" && st.correo && p.paquete) cnt.c++; if (v.m === "f") cnt.f++; }
     $("#ecRs").textContent = `${st.pubs.length} publicaciones a acordar · ${cnt.f} con Flex${st.correo ? ` · ${cnt.c} con Correo` : ""}.`;
     $("#ecL").innerHTML = vis.map((p) => { const v = val(p), m = v.m === "c" && !(st.correo && p.paquete) ? "n" : v.m;
       const sinMed = st.correo && !p.paquete;
-      return `<div class="ec-pub2" data-id="${esc(p.id)}">${foto(p.foto, "pb-ft")}<span class="pb-tx"><b>${esc(p.titulo)}</b><small>${esc(p.id)}${p.cuenta ? ` · ${esc(p.cuenta)}` : ""}${st.correo && p.paquete ? ` · ${num(p.paquete.peso_g)} g · ${p.paquete.alto} × ${p.paquete.ancho} × ${p.paquete.largo} cm` : ""}${sinMed ? ` · <span style="color:var(--ladrillo)">sin peso y medidas: no se puede cotizar con Correo</span>` : ""}</small></span>
+      return `<div class="ec-pub2" data-id="${esc(p.id)}">${foto(p.foto, "pb-ft")}<span class="pb-tx"><b>${esc(p.titulo)}</b><small>${p.sku ? `SKU ${esc(p.sku)} · ` : `Sin SKU · `}${esc(p.id)}${p.cuenta ? ` · ${esc(p.cuenta)}` : ""}${st.correo && p.paquete ? ` · ${num(p.paquete.peso_g)} g · ${p.paquete.alto} × ${p.paquete.ancho} × ${p.paquete.largo} cm` : ""}${sinMed ? ` · <span style="color:var(--ladrillo)">sin peso y medidas: no se puede cotizar con Correo</span>` : ""}</small></span>
         <div class="ec-met"><span class="ec-seg"><button type="button" data-m="n" class="${m === "n" ? "on n" : ""}">No cotiza</button>${st.correo ? `<button type="button" data-m="c" class="${m === "c" ? "on c" : ""}" ${p.paquete ? "" : `disabled title="Faltan el peso y las medidas del paquete"`}>Correo</button>` : ""}${st.hayFlex || m === "f" ? `<button type="button" data-m="f" class="${m === "f" ? "on f" : ""}" ${st.hayFlex ? "" : "disabled"}>Flex</button>` : ""}</span>
         ${st.correo ? `<button type="button" class="btn lin chico" data-med>${p.paquete ? "Medidas" : "Cargar medidas"}</button>` : ""}
         ${m === "f" ? `<label class="peq">Tarifa <select data-t>${st.tarifas.map((t) => `<option value="${esc(t.id)}" ${(v.t ?? st.tarifas[0]?.id) === t.id ? "selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select></label>
