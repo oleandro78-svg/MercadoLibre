@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172253";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172259";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1938,6 +1938,10 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .mm-menu .mm-emo button.on{background:var(--pino-2)}
 .mm-menu .mm-emo .mm-mas{width:34px;height:34px;background:var(--sup2);color:var(--piz);font-size:22px}
 .ch-fotos img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* Deslizar para responder */
+.ch-msjs .ch-b{touch-action:pan-y}.ch-b.deslizando{will-change:transform}
+.ch-desl{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,20,26,.18);color:#fff;opacity:0;pointer-events:none;transform:scale(0)}
+.ch-desl.on{background:rgba(11,20,26,.34)}
 /* Reacción pegada al globo */
 .ch-b.con-reac{margin-bottom:18px}
 .ch-reac{all:unset;cursor:pointer;position:absolute;bottom:-16px;left:8px;display:inline-flex;align-items:center;gap:2px;background:var(--wa-entra);border:1px solid var(--linea);border-radius:999px;padding:0 6px;font-size:14px;line-height:22px;box-shadow:var(--wa-sombra);white-space:nowrap;z-index:1}
@@ -2334,7 +2338,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172253"></script>
+<script src="../chatbot/skins/skins.js?v=202612172259"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -10624,6 +10628,50 @@ function escucharMenuChat(caja, st, accion) {
       else accion(k, m);
     }, false, pie);
   });
+  deslizarResponder(caja, (b) => { const m = st.msjs.find((x) => `cm-${x.id}` === b.id); if (m && !m.aviso) accion("responder", m); });
+}
+// Deslizar un mensaje hacia la derecha para responderlo, con las medidas del gesto de WhatsApp en Android:
+// el globo sigue al dedo hasta 130 px como máximo; la flecha aparece a los 30 px y crece en 180 ms;
+// a los 100 px queda «armado» (vibra una vez); al soltar vuelve a su lugar en 250 ms y, si estaba armado, responde.
+const DESL = { max: 130, armar: 100, icono: 30, crecer: 180, volver: 250 };
+function deslizarResponder(caja, responder) {
+  let b = null, id = null, x0 = 0, y0 = 0, dx = 0, activo = false, armado = false, ico = null, t0 = 0, cuadro = 0, soltado = 0;
+  const flecha = () => {
+    if (!ico) { ico = document.createElement("div"); ico.className = "ch-desl"; ico.innerHTML = ICO_RESP_WA; document.body.appendChild(ico); }
+    const r = b.getBoundingClientRect(), c = caja.getBoundingClientRect();
+    ico.style.top = `${r.top + r.height / 2 - 17}px`; ico.style.left = `${c.left + 14}px`;
+    const p = dx < DESL.icono ? 0 : Math.min(1, (performance.now() - t0) / DESL.crecer);
+    ico.style.opacity = p; ico.style.transform = `scale(${(armado ? 1.15 : 1) * p})`; ico.classList.toggle("on", armado);
+    if (activo && p < 1 && dx >= DESL.icono) cuadro = requestAnimationFrame(flecha);
+  };
+  const fin = (cancelado) => {
+    if (!b) return;
+    const el = b, hacer = activo && armado && !cancelado; cancelAnimationFrame(cuadro);
+    if (activo) { soltado = Date.now(); el.style.transition = `transform ${DESL.volver}ms cubic-bezier(.2,.8,.2,1)`; el.style.transform = ""; setTimeout(() => { el.style.transition = ""; el.classList.remove("deslizando"); }, DESL.volver + 20); }
+    if (ico) { const i = ico; ico = null; i.style.transition = `opacity ${DESL.volver}ms, transform ${DESL.volver}ms`; i.style.opacity = 0; i.style.transform = "scale(.4)"; setTimeout(() => i.remove(), DESL.volver + 20); }
+    try { if (id != null) caja.releasePointerCapture(id); } catch {}
+    b = null; id = null; activo = false; armado = false; dx = 0;
+    if (hacer) responder(el);
+  };
+  caja.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" || b) return; const x = e.target.closest(".ch-b[id^='cm-']"); if (!x) return; b = x; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; activo = false; armado = false; });
+  caja.addEventListener("pointermove", (e) => {
+    if (!b || e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!activo) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { b = null; return; }   // está corriendo la conversación
+      if (mx < 12 || Math.abs(mx) < Math.abs(my) * 1.5) return;
+      activo = true; b.classList.add("deslizando"); b.classList.remove("apretado"); document.querySelector(".mm-menu")?.remove(); try { caja.setPointerCapture(id); } catch {}
+    }
+    e.preventDefault();
+    const antes = dx; dx = Math.max(0, Math.min(DESL.max, mx - 12));
+    b.style.transform = `translateX(${dx}px)`;
+    if (antes < DESL.icono && dx >= DESL.icono) t0 = performance.now();
+    const ar = dx >= DESL.armar; if (ar && !armado) { try { navigator.vibrate?.(12); } catch {} } armado = ar;
+    cancelAnimationFrame(cuadro); flecha();
+  });
+  caja.addEventListener("pointerup", () => fin(false)); caja.addEventListener("pointercancel", () => fin(true));
+  // Después de deslizar, el toque no abre fotos ni fichas
+  caja.addEventListener("click", (e) => { if (e.isTrusted && Date.now() - soltado < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
 // Hoja de emojis para reaccionar: buscador, los de la fila, los que más usa la persona y el resto por categoría
 const EMOJIS_MAS = [
