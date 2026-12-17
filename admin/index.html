@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171418";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171432";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1857,6 +1857,32 @@ body.div-arrastre,body.div-arrastre *{cursor:col-resize!important;user-select:no
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
 body.verificando #ingreso{visibility:hidden}
 .fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
+/* Ayuda en la pantalla (botón «?») */
+.ay-bt{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--cielo);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-weight:700;font-size:16px}
+.ay-bt:hover{background:var(--sup2)}.ay-bt.on{background:var(--cielo);border-color:var(--cielo);color:var(--sup)}
+.p-dueno .ay-bt{background:#1E3140;border-color:#1E3140;color:#A9C0FF}
+.barra-movil .ay-bt{width:36px;height:36px}.barra-movil:has(.ay-bt){gap:8px}.barra-movil:has(.ay-bt) b{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:961px){.barra-movil .ay-bt{display:none}}
+#ayCapa{position:fixed;inset:0;z-index:88;pointer-events:none}
+.ay-pt{position:fixed;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:var(--cielo);color:var(--sup);font:700 12px/1 inherit;display:grid;place-items:center;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 3px var(--cielo-2)}
+body.ay-modo #main *{cursor:help}
+.ay-tira{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:92;display:flex;align-items:center;gap:10px;background:var(--cielo);color:var(--sup);border-radius:999px;padding:6px 8px 6px 14px;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ay-tira button{all:unset;cursor:pointer;border:1px solid currentColor;border-radius:999px;padding:2px 12px;font-size:13px}
+@media (max-width:960px){body.con-barra .ay-tira{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+.ay-foco{position:fixed;z-index:89;border-radius:12px;outline:3px solid var(--cielo);pointer-events:none}.ay-foco[hidden]{display:none}
+.ay-foco.osc{box-shadow:0 0 0 9999px rgba(10,16,24,.5)}
+.ay-globo{position:fixed;z-index:93;background:var(--sup);color:var(--tinta);border:1px solid var(--cielo);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ay-globo b{display:block;margin-bottom:2px;font-weight:600}.ay-globo p{margin:0;font-size:14px;line-height:1.45}
+.ay-pie{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:var(--piz)}.ay-pie span{flex:1}
+.ay-pie button{all:unset;cursor:pointer;background:var(--cielo);color:var(--sup);border-radius:999px;padding:5px 14px;font-weight:600;white-space:nowrap}
+.ay-pie button.ay-x{background:none;color:var(--cielo);padding:5px 0}
+.ay-menu{position:fixed;z-index:94;background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ay-menu input{width:100%;border:1px solid var(--linea);border-radius:999px;padding:8px 14px;font:inherit;background:var(--papel);color:var(--tinta);outline:none}.ay-menu input:focus{border-color:var(--cielo)}
+.ay-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ay-ops[hidden]{display:none}
+.ay-ops button{all:unset;cursor:pointer;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.3;color:var(--tinta)}.ay-ops button:hover{background:var(--sup2)}
+.ay-ops b{display:block;color:var(--cielo);font-weight:600}
+.ay-res button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;border-top:1px solid var(--linea);padding:8px 2px;font-size:14px;color:var(--tinta)}.ay-res button:first-child{margin-top:8px}
+.ay-res small{display:block;color:var(--piz)}
 /* Historial de notificaciones (la campana) */
 .perfil-fila{display:flex;gap:8px;align-items:center}.perfil-fila .perfil{flex:1;min-width:0}
 .nh-camp{position:relative;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -2262,7 +2288,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 <!-- ============ APLICACIÓN ============ -->
 <div class="app oculto" id="app">
   <aside class="riel" id="riel">
-    <div class="perfil-fila"><div id="perfil" class="perfil" role="status"></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button></div>
+    <div class="perfil-fila"><div id="perfil" class="perfil" role="status"></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda">?</button></div>
     <select id="selEmp" class="oculto" aria-label="Cliente"></select>
     <div id="soporte" class="soporte oculto" role="status"></div>
     <nav class="nav" id="nav"></nav>
@@ -2275,7 +2301,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
   </aside>
   <div class="riel-velo" id="rielVelo" aria-hidden="true"></div>
   <div>
-    <div class="barra-movil"><button class="btn lin chico" id="abrirRiel" type="button">Menú</button><b>Mostrador</b><button class="nh-camp" id="nhCamp2" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button></div>
+    <div class="barra-movil"><button class="btn lin chico" id="abrirRiel" type="button">Menú</button><b>Mostrador</b><button class="nh-camp" id="nhCamp2" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda">?</button></div>
     <div class="volver-nav" id="volverNav" hidden><button type="button" class="btn lin chico" id="volverBtn"></button></div>
     <main class="contenido" id="main"></main>
     <nav class="barra-inf" id="barraInf" aria-label="Secciones" hidden></nav>
@@ -15075,6 +15101,179 @@ function nhAbrir() {
 }
 document.addEventListener("click", (e) => { if (e.target.closest(".nh-camp")) nhAbrir(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.rol) nhContar(); });
+
+// ---------- Ayuda en la pantalla: el botón «?» (explicame lo que toco, recorrido y buscador; por palabras, sin IA) ----------
+// Cada pantalla: [selector, título, explicación, palabras extra para el buscador]. Solo se usa lo que está a la vista.
+const AYUDA_NOMBRE = { preguntas: "Preguntas", bandeja: "Preguntas", mensajes: "Ventas", despacho: "Despacho", devoluciones: "Posventa" };
+const AYUDA_PANT = {
+  preguntas: [
+    ["#fBus", "Buscar en preguntas", "Busca en el texto de las preguntas, en las respuestas y en el título de la publicación."],
+    ["#fEst", "Filtrar por estado", "Muestra solo las preguntas de un estado. «Te necesitan» son las que esperan una respuesta tuya. «Para aprobar» son las que redactó el bot y esperan tu visto bueno.", "aprobar pendientes respondidas"],
+    [".t-ml-cab", "Tiempo de respuesta", "Cuánto tarda la cuenta en responder, según MercadoLibre. Tocalo para ver el detalle."],
+    ["#lista .item-p", "Una pregunta", "Tocala para abrirla: vas a ver la publicación, la respuesta del bot si la hay, y vas a poder responder.", "responder contestar pregunta"],
+    ["#sig", "Más preguntas", "Con «Anteriores» y «Siguientes» pasás de página."],
+  ],
+  bandeja: [
+    ["#cola", "Tu bandeja", "Las preguntas que esperan una respuesta tuya. Cuando entra una nueva para vos, aparece acá.", "responder contestar pregunta"],
+    ["#verHist", "Ver todas las preguntas", "Abre la lista completa, con las que ya se respondieron."],
+  ],
+  mensajes: [
+    ["#mBus", "Buscar en ventas", "Busca por comprador, producto o número de venta.", "encontrar venta comprador"],
+    ["#mEsc", "Escanear la etiqueta", "Abre la cámara para leer la etiqueta de un paquete y encontrar esa venta.", "camara codigo qr paquete"],
+    ["#mPer", "Período", "Elegí de qué período se muestran las ventas."],
+    ["#mFx", "Filtrar", "Muestra solo las ventas que cumplen lo que elijas."],
+    ["#mOrd", "Ordenar", "Cambia el orden de la lista."],
+    [".hilo", "Una venta", "Tocala para abrirla: chat con el comprador, notas internas, factura, dinero y entrega.", "abrir venta mensaje comprador"],
+    ["#mUrg", "Urgente", "Marca la venta como urgente para que el equipo la vea primero. Otro toque le quita la marca."],
+    ["#mCompartir", "Compartir", "Manda esta venta al chat del equipo, para consultarla con alguien sin salir de acá.", "chat equipo consultar"],
+    ["#mAgendar", "Agendar", "Agrega al calendario algo que hay que hacer con este comprador, con recordatorio.", "calendario recordatorio llamar"],
+    ["[data-fav]", "Favorita", "Guarda la venta entre tus favoritas para encontrarla rápido."],
+    ['[data-ct="chat"]', "Chat con el comprador", "Los mensajes de la venta. Lo que escribís acá le llega al comprador.", "mensaje escribir comprador"],
+    ['[data-ct="reclamo"]', "Reclamo", "El reclamo que abrió el comprador y lo que hay que responder."],
+    ['[data-ct="notas"]', "Notas internas", "Notas que ve solo tu equipo. El comprador nunca las ve.", "nota anotar equipo"],
+    ['[data-ct="factura"]', "Factura", "El comprobante de esta venta: verlo, descargarlo o enviarlo.", "comprobante facturar"],
+    ['[data-ct="dinero"]', "Dinero", "Cuánto se cobró, qué descontó la plataforma y cuánto queda.", "cobro comision plata"],
+    ['[data-ct="entrega"]', "Entrega", "Cómo viaja el paquete y en qué estado está el envío.", "envio seguimiento paquete"],
+  ],
+  despacho: [
+    ["#bm_despacho", "Buscar en despacho", "Busca un envío por comprador, producto o número de venta."],
+    ["#bmEsc_despacho", "Escanear la etiqueta", "Abre la cámara para leer la etiqueta de un paquete y encontrar ese envío."],
+    ["#dsVer", "Verificar paquete", "Leé la etiqueta de un paquete para controlar que lleva lo que corresponde antes de despacharlo.", "controlar revisar paquete"],
+    ["#dsSelImp", "Impresora", "Elegí en qué impresora salen las etiquetas.", "imprimir zebra termica"],
+    ["#dsPl", "Para cuándo", "Elegí qué envíos ver según cuándo hay que despacharlos."],
+    ["#dsFx", "Filtrar", "Muestra solo los envíos que cumplen lo que elijas."],
+    ["#dsOrd", "Ordenar", "Cambia el orden de la lista: por producto ayuda a preparar los pedidos iguales juntos."],
+    ["#dsLista .ds-fc input", "Elegir un envío", "Marcá los envíos que querés imprimir."],
+    ["#dsTodas", "Elegir todas", "Marca todos los envíos de la lista de una vez."],
+    ["#dsRes", "Resumen", "Muestra un resumen de lo que hay que preparar."],
+    ["#dsImp", "Imprimir etiquetas", "Imprime las etiquetas de los envíos que marcaste.", "etiqueta imprimir despachar"],
+    ["[data-tnd]", "Entregado al cliente", "Marca como entregada una venta que el cliente retiró o recibió en mano."],
+  ],
+  devoluciones: [
+    [".pv-tabs", "Las partes de Posventa", "Reclamos, devoluciones y retiros. El número indica cuántos esperan que hagas algo.", "reclamo devolucion retiro full flex"],
+    ["#bm_devoluciones", "Buscar", "Busca por comprador, producto o número de venta."],
+    ["#bmEsc_devoluciones", "Escanear la etiqueta", "Abre la cámara para leer la etiqueta del paquete que volvió y encontrar esa devolución.", "camara paquete devuelto"],
+    ["#recFil", "Estado de la devolución", "«Para revisar» son las que ya llegaron y esperan tu revisión. «En camino» todavía no llegaron. «Para mí» muestra solo las que te tocan a vos."],
+    [".rec-it", "Una devolución", "Tocala para abrirla y revisar el producto que volvió.", "revisar devolucion"],
+    ["#recVolver", "Volver", "Vuelve a la lista de Posventa."],
+    ["#recBorr", "Guardar sin enviar", "Guarda lo que cargaste (resultado, fotos, descripción) sin avisarle nada a MercadoLibre. Sirve para seguir después.", "guardar despues revision"],
+    ["#recEnv", "Enviar la revisión", "Le avisa a MercadoLibre el resultado. Si confirmás que llegó bien, se le devuelve la plata al comprador y no se puede deshacer.", "confirmar devolucion llego bien problema informar"],
+    [".rec-h", "Notas internas", "Las ve solo tu equipo. El comprador y MercadoLibre nunca las ven.", "nota anotar equipo"],
+    ["#dCompartir", "Compartir en el chat", "Manda esta devolución al chat del equipo, para consultarla con alguien sin salir de acá.", "chat equipo consultar"],
+    ["#main details:has(.nt-rec-it)>summary", "Recorrido del comprador", "Muestra lo que hizo el comprador antes: preguntas, compra y reclamo, en orden."],
+    ["[data-nmen]", "Mencionar a alguien", "Tocá un nombre para avisarle a esa persona. Le llega una notificación con la nota.", "avisar companero arroba mencion"],
+    ["[data-nguardar]", "Guardar nota", "Guarda la nota en esta devolución, con tu nombre y la hora."],
+  ],
+};
+const AYUDA_SIEMPRE = [
+  [".barra-inf", "Las secciones", "Con esta barra pasás de una sección a otra. El número indica lo que espera en cada una."],
+  [".barra-movil #abrirRiel", "Menú", "Abre todas las secciones de la app y el cambio de negocio."],
+  [".nh-camp", "Notificaciones", "Todo lo que la app te avisó en los últimos 90 días. El número rojo son las que no leíste."],
+];
+const AY = { modo: false, paso: -1, lista: [], obs: null, t: 0, foco: null };
+const ayVisible = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+const ayEl = (sel) => { try { return [...document.querySelectorAll(sel)].find(ayVisible) ?? null; } catch { return null; } };
+// Lo que tiene ayuda y está a la vista ahora, en el orden de la pantalla
+function ayActuales() {
+  const l = [...(AYUDA_PANT[S.tab] ?? []), ...AYUDA_SIEMPRE].map((x) => ({ x, el: ayEl(x[0]) })).filter((y) => y.el);
+  return l.sort((a, b) => { const ra = a.el.getBoundingClientRect(), rb = b.el.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; });
+}
+function ayCapa() { let c = $("#ayCapa"); if (!c) { c = document.createElement("div"); c.id = "ayCapa"; c.className = "ay-ui"; document.body.appendChild(c); } return c; }
+function ayPuntos() {
+  const c = ayCapa(); c.querySelectorAll(".ay-pt").forEach((p) => p.remove());
+  if (!AY.modo) return;
+  AY.lista = ayActuales();
+  const W = innerWidth, H = innerHeight;
+  AY.lista.forEach((y, i) => { const r = y.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ay-pt"; b.textContent = "?"; b.dataset.i = i; b.setAttribute("aria-label", `Ayuda: ${y.x[1]}`);
+    b.style.left = Math.min(W - 24, Math.max(2, r.right - 12)) + "px"; b.style.top = Math.min(H - 24, Math.max(2, r.top - 9)) + "px"; c.appendChild(b); });
+}
+function ayMover() { cancelAnimationFrame(AY.t); AY.t = requestAnimationFrame(() => { ayPuntos(); if (AY.foco) ayGloboPos(); }); }
+function ayCerrarGlobo() { $("#ayGlobo")?.remove(); $("#ayFoco")?.remove(); AY.foco = null; }
+function ayGloboPos() {
+  const g = $("#ayGlobo"), f = $("#ayFoco"); if (!g) return;
+  const W = innerWidth, H = innerHeight, an = Math.min(360, W - 24); g.style.width = an + "px";
+  if (!AY.foco || !ayVisible(AY.foco)) { if (f) f.hidden = true; g.style.left = (W - an) / 2 + "px"; g.style.top = Math.max(12, (H - g.offsetHeight) / 2) + "px"; return; }
+  const r = AY.foco.getBoundingClientRect();
+  if (f) { f.hidden = false; f.style.left = r.left - 4 + "px"; f.style.top = r.top - 4 + "px"; f.style.width = r.width + 8 + "px"; f.style.height = r.height + 8 + "px"; }
+  g.style.left = Math.min(W - an - 12, Math.max(12, r.left + r.width / 2 - an / 2)) + "px";
+  const abajo = r.bottom + 12; g.style.top = (abajo + g.offsetHeight > H - 12 ? Math.max(12, r.top - g.offsetHeight - 12) : abajo) + "px";
+}
+function ayGlobo(x, el, pie, oscuro) {
+  ayCerrarGlobo(); AY.foco = el;
+  const f = document.createElement("div"); f.id = "ayFoco"; f.className = "ay-foco" + (oscuro ? " osc" : ""); document.body.appendChild(f);
+  const g = document.createElement("div"); g.id = "ayGlobo"; g.className = "ay-globo ay-ui"; g.setAttribute("role", "dialog"); g.setAttribute("aria-label", x[1]);
+  g.innerHTML = `<b>${esc(x[1])}</b><p>${esc(x[2])}</p><div class="ay-pie">${pie}</div>`; document.body.appendChild(g);
+  ayGloboPos();
+}
+function ayModo(on) {
+  AY.modo = on; AY.paso = -1; ayCerrarGlobo(); $("#ayMenu")?.remove();
+  document.body.classList.toggle("ay-modo", on); document.querySelectorAll(".ay-bt").forEach((b) => b.classList.toggle("on", on));
+  $("#ayTira")?.remove();
+  if (on) {
+    if (!ayActuales().length) { AY.modo = false; document.body.classList.remove("ay-modo"); document.querySelectorAll(".ay-bt").forEach((b) => b.classList.remove("on")); aviso("Esta pantalla todavía no tiene ayuda"); return; }
+    document.body.insertAdjacentHTML("beforeend", `<div class="ay-tira ay-ui" id="ayTira" role="status"><span>Modo ayuda: tocá cualquier «?»</span><button type="button" data-aysalir>Salir</button></div>`);
+    AY.obs = new MutationObserver(() => { clearTimeout(AY.obsT); AY.obsT = setTimeout(ayMover, 200); }); AY.obs.observe($("#main"), { childList: true, subtree: true });
+  } else { AY.obs?.disconnect(); AY.obs = null; }
+  ayPuntos();
+}
+function ayRecorrido(i) {
+  if (i === 0) { AY.lista = ayActuales(); if (!AY.lista.length) { aviso("Esta pantalla todavía no tiene ayuda"); return; } }
+  if (i < 0 || i >= AY.lista.length) { AY.paso = -1; ayCerrarGlobo(); return; }
+  AY.paso = i; const y = AY.lista[i]; if (!ayVisible(y.el)) return ayRecorrido(i + 1);
+  y.el.scrollIntoView({ block: "center", behavior: "auto" });
+  const ult = i === AY.lista.length - 1;
+  ayGlobo(y.x, y.el, `<span>${i + 1} de ${AY.lista.length}</span><button type="button" class="ay-x" data-aypaso="-1">Salir</button><button type="button" data-aypaso="${i + 1}">${ult ? "Listo" : "Siguiente"}</button>`, true);
+}
+const aySin = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function ayBuscar(q) {
+  const pal = aySin(q).split(/\s+/).filter(Boolean); if (!pal.length) return [];
+  const puede = (tab) => !!document.querySelector(`#nav button[data-t="${tab}"], .barra-inf button[data-t="${tab}"]`) || tab === S.tab;
+  const r = [];
+  for (const [tab, l] of Object.entries(AYUDA_PANT)) { if (!puede(tab)) continue;
+    for (const x of l) { const txt = aySin(`${x[1]} ${x[2]} ${x[3] ?? ""} ${AYUDA_NOMBRE[tab]}`); if (pal.every((w) => txt.includes(w))) r.push({ tab, x }); } }
+  return r.slice(0, 8);
+}
+async function ayIr(tab, x) {
+  $("#ayMenu")?.remove();
+  if (S.tab !== tab) ir(tab);
+  let el = null; for (let i = 0; i < 20 && !(el = ayEl(x[0])); i++) await new Promise((r) => setTimeout(r, 200));
+  if (el) el.scrollIntoView({ block: "center", behavior: "auto" });
+  ayGlobo(el ? x : [x[1], `${x[2]} Aparece en ${AYUDA_NOMBRE[tab]}, al abrir un elemento de la lista.`], el, `<span>${el ? "Está acá" : esc(AYUDA_NOMBRE[tab])}</span><button type="button" data-aypaso="-1">Entendido</button>`, false);
+}
+function ayMenu(bt) {
+  if ($("#ayMenu")) { $("#ayMenu").remove(); return; }
+  if (AY.modo) { ayModo(false); return; }
+  ayCerrarGlobo(); AY.paso = -1;
+  const m = document.createElement("div"); m.id = "ayMenu"; m.className = "ay-menu ay-ui"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Ayuda");
+  m.innerHTML = `<input type="search" id="ayQ" placeholder="Buscar en la ayuda" aria-label="Buscar en la ayuda" autocomplete="off">
+    <div class="ay-ops" id="ayOps"><button type="button" data-ayop="modo"><b>Explicame lo que toco</b>Aparecen puntos «?» en la pantalla</button><button type="button" data-ayop="rec"><b>Mostrame esta pantalla</b>Recorrido paso a paso</button></div>
+    <div class="ay-res" id="ayRes"></div>`;
+  document.body.appendChild(m);
+  const r = bt.getBoundingClientRect(), an = Math.min(340, innerWidth - 24); m.style.width = an + "px";
+  m.style.left = Math.min(innerWidth - an - 12, Math.max(12, r.right - an)) + "px"; m.style.top = Math.min(innerHeight - m.offsetHeight - 12, r.bottom + 8) + "px";
+  $("#ayQ").oninput = () => { const q = $("#ayQ").value.trim(), res = ayBuscar(q); $("#ayOps").hidden = !!q; AY.res = res;
+    $("#ayRes").innerHTML = !q ? "" : res.length ? res.map((y, i) => `<button type="button" data-ayres="${i}">${esc(y.x[1])}<small>${esc(AYUDA_NOMBRE[y.tab])}</small></button>`).join("") : `<p class="peq mut" style="margin:8px 2px 0">No encontré nada con esas palabras.</p>`; };
+}
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const bt = t.closest(".ay-bt"); if (bt) { e.preventDefault(); e.stopPropagation(); ayMenu(bt); return; }
+  if (t.closest("[data-aysalir]")) { ayModo(false); return; }
+  const op = t.closest("[data-ayop]"); if (op) { $("#ayMenu")?.remove(); if (op.dataset.ayop === "modo") ayModo(true); else ayRecorrido(0); return; }
+  const rs = t.closest("[data-ayres]"); if (rs) { const y = AY.res?.[Number(rs.dataset.ayres)]; if (y) ayIr(y.tab, y.x); return; }
+  const ps = t.closest("[data-aypaso]"); if (ps) { const n = Number(ps.dataset.aypaso); if (AY.paso >= 0) ayRecorrido(n); else ayCerrarGlobo(); return; }
+  const pt = t.closest(".ay-pt"); if (pt) { const y = AY.lista[Number(pt.dataset.i)]; if (y) ayGlobo(y.x, y.el, `<span></span><button type="button" data-aypaso="-1">Entendido</button>`, false); return; }
+  if (t.closest(".ay-ui")) return;
+  if ($("#ayMenu")) { $("#ayMenu").remove(); return; }
+  // En el recorrido o con un globo abierto por el buscador, un toque afuera lo cierra
+  if (!AY.modo) { if ($("#ayGlobo")) { ayCerrarGlobo(); AY.paso = -1; } return; }
+  // Modo ayuda: los botones no hacen nada, solo explican
+  e.preventDefault(); e.stopPropagation();
+  const y = AY.lista.find((z) => z.el.contains(t)); if (y) ayGlobo(y.x, y.el, `<span></span><button type="button" data-aypaso="-1">Entendido</button>`, false); else ayCerrarGlobo();
+}, true);
+document.addEventListener("scroll", () => { if (AY.modo || AY.foco) ayMover(); }, true);
+addEventListener("resize", () => { if (AY.modo || AY.foco) ayMover(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (AY.modo || $("#ayGlobo") || $("#ayMenu"))) { $("#ayMenu")?.remove(); if (AY.modo) ayModo(false); else { ayCerrarGlobo(); AY.paso = -1; } } });
 
 function abrirDesdeEnlace(h) {
   // Dueño de la app: una notificación de Salud abre ese problema
