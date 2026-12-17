@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172239";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172253";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1930,6 +1930,32 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .ch-b.ch-lin{display:block}.ch-b.ch-lin::after{content:"";display:block;clear:both}
 .ch-b.ch-lin>.ch-tx{display:inline}.ch-b.ch-lin>.ch-autor{display:block;margin-bottom:2px}.ch-b.ch-lin>.ch-cita-resp,.ch-b.ch-lin>.ch-fotos{margin-bottom:4px}
 .ch-b.ch-lin>.ch-pie{float:right;margin:8px 0 -1px 12px;gap:4px}
+/* Menú del mensaje con la fila de emojis debajo, separada por una raya */
+.mm-menu.mm-con-pie{flex-direction:column;gap:0;padding:4px 4px 2px;border-radius:16px}
+.mm-acc{display:flex;gap:2px;justify-content:space-between}.mm-acc button span{white-space:nowrap}
+.mm-emo{display:flex;align-items:center;justify-content:space-between;gap:2px;border-top:1px solid var(--linea);margin-top:4px;padding:6px 4px}
+.mm-menu .mm-emo button{min-width:0;width:38px;height:38px;padding:0;flex-direction:row;justify-content:center;font-size:25px;line-height:1;border-radius:50%}
+.mm-menu .mm-emo button.on{background:var(--pino-2)}
+.mm-menu .mm-emo .mm-mas{width:34px;height:34px;background:var(--sup2);color:var(--piz);font-size:22px}
+.ch-fotos img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* Reacción pegada al globo */
+.ch-b.con-reac{margin-bottom:18px}
+.ch-reac{all:unset;cursor:pointer;position:absolute;bottom:-16px;left:8px;display:inline-flex;align-items:center;gap:2px;background:var(--wa-entra);border:1px solid var(--linea);border-radius:999px;padding:0 6px;font-size:14px;line-height:22px;box-shadow:var(--wa-sombra);white-space:nowrap;z-index:1}
+.ch-b.mio .ch-reac{left:auto;right:8px}.ch-reac em{font-style:normal;font-size:12px;color:var(--wa-meta);margin-left:2px}.ch-reac:focus-visible{outline:2px solid var(--cielo)}
+/* Hoja de emojis */
+.he-velo{position:fixed;inset:0;z-index:230;background:rgba(0,0,0,.28);display:flex;align-items:flex-end;justify-content:center}
+.he-hoja{width:min(520px,100%);max-height:62vh;max-height:62dvh;background:var(--sup);color:var(--tinta);border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:8px 0 env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.he-asa{width:36px;height:4px;border-radius:2px;background:var(--linea);margin:0 auto 8px;flex:none}
+.he-bus{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:0 12px;background:var(--sup2);border-radius:999px;color:var(--piz);flex:none}
+.he-bus input{all:unset;flex:1;min-width:0;padding:9px 0!important;font-size:15px;color:var(--tinta);background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
+.he-cuerpo{overflow:auto;padding:0 10px 8px;flex:1;min-height:0}
+.he-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;scroll-margin-top:4px}.he-g[hidden]{display:none}
+.he-t{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--piz);padding:8px 4px 2px}
+.he-g button{all:unset;cursor:pointer;font-size:26px;line-height:1;text-align:center;padding:6px 0;border-radius:10px}.he-g button:hover,.he-g button:focus-visible,.he-g button.on{background:var(--sup2)}
+.he-tabs{display:flex;justify-content:space-between;gap:2px;border-top:1px solid var(--linea);padding:6px 8px;overflow-x:auto;flex:none}.he-tabs[hidden]{display:none}
+.he-tabs button{all:unset;cursor:pointer;font-size:18px;padding:4px 3px;border-radius:8px;filter:grayscale(1);opacity:.7}.he-tabs button:hover,.he-tabs button:focus-visible{filter:none;opacity:1;background:var(--sup2)}
+.he-quien{padding-left:16px;padding-right:16px}.he-tit{font-size:16px;margin:2px 0 6px}
+.he-quien ul{list-style:none;margin:0;padding:0 0 12px;overflow:auto}.he-quien li{display:flex;align-items:center;gap:12px;padding:8px 0}.he-quien li>span{flex:1;min-width:0;display:grid}.he-quien li i{font-style:normal;font-size:24px}.he-quien .enlace{font-size:13px;text-align:left}
 /* Chat en celular: las solapas de Equipo no se pegan al borde */
 @media (max-width:960px){#main:has(>.cht)>.subnav:not(.subnav-g){margin:0;padding:0 16px}}
 /* Ayuda en la pantalla (botón «?») */
@@ -2308,7 +2334,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612172239"></script>
+<script src="skins/skins.js?v=202612172253"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -10546,12 +10572,14 @@ function menuMensaje(b, m) {
 // Chat interno: mantener apretado un mensaje muestra Responder, Copiar, Info (los tuyos) y Agendar
 const ICO_RESP_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z" fill="currentColor"/></svg>`;
 const ICO_CAL_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-function abrirMenu(b, opciones, alElegir, lista = false) {
+function abrirMenu(b, opciones, alElegir, lista = false, pie = "") {
   document.querySelector(".mm-menu")?.remove(); document.querySelectorAll(".elegido").forEach((x) => x.classList.remove("elegido"));
   if (!opciones.length) return;
   b.classList.add("elegido");
   const menu = document.createElement("div"); menu.className = `mm-menu${lista ? " mm-lista" : ""}`; menu.setAttribute("role", "menu");
-  menu.innerHTML = opciones.map(([k, ico, t]) => `<button type="button" role="menuitem" data-mm="${k}">${ico}<span>${t}</span></button>`).join("");
+  const bts = opciones.map(([k, ico, t]) => `<button type="button" role="menuitem" data-mm="${k}">${ico}<span>${t}</span></button>`).join("");
+  if (pie) menu.classList.add("mm-con-pie");
+  menu.innerHTML = pie ? `<div class="mm-acc">${bts}</div>${pie}` : bts;
   document.body.appendChild(menu);
   const r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight, der = r.left + r.width / 2 > window.innerWidth / 2;
   menu.style.top = `${r.top - h - 8 > 60 ? r.top - h - 8 : Math.min(r.bottom + 8, window.innerHeight - h - 8)}px`;
@@ -10565,23 +10593,84 @@ function abrirMenu(b, opciones, alElegir, lista = false) {
   menu.querySelector("button")?.focus({ preventScroll: true });
 }
 function apretarLargo(caja, sel, abrir) {
-  let t = null, el = null, x0 = 0, y0 = 0;
+  let t = null, el = null, x0 = 0, y0 = 0, abierto = 0;
   const cortar = () => { clearTimeout(t); t = null; el?.classList.remove("apretado"); el = null; };
-  caja.addEventListener("pointerdown", (e) => { const b = e.target.closest(sel); if (!b || e.target.closest("button, a, input")) return; el = b; x0 = e.clientX; y0 = e.clientY; b.classList.add("apretado"); t = setTimeout(() => { const x = el; cortar(); try { navigator.vibrate?.(25); } catch {} abrir(x); }, 450); });
+  caja.addEventListener("pointerdown", (e) => { const b = e.target.closest(sel); if (!b || (e.target.closest("button, a, input") && !e.target.closest(".ch-fotos"))) return; el = b; x0 = e.clientX; y0 = e.clientY; b.classList.add("apretado"); t = setTimeout(() => { const x = el; cortar(); abierto = Date.now(); try { navigator.vibrate?.(25); } catch {} abrir(x); }, 450); });
+  // Después de mantener apretada una foto, al soltar no se abre la foto
+  caja.addEventListener("click", (e) => { if (Date.now() - abierto < 900 && e.target.closest(".ch-fotos")) { e.preventDefault(); e.stopPropagation(); } }, true);
   ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => caja.addEventListener(ev, cortar));
   caja.addEventListener("scroll", cortar, { passive: true });
   caja.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) cortar(); });
-  caja.addEventListener("contextmenu", (e) => { const b = e.target.closest(sel); if (!b || e.target.closest("a")) return; e.preventDefault(); cortar(); abrir(b); });
+  caja.addEventListener("contextmenu", (e) => { const b = e.target.closest(sel); if (!b || (e.target.closest("a") && !e.target.closest(".ch-fotos"))) return; e.preventDefault(); if (Date.now() - abierto < 900) return; cortar(); abierto = Date.now(); abrir(b); });
+}
+// Reacciones: la fila del menú trae seis emojis fijos; el «+» abre la hoja con todos
+const REAC_FILA = ["👍", "❤️", "😂", "😮", "🙏", "👏"];
+const ICO_GUARDAR_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+async function guardarFotoChat(url) {
+  try { const bl = await (await fetch(url)).blob(), a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = `foto-${Date.now()}.${(bl.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); aviso("Foto guardada en Descargas"); }
+  catch { window.open(url, "_blank", "noopener"); }
 }
 function escucharMenuChat(caja, st, accion) {
   apretarLargo(caja, ".ch-b[id^='cm-']", (b) => {
     const m = st.msjs.find((x) => `cm-${x.id}` === b.id); if (!m || m.aviso) return;
-    abrirMenu(b, [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Agendar"]], async (k) => {
+    const mia = (st.reac?.[m.id] ?? []).find((x) => x.yo)?.e;
+    const pie = `<div class="mm-emo" role="group" aria-label="Reaccionar">${REAC_FILA.map((e) => `<button type="button" data-mm="emo:${e}" class="${mia === e ? "on" : ""}" aria-label="Reaccionar con ${e}" aria-pressed="${mia === e}">${e}</button>`).join("")}<button type="button" data-mm="mas" class="mm-mas" aria-label="Más emojis">+</button></div>`;
+    abrirMenu(b, [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.imagenes?.length ? [["guardar", ICO_GUARDAR_WA, "Guardar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Agendar"]], async (k) => {
       if (k === "copiar") { try { await navigator.clipboard.writeText(m.texto); aviso("Mensaje copiado"); } catch { aviso("No se pudo copiar"); } }
+      else if (k === "guardar") { for (const u of m.imagenes) await guardarFotoChat(u); }
       else if (k === "info") infoChat(m, st);
+      else if (k === "mas") hojaEmojis((e) => accion("reaccionar", m, e), mia);
+      else if (k.startsWith("emo:")) accion("reaccionar", m, k.slice(4));
       else accion(k, m);
-    });
+    }, false, pie);
   });
+}
+// Hoja de emojis para reaccionar: buscador, los de la fila, los que más usa la persona y el resto por categoría
+const EMOJIS_MAS = [
+  ["Animales", "🐶 🐱 🐭 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦆 🦉 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🐙 🐠 🐬 🐳 🌷 🌹 🌻 🌵 🌳 🍀"],
+  ["Comida", "🍎 🍊 🍋 🍌 🍉 🍇 🍓 🍑 🥑 🍅 🥕 🌽 🍞 🥐 🧀 🥚 🥩 🍗 🍔 🍟 🍕 🌭 🥪 🌮 🍝 🍣 🍰 🎂 🍫 🍬 🍪 ☕ 🧉 🍺 🍷 🥂 🥤"],
+  ["Deportes", "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🏆 🥇 🥈 🥉 🏅 🎯 🎮 🎲 🎸 🎤 🎧 🎬 🎨"],
+  ["Viajes", "🚗 🚕 🚌 🚑 🚒 🚓 🏍️ 🚲 ✈️ 🚀 🚢 ⛵ 🚆 🚇 ⛽ 🚦 🏠 🏢 🏭 🏖️ 🏔️ 🌎 🌙 ☀️ ⛅ 🌧️ ⛈️ ❄️ 🌈"],
+  ["Banderas", "🇦🇷 🇺🇾 🇧🇷 🇨🇱 🇵🇾 🇧🇴 🇵🇪 🇨🇴 🇻🇪 🇲🇽 🇺🇸 🇪🇸 🇮🇹 🇨🇳 🏁 🚩 🏳️"],
+].map(([t, l]) => [t, l.split(" ")]);
+const EMOJI_PALABRAS = { "👍": "bien ok dale pulgar si", "👎": "mal no pulgar", "❤️": "corazon amor me encanta", "😂": "risa jaja gracioso", "🤣": "risa jaja", "😮": "sorpresa asombro", "😢": "triste lloro pena", "😭": "llanto triste", "🙏": "gracias por favor rezo", "👏": "aplauso bravo felicitaciones", "🔥": "fuego genial", "💯": "cien perfecto", "💪": "fuerza musculo vamos", "🎉": "fiesta festejo felicitaciones", "✅": "listo hecho ok tilde", "❌": "no mal cruz error", "⚠️": "cuidado atencion alerta", "❓": "pregunta duda", "❗": "importante urgente", "😍": "amor me encanta", "😘": "beso", "😎": "canchero anteojos", "🤔": "pienso duda", "😡": "enojo bronca", "😠": "enojo", "😴": "sueño dormir", "🤝": "trato acuerdo manos", "👌": "ok perfecto", "🙌": "bien festejo manos", "👋": "hola chau saludo", "📦": "paquete caja envio", "🚚": "camion envio flete", "🏷️": "etiqueta", "🧾": "factura ticket", "💰": "plata dinero", "💵": "plata dinero billete", "📅": "fecha calendario", "⏰": "hora reloj alarma", "📞": "telefono llamar", "🖨️": "impresora imprimir", "🔍": "buscar lupa", "🔧": "arreglar herramienta", "☕": "cafe", "🧉": "mate", "🍕": "pizza", "🍺": "cerveza", "⚽": "futbol pelota", "🏆": "copa premio ganador", "🚗": "auto", "✈️": "avion viaje", "🏠": "casa", "☀️": "sol", "🌧️": "lluvia", "🇦🇷": "argentina bandera", "🐶": "perro", "🐱": "gato", "😊": "contento feliz sonrisa", "🙂": "sonrisa", "😉": "guiño", "🥳": "fiesta cumple", "😱": "susto miedo", "🤦": "no puede ser", "💔": "corazon roto", "⭐": "estrella", "✨": "brillo" };
+function hojaEmojis(alElegir, mia) {
+  document.querySelector(".he-velo")?.remove();
+  const usados = emojisUsados();
+  const grupos = [["Reacciones de la fila", REAC_FILA], ...(usados.length ? [["Los que más usás", usados]] : []), ...EMOJIS, ...EMOJIS_MAS];
+  const bt = (e) => `<button type="button" data-he="${e}" class="${mia === e ? "on" : ""}" aria-label="${e}">${e}</button>`;
+  const v = document.createElement("div"); v.className = "he-velo";
+  v.innerHTML = `<div class="he-hoja" role="dialog" aria-label="Elegir un emoji"><div class="he-asa" aria-hidden="true"></div>
+    <div class="he-bus"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar emoji" aria-label="Buscar emoji" autocomplete="off"></div>
+    <div class="he-cuerpo">${grupos.map(([t, l], i) => `<div class="he-g" data-he-g="${i}"><span class="he-t">${t}</span>${l.map(bt).join("")}</div>`).join("")}<div class="he-g he-res" hidden></div></div>
+    <div class="he-tabs" role="tablist" aria-label="Categorías">${grupos.map(([t, l], i) => `<button type="button" data-he-tab="${i}" title="${t}" aria-label="${t}">${l[0]}</button>`).join("")}</div></div>`;
+  document.body.appendChild(v);
+  const cerrar = () => { v.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+  document.addEventListener("keydown", tecla);
+  const todos = [...new Set(grupos.flatMap(([, l]) => l))], res = v.querySelector(".he-res"), inp = v.querySelector("input");
+  inp.oninput = () => {
+    const q = sinAcentosTxt(inp.value.trim()); const hay = !!q;
+    v.querySelectorAll("[data-he-g]").forEach((g) => g.hidden = hay); res.hidden = !hay; v.querySelector(".he-tabs").hidden = hay;
+    if (!hay) return;
+    const l = todos.filter((e) => e === inp.value.trim() || sinAcentosTxt(EMOJI_PALABRAS[e] ?? "").split(" ").some((w) => w.startsWith(q)));
+    res.innerHTML = l.length ? l.map(bt).join("") : `<span class="he-t">No encontré ese emoji. Probá con otra palabra, por ejemplo «gracias» o «listo».</span>`;
+  };
+  v.onclick = (e) => {
+    if (e.target === v) return cerrar();
+    const t = e.target.closest("[data-he-tab]"); if (t) { v.querySelector(`[data-he-g="${t.dataset.heTab}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    const b = e.target.closest("[data-he]"); if (!b) return;
+    cerrar(); alElegir(b.dataset.he);
+  };
+}
+// Quién reaccionó a un mensaje; tocar la propia la quita
+function quienReacciono(l, quitar) {
+  document.querySelector(".he-velo")?.remove();
+  const v = document.createElement("div"); v.className = "he-velo";
+  v.innerHTML = `<div class="he-hoja he-quien" role="dialog" aria-label="Reacciones"><div class="he-asa" aria-hidden="true"></div><b class="he-tit">Reacciones</b>
+    <ul>${l.flatMap((g) => g.q.map((n) => `<li>${avatar(n === "Vos" ? (miNombreP?.() || "Vos") : n, "directo")}<span><b>${esc(n)}</b>${n === "Vos" ? `<button type="button" class="enlace" data-quitar>Tocá para quitarla</button>` : ""}</span><i>${g.e}</i></li>`)).join("")}</ul></div>`;
+  document.body.appendChild(v);
+  v.onclick = (e) => { if (e.target === v) return v.remove(); if (e.target.closest("[data-quitar]")) { v.remove(); quitar(); } };
 }
 // Círculo con las iniciales, siempre del mismo color para la misma persona
 const AV_COLORES = [["#DFF3E4", "#1D6B3A"], ["#E3EEFB", "#24548F"], ["#FCEBD9", "#8A4B12"], ["#F4E3F7", "#6E2C7D"], ["#FBE3E3", "#8E2B2B"], ["#E4F4F4", "#1F6464"], ["#EFEBDD", "#5E5326"]];
@@ -12047,6 +12136,8 @@ function rtEvento(ev, p) {
     if (S.tab === "chat") { if (S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(true), 30); rtLuego("chatl", cargarChats, 300); }
     if (p.autor_id !== yo && !(S.tab === "chat" && S.chatId === p.chat && !document.hidden)) { sonar(); aviso(p.nuevo ? `${p.autor} te sumó a ${p.grupo}` : p.grupo ? `${p.autor} escribió en ${p.grupo}` : `${p.autor} te escribió`); }
     rtLuego("chatc", contarChat, 400);
+  } else if (ev === "chat_reac") {
+    if (S.tab === "chat" && S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(), 30);
   } else if (ev === "cita") {
     sonar(); aviso(`${p.autor} te citó en una nota`); rtLuego("chatc", contarChat, 400);
     if (S.tab === "chat" && S.chatCitas) rtLuego("cit", abrirCitas, 300);
@@ -12539,7 +12630,13 @@ async function abrirChat(id) {
   $("#chEmo").onclick = () => { const p = $("#chEmoP"), abrir = p.hidden; if (abrir) selectorEmojis(p, tx); p.hidden = !abrir; $("#chEmo").setAttribute("aria-expanded", abrir); };
   if (!window.__emoDoc) window.__emoDoc = document.addEventListener("click", (e) => { const p = $("#chEmoP"); if (p && !p.hidden && !e.target.closest("#chEmoP,#chEmo")) { p.hidden = true; $("#chEmo")?.setAttribute("aria-expanded", "false"); } }) || true;
   tx.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !anchoMovil()) { e.preventDefault(); enviar(); } };
-  escucharMenuChat($("#chMsjs"), st, (accion, m) => {
+  const reaccionar = async (m, e) => {
+    const r = await seguro(() => api("chat_reaccionar", { cliente_id: empChat(), mensaje_id: m.id, emoji: e })); if (!r) return;
+    if (e) emojisUsados(e);
+    st.reac = r.reacciones ?? {}; pintar(false);
+  };
+  escucharMenuChat($("#chMsjs"), st, (accion, m, e) => {
+    if (accion === "reaccionar") return reaccionar(m, e);
     if (accion === "responder") $("#chMsjs").querySelector(`[data-responder="${m.id}"]`)?.click();
     else if (accion === "agendar") agendarMensaje(m, st.miembros);
   });
@@ -12550,6 +12647,7 @@ async function abrirChat(id) {
       $("#chRespX").onclick = () => { st.resp = null; $("#chResp").innerHTML = ""; }; tx.focus(); return;
     }
     const ag = e.target.closest("[data-agendar]"); if (ag) { const m = st.msjs.find((x) => x.id === Number(ag.dataset.agendar)); agendarMensaje(m, st.miembros); return; }
+    const rc = e.target.closest("[data-reac]"); if (rc) { const m = st.msjs.find((x) => x.id === Number(rc.dataset.reac)); if (m) quienReacciono(st.reac?.[m.id] ?? [], () => reaccionar(m, "")); return; }
     const ir2 = e.target.closest("[data-ir-msj]"); if (ir2) { $(`#cm-${ir2.dataset.irMsj}`)?.scrollIntoView({ block: "center", behavior: "smooth" }); }
   };
   const tilde = (m) => {
@@ -12567,13 +12665,13 @@ async function abrirChat(id) {
     const grupo = st.chat?.tipo !== "directo";
     const nombres = (st.miembros ?? []).map((x) => x.nombre);
     const primero = !!sep || !ant || ant.aviso || ant.autor !== m.autor || !!ant.mio !== !!m.mio;
-    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""} ${primero ? "ini" : ""} ${m.texto && !(m.fichas ?? []).length ? "ch-lin" : ""}" id="cm-${m.id}">
+    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""} ${primero ? "ini" : ""} ${m.texto && !(m.fichas ?? []).length ? "ch-lin" : ""} ${st.reac?.[m.id]?.length ? "con-reac" : ""}" id="cm-${m.id}">
       ${grupo && !m.mio && primero ? `<span class="ch-fto">${avatar(m.autor, "directo")}</span><span class="ch-autor" style="color:${colorAutor(m.autor)}">${esc(m.autor)}</span>` : ""}
       ${m.respuesta ? `<button type="button" class="ch-cita-resp mini" data-ir-msj="${m.respuesta.id}"><b>${esc(m.respuesta.autor_nombre)}</b><br>${esc(String(m.respuesta.texto).slice(0, 100))}</button>` : ""}
       ${m.imagenes?.length ? `<div class="ch-fotos">${m.imagenes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy"></a>`).join("")}</div>` : ""}
       ${m.texto ? `<div class="ch-tx ${soloEmojis(m.texto) ? "ch-emo-solo" : ""}">${textoChat(m.texto, nombres)}</div>` : ""}
       ${(m.fichas ?? []).map((f) => fichaHtml(f)).join("")}
-      <span class="ch-pie"><button type="button" class="ch-acc" data-responder="${m.id}">Responder</button><button type="button" class="ch-acc" data-agendar="${m.id}">Agendar</button><span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span></div>`;
+      <span class="ch-pie"><button type="button" class="ch-acc" data-responder="${m.id}">Responder</button><button type="button" class="ch-acc" data-agendar="${m.id}">Agendar</button><span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span>${st.reac?.[m.id]?.length ? `<button type="button" class="ch-reac" data-reac="${m.id}" aria-label="Ver quién reaccionó">${st.reac[m.id].map((g) => `<span>${g.e}</span>`).join("")}${st.reac[m.id].reduce((a, g) => a + g.n, 0) > 1 ? `<em>${st.reac[m.id].reduce((a, g) => a + g.n, 0)}</em>` : ""}</button>` : ""}</div>`;
   };
   const pintar = (todo) => {
     const box = $("#chMsjs"); if (!box) return;
@@ -12608,7 +12706,7 @@ async function abrirChat(id) {
     if (r.error) { if (!st.ultimo) $("#chMsjs").innerHTML = `<p class="mut">${esc(r.error)}</p>`; }
     else {
       const primera = !st.ultimo;
-      st.chat = r.chat; st.miembros = r.miembros;
+      st.chat = r.chat; st.miembros = r.miembros; if (r.reacciones) st.reac = r.reacciones;
       // Nunca agregar dos veces el mismo mensaje
       const ya = new Set(st.msjs.map((m) => m.id)), nuevos = r.mensajes.filter((m) => !ya.has(m.id));
       if (nuevos.length) { st.msjs = [...st.msjs, ...nuevos]; }
