@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170206";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170245";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -8275,6 +8275,11 @@ VISTAS.fact_config = async () => {
       <div class="panel"><h2>Leyenda fija</h2>
         <label class="et" for="fLey">Texto</label><textarea id="fLey" rows="2" maxlength="300" placeholder="Por ejemplo: Cambios dentro de los 30 días con este comprobante.">${esc(em.leyenda ?? "")}</textarea>
         <div class="et">Aparece en</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px">${[["A", "Facturas A"], ["B", "Facturas B"], ["C", "Facturas C"], ["NC", "Notas de crédito"], ["ND", "Notas de débito"]].map(([k, t]) => `<label class="check" style="margin:0"><input type="checkbox" name="fLeyEn" value="${k}" ${(em.leyenda_en ?? ["A", "B", "C"]).includes(k) ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
+      <div class="panel"><h2>Leyendas que pide la ley</h2>
+        <label class="et" for="fClaA">Clase de factura A que te asignó ARCA</label>${sel("fClaA", e.clase_a ?? "A", [["A", "A común"], ["OSR", "A con leyenda «Operación sujeta a retención»"], ["CBU", "A con leyenda «Pago en CBU informada»"]])}
+        <p class="peq mut">ARCA la revisa cada cuatro meses (febrero, junio y octubre) y la avisa en tu domicilio fiscal electrónico. No se puede leer automáticamente: si te cambian de clase, cambiala acá. «Pago en CBU informada» usa el CBU cargado arriba.</p>
+        <label class="et" for="fDefC">Defensa del Consumidor en facturas B y C</label>${sel("fDefC", e.defensa_consumidor ?? "", [["", "No poner"], ["caba", "Ciudad de Buenos Aires (línea 147)"], ["pba", "Provincia de Buenos Aires (línea 148)"]])}
+        <p class="peq mut">Elegí la jurisdicción donde vendés al público.</p></div>
       <div class="panel"><h2>Comprobantes que emite</h2><p class="peq mut">Están todos. Los que no corresponden a ${esc(e.razon_social)} quedan apagados: tocá el «?» para ver por qué.</p>
         ${d.comprobantes.map((c) => `<div class="fact-comp ${c.ok ? "" : "off"}"><input type="checkbox" ${c.ok ? "checked disabled" : ""} data-comp="${c.k}" aria-label="${esc(c.nombre)}" ${c.ok ? "" : `data-porque="${esc(c.porque ?? "")}"`}>
           <div><b>${esc(c.nombre)}</b><span class="peq mut">${esc(c.detalle)}</span></div>${c.porque ? `<details class="porque"><summary aria-label="Por qué no se puede">?</summary><div>${esc(c.porque)}</div></details>` : ""}</div>`).join("")}
@@ -8338,7 +8343,7 @@ VISTAS.fact_config = async () => {
   factInterruptorAcciones(d, () => VISTAS.fact_config());
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
-      empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) } };
+      empresa: { telefono: $("#fTel").value, correo: $("#fMail").value, web: $("#fWeb").value, contacto: $("#fCto").value, en_encabezado: $("#fEnc").checked, cbu: $("#fCbu").value, alias: $("#fAli").value, leyenda: $("#fLey").value, leyenda_en: [...$("#main").querySelectorAll("[name=fLeyEn]:checked")].map((x) => x.value) }, clase_a: $("#fClaA").value, defensa_consumidor: $("#fDefC").value || null };
     const opciones = { excluir_items: $("#fExcl").value.split("\n").map((x) => x.trim()).filter(Boolean), no_facturar_medios: [...$("#main").querySelectorAll("[name=fNoMed]:checked")].map((x) => x.value), envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML")?.checked ?? false, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
