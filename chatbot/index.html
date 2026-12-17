@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172230";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172239";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1925,6 +1925,11 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
   #main .cht.ver-lista .m-chat,#main .cht.ver-chat .m-lista{display:none}
   #main .cht .ch-msjs{flex:1 1 auto;min-height:0}
 }
+/* Chat: la hora va en el mismo renglón que el texto, a la derecha; si no entra, baja sola */
+#chMiem:empty{display:none}
+.ch-b.ch-lin{display:block}.ch-b.ch-lin::after{content:"";display:block;clear:both}
+.ch-b.ch-lin>.ch-tx{display:inline}.ch-b.ch-lin>.ch-autor{display:block;margin-bottom:2px}.ch-b.ch-lin>.ch-cita-resp,.ch-b.ch-lin>.ch-fotos{margin-bottom:4px}
+.ch-b.ch-lin>.ch-pie{float:right;margin:8px 0 -1px 12px;gap:4px}
 /* Chat en celular: las solapas de Equipo no se pegan al borde */
 @media (max-width:960px){#main:has(>.cht)>.subnav:not(.subnav-g){margin:0;padding:0 16px}}
 /* Ayuda en la pantalla (botón «?») */
@@ -2303,7 +2308,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612172230"></script>
+<script src="skins/skins.js?v=202612172239"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12272,6 +12277,7 @@ function altoChat() {
   const abajo = bi ? Math.max(0, innerHeight - bi.getBoundingClientRect().top + (parseFloat(getComputedStyle(bi).marginTop) || 0)) : 0;
   const vv = window.visualViewport, teclado = vv ? vv.height < innerHeight - 120 : false;
   const alto = (vv ? vv.height + vv.offsetTop - top : innerHeight - top) - (teclado ? 0 : abajo);
+  c.style.setProperty("--cht-vv", `${Math.max(200, vv ? vv.height + vv.offsetTop : innerHeight)}px`);
   c.style.setProperty("--cht-top", `${top}px`); c.style.setProperty("--cht-alto", `${Math.max(200, alto)}px`);
   const box = document.querySelector("#chMsjs"); if (box && document.activeElement?.id === "chTx") box.scrollTop = box.scrollHeight;
 }
@@ -12384,9 +12390,9 @@ function pintarListaChats() {
   $("#chLista").innerHTML = (citas ? `<button type="button" class="ch-it ${S.chatCitas ? "on" : ""}" data-citas="1"><i class="av av-n" aria-hidden="true">@</i><span class="ch-tx"><b>Te citaron en notas</b><span class="ch-l2"><span class="mut ch-ult">Notas internas donde te nombraron</span>${r.citas ? `<span class="cuenta-n">${r.citas}</span>` : ""}</span></span></button>` : "") + chats.map((c) => `<button type="button" class="ch-it ${c.id === S.chatId ? "on" : ""}" data-chat="${c.id}">${avatar(c.nombre, c.tipo)}<span class="ch-tx"><span class="ch-l1"><b>${esc(c.nombre)}</b><span class="ch-hora ${c.no_leidos ? "nl" : ""}">${c.ultimo ? horaCorta(c.ultimo.fecha) : ""}</span></span><span class="ch-l2"><span class="mut ch-ult">${c.ultimo ? `${c.tipo !== "directo" || c.ultimo.autor === "Vos" ? `${esc(c.ultimo.autor)}: ` : ""}${esc(c.ultimo.texto || "Ficha compartida")}` : c.tipo === "general" ? "Todo el equipo" : "Sin mensajes todavía"}</span>${c.no_leidos ? `<span class="cuenta-n">${c.no_leidos}</span>` : ""}</span></span></button>`).join("")
     + (!chats.length ? `<p class="wa-vacio">${q ? "No hay chats con eso." : f === "noleidos" ? "No hay chats sin leer." : f === "grupos" ? "No hay grupos." : "Todavía no hay chats."}</p>` : "");
 }
-function marcarLista(sel) { document.querySelectorAll("#chLista .ch-it").forEach((x) => x.classList.toggle("on", x.matches(sel))); const c = $(".cht"); if (c) { c.classList.add("ver-chat"); c.classList.remove("ver-lista"); } }
+function marcarLista(sel) { document.querySelectorAll("#chLista .ch-it").forEach((x) => x.classList.toggle("on", x.matches(sel))); const c = $(".cht"); if (c) { c.classList.add("ver-chat"); c.classList.remove("ver-lista"); altoChat(); setTimeout(altoChat, 300); } }
 function volverChats() { volverSub(volverChats0); }
-function volverChats0() { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); const c = $(".cht"); if (c) { c.classList.remove("ver-chat"); c.classList.add("ver-lista"); } try { history.replaceState(history.state, "", location.pathname + location.search + "#chat"); } catch {} cargarChats(); }
+function volverChats0() { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); const c = $(".cht"); if (c) { c.classList.remove("ver-chat"); c.classList.add("ver-lista"); altoChat(); setTimeout(altoChat, 300); } try { history.replaceState(history.state, "", location.pathname + location.search + "#chat"); } catch {} cargarChats(); }
 
 async function abrirCitas() {
   S.chatCitas = true; S.chatId = null; clearTimeout(S.chatTimer); marcarLista("[data-citas]");
@@ -12561,7 +12567,7 @@ async function abrirChat(id) {
     const grupo = st.chat?.tipo !== "directo";
     const nombres = (st.miembros ?? []).map((x) => x.nombre);
     const primero = !!sep || !ant || ant.aviso || ant.autor !== m.autor || !!ant.mio !== !!m.mio;
-    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""} ${primero ? "ini" : ""}" id="cm-${m.id}">
+    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""} ${primero ? "ini" : ""} ${m.texto && !(m.fichas ?? []).length ? "ch-lin" : ""}" id="cm-${m.id}">
       ${grupo && !m.mio && primero ? `<span class="ch-fto">${avatar(m.autor, "directo")}</span><span class="ch-autor" style="color:${colorAutor(m.autor)}">${esc(m.autor)}</span>` : ""}
       ${m.respuesta ? `<button type="button" class="ch-cita-resp mini" data-ir-msj="${m.respuesta.id}"><b>${esc(m.respuesta.autor_nombre)}</b><br>${esc(String(m.respuesta.texto).slice(0, 100))}</button>` : ""}
       ${m.imagenes?.length ? `<div class="ch-fotos">${m.imagenes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy"></a>`).join("")}</div>` : ""}
@@ -12610,7 +12616,7 @@ async function abrirChat(id) {
       $("#chNom").textContent = r.chat.nombre;
       if ($("#chAv")) $("#chAv").innerHTML = avatar(r.chat.nombre, r.chat.tipo);
       $("#chMsjs")?.classList.toggle("grupo", r.chat.tipo !== "directo");
-      $("#chMiem").textContent = r.chat.tipo === "directo" ? "Chat de a dos" : r.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
+      $("#chMiem").textContent = r.chat.tipo === "directo" ? "" : r.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
       if (primera) {
         $("#chAcc").innerHTML = r.chat.tipo === "grupo" ? `<button class="btn lin chico" type="button" id="chGrupo">Grupo</button>` : "";
         if ($("#chGrupo")) $("#chGrupo").onclick = () => opcionesGrupo(r.chat, st.miembros);
