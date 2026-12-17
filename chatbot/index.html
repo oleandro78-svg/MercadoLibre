@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171325";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171352";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2193,6 +2193,8 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .calp-dos{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 .calp-col{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:14px;min-width:0}
 .calp-col .cal-pi{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px}.calp-col .cal-rb{grid-template-columns:56px minmax(0,1fr)}
+.cal-fab{all:unset;position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--pino);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(11,20,26,.28);z-index:30}.cal-fab:hover{filter:brightness(.95)}.cal-fab:focus-visible{outline:2px solid var(--cielo);outline-offset:2px}
+@media (max-width:960px){.cal-fab{right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -12452,15 +12454,15 @@ VISTAS.calendario = async () => {
   const mesTxt = `${MESES[m0.getMonth()]} ${m0.getFullYear()}`;
   const resumen = `<div class="calm-res" id="calRm" hidden><span id="calRmT"></span><button type="button" id="calRmE">Editar</button><button type="button" id="calRmX" aria-label="Borrar la búsqueda">×</button></div>`;
   const arriba = movil
-    ? `<div class="calm-nav"><div><button class="calm-ib pri" id="calNuevo" type="button" aria-label="Nuevo evento" title="Nuevo evento">+</button></div>
+    ? `<div class="calm-nav"><div></div>
         <div class="calm-mes"><button class="calm-ib" id="calAnt" type="button" aria-label="Mes anterior">‹</button><h2>${mesTxt}</h2><button class="calm-ib" id="calSig" type="button" aria-label="Mes siguiente">›</button></div>
         <div class="calm-der"><button class="calm-ib" id="calHoy" type="button">Hoy</button><button class="calm-ib" id="calLupa" type="button" aria-label="Buscar en el calendario" aria-expanded="${!!bus0.abierta}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>
       ${buscador}${resumen}<div id="calCuerpo" class="cal-cel">`
-    : `<div class="calp-nav"><div><button class="btn pri" id="calNuevo" type="button">+ Nuevo evento</button></div>
+    : `<div class="calp-nav"><div></div>
         <div class="calp-mes"><button class="btn lin chico" id="calAnt" type="button" aria-label="Mes anterior">‹</button><h2>${mesTxt}</h2><button class="btn lin chico" id="calSig" type="button" aria-label="Mes siguiente">›</button></div>
         <div class="calp-der"><button class="btn lin chico" id="calHoy" type="button">Hoy</button><button class="btn lin chico" id="calLupa" type="button" aria-expanded="${!!bus0.abierta}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Buscar</button></div></div>
       <div class="calp-dos"><div id="calCuerpo">`;
-  $("#main").innerHTML = `${arriba}
+  $("#main").innerHTML = `<button class="cal-fab" id="calNuevo" type="button" aria-label="Nuevo evento" title="Nuevo evento"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>${arriba}
     <div class="cal-grid" role="grid">${DIAS_SEM.map((d) => `<div class="cal-dsem">${d}</div>`).join("")}${celdas.map((d) => { const k = ymd(d), ev = porDia.get(k) ?? []; return `<div class="cal-d ${d.getMonth() !== m0.getMonth() ? "fuera" : ""} ${k === ymd(hoy) ? "hoy" : ""}" data-dia="${k}" role="gridcell"><span class="cal-n">${d.getDate()}</span>${ev.length > 1 ? `<span class="cal-cnt" aria-label="${ev.length} eventos">${ev.length}</span>` : ""}${ev.slice(0, 3).map((e) => `<button type="button" class="cal-ev" data-ev="${e.id}">${e.todo_dia ? "" : `<b>${hmCal(new Date(e.inicio))}</b> `}${esc(e.titulo)}</button>`).join("")}${ev.length > 3 ? `<span class="cal-mas">+${ev.length - 3} más</span>` : ""}</div>`; }).join("")}</div>
     ${movil ? "" : `</div><aside class="calp-col">${buscador}${resumen}`}<div id="calProxZ"><h2 style="margin:${movil ? "18px 0 8px" : "0 0 10px"};font-size:${movil ? "" : "18px"}">Próximos</h2>
     <div class="cal-prox">${proximos.map((e) => `<button type="button" class="cal-pi" data-ev="${e.id}"><span class="cal-pf"><b>${new Date(e.inicio).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" })}</b><span>${e.todo_dia ? "Todo el día" : hmCal(new Date(e.inicio))}</span></span><span class="cal-pt"><b>${e.cumplido_at ? "✓ " : ""}${esc(e.titulo)}</b><span class="mut peq">${esc(e.invitados_nombres.join(", "))}${e.recordatorio_min != null ? ` · aviso ${esc((RECORDAR.find((x) => x[0] === String(e.recordatorio_min)) ?? ["", `${e.recordatorio_min} min antes`])[1].toLowerCase())}` : ""}</span></span></button>`).join("") || `<p class="mut">No hay eventos próximos.</p>`}</div></div><div id="calRes" hidden></div></div>${movil ? "" : "</div>"}`;
