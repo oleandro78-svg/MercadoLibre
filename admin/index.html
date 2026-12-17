@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612170627";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612170640";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2146,6 +2146,16 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 8px}.ec-barra input{flex:1 1 180px;min-width:0}
 .ec-pub{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--linea);min-width:0}
 .ec-pub input[type=checkbox]{width:18px;height:18px;flex:none}.ec-pub input:disabled{opacity:.35}
+.ec-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.ec-tabs button{border:1px solid var(--linea);background:var(--sup);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--tinta)}.ec-tabs button.on{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
+.ec-pub2{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
+.ec-met{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:640px){.ec-met{grid-column:1/-1}}
+.ec-seg button.on.c{background:var(--cielo);color:#fff}.ec-seg button.on.f{background:#6B3FC0;color:#fff}.ec-seg button.on.n{background:var(--sup2);color:var(--tinta);font-weight:600}
+.ec-seg button:disabled{opacity:.35;cursor:not-allowed}
+.ec-met select{font:inherit;font-size:13px;padding:4px 6px;border-radius:8px;width:auto}
+.ec-tt input{width:110px;text-align:right}.ec-tt th input.ec-tn{width:110px;text-align:left;font-weight:600}.ec-x{border:0;background:none;color:var(--piz);font-size:18px;cursor:pointer;padding:0 4px}
+.tabla-env{overflow-x:auto}
+.ec-zona{border-top:1px solid var(--linea);padding:12px 0;display:flex;flex-direction:column;gap:6px}.ec-zc{display:flex;gap:8px;align-items:center}.ec-zc input{flex:1;min-width:0;font-weight:600}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -6081,41 +6091,56 @@ function iaUsoEnlazar(emp) {
 }
 VISTAS.bot_pub = () => vistaBotPub();
 
-// ---------- Envíos con Correo (Preguntas): cómo cotiza el bot y en qué publicaciones ----------
+// ---------- Cotización (Preguntas): cómo cotiza el bot el envío de cada publicación a acordar (Correo Argentino o Flex) ----------
 const EC_FRASES = ["Son precios aproximados.", "El costo del envío se paga aparte del producto.", "Despachamos al día hábil siguiente a la compra.", "El precio puede cambiar sin aviso."];
 VISTAS.envios_correo = async () => {
   const emp = S.clienteId || S.empSel || S.soporte || S.yo?.clientes?.[0]?.id;
   const d = await seguro(() => api("correo_venta_ver", { cliente_id: emp }));
   if (!d || S.tab !== "envios_correo") return;
-  if (d.habilitado && !d.conectado) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>Para que el bot cotice envíos, primero conectá una cuenta de envíos (hoy, Correo Argentino) en Configuración › Cuentas conectadas.</p></div></div>`; return; }
-  if (!d.habilitado) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>La cotización con Correo Argentino no está habilitada para tu negocio.</p></div></div>`; return; }
-  const st = S.ec = { pct: d.recargo_pct, red: d.redondeo, frases: new Set(d.frases), propia: d.frase_propia ?? "", ent: new Set(d.entregas), modo: d.modo_pubs, q: "", fil: "t", pubs: null, cambio: {} };
+  if (!d.habilitado) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>La cotización de envíos no está habilitada para tu negocio.</p></div></div>`; return; }
+  const prev = S.ec?.emp === emp ? S.ec.pest : "pubs";
+  const st = S.ec = { emp, pest: prev, pct: d.recargo_pct, red: d.redondeo, frases: new Set(d.frases), propia: d.frase_propia ?? "", ent: new Set(d.entregas), modo: d.modo_pubs, q: "", pubs: null, cambio: {},
+    zonas: structuredClone(d.zonas ?? []), tarifas: structuredClone(d.tarifas ?? []), correo: !!d.conectado };
   const extra = (d.frases ?? []).filter((f) => !EC_FRASES.includes(f));
   const fmt = (n) => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 });
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>En estas publicaciones, cuando un comprador pregunta cuánto sale el envío y da su código postal, el bot lo cotiza con Correo Argentino. Si no da el código postal, se lo pide.</p></div></div>
-
-    <div class="grilla g2" style="align-items:start">
-    <div class="panel"><h3 style="margin-top:0">Cómo responde el bot</h3>
-      <span class="et">Qué le ofrece al comprador</span>
+  const PEST = [["pubs", "Publicaciones"], ["tar", "Tarifas Flex"], ["zon", "Zonas Flex"], ["com", "Cómo responde"]];
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>Elegí cómo cotiza el bot el envío de cada publicación con entrega a acordar. Si el comprador no dice dónde está, el bot le pregunta el código postal.</p></div></div>
+    <div class="ec-tabs" id="ecT">${PEST.map(([k, t]) => `<button type="button" data-p="${k}" class="${st.pest === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <section class="panel" data-sec="pubs"><h3 style="margin-top:0">Publicaciones con entrega a acordar</h3>
+      <p class="peq mut" style="margin:0">De todas tus cuentas.${st.correo ? "" : " Correo Argentino no aparece porque no hay una cuenta de Correo conectada."}</p>
+      ${st.correo ? `<span class="et">Las publicaciones nuevas</span>
+      <div class="ec-seg" id="ecNv"><button type="button" data-v="marcadas" class="${st.modo !== "todas" ? "on" : ""}">No cotizan</button><button type="button" data-v="todas" class="${st.modo === "todas" ? "on" : ""}">Se cotizan con Correo</button></div>` : ""}
+      <div class="ec-barra"><input type="search" id="ecQ" placeholder="Buscar por título o código" aria-label="Buscar publicación"></div>
+      <div class="peq mut" id="ecRs"></div><div id="ecL"><p class="mut">Buscando tus publicaciones con entrega a acordar…</p></div>
+      <div class="imp-bt"><button class="btn pri" type="button" id="ecG2">Guardar</button></div></section>
+    <section class="panel" data-sec="tar"><h3 style="margin-top:0">Tarifas Flex</h3>
+      <p class="peq mut" style="margin:0 0 10px">Lo que cobrás al comprador por llevarle el paquete en cada zona. Cada publicación con Flex usa una de estas tarifas. Una zona sin precio quiere decir que no llegás ahí con esa tarifa.</p>
+      <div class="tabla-env" id="ecTb"></div>
+      <div class="imp-bt"><button class="btn lin" type="button" id="ecTn">Agregar tarifa</button><button class="btn pri" type="button" id="ecG3">Guardar</button></div></section>
+    <section class="panel" data-sec="zon"><h3 style="margin-top:0">Zonas Flex</h3>
+      <p class="peq mut" style="margin:0">Las localidades o barrios de cada zona, como los cobra tu mensajería, separados por coma. El bot ubica al comprador por la localidad o el código postal que escribe; si no está seguro, te deja la pregunta.</p>
+      <div id="ecZ"></div>
+      <div class="imp-bt"><button class="btn lin" type="button" id="ecZn">Agregar zona</button><button class="btn pri" type="button" id="ecG4">Guardar</button></div></section>
+    <section class="panel" data-sec="com"><h3 style="margin-top:0">Cómo responde el bot</h3>
+      ${st.correo ? `<span class="et">Con Correo Argentino, qué le ofrece al comprador</span>
       <label class="ec-ck"><input type="checkbox" data-ent="D" ${st.ent.has("D") ? "checked" : ""}><span>Envío a domicilio</span></label>
       <label class="ec-ck"><input type="checkbox" data-ent="S" ${st.ent.has("S") ? "checked" : ""}><span>Retiro en sucursal de Correo Argentino</span></label>
       <label class="et" for="ecP">Sumar al precio de Correo Argentino</label>
       <div class="ec-pct"><input id="ecP" type="number" inputmode="decimal" min="0" max="200" step="1" value="${esc(st.pct)}"><span>%</span></div>
-      <span class="et">Redondear el resultado para arriba</span>
+      <span class="et">Redondear el precio de Correo para arriba</span>
       <div class="ec-seg" id="ecR">${[[0, "No"], [100, "A $ 100"], [1000, "A $ 1.000"]].map(([v, t]) => `<button type="button" data-r="${v}" class="${st.red === v ? "on" : ""}">${t}</button>`).join("")}</div>
+      <p class="peq mut" style="margin:6px 0 0">El porcentaje y el redondeo son solo para Correo. Los precios de Flex van tal cual los cargás.</p>` : ""}
       <span class="et">Frases para agregar a la respuesta</span>
       <div class="ec-chips" id="ecF">${[...EC_FRASES, ...extra].map((f) => `<button type="button" class="${st.frases.has(f) ? "on" : ""}" data-f="${esc(f)}">${esc(f.replace(/\.$/, ""))}</button>`).join("")}</div>
       <label class="et" for="ecO">Tu frase (opcional)</label><textarea id="ecO" maxlength="200" placeholder="Por ejemplo: Incluye embalaje reforzado.">${esc(st.propia)}</textarea>
-      <div class="ec-ej"><div class="peq mut">Ejemplo · «¿Cuánto sale el envío al 5000?»</div><div class="ec-r" id="ecEj"></div><div class="peq mut" id="ecCu"></div></div>
-      <div class="imp-bt"><button class="btn pri" type="button" id="ecG1">Guardar</button></div></div>
-    <div class="panel"><h3 style="margin-top:0">Publicaciones que se cotizan</h3>
-      <p class="peq mut" style="margin:0">Solo aparecen las activas con la entrega a acordar con el vendedor, de todas tus cuentas.</p>
-      <label class="ec-ck" style="margin-top:10px"><input type="radio" name="ecM" value="marcadas" ${st.modo !== "todas" ? "checked" : ""}><span><b>Solo las que marque</b><span class="peq mut" style="display:block">Las publicaciones nuevas no se cotizan hasta que las marques.</span></span></label>
-      <label class="ec-ck"><input type="radio" name="ecM" value="todas" ${st.modo === "todas" ? "checked" : ""}><span><b>Todas, menos las que desmarque</b><span class="peq mut" style="display:block">Las publicaciones nuevas se cotizan solas.</span></span></label>
-      <div class="ec-barra"><input type="search" id="ecQ" placeholder="Buscar por título o código" aria-label="Buscar publicación"><div class="ec-seg" id="ecFl"><button type="button" data-f="t" class="on">Todas</button><button type="button" data-f="s">Se cotizan</button><button type="button" data-f="n">No</button></div></div>
-      <div class="peq mut" id="ecRs"></div><div id="ecL"><p class="mut">Buscando tus publicaciones con entrega a acordar…</p></div>
-      <div class="imp-bt" id="ecAcc" hidden><button class="btn lin chico" type="button" id="ecMt">Marcar las que se ven</button><button class="btn lin chico" type="button" id="ecDt">Desmarcar las que se ven</button><button class="btn pri" type="button" id="ecG2">Guardar</button></div></div></div>`;
+      ${st.correo ? `<div class="ec-ej"><div class="peq mut">Ejemplo con Correo · «¿Cuánto sale el envío al 5000?»</div><div class="ec-r" id="ecEj"></div><div class="peq mut" id="ecCu"></div></div>` : ""}
+      <div class="imp-bt"><button class="btn pri" type="button" id="ecG1">Guardar</button></div></section>`;
+  const verPest = () => { $("#main").querySelectorAll("[data-sec]").forEach((x) => x.hidden = x.dataset.sec !== st.pest); $("#ecT").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === st.pest)); };
+  $("#ecT").onclick = (ev) => { const b = ev.target.closest("[data-p]"); if (b) { st.pest = b.dataset.p; verPest(); } };
+  verPest();
+  // ----- Cómo responde
   const ejemplo = () => {
+    if (!$("#ecEj")) return;
     const pct = Math.max(0, Number(String($("#ecP").value).replace(",", ".")) || 0);
     const calc = (v) => { const x = v * (1 + pct / 100); return st.red ? Math.ceil(x / st.red - 1e-9) * st.red : Math.round(x * 100) / 100; };
     const base = { D: 8940, S: 6320 }, fr = [...st.frases, ...($("#ecO").value.trim() ? [$("#ecO").value.trim()] : [])];
@@ -6124,29 +6149,52 @@ VISTAS.envios_correo = async () => {
     $("#ecCu").textContent = `Precios de ejemplo: Correo Argentino cotiza ${fmt(base.D)} y ${fmt(base.S)}; más ${pct.toLocaleString("es-AR")} %${st.red ? `, redondeado para arriba a ${fmt(st.red)}` : ""}. El comprador nunca ve el precio de Correo. La respuesta real la escribe el bot con sus palabras.`;
   };
   ejemplo();
-  $("#ecP").oninput = ejemplo; $("#ecO").oninput = ejemplo;
+  if ($("#ecP")) $("#ecP").oninput = ejemplo; $("#ecO").oninput = ejemplo;
   $("#main").querySelectorAll("[data-ent]").forEach((x) => x.onchange = () => { x.checked ? st.ent.add(x.dataset.ent) : st.ent.delete(x.dataset.ent); ejemplo(); });
-  $("#ecR").onclick = (ev) => { const b = ev.target.closest("[data-r]"); if (!b) return; st.red = Number(b.dataset.r); $("#ecR").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); ejemplo(); };
+  if ($("#ecR")) $("#ecR").onclick = (ev) => { const b = ev.target.closest("[data-r]"); if (!b) return; st.red = Number(b.dataset.r); $("#ecR").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); ejemplo(); };
   $("#ecF").onclick = (ev) => { const b = ev.target.closest("[data-f]"); if (!b) return; const f = b.dataset.f; st.frases.has(f) ? st.frases.delete(f) : st.frases.add(f); b.classList.toggle("on"); ejemplo(); };
   $("#ecG1").onclick = async () => {
-    if (!st.ent.size) return aviso("Elegí al menos una opción: domicilio o sucursal");
-    const r = await seguro(() => api("correo_venta_guardar", { cliente_id: emp, entregas: [...st.ent], recargo_pct: $("#ecP").value || 0, redondeo: st.red, frases: [...st.frases], frase_propia: $("#ecO").value }));
-    if (r?.ok) aviso("Guardado");
+    const body = { cliente_id: emp, frases: [...st.frases], frase_propia: $("#ecO").value };
+    if (st.correo) { if (!st.ent.size) return aviso("Elegí al menos una opción: domicilio o sucursal"); Object.assign(body, { entregas: [...st.ent], recargo_pct: $("#ecP").value || 0, redondeo: st.red }); }
+    const r = await seguro(() => api("correo_venta_guardar", body)); if (r?.ok) aviso("Guardado");
   };
-  // Publicaciones: las que no tienen peso y medidas no se pueden marcar (el cotizador las necesita)
-  const marcada = (p) => p.id in st.cambio ? st.cambio[p.id] : p.cotiza;
+  // ----- Tarifas Flex (zona × tarifa)
+  const pintarTar = () => {
+    $("#ecTb").innerHTML = `<table class="tabla ec-tt"><thead><tr><th>Zona</th>${st.tarifas.map((t, k) => `<th><input class="ec-tn" data-tk="${k}" value="${esc(t.nombre)}" aria-label="Nombre de la tarifa" maxlength="40">${st.tarifas.length > 1 ? `<button type="button" class="ec-x" data-tq="${k}" aria-label="Quitar la tarifa ${esc(t.nombre)}">×</button>` : ""}</th>`).join("")}</tr></thead>
+      <tbody>${st.zonas.map((z) => `<tr><td>${esc(z.nombre)}</td>${st.tarifas.map((t, k) => `<td><input type="number" inputmode="decimal" min="0" data-tp="${k}" data-z="${esc(z.id)}" value="${t.precios?.[z.id] ?? ""}" placeholder="No llega" aria-label="${esc(t.nombre)} en ${esc(z.nombre)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  };
+  pintarTar();
+  $("#ecTb").oninput = (ev) => { const x = ev.target; if (x.dataset.tk) st.tarifas[x.dataset.tk].nombre = x.value; if (x.dataset.tp) { const t = st.tarifas[x.dataset.tp]; t.precios ??= {}; if (x.value === "") delete t.precios[x.dataset.z]; else t.precios[x.dataset.z] = Number(x.value); } };
+  $("#ecTb").onclick = (ev) => { const b = ev.target.closest("[data-tq]"); if (!b) return; const t = st.tarifas[b.dataset.tq]; if (!confirm(`¿Quitar la tarifa «${t.nombre}»? Las publicaciones que la usan pasan a la primera tarifa.`)) return; st.tarifas.splice(Number(b.dataset.tq), 1); pintarTar(); };
+  $("#ecTn").onclick = () => { st.tarifas.push({ id: "t" + Date.now().toString(36), nombre: `Tarifa ${st.tarifas.length + 1}`, precios: {} }); pintarTar(); };
+  const guardarFlex = async () => { const r = await seguro(() => api("correo_venta_guardar", { cliente_id: emp, zonas: st.zonas, tarifas: st.tarifas })); if (r?.ok) { aviso("Guardado"); if (st.pubs) pintar(); } };
+  $("#ecG3").onclick = guardarFlex; $("#ecG4").onclick = guardarFlex;
+  // ----- Zonas Flex
+  const pintarZon = () => {
+    $("#ecZ").innerHTML = st.zonas.map((z, k) => `<div class="ec-zona"><div class="ec-zc"><input data-zn="${k}" value="${esc(z.nombre)}" maxlength="60" aria-label="Nombre de la zona"><button type="button" class="btn lin chico" data-zq="${k}">Quitar</button></div>
+      <textarea data-zl="${k}" rows="2" placeholder="Por ejemplo: Avellaneda, Lanús, Lomas de Zamora">${esc((z.lugares ?? []).join(", "))}</textarea></div>`).join("") || `<p class="mut">No hay zonas.</p>`;
+  };
+  pintarZon();
+  $("#ecZ").oninput = (ev) => { const x = ev.target; if (x.dataset.zn) st.zonas[x.dataset.zn].nombre = x.value; if (x.dataset.zl) st.zonas[x.dataset.zl].lugares = x.value.split(/[,\n]/).map((v) => v.trim()).filter(Boolean); };
+  $("#ecZ").onclick = (ev) => { const b = ev.target.closest("[data-zq]"); if (!b) return; const z = st.zonas[b.dataset.zq]; if (!confirm(`¿Quitar la zona «${z.nombre}»?`)) return; st.zonas.splice(Number(b.dataset.zq), 1); pintarZon(); pintarTar(); };
+  $("#ecZn").onclick = () => { st.zonas.push({ id: "z" + Date.now().toString(36), nombre: `Zona ${st.zonas.length + 1}`, lugares: [] }); pintarZon(); pintarTar(); };
+  // ----- Publicaciones: No cotiza / Correo / Flex (Correo necesita peso y medidas, y una cuenta de Correo conectada)
+  const val = (p) => ({ m: p.metodo, t: p.tarifa, f: p.fuera, ...(st.cambio[p.id] ?? {}) });
+  const set = (p, o) => { st.cambio[p.id] = { ...val(p), ...o }; };
   const pintar = () => {
     if (!st.pubs) return;
-    if (!st.pubs.length) { $("#ecL").innerHTML = `<p class="mut">No tenés publicaciones activas con la entrega a acordar con el vendedor. Solo esas se cotizan con Correo Argentino.</p>`; $("#ecRs").textContent = ""; return; }
+    if (!st.pubs.length) { $("#ecL").innerHTML = `<p class="mut">No tenés publicaciones activas con la entrega a acordar con el vendedor. Solo esas se cotizan.</p>`; $("#ecRs").textContent = ""; return; }
     const q = st.q.trim().toLowerCase();
-    const vis = st.pubs.filter((p) => (!q || p.titulo.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)) && (st.fil === "t" || (st.fil === "s" ? marcada(p) : !marcada(p))));
-    const n = st.pubs.filter((p) => marcada(p) && p.paquete).length, sinM = st.pubs.filter((p) => !p.paquete).length;
-    $("#ecRs").textContent = `Se cotizan ${n} de ${st.pubs.length} publicaciones a acordar${sinM ? ` · ${sinM} sin peso y medidas` : ""}.`;
-    $("#ecL").innerHTML = vis.map((p) => `<div class="ec-pub" data-id="${esc(p.id)}"><input type="checkbox" data-inc ${p.paquete && marcada(p) ? "checked" : ""} ${p.paquete ? "" : "disabled"} aria-label="Cotizar ${esc(p.titulo)}">${foto(p.foto, "pb-ft")}
-      <span class="pb-tx"><b>${esc(p.titulo)}</b><small>${esc(p.id)}${p.cuenta ? ` · ${esc(p.cuenta)}` : ""} · ${p.paquete ? `${num(p.paquete.peso_g)} g · ${p.paquete.alto} × ${p.paquete.ancho} × ${p.paquete.largo} cm${p.medidas_propias ? " (cargadas acá)" : ""}` : `<span style="color:var(--ladrillo)">No se puede cotizar: faltan el peso y las medidas del paquete, que Correo Argentino necesita para dar el precio</span>`}</small></span>
-      <button class="btn lin chico" type="button" data-med>${p.paquete ? "Medidas" : "Cargar medidas"}</button></div>`).join("") || `<p class="mut peq">No hay publicaciones con ese filtro.</p>`;
-    $("#ecAcc").hidden = false;
-    return vis;
+    const vis = st.pubs.filter((p) => !q || p.titulo.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+    const cnt = { c: 0, f: 0 }; for (const p of st.pubs) { const v = val(p); if (v.m === "c" && st.correo && p.paquete) cnt.c++; if (v.m === "f") cnt.f++; }
+    $("#ecRs").textContent = `${st.pubs.length} publicaciones a acordar · ${cnt.f} con Flex${st.correo ? ` · ${cnt.c} con Correo` : ""}.`;
+    $("#ecL").innerHTML = vis.map((p) => { const v = val(p), m = v.m === "c" && !(st.correo && p.paquete) ? "n" : v.m;
+      const sinMed = st.correo && !p.paquete;
+      return `<div class="ec-pub2" data-id="${esc(p.id)}">${foto(p.foto, "pb-ft")}<span class="pb-tx"><b>${esc(p.titulo)}</b><small>${esc(p.id)}${p.cuenta ? ` · ${esc(p.cuenta)}` : ""}${st.correo && p.paquete ? ` · ${num(p.paquete.peso_g)} g · ${p.paquete.alto} × ${p.paquete.ancho} × ${p.paquete.largo} cm` : ""}${sinMed ? ` · <span style="color:var(--ladrillo)">sin peso y medidas: no se puede cotizar con Correo</span>` : ""}</small></span>
+        <div class="ec-met"><span class="ec-seg"><button type="button" data-m="n" class="${m === "n" ? "on n" : ""}">No cotiza</button>${st.correo ? `<button type="button" data-m="c" class="${m === "c" ? "on c" : ""}" ${p.paquete ? "" : `disabled title="Faltan el peso y las medidas del paquete"`}>Correo</button>` : ""}<button type="button" data-m="f" class="${m === "f" ? "on f" : ""}">Flex</button></span>
+        ${st.correo ? `<button type="button" class="btn lin chico" data-med>${p.paquete ? "Medidas" : "Cargar medidas"}</button>` : ""}
+        ${m === "f" ? `<label class="peq">Tarifa <select data-t>${st.tarifas.map((t) => `<option value="${esc(t.id)}" ${(v.t ?? st.tarifas[0]?.id) === t.id ? "selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select></label>
+          <label class="peq">Fuera de las zonas <select data-o><option value="n" ${v.f !== "c" ? "selected" : ""}>dejarme la pregunta</option>${st.correo && p.paquete ? `<option value="c" ${v.f === "c" ? "selected" : ""}>cotizar con Correo</option>` : ""}</select></label>` : ""}</div></div>`; }).join("") || `<p class="mut peq">No hay publicaciones con esa búsqueda.</p>`;
   };
   const cargar = async () => {
     const p = await seguro(() => api("correo_venta_ver", { cliente_id: emp, con_publicaciones: true }));
@@ -6154,14 +6202,13 @@ VISTAS.envios_correo = async () => {
     st.pubs = p.publicaciones ?? []; pintar();
   };
   $("#ecQ").oninput = (ev) => { st.q = ev.target.value; pintar(); };
-  $("#ecFl").onclick = (ev) => { const b = ev.target.closest("[data-f]"); if (!b) return; st.fil = b.dataset.f; $("#ecFl").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); pintar(); };
-  $("#main").querySelectorAll("[name=ecM]").forEach((x) => x.onchange = () => { st.modo = x.value; });
-  $("#ecMt").onclick = () => { for (const p of pintar() ?? []) if (p.paquete) st.cambio[p.id] = true; pintar(); };
-  $("#ecDt").onclick = () => { for (const p of pintar() ?? []) st.cambio[p.id] = false; pintar(); };
+  if ($("#ecNv")) $("#ecNv").onclick = (ev) => { const b = ev.target.closest("[data-v]"); if (!b) return; st.modo = b.dataset.v; $("#ecNv").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); };
+  $("#ecL").onchange = (ev) => { const fila = ev.target.closest("[data-id]"); if (!fila) return; const p = st.pubs.find((x) => x.id === fila.dataset.id); if (ev.target.matches("[data-t]")) set(p, { t: ev.target.value }); if (ev.target.matches("[data-o]")) set(p, { f: ev.target.value }); };
   $("#ecL").onclick = (ev) => {
-    const fila = ev.target.closest(".ec-pub"); if (!fila) return;
+    const fila = ev.target.closest("[data-id]"); if (!fila) return;
     const p = st.pubs.find((x) => x.id === fila.dataset.id);
-    if (ev.target.matches("[data-inc]")) { st.cambio[p.id] = ev.target.checked; pintar(); return; }
+    const bm = ev.target.closest("[data-m]");
+    if (bm && !bm.disabled) { set(p, { m: bm.dataset.m, ...(bm.dataset.m === "f" && !val(p).t ? { t: st.tarifas[0]?.id } : {}) }); pintar(); return; }
     if (!ev.target.closest("[data-med]")) return;
     const q = p.paquete ?? {};
     const h = abrirHoja(`<div class="cajon-cab"><h2>Peso y medidas del paquete</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
@@ -6173,9 +6220,7 @@ VISTAS.envios_correo = async () => {
     if (h.querySelector("#ecMq")) h.querySelector("#ecMq").onclick = () => g(null);
   };
   $("#ecG2").onclick = async () => {
-    const si = [], no = [];
-    for (const [id, v] of Object.entries(st.cambio)) (v ? si : no).push(id);
-    const r = await seguro(() => api("correo_venta_guardar", { cliente_id: emp, modo_pubs: st.modo, si, no }));
+    const r = await seguro(() => api("correo_venta_guardar", { cliente_id: emp, modo_pubs: st.modo, pubs: st.cambio }));
     if (r?.ok) { aviso("Guardado"); st.cambio = {}; cargar(); }
   };
   cargar();
@@ -17342,7 +17387,7 @@ function vistasPermitidas() {
     if (neg.size) l = l.filter((v) => { const os = Object.keys(OPC_VISTAS).filter((o) => OPC_VISTAS[o].includes(v)); return !os.length || !os.every((o) => neg.has(o)); });
   }
   l.push("misnotif");
-  return new Set(l.filter((t) => VISTAS[t] && !(SOLO_TODOS.has(t) && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja", "envios_correo"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (t !== "envios_correo" || correoCon()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
+  return new Set(l.filter((t) => VISTAS[t] && !(SOLO_TODOS.has(t) && cuentasSoloTodos()) && (mods.has("mensajes") || !["mensajes", "material"].includes(t)) && (mods.has("devoluciones") || t !== "devoluciones") && (mods.has("despacho") || !["despacho", "impresoras", "circuito"].includes(t)) && (mods.has("preguntas") || !["preguntas", "dudas", "probar", "bandeja", "envios_correo"].includes(t)) && (!VISTA_ML[t] || VISTA_ML[t].some((m) => mods.has(m))) && (t !== "correo" || correoHab()) && (t !== "envios_correo" || correoHab()) && (!SERV_VISTA[t] || tieneServ(SERV_VISTA[t]) || (["tiendanube", "correo"].includes(t) && pendServ(t)))));
 }
 // Notificación tocada con la app ya abierta: llega la dirección completa; se usa solo lo que va después de "#"
 navigator.serviceWorker?.addEventListener("message", (e) => {
