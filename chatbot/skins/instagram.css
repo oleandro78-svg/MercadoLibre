@@ -237,3 +237,51 @@
 [data-skin="ig"] .calm-nav button,[data-skin="ig"] .calp-nav button{white-space:nowrap;flex:none}
 [data-skin="ig"] .subr>button{background:transparent!important}
 [data-skin="ig"] .subr>button.on,[data-skin="ig"] #main>.subnav button.on{color:var(--tinta)!important;background:transparent!important;border-bottom-color:var(--tinta)}
+
+/* ================= Estilo a fondo: barra flotante, globitos, tres rayitas, globos de conversación ================= */
+.skin-glo{display:none}
+@media (max-width:960px){
+  /* Barra de abajo: flota, redonda, traslúcida y solo con iconos */
+  [data-skin="ig"] .skin-barra{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));height:58px;padding:0 6px;border:0;border-radius:29px;align-items:center;
+    background:color-mix(in srgb,var(--sup) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 1px var(--linea)}
+  [data-skin="ig"] .skin-barra .sb-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-skin="ig"] .skin-barra button{position:relative;flex:none;width:48px;height:48px;justify-content:center}
+  [data-skin="ig"] .skin-barra .sb-ic{width:48px;height:48px;border-radius:50%}
+  [data-skin="ig"] .skin-barra svg{width:26px;height:26px}
+  [data-skin="ig"] .skin-barra .on::after{content:"";position:absolute;bottom:3px;left:50%;margin-left:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--tinta)}
+  [data-skin="ig"] .skin-barra .sb-n{left:auto;right:2px;top:4px;box-shadow:0 0 0 2px var(--sup)}
+  [data-skin="ig"] .skin-barra .sb-p{left:auto;right:8px;top:8px}
+  [data-skin="ig"] .contenido:not(.lleno){padding-bottom:110px}
+  [data-skin="ig"] .hilos{padding-bottom:100px}
+  [data-skin="ig"] .ver-lista .m-esc,[data-skin="ig"] .mod-bus.bus-dev .m-esc,[data-skin="ig"] .cal-fab{bottom:calc(86px + env(safe-area-inset-bottom))!important;width:54px;height:54px;border-radius:50%;box-shadow:0 6px 18px rgba(0,149,246,.4)}
+  [data-skin="ig"] .rec-pie{bottom:calc(82px + env(safe-area-inset-bottom))}
+  [data-skin="ig"] .ay-tira{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  /* Arriba: título a la izquierda; a la derecha la campana, la ayuda y las tres rayitas */
+  [data-skin="ig"] .barra-movil{border-bottom:0;padding:12px 16px 8px;gap:14px}
+  [data-skin="ig"] #abrirRiel{display:grid!important;visibility:visible!important;order:9;place-items:center;width:28px;height:28px;padding:0;border:0;background:transparent!important;border-radius:0;font-size:0;color:var(--tinta);position:relative}
+  [data-skin="ig"] #abrirRiel::before{content:"";width:22px;height:16px;background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat}
+  [data-skin="ig"] #abrirRiel .cuenta-n,[data-skin="ig"] #abrirRiel .cuenta-nueva{position:absolute;top:-6px;right:-8px;font-size:11px;line-height:17px;min-width:17px;padding:0 4px;margin:0;border-radius:999px;background:var(--acento);color:#fff;text-align:center}
+  [data-skin="ig"] .barra-movil .nh-camp svg{width:24px;height:24px}
+  [data-skin="ig"] .barra-movil .ay-bt{width:26px;height:26px;border:1.9px solid currentColor;color:var(--tinta);font-size:14px;background:transparent}
+  /* El menú sube desde abajo, como una hoja */
+  [data-skin="ig"] .riel{inset:auto 0 0 0;width:auto;max-height:86dvh;overflow:auto;transform:translateY(105%);border-right:0;border-radius:22px 22px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+  [data-skin="ig"] .riel.abierto{transform:none}
+  [data-skin="ig"] .riel::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--linea);margin:8px auto 4px;flex:none}
+  /* Globitos: lo pendiente de cada sección */
+  [data-skin="ig"] .skin-glo{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 10px;background:var(--sup)}
+  [data-skin="ig"] .skin-glo::-webkit-scrollbar{display:none}
+  [data-skin="ig"] body:has(.ver-chat) .skin-glo,[data-skin="ig"] body:has(dialog[open]) .skin-glo{display:none}
+  [data-skin="ig"] .skin-glo button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:5px;width:68px;flex:none;text-align:center;font-size:12px;color:var(--tinta);-webkit-tap-highlight-color:transparent}
+  [data-skin="ig"] .skin-glo .sg-c{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--sup2);box-shadow:0 0 0 2px var(--sup),0 0 0 4px var(--pino)}
+  [data-skin="ig"] .skin-glo .on .sg-c{box-shadow:0 0 0 2px var(--sup),0 0 0 4px var(--tinta)}
+  [data-skin="ig"] .skin-glo svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  [data-skin="ig"] .skin-glo i{position:absolute;right:-4px;top:-2px;font-style:normal;background:var(--acento);color:#fff;font-size:11px;font-weight:700;line-height:18px;min-width:18px;padding:0 5px;border-radius:999px;box-shadow:0 0 0 2px var(--sup)}
+  [data-skin="ig"] .skin-glo i.p{min-width:0;width:12px;height:12px;padding:0;right:2px;top:2px}
+  [data-skin="ig"] .skin-glo .sg-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-skin="ig"] .skin-glo button:focus-visible .sg-c{outline:2px solid var(--cielo);outline-offset:5px}
+}
+/* Conversación: globos bien redondos; los propios en azul con letra blanca */
+[data-skin="ig"] .burbujas>*{border-radius:20px}
+[data-skin="ig"] .b-vend{background:var(--pino);color:#fff;border-radius:20px;border-bottom-right-radius:6px}
+[data-skin="ig"] .b-vend a{color:#fff}
+[data-skin="ig"] .burbujas .b-vend small{color:rgba(255,255,255,.78)}
