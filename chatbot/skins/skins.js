@@ -4,7 +4,7 @@
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "15"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "16"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
     wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
@@ -160,7 +160,11 @@
     if (!sk.globos || !bts.length) { if (g) g.remove(); firmaG = ""; return; }
     const pend = (b) => n(b) || nuevas(b) ? 1 : 0;
     const lista = [...bts].sort((a, b) => pend(b) - pend(a));
-    const html = lista.map((b) => `<button type="button" data-bt="${b.dataset.t}" class="${b.classList.contains("on") ? "on " : ""}${pend(b) ? "pd" : ""}" style="--c:${COLOR[b.dataset.t] ?? "#64748B"}"><span class="sg-c">${svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</span><span class="sg-t">${nombre(b)}</span></button>`).join("");
+    // Con foto: la del producto de lo último que espera en esa sección (la da la app); sin foto, el icono sobre gris
+    const fotos = window.MOSTRADOR_FOTOS ?? {};
+    const fotoDe = (t) => { const u = fotos[t === "bandeja" ? "preguntas" : t]; return typeof u === "string" && /^https:\/\//.test(u) ? u.replace(/"/g, "") : ""; };
+    const html = lista.map((b) => { const f = fotoDe(b.dataset.t);
+      return `<button type="button" data-bt="${b.dataset.t}" class="${b.classList.contains("on") ? "on " : ""}${pend(b) ? "pd" : ""}${f ? " ft" : ""}"><span class="sg-c">${f ? `<img src="${f}" alt="" loading="lazy" referrerpolicy="no-referrer"><em>${svg(b.dataset.t)}</em>` : svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</span><span class="sg-t">${nombre(b)}</span></button>`; }).join("");
     if (html === firmaG && g) return;
     firmaG = html;
     if (!g) {
