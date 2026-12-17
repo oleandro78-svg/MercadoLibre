@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171247";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171319";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2175,6 +2175,18 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .cal-rh{font-size:13px;color:var(--piz);font-variant-numeric:tabular-nums;padding-top:2px}.cal-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cal-et{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;margin:3px 4px 0 0}.cal-et.ev{background:var(--cielo-2,#E5ECFB);color:var(--cielo)}.cal-et.co{background:var(--pino-2);color:var(--pino-t)}.cal-et.ve{background:var(--ladrillo-2);color:var(--ladrillo)}.cal-et.ok{background:var(--sup2);color:var(--piz)}
 #calRes mark{background:#FCE7A6;color:inherit;border-radius:3px;padding:0 1px}
+.calm-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin:0 0 10px}
+.calm-nav>div:first-child{justify-self:start}.calm-der{justify-self:end;display:flex;gap:4px}
+.calm-mes{display:flex;align-items:center;gap:2px}.calm-mes h2{margin:0;font-size:16px;white-space:nowrap;text-transform:capitalize;padding:0 2px}
+.calm-ib{border:1px solid var(--linea);background:var(--sup);border-radius:10px;height:34px;min-width:32px;padding:0 7px;font:inherit;font-size:14px;cursor:pointer;color:var(--tinta);display:inline-grid;place-items:center}
+.calm-ib.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}.calm-ib.pri{background:var(--pino);color:#fff;border-color:var(--pino);font-size:20px;line-height:1;min-width:34px}
+.calm-fila{display:flex;gap:6px;align-items:flex-start}.calm-listo{border:0;background:none;color:var(--pino-t);font:inherit;font-weight:600;cursor:pointer;padding:4px}
+.calm-res{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,#E5B53A 38%,var(--sup));border-radius:10px;padding:7px 10px;font-size:13.5px;margin:0 0 10px}.calm-res[hidden]{display:none}
+.calm-res span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calm-res button{border:0;background:none;font:inherit;cursor:pointer;color:var(--tinta);padding:2px 4px}
+.cal-grid.buscando .cal-ev,.cal-grid.buscando .cal-cnt{opacity:.2}.cal-grid.buscando .cal-ev.hit{opacity:1;background:#E5B53A}
+.cal-grid.buscando .cal-d.hit{background:color-mix(in srgb,#E5B53A 38%,var(--sup));position:relative}
+.cal-grid.buscando .cal-d.hit::after{content:attr(data-hits);position:absolute;right:3px;top:4px;font-size:11px;font-weight:700;background:#E5B53A;color:#1A1405;border-radius:999px;padding:0 5px;line-height:16px}
+.cal-grid.buscando .cal-d.hit .cal-cnt{display:none!important}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -12425,15 +12437,32 @@ VISTAS.calendario = async () => {
   const porDia = new Map(); for (const e of r.eventos) { const k = ymd(new Date(e.inicio)); porDia.set(k, [...(porDia.get(k) ?? []), e]); }
   const celdas = Array.from({ length: 42 }, (_, i) => { const d = new Date(ini); d.setDate(ini.getDate() + i); return d; });
   const proximos = r.eventos.filter((e) => new Date(e.inicio) >= new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())).slice(0, 30);
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Calendario</h1><p>Eventos del equipo. A la hora del recordatorio les llega una notificación a los invitados.</p></div><div class="n"><button class="btn pri" id="calNuevo" type="button">Nuevo evento</button></div></div>
-    <div class="cal-bus"><div class="wa-bus" style="margin:0 0 8px"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="calQ" placeholder="Buscar en el calendario" aria-label="Buscar en el calendario" autocomplete="off"></div>
+  // En el celular: una sola fila (nuevo evento, mes centrado, Hoy y lupa); el buscador se despliega con la lupa y se pliega en una barrita
+  const movil = S.calMovil = anchoMovil();
+  const bus0 = S.calBus = S.calBus ?? { f: {} };
+  const buscador = `<div class="cal-bus" id="calBz" ${movil && !bus0.abierta ? "hidden" : ""}><div class="wa-bus" style="margin:0 0 8px"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="calQ" placeholder="Buscar en el calendario" aria-label="Buscar en el calendario" autocomplete="off"></div>
       <div class="cb-modo" id="calModo" hidden style="margin:0 0 6px"><span>Varias palabras:</span><button type="button" data-cbm="todas">Todas, en cualquier orden</button><button type="button" data-cbm="frase">La frase exacta</button></div>
-      <div class="cb-chips" id="calBf" style="margin:0 0 6px"></div><div class="cb-panel" id="calBp" hidden style="margin:0 0 8px"></div></div>
-    <div id="calRes" hidden></div><div id="calCuerpo">
-    <div class="cal-nav"><button class="btn lin chico" id="calAnt" type="button" aria-label="Mes anterior">‹</button><h2>${MESES[m0.getMonth()]} ${m0.getFullYear()}</h2><button class="btn lin chico" id="calSig" type="button" aria-label="Mes siguiente">›</button><button class="btn lin chico" id="calHoy" type="button">Hoy</button></div>
+      <div class="calm-fila"><div class="cb-chips" id="calBf" style="margin:0 0 6px;flex:1;min-width:0"></div>${movil ? `<button type="button" class="calm-listo" id="calListo">Listo</button>` : ""}</div><div class="cb-panel" id="calBp" hidden style="margin:0 0 8px"></div></div>`;
+  const mesTxt = `${MESES[m0.getMonth()]} ${m0.getFullYear()}`;
+  const arriba = movil
+    ? `<div class="calm-nav"><div><button class="calm-ib pri" id="calNuevo" type="button" aria-label="Nuevo evento" title="Nuevo evento">+</button></div>
+        <div class="calm-mes"><button class="calm-ib" id="calAnt" type="button" aria-label="Mes anterior">‹</button><h2>${mesTxt}</h2><button class="calm-ib" id="calSig" type="button" aria-label="Mes siguiente">›</button></div>
+        <div class="calm-der"><button class="calm-ib" id="calHoy" type="button">Hoy</button><button class="calm-ib" id="calLupa" type="button" aria-label="Buscar en el calendario" aria-expanded="${!!bus0.abierta}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>
+      ${buscador}<div class="calm-res" id="calRm" hidden><span id="calRmT"></span><button type="button" id="calRmE">Editar</button><button type="button" id="calRmX" aria-label="Borrar la búsqueda">×</button></div><div id="calCuerpo">`
+    : `<div class="cabecera"><div><h1>Calendario</h1><p>Eventos del equipo. A la hora del recordatorio les llega una notificación a los invitados.</p></div><div class="n"><button class="btn pri" id="calNuevo" type="button">Nuevo evento</button></div></div>
+      ${buscador}<div id="calRes" hidden></div><div id="calCuerpo">
+      <div class="cal-nav"><button class="btn lin chico" id="calAnt" type="button" aria-label="Mes anterior">‹</button><h2>${mesTxt}</h2><button class="btn lin chico" id="calSig" type="button" aria-label="Mes siguiente">›</button><button class="btn lin chico" id="calHoy" type="button">Hoy</button></div>`;
+  $("#main").innerHTML = `${arriba}
     <div class="cal-grid" role="grid">${DIAS_SEM.map((d) => `<div class="cal-dsem">${d}</div>`).join("")}${celdas.map((d) => { const k = ymd(d), ev = porDia.get(k) ?? []; return `<div class="cal-d ${d.getMonth() !== m0.getMonth() ? "fuera" : ""} ${k === ymd(hoy) ? "hoy" : ""}" data-dia="${k}" role="gridcell"><span class="cal-n">${d.getDate()}</span>${ev.length > 1 ? `<span class="cal-cnt" aria-label="${ev.length} eventos">${ev.length}</span>` : ""}${ev.slice(0, 3).map((e) => `<button type="button" class="cal-ev" data-ev="${e.id}">${e.todo_dia ? "" : `<b>${hmCal(new Date(e.inicio))}</b> `}${esc(e.titulo)}</button>`).join("")}${ev.length > 3 ? `<span class="cal-mas">+${ev.length - 3} más</span>` : ""}</div>`; }).join("")}</div>
-    <h2 style="margin:28px 0 10px">Próximos</h2>
-    <div class="cal-prox">${proximos.map((e) => `<button type="button" class="cal-pi" data-ev="${e.id}"><span class="cal-pf"><b>${new Date(e.inicio).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" })}</b><span>${e.todo_dia ? "Todo el día" : hmCal(new Date(e.inicio))}</span></span><span class="cal-pt"><b>${e.cumplido_at ? "✓ " : ""}${esc(e.titulo)}</b><span class="mut peq">${esc(e.invitados_nombres.join(", "))}${e.recordatorio_min != null ? ` · aviso ${esc((RECORDAR.find((x) => x[0] === String(e.recordatorio_min)) ?? ["", `${e.recordatorio_min} min antes`])[1].toLowerCase())}` : ""}</span></span></button>`).join("") || `<p class="mut">No hay eventos próximos.</p>`}</div></div>`;
+    <div id="calProxZ"><h2 style="margin:${movil ? "18px 0 8px" : "28px 0 10px"}">Próximos</h2>
+    <div class="cal-prox">${proximos.map((e) => `<button type="button" class="cal-pi" data-ev="${e.id}"><span class="cal-pf"><b>${new Date(e.inicio).toLocaleDateString("es-AR", { weekday: "short", day: "numeric", month: "short" })}</b><span>${e.todo_dia ? "Todo el día" : hmCal(new Date(e.inicio))}</span></span><span class="cal-pt"><b>${e.cumplido_at ? "✓ " : ""}${esc(e.titulo)}</b><span class="mut peq">${esc(e.invitados_nombres.join(", "))}${e.recordatorio_min != null ? ` · aviso ${esc((RECORDAR.find((x) => x[0] === String(e.recordatorio_min)) ?? ["", `${e.recordatorio_min} min antes`])[1].toLowerCase())}` : ""}</span></span></button>`).join("") || `<p class="mut">No hay eventos próximos.</p>`}</div></div>${movil ? `<div id="calRes" hidden></div>` : ""}</div>`;
+  if (movil) {
+    const abrirBus = (v) => { bus0.abierta = v; $("#calBz").hidden = !v; $("#calLupa").setAttribute("aria-expanded", String(v)); if (v) setTimeout(() => $("#calQ")?.focus(), 50); estadoBusCal(); };
+    $("#calLupa").onclick = () => abrirBus(!bus0.abierta);
+    $("#calListo").onclick = () => abrirBus(false);
+    $("#calRmE").onclick = () => abrirBus(true);
+    $("#calRmX").onclick = () => { S.calBus = { f: {} }; VISTAS.calendario(); };
+  }
   pintarBusCal();
   $("#calAnt").onclick = () => { S.calMes = new Date(m0.getFullYear(), m0.getMonth() - 1, 1); VISTAS.calendario(); };
   $("#calSig").onclick = () => { S.calMes = new Date(m0.getFullYear(), m0.getMonth() + 1, 1); VISTAS.calendario(); };
@@ -12450,7 +12479,7 @@ VISTAS.calendario = async () => {
       else editarEvento({ inicio: new Date(y, mo - 1, da, 10, 0).toISOString() });
       return;
     }
-    const vr = e.target.closest("[data-calver]"); if (vr) { const x = S.calBus.res[Number(vr.dataset.calver)]; const f = new Date(x.inicio); S.calMes = new Date(f.getFullYear(), f.getMonth(), 1); S.calBus = { f: {} }; VISTAS.calendario(); return; }
+    const vr = e.target.closest("[data-calver]"); if (vr) { const x = S.calBus.res[Number(vr.dataset.calver)]; const f = new Date(x.inicio); S.calMes = new Date(f.getFullYear(), f.getMonth(), 1); if (!S.calMovil) S.calBus = { f: {} }; VISTAS.calendario(); return; }
     const rr = e.target.closest("[data-calres]"); if (rr) { editarEvento(S.calBus.res[Number(rr.dataset.calres)]); return; }
     // Fuera de la grilla (la lista de próximos) cada evento abre directo
     const ev = e.target.closest("[data-ev]"); if (ev) editarEvento(r.eventos.find((x) => x.id === Number(ev.dataset.ev)));
@@ -12464,6 +12493,7 @@ function chipsCal() {
   const fechaTxt = { prox: "Próximos", pas: "Pasados", mes: "Este mes", rango: `${f.desde ? fechaArgTxt(f.desde) : "…"} a ${f.hasta ? fechaArgTxt(f.hasta) : "…"}` }[f.fecha] ?? "";
   const L = { quien: f.quien === "yo" ? "Vos" : f.quien ? (eq.find((x) => x.id === f.quien)?.nombre ?? "Persona") : "", fecha: fechaTxt, tipo: { ev: "Eventos", co: "Compromisos" }[f.tipo] ?? "", estado: { pend: "Pendientes", ok: "Cumplidos", venc: "Vencidos" }[f.estado] ?? "" };
   const B = { quien: "Quién", fecha: "Fecha", tipo: "Tipo", estado: "Estado" };
+  b.etq = Object.values(L).filter(Boolean);
   $("#calBf").innerHTML = Object.keys(B).map((k) => `<button type="button" data-cbf="${k}" class="${L[k] ? "on" : ""}">${esc(L[k] ? `${L[k]} ×` : B[k])}</button>`).join("");
   $("#calModo").hidden = !/\S\s+\S/.test(b.q ?? "");
   $("#calModo").querySelectorAll("[data-cbm]").forEach((x) => x.classList.toggle("on", (x.dataset.cbm === "frase") === !!b.frase));
@@ -12492,8 +12522,9 @@ async function buscarCal() {
   const hay = (b.q ?? "").trim() || f.quien || f.fecha || f.tipo || f.estado;
   if (!$("#calRes")) return;
   chipsCal();
-  $("#calRes").hidden = !hay; $("#calCuerpo").hidden = !!hay;
-  if (!hay) { b.res = null; return; }
+  $("#calRes").hidden = !hay;
+  if (S.calMovil) $("#calProxZ").hidden = !!hay; else $("#calCuerpo").hidden = !!hay;
+  if (!hay) { b.res = null; estadoBusCal(); return; }
   const n = (b.n = (b.n ?? 0) + 1);
   $("#calRes").innerHTML = `<p class="mut peq">Buscando…</p>`;
   const r = await api("cal_buscar", { cliente_id: empChat(), texto: b.q ?? "", frase: !!b.frase, quien: f.quien ?? null, fecha: f.fecha ?? null, desde: f.desde ?? null, hasta: f.hasta ?? null, tipo: f.tipo ?? null, estado: f.estado ?? null }).catch((e) => ({ error: e.message }));
@@ -12508,8 +12539,23 @@ async function buscarCal() {
     const k = new Date(e.inicio).toDateString(), sep = k !== dia ? `<div class="cal-rdia">${esc(diaTxt(e.inicio))}</div>` : ""; dia = k;
     const co = e.tipo === "compromiso", venc = co && !e.cumplido_at && new Date(e.inicio) < new Date();
     const etiq = co ? `<span class="cal-et co">Compromiso con comprador</span>${e.cumplido_at ? `<span class="cal-et ok">Cumplido</span>` : venc ? `<span class="cal-et ve">Vencido</span>` : ""}` : `<span class="cal-et ev">Evento</span>`;
-    return `${sep}<div class="cal-ri"><button type="button" class="cal-rb" data-calres="${i}"><span class="cal-rh">${e.todo_dia ? "Todo el día" : hmCal(new Date(e.inicio))}</span><span class="cal-rt"><b>${marcarTexto(esc(e.titulo), ps)}</b>${e.prometido || e.detalle ? `<span class="mut cb-2l">${marcarTexto(esc(e.prometido || e.detalle), ps)}</span>` : ""}<span>${etiq}</span></span></button><button type="button" class="btn lin chico" data-calver="${i}">Ver en el calendario</button></div>`;
+    return `${sep}<div class="cal-ri"><button type="button" class="cal-rb" data-calres="${i}"><span class="cal-rh">${e.todo_dia ? "Todo el día" : hmCal(new Date(e.inicio))}</span><span class="cal-rt"><b>${marcarTexto(esc(e.titulo), ps)}</b>${e.prometido || e.detalle ? `<span class="mut cb-2l">${marcarTexto(esc(e.prometido || e.detalle), ps)}</span>` : ""}<span>${etiq}</span></span></button>${S.calMovil ? (ymd(new Date(e.inicio)).slice(0, 7) !== ymd(S.calMes).slice(0, 7) ? `<button type="button" class="btn lin chico" data-calver="${i}">Ir a ese mes</button>` : "") : `<button type="button" class="btn lin chico" data-calver="${i}">Ver en el calendario</button>`}</div>`;
   }).join("") || `<p class="mut">No hay eventos con esa búsqueda.</p>`);
+  estadoBusCal();
+}
+// Celular: barrita con la búsqueda plegada, lupa marcada y días con resultados resaltados en la grilla
+function estadoBusCal() {
+  if (!S.calMovil || !$("#calRm")) return;
+  const b = S.calBus, f = b.f, hay = !!((b.q ?? "").trim() || f.quien || f.fecha || f.tipo || f.estado), res = hay ? b.res ?? [] : [];
+  $("#calRm").hidden = !hay || !!b.abierta;
+  $("#calRmT").textContent = [(b.q ?? "").trim() && `«${b.q.trim()}»`, ...(b.etq ?? [])].filter(Boolean).join(" · ") + (b.res ? ` · ${res.length} ${res.length === 1 ? "resultado" : "resultados"}` : "");
+  $("#calLupa").classList.toggle("on", hay || !!b.abierta);
+  const g = $("#main .cal-grid"); if (!g) return;
+  g.classList.toggle("buscando", hay);
+  const ids = new Set(res.map((e) => String(e.id))), porDia = new Map();
+  for (const e of res) { const k = ymd(new Date(e.inicio)); porDia.set(k, (porDia.get(k) ?? 0) + 1); }
+  g.querySelectorAll(".cal-ev").forEach((x) => x.classList.toggle("hit", ids.has(x.dataset.ev)));
+  g.querySelectorAll(".cal-d").forEach((x) => { const n = porDia.get(x.dataset.dia); x.classList.toggle("hit", !!n); if (n) x.dataset.hits = n; else delete x.dataset.hits; });
 }
 function verDia(d, evs) {
   const v = abrirHoja(`<div class="cajon-cab"><h2>${d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
