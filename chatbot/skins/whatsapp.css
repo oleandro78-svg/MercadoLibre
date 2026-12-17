@@ -1,4 +1,4 @@
-/* Mostrador · Apariencia "Estilo WhatsApp"
+/* Mostrador · Estilo "WhatsApp"
    Se aplica sobre la pantalla de siempre cuando <html data-skin="wa">. Solo cambia cómo se ve. */
 
 /* ---------- Colores y letra ---------- */
@@ -158,3 +158,20 @@
   [data-skin="wa"] body:has(.ver-chat) .skin-barra,[data-skin="wa"] body:has(.ver-chat) .m-esc{display:none}
 }
 @media (min-width:961px){[data-skin="wa"] .skin-barra{display:none}}
+
+/* ---------- Lo que se sumó después: barra propia de la app, ayuda, calendario, buscadores ---------- */
+@media (max-width:960px){
+  /* La barra de abajo es la de este estilo: la de la app no se muestra dos veces */
+  [data-skin="wa"] .barra-inf{display:none!important}
+  [data-skin="wa"] .barra-movil:has(.ay-bt) b{flex:1;text-align:left}
+  [data-skin="wa"] .barra-movil .nh-camp,[data-skin="wa"] .barra-movil .ay-bt{border:0;background:transparent;border-radius:50%}
+}
+[data-skin="wa"] .ay-bt,[data-skin="wa"] .nh-camp{border-radius:50%}
+[data-skin="wa"] .ay-pie button,[data-skin="wa"] .ay-ops button{border-radius:22px}
+[data-skin="wa"] .ay-ops button{border-radius:14px}
+[data-skin="wa"] .ay-globo,[data-skin="wa"] .ay-menu{border-radius:18px}
+[data-skin="wa"] .cal-fab{border-radius:16px;background:var(--acento);color:var(--sobre-acento)}
+[data-skin="wa"] .cal-cel.hoy .cal-n,[data-skin="wa"] .cal-cel.on{border-color:var(--pino)}
+[data-skin="wa"] .cb-chip,[data-skin="wa"] .ec-tsel button,[data-skin="wa"] .gl-chips button{border-radius:999px}
+[data-skin="wa"] .cb-chip.on,[data-skin="wa"] .gl-chips button.on{background:var(--pino-2);color:var(--pino-t);border-color:var(--pino-2)}
+[data-skin="wa"] #tema[aria-checked="true"] i{background:var(--pino)}

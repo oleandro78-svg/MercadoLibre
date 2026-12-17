@@ -1,13 +1,14 @@
 // Mostrador: apariencias intercambiables ("skins").
-// Cada persona elige la suya en el menú → Apariencia; queda guardada en este dispositivo.
+// Cada persona elige la suya en el menú → Estilo; queda guardada en este dispositivo.
 // Una apariencia es solo una hoja de estilos (skins/<archivo>.css) que se aplica sobre la pantalla de siempre:
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "6"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "7"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
-    wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"] },
+    wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
+    ig: { nombre: "Estilo Instagram", desc: "Blanco y negro, botones azules y avisos en rojo", css: "instagram.css", muestra: ["#FFFFFF", "#000000", "#0095F6"], barra: ["#FFFFFF", "#000000"] },
   };
   const CLAVE = "mostrador_skin";
   const leer = () => { try { const v = localStorage.getItem(CLAVE); return SKINS[v] ? v : "clasica"; } catch { return "clasica"; } };
@@ -28,13 +29,13 @@
     }
     // Color de la barra del teléfono
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) { m.dataset.orig ??= m.content; m.content = actual === "wa" ? (oscuro() ? "#111B21" : "#FFFFFF") : m.dataset.orig; }
+    if (m) { m.dataset.orig ??= m.content; const cb = SKINS[actual].barra; m.content = cb ? (oscuro() ? cb[1] : cb[0]) : m.dataset.orig; }
     if (document.body) barra();
   }
   const oscuro = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
   aplicar(actual);
 
-  // Estilos de la hoja "Apariencia" (valen para todas las apariencias: usan los colores de la que esté puesta)
+  // Estilos de la hoja "Estilo" (valen para todos los estilos: usan los colores de la que esté puesta)
   const est = document.createElement("style");
   est.textContent = `.skin-velo{position:fixed;inset:0;z-index:300;background:rgba(10,16,22,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .skin-hoja{background:var(--sup);color:var(--tinta);width:min(440px,100%);border-radius:var(--r-l,18px);padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
@@ -60,7 +61,7 @@
     v.id = "skinVelo"; v.className = "skin-velo";
     v.innerHTML = `<div class="skin-hoja" role="dialog" aria-modal="true" aria-labelledby="skinTit">
       <div class="skin-asa" aria-hidden="true"></div>
-      <h2 id="skinTit">Apariencia</h2>
+      <h2 id="skinTit">Estilo</h2>
       <p>Cambia solo cómo se ve la app en este dispositivo. Todo funciona igual.</p>
       <div class="skin-ops">${Object.entries(SKINS).map(([k, s]) => `<button type="button" class="skin-op ${k === actual ? "on" : ""}" data-skin="${k}" aria-pressed="${k === actual}">
         <span class="skin-mu" aria-hidden="true" style="background:${s.muestra[0]}"><i style="background:${s.muestra[1]}"></i><i style="background:${s.muestra[1]};opacity:.35"></i><b style="background:${s.muestra[2]}"></b></span>
@@ -82,7 +83,7 @@
     const pie = document.querySelector(".riel-pie");
     if (!pie || document.getElementById("skinBtn")) return;
     const b = document.createElement("button");
-    b.type = "button"; b.id = "skinBtn"; b.className = "btn lin chico"; b.textContent = "Apariencia";
+    b.type = "button"; b.id = "skinBtn"; b.className = "btn lin chico"; b.textContent = "Estilo";
     b.onclick = () => { document.getElementById("riel")?.classList.remove("abierto"); elegir(); };
     const tema = document.getElementById("tema");
     tema ? tema.insertAdjacentElement("afterend", b) : pie.appendChild(b);
@@ -104,7 +105,7 @@
   function barra() {
     let el = document.getElementById("skinBarra");
     const nav = document.getElementById("nav");
-    if (actual !== "wa" || !nav || !nav.children.length) { if (el) el.remove(); firma = ""; return; }
+    if (!SKINS[actual].barra || !nav || !nav.children.length) { if (el) el.remove(); firma = ""; return; }
     const bts = [...nav.querySelectorAll("button[data-t]")].filter((b) => !b.classList.contains("off"));
     const usados = new Set(), items = [];
     for (const alt of PRINCIPALES) {
