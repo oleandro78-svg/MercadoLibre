@@ -4,7 +4,7 @@
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "20"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "21"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
     wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
@@ -174,16 +174,17 @@
   let firmaG = "";
   function globos(sk, bts, n, nuevas, nombre) {
     let g = document.getElementById("skinGlo");
-    if (!sk.globos || !bts.length) { if (g) g.remove(); firmaG = ""; return; }
+    // Solo las secciones donde hay algo para atender (el menú ya lleva a todas); sin pendientes, la fila no se muestra
     const pend = (b) => n(b) || nuevas(b) ? 1 : 0;
-    const lista = [...bts].sort((a, b) => pend(b) - pend(a));
+    const lista = sk.globos ? bts.filter(pend) : [];
+    if (!lista.length) { if (g) g.remove(); firmaG = ""; return; }
     // Cada sección con su imagen propia; si alguna no la tiene, su icono sobre gris
     const html = lista.map((b) => { const im = GLOBO_IMG[b.dataset.t];
       return `<button type="button" data-bt="${b.dataset.t}" class="${b.classList.contains("on") ? "on " : ""}${pend(b) ? "pd" : ""}"><span class="sg-c">${im ? `<svg class="sg-im" viewBox="0 0 64 64" aria-hidden="true">${im}</svg>` : svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</span><span class="sg-t">${nombre(b)}</span></button>`; }).join("");
     if (html === firmaG && g) return;
     firmaG = html;
     if (!g) {
-      g = document.createElement("div"); g.id = "skinGlo"; g.className = "skin-glo"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Secciones");
+      g = document.createElement("div"); g.id = "skinGlo"; g.className = "skin-glo"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Pendientes");
       g.onclick = (e) => { const x = e.target.closest("[data-bt]"); if (x) irA(x.dataset.bt); };
       const main = document.getElementById("main"); main?.parentNode.insertBefore(g, main);
     }
