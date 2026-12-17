@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172219";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172229";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1865,6 +1865,19 @@ body.verificando #ingreso{visibility:hidden}
 /* Los botones dentro de una celda no parten su texto */
 td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch-at .at-a{color:#53bdeb}:root:not([data-theme="light"]) .ch-at .at-x{color:#6fcf6a}}
+/* Chat del equipo: globos más redondos, colita en el primero de cada tanda y, en los grupos, la foto de quien escribe */
+.ch-msjs{gap:2px}
+.ch-b{position:relative;border-radius:16px;border-top-left-radius:16px;font-size:15px;padding:7px 11px 6px}
+.ch-b.mio{border-top-left-radius:16px;border-top-right-radius:16px}
+.ch-b.ini{margin-top:8px;border-top-left-radius:4px}.ch-b.mio.ini{border-top-left-radius:16px;border-top-right-radius:4px}
+.ch-b.ini::before{content:"";position:absolute;top:0;left:-7px;border:8px solid transparent;border-top-color:var(--wa-entra);border-right-color:var(--wa-entra);border-left-width:0;border-bottom-width:6px}
+.ch-b.mio.ini::before{left:auto;right:-7px;border:8px solid transparent;border-top-color:var(--wa-sale);border-left-color:var(--wa-sale);border-right-width:0;border-bottom-width:6px}
+.ch-msjs>.dia+.ch-b,.ch-msjs>.ch-aviso+.ch-b{margin-top:4px}
+.ch-autor{font-size:14px;font-weight:600}
+.ch-msjs.grupo .ch-b:not(.mio){margin-left:44px;max-width:calc(72% - 44px)}
+.ch-fto{position:absolute;left:-50px;top:0}.ch-fto .av{width:34px;height:34px;font-size:12px}
+.ch-cab-av{flex:none;display:inline-flex}.ch-cab-av .av{width:40px;height:40px}
+@media (max-width:960px){.ch-msjs.grupo .ch-b:not(.mio){max-width:calc(86% - 44px)}.ch-msjs.grupo{padding-left:8px}}
 /* Fotos de perfil: tapan las iniciales dentro del mismo círculo */
 .av,.av-m,.eq-av,.mi-av{position:relative;overflow:hidden}
 .av-ft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
@@ -2281,7 +2294,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172219"></script>
+<script src="../chatbot/skins/skins.js?v=202612172229"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12142,6 +12155,9 @@ async function compartirEnChat(origen, ref) {
     else b.disabled = false;
   };
 }
+// Color del nombre de cada persona en los grupos (siempre el mismo para la misma persona; legible en claro y oscuro)
+const COLORES_AUTOR = ["#C2185B", "#1E88C9", "#8D6E3F", "#2E9E5B", "#7E57C2", "#D9730D", "#00897B", "#C0392B"];
+const colorAutor = (n) => { let h = 0; for (const c of String(n ?? "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORES_AUTOR[h % COLORES_AUTOR.length]; };
 const avatar = (n, tipo) => `<i class="av ${tipo === "directo" ? "" : "av-g"}" aria-hidden="true">${tipo === "general" ? "★" : esc(iniciales(n))}${tipo === "directo" ? avFoto(n) : ""}</i>`;
 
 // ---------- Fotos de perfil ----------
@@ -12428,7 +12444,7 @@ async function abrirChat(id) {
   marcarLista(`[data-chat="${id}"]`);
   const st = { refs: [], resp: null, ultimo: 0, msjs: [], imgs: [] };
   S.chatSt = st;
-  $("#chConv").innerHTML = `<div class="chat-cab">${anchoMovil() ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver">${ICONO_M.atras}</button>` : ""}<div class="t"><b id="chNom">…</b><span class="mut peq" id="chMiem"></span></div><div class="n" id="chAcc"></div></div>
+  $("#chConv").innerHTML = `<div class="chat-cab">${anchoMovil() ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver">${ICONO_M.atras}</button>` : ""}<span id="chAv" class="ch-cab-av"></span><div class="t"><b id="chNom">…</b><span class="mut peq" id="chMiem"></span></div><div class="n" id="chAcc"></div></div>
     <div class="ch-msjs" id="chMsjs">${cargandoHTML()}</div>
     <div class="ch-comp"><div id="chResp"></div><div id="chImgs" class="ch-imgs"></div><div id="chRefs" class="ch-refs"></div><div id="chMen" class="ch-men" hidden></div>
       <div class="ch-emo" id="chEmoP" hidden></div>
@@ -12535,8 +12551,9 @@ async function abrirChat(id) {
     if (m.aviso) return `${sep}<div class="ch-aviso">${esc(m.texto)}</div>`;
     const grupo = st.chat?.tipo !== "directo";
     const nombres = (st.miembros ?? []).map((x) => x.nombre);
-    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""}" id="cm-${m.id}">
-      ${grupo && !m.mio && (!ant || ant.autor !== m.autor || ant.aviso) ? `<span class="ch-autor">${esc(m.autor)}</span>` : ""}
+    const primero = !!sep || !ant || ant.aviso || ant.autor !== m.autor || !!ant.mio !== !!m.mio;
+    return `${sep}<div class="ch-b ${m.mio ? "mio" : ""} ${primero ? "ini" : ""}" id="cm-${m.id}">
+      ${grupo && !m.mio && primero ? `<span class="ch-fto">${avatar(m.autor, "directo")}</span><span class="ch-autor" style="color:${colorAutor(m.autor)}">${esc(m.autor)}</span>` : ""}
       ${m.respuesta ? `<button type="button" class="ch-cita-resp mini" data-ir-msj="${m.respuesta.id}"><b>${esc(m.respuesta.autor_nombre)}</b><br>${esc(String(m.respuesta.texto).slice(0, 100))}</button>` : ""}
       ${m.imagenes?.length ? `<div class="ch-fotos">${m.imagenes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy"></a>`).join("")}</div>` : ""}
       ${m.texto ? `<div class="ch-tx ${soloEmojis(m.texto) ? "ch-emo-solo" : ""}">${textoChat(m.texto, nombres)}</div>` : ""}
@@ -12582,6 +12599,8 @@ async function abrirChat(id) {
       if (nuevos.length) { st.msjs = [...st.msjs, ...nuevos]; }
       if (r.mensajes.length) st.ultimo = Math.max(st.ultimo || 0, ...r.mensajes.map((m) => m.id));
       $("#chNom").textContent = r.chat.nombre;
+      if ($("#chAv")) $("#chAv").innerHTML = avatar(r.chat.nombre, r.chat.tipo);
+      $("#chMsjs")?.classList.toggle("grupo", r.chat.tipo !== "directo");
       $("#chMiem").textContent = r.chat.tipo === "directo" ? "Chat de a dos" : r.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
       if (primera) {
         $("#chAcc").innerHTML = r.chat.tipo === "grupo" ? `<button class="btn lin chico" type="button" id="chGrupo">Grupo</button>` : "";
