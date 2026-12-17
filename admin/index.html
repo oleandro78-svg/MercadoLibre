@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171152";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612171241";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2158,6 +2158,17 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-zona{border-top:1px solid var(--linea);padding:12px 0;display:flex;flex-direction:column;gap:6px}.ec-zc{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .ec-tags{display:flex;flex-wrap:wrap;gap:5px}.ec-tags span{background:#EEE7FB;color:#6B3FC0;border-radius:999px;padding:3px 9px;font-size:12.5px}.ec-tags span.off{background:var(--sup2);color:var(--piz);text-decoration:line-through}
 .ec-est{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--pino-2);border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:8px}.ec-est b{color:var(--pino-t)}
+.cb-modo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--wa-meta,var(--piz));margin:0 16px 6px}.cb-modo[hidden]{display:none}
+.cb-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 16px 6px;padding-bottom:2px}
+.cb-chips button,.cb-modo button,.cb-fila button{flex:none;border:1px solid var(--linea);background:var(--sup);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--tinta);white-space:nowrap}
+.cb-chips button.on,.cb-modo button.on,.cb-fila button.on{background:var(--pino-2);border-color:var(--pino);color:var(--pino-t);font-weight:600}
+.cb-panel{background:var(--sup2);border-radius:12px;padding:10px 12px;margin:0 16px 8px;display:flex;flex-direction:column;gap:8px;font-size:14px}.cb-panel[hidden]{display:none}
+.cb-fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cb-fila label{display:flex;gap:6px;align-items:center}.cb-fila input[type=date]{width:auto;font-size:13px;padding:4px 8px}
+.cb-sec{font-size:12.5px;color:var(--wa-meta,var(--piz));padding:10px 16px 4px;font-weight:600}
+.cb-2l{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch-lista mark,.ch-msjs mark{background:#FCE7A6;color:inherit;border-radius:3px;padding:0 1px}
+.ch-b.ch-hit{outline:3px solid #F2C94C;outline-offset:2px}
+.cb-nav{display:flex;gap:6px;align-items:center;font-size:13px;margin-left:auto}.cb-nav button{border:1px solid var(--linea);background:var(--sup);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--tinta)}
 </style>
 <script src="../chatbot/skins/skins.js"></script>
 </head>
@@ -12024,12 +12035,23 @@ VISTAS.chat = async () => {
   $("#main").innerHTML = `<div class="cht ${S.chatId || S.chatCitas ? "ver-chat" : "ver-lista"}">
     <aside class="m-lista wa-lista"><div class="wa-cab"><h1>Chat</h1></div>
       <div class="wa-bus"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="chBus" placeholder="Buscar" aria-label="Buscar en los chats" autocomplete="off"></div>
+      <div class="cb-modo" id="chModo" hidden><span>Varias palabras:</span><button type="button" data-cbm="todas" class="${S.chatBus?.frase ? "" : "on"}">Todas, en cualquier orden</button><button type="button" data-cbm="frase" class="${S.chatBus?.frase ? "on" : ""}">La frase exacta</button></div>
+      <div class="cb-chips" id="chBf"></div><div class="cb-panel" id="chBp" hidden></div>
       <div class="wa-fil subr" id="chFil" role="group" aria-label="Filtrar chats" style="padding:0 16px !important;margin:0 0 6px">${[["todos", "Todos"], ["noleidos", "No leídos"], ["grupos", "Grupos"]].map(([k, t]) => `<button type="button" data-chf="${k}" aria-pressed="${(S.chatFil ?? "todos") === k}">${t}</button>`).join("")}</div>
       <div id="chLista" class="ch-lista"><div style="padding:6px 16px">${cargandoHTML()}</div></div>
       <button class="wa-fab" id="chNuevo" type="button" aria-label="Nuevo chat" title="Nuevo chat"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3C7 3 3 6.6 3 11c0 2.1.9 4 2.4 5.5L4.6 20.4l4.1-1.5c1 .3 2.1.5 3.3.5 5 0 9-3.6 9-8s-4-8.4-9-8.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 7.8v6.4M8.8 11h6.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></aside>
     <section class="m-chat" id="chConv"><div class="m-vacio"><b>Elegí un chat</b><span>o empezá uno nuevo</span></div></section></div>`;
   $("#chNuevo").onclick = () => nuevoChat(emp);
-  $("#chBus").oninput = () => pintarListaChats();
+  S.chatBus = S.chatBus ?? { f: {} };
+  $("#chBus").value = S.chatBus.q ?? "";
+  $("#chBus").oninput = () => { S.chatBus.q = $("#chBus").value; clearTimeout(S.chatBusT); S.chatBusT = setTimeout(buscarChats, 300); pintarListaChats(); };
+  $("#chModo").onclick = (e) => { const b = e.target.closest("[data-cbm]"); if (!b) return; S.chatBus.frase = b.dataset.cbm === "frase"; $("#chModo").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); buscarChats(); };
+  $("#chBf").onclick = (e) => { const b = e.target.closest("[data-cbf]"); if (!b) return; const k = b.dataset.cbf, f = S.chatBus.f;
+    if (k === "menc") { f.menc = !f.menc; buscarChats(); return; }
+    if (b.classList.contains("on")) { if (k === "fecha") { delete f.fecha; delete f.desde; delete f.hasta; } else delete f[k]; $("#chBp").hidden = true; buscarChats(); return; }
+    if (!$("#chBp").hidden && $("#chBp").dataset.k === k) { $("#chBp").hidden = true; return; }
+    panelBusChat(k); };
+  pintarChipsChat();
   $("#chFil").onclick = (e) => { const b = e.target.closest("[data-chf]"); if (!b) return; S.chatFil = b.dataset.chf; $("#chFil").querySelectorAll("[data-chf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarListaChats(); };
   altoChat();
   await cargarChats();
@@ -12042,11 +12064,71 @@ async function cargarChats() {
   S.chatEq = r.equipo; S.chatYo = r.yo;
   S.chatListaDatos = r;
   pintarListaChats();
-  $("#chLista").onclick = (e) => { const b = e.target.closest("[data-chat],[data-citas]"); if (!b) return; if (b.dataset.citas) abrirCitas(); else abrirChat(Number(b.dataset.chat)); };
+  $("#chLista").onclick = (e) => {
+    const bm = e.target.closest("[data-cbmsj]");
+    if (bm) { const m = S.chatBus.res.mensajes[Number(bm.dataset.cbmsj)]; S.chatBus.ver = { chat: m.chat_id, id: m.id }; abrirChat(m.chat_id); return; }
+    const b = e.target.closest("[data-chat],[data-citas]"); if (!b) return; if (S.chatBus) S.chatBus.ver = null; if (b.dataset.citas) abrirCitas(); else abrirChat(Number(b.dataset.chat)); };
+  if (hayBusChat()) buscarChats();
 }
 // Lista de chats como la pantalla principal de WhatsApp: búsqueda, filtros (Todos, No leídos, Grupos) y globito verde
+// ---------- Buscador del chat: en todos los mensajes, con filtros (quién, fecha, chat, tipo, menciones) ----------
+const hayBusChat = () => { const b = S.chatBus ?? { f: {} }, f = b.f; return !!((b.q ?? "").trim() || f.autor || f.fecha || f.chat || f.tipo || f.menc); };
+const sinAcChat = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const palabrasBus = () => { const q = (S.chatBus?.q ?? "").trim(); return !q ? [] : S.chatBus.frase ? [q] : q.split(/\s+/).filter(Boolean); };
+// Marca las palabras buscadas en un texto ya escapado (no toca etiquetas)
+function marcarTexto(html, ps = palabrasBus()) {
+  if (!ps.length) return html;
+  return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => {
+    if (tag) return tag;
+    const base = sinAcChat(txt), mk = new Array(txt.length).fill(false);
+    for (const w of ps) { const W = sinAcChat(w); let i = 0, k; while (W && (k = base.indexOf(W, i)) >= 0) { for (let j = k; j < k + W.length; j++) mk[j] = true; i = k + W.length; } }
+    let o = "", en = false; for (let i = 0; i < txt.length; i++) { if (mk[i] !== en) { o += mk[i] ? "<mark>" : "</mark>"; en = mk[i]; } o += txt[i]; }
+    return o + (en ? "</mark>" : "");
+  });
+}
+function pintarChipsChat() {
+  const b = S.chatBus, f = b.f, eq = S.chatEq ?? [], r = S.chatListaDatos;
+  const fechaTxt = f.fecha === "hoy" ? "Hoy" : f.fecha === "7" ? "Últimos 7 días" : f.fecha === "30" ? "Últimos 30 días" : f.fecha === "rango" ? `${f.desde ? fechaArgTxt(f.desde) : "…"} a ${f.hasta ? fechaArgTxt(f.hasta) : "hoy"}` : "";
+  const L = { autor: f.autor === "yo" ? "Vos" : f.autor ? (eq.find((x) => x.id === f.autor)?.nombre ?? "Persona") : "", fecha: fechaTxt, chat: f.chat ? (r?.chats ?? []).find((c) => c.id === f.chat)?.nombre ?? "Chat" : "", tipo: f.tipo === "fotos" ? "Con foto" : f.tipo === "enlaces" ? "Con enlace" : "", menc: f.menc ? "Me mencionaron" : "" };
+  const B = { autor: "Quién lo escribió", fecha: "Fecha", chat: "En qué chat", tipo: "Tipo", menc: "Me mencionaron" };
+  $("#chBf").innerHTML = Object.keys(B).map((k) => `<button type="button" data-cbf="${k}" class="${L[k] ? "on" : ""}">${esc(L[k] ? `${L[k]} ×` : B[k])}</button>`).join("");
+  $("#chModo").hidden = !/\S\s+\S/.test(b.q ?? "");
+}
+const fechaArgTxt = (d) => { const [a, m, dd] = String(d).split("-"); return `${dd}/${m}/${a}`; };
+function panelBusChat(k) {
+  const p = $("#chBp"), f = S.chatBus.f, eq = S.chatEq ?? [], r = S.chatListaDatos;
+  const op = k === "autor" ? [["yo", "Vos"], ...eq.map((x) => [x.id, x.nombre])] : k === "fecha" ? [["hoy", "Hoy"], ["7", "Últimos 7 días"], ["30", "Últimos 30 días"]] : k === "chat" ? (r?.chats ?? []).map((c) => [c.id, c.nombre]) : [["fotos", "Con foto"], ["enlaces", "Con enlace"]];
+  const tit = { autor: "Quién lo escribió", fecha: "Fecha", chat: "En qué chat", tipo: "Tipo de mensaje" }[k];
+  p.innerHTML = `<b>${tit}</b><div class="cb-fila">${op.map(([v, t]) => `<button type="button" data-cbv="${esc(v)}" class="${String(f[k]) === String(v) ? "on" : ""}">${esc(t)}</button>`).join("")}</div>${k === "fecha" ? `<div class="cb-fila"><label>Desde <input type="date" id="chBd" value="${esc(f.desde ?? "")}"></label><label>Hasta <input type="date" id="chBh" value="${esc(f.hasta ?? "")}"></label></div>` : ""}`;
+  p.hidden = false; p.dataset.k = k;
+  p.onclick = (e) => { const b = e.target.closest("[data-cbv]"); if (!b) return; const v = k === "chat" ? Number(b.dataset.cbv) : b.dataset.cbv; f[k] = String(f[k]) === String(v) ? undefined : v; if (k === "fecha") { delete f.desde; delete f.hasta; } p.hidden = true; buscarChats(); };
+  p.onchange = (e) => { if (e.target.id === "chBd") f.desde = e.target.value; if (e.target.id === "chBh") f.hasta = e.target.value; f.fecha = f.desde || f.hasta ? "rango" : undefined; buscarChats(); };
+}
+async function buscarChats() {
+  if (!$("#chLista")) return;
+  pintarChipsChat();
+  const b = S.chatBus, f = b.f;
+  if (!hayBusChat()) { b.res = null; pintarListaChats(); return; }
+  const hoy = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const menos = (n) => { const d = new Date(hoy); d.setDate(d.getDate() - n); return iso(d); };
+  const desde = f.fecha === "hoy" ? iso(hoy) : f.fecha === "7" ? menos(6) : f.fecha === "30" ? menos(29) : f.desde || null;
+  const n = (b.n = (b.n ?? 0) + 1);
+  const r = await api("chat_buscar", { cliente_id: empChat(), texto: b.q ?? "", frase: !!b.frase, autor: f.autor ?? null, chat_id: f.chat ?? null, desde, hasta: f.fecha === "rango" ? f.hasta || null : null, fotos: f.tipo === "fotos", enlaces: f.tipo === "enlaces", menc: !!f.menc }).catch((e) => ({ error: e.message }));
+  if (n !== b.n || S.tab !== "chat") return;
+  b.res = r; pintarListaChats();
+}
 function pintarListaChats() {
   const r = S.chatListaDatos; if (!r || !$("#chLista")) return;
+  if (hayBusChat()) {
+    const b = S.chatBus, ps = palabrasBus(), q = (b.q ?? "").trim();
+    const chs = q ? r.chats.filter((c) => ps.every((w) => sinAcChat(c.nombre).includes(sinAcChat(w)))) : [];
+    const res = b.res, ms = res?.mensajes ?? [];
+    $("#chLista").innerHTML = (chs.length ? `<div class="cb-sec">Chats</div>` + chs.map((c) => `<button type="button" class="ch-it" data-chat="${c.id}">${avatar(c.nombre, c.tipo)}<span class="ch-tx"><span class="ch-l1"><b>${marcarTexto(esc(c.nombre))}</b></span></span></button>`).join("") : "")
+      + `<div class="cb-sec">${!res ? "Buscando…" : res.error ? esc(res.error) : `${ms.length === 150 ? "Primeros 150" : ms.length} ${ms.length === 1 ? "mensaje" : "mensajes"}`}</div>`
+      + ms.map((m, i) => `<button type="button" class="ch-it" data-cbmsj="${i}">${avatar(m.autor, "directo")}<span class="ch-tx"><span class="ch-l1"><b>${esc(m.autor)}${m.grupo ? ` · ${esc(m.chat)}` : m.autor === "Vos" ? ` · ${esc(m.chat)}` : ""}</b><span class="ch-hora">${horaCorta(m.fecha)}</span></span><span class="ch-l2"><span class="mut ch-ult cb-2l">${marcarTexto(esc(m.texto))}</span></span></span></button>`).join("")
+      + (res && !res.error && !ms.length ? `<p class="wa-vacio">No hay mensajes con esa búsqueda.</p>` : "");
+    return;
+  }
   const q = ($("#chBus")?.value ?? "").trim().toLowerCase(), f = S.chatFil ?? "todos";
   const chats = r.chats.filter((c) => (!q || `${c.nombre} ${c.ultimo?.texto ?? ""}`.toLowerCase().includes(q)) && (f !== "noleidos" || c.no_leidos) && (f !== "grupos" || c.tipo !== "directo"));
   const citas = !q && (f === "todos" || (f === "noleidos" && r.citas));
@@ -12099,6 +12181,22 @@ function selectorEmojis(caja, tx) {
 // Mensaje que es solo emojis (hasta 3): se ve más grande, como en WhatsApp
 const soloEmojis = (t) => /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u.test(String(t ?? "").trim());
 
+// Abre el chat en el mensaje encontrado: lo marca, resalta las palabras y deja pasar a la coincidencia anterior o siguiente
+function marcarBusquedaChat(id, ir) {
+  const b = S.chatBus, hits = (b?.res?.mensajes ?? []).filter((m) => m.chat_id === id).map((m) => m.id).sort((x, y) => x - y);
+  if (!hits.length) return;
+  for (const h of hits) { const tx = document.querySelector(`#cm-${h} .ch-tx`); if (tx && !tx.dataset.marcado) { tx.innerHTML = `<span>${marcarTexto(tx.innerHTML)}</span>`; tx.dataset.marcado = "1"; } }
+  document.querySelectorAll("#chMsjs .ch-hit").forEach((x) => x.classList.remove("ch-hit"));
+  const el = document.getElementById(`cm-${b.ver.id}`); el?.classList.add("ch-hit");
+  if (ir) el?.scrollIntoView({ block: "center" });
+  let nav = document.getElementById("chBusNav");
+  if (!nav) { nav = document.createElement("div"); nav.id = "chBusNav"; nav.className = "cb-nav"; $("#chConv .chat-cab")?.appendChild(nav); }
+  const pos = hits.indexOf(b.ver.id);
+  nav.innerHTML = `<span>${pos + 1} de ${hits.length}</span><button type="button" data-cbn="-1" aria-label="Coincidencia anterior">↑</button><button type="button" data-cbn="1" aria-label="Coincidencia siguiente">↓</button><button type="button" data-cbn="0" aria-label="Cerrar la búsqueda">×</button>`;
+  nav.onclick = (e) => { const x = e.target.closest("[data-cbn]"); if (!x) return; const d = Number(x.dataset.cbn);
+    if (!d) { b.ver = null; nav.remove(); document.querySelectorAll("#chMsjs .ch-hit").forEach((y) => y.classList.remove("ch-hit")); return; }
+    b.ver.id = hits[(pos + d + hits.length) % hits.length]; marcarBusquedaChat(id, true); };
+}
 async function abrirChat(id) {
   if (S.tab === "chat" && S.chatId !== id) pasoAtras();
   S.chatId = id; S.chatCitas = false; clearTimeout(S.chatTimer);
@@ -12248,7 +12346,8 @@ async function abrirChat(id) {
   const traerUna = async (bajar) => {
     clearTimeout(S.chatTimer);
     if (S.chatId !== id || S.tab !== "chat") return;
-    const r = await api("chat_mensajes", { cliente_id: empChat(), chat_id: id, desde_id: st.ultimo || null }).catch((e) => ({ error: e.message }));
+    const ver = S.chatBus?.ver?.chat === id ? S.chatBus.ver.id : null;
+    const r = await api("chat_mensajes", { cliente_id: empChat(), chat_id: id, desde_id: st.ultimo || null, ver_id: !st.ultimo ? ver : null }).catch((e) => ({ error: e.message }));
     if (S.chatId !== id || !$("#chMsjs")) return;
     if (r.error) { if (!st.ultimo) $("#chMsjs").innerHTML = `<p class="mut">${esc(r.error)}</p>`; }
     else {
@@ -12265,6 +12364,7 @@ async function abrirChat(id) {
         if ($("#chGrupo")) $("#chGrupo").onclick = () => opcionesGrupo(r.chat, st.miembros);
       }
       pintar(primera || bajar);
+      if (S.chatBus?.ver?.chat === id) marcarBusquedaChat(id, primera);
       if (r.mensajes.length) { setTimeout(contarChat, 300); }
     }
     S.chatTimer = setTimeout(traer, RT.ok ? 30000 : document.hidden ? 15000 : 3000);
