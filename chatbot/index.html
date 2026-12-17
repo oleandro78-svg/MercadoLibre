@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171746";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171818";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1857,6 +1857,11 @@ body.div-arrastre,body.div-arrastre *{cursor:col-resize!important;user-select:no
 @media (max-width:960px){.ds-acc{top:57px;gap:5px;padding:5px}.ds-acc .btn{padding-left:8px;padding-right:8px;font-size:13px}.ds-acc #dsImp{flex:1 1 auto;justify-content:center}}
 body.verificando #ingreso{visibility:hidden}
 .fr-amb{margin:8px 0 0}.fr-nota{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fr-nota p{margin:0;font-size:13.5px}
+/* El botón conserva class="btn lin chico" id="tema": publicar.py lo usa de ancla para sumar «Instalar la app» */
+#tema{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+#tema i{width:34px;height:20px;border-radius:999px;background:#C3CCD5;position:relative;flex:none;transition:background .15s}
+#tema i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+#tema[aria-checked="true"] i{background:var(--pino)}#tema[aria-checked="true"] i::after{left:16px}
 /* Ayuda en la pantalla (botón «?») */
 .ay-bt{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--cielo);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-weight:700;font-size:16px}
 .ay-bt:hover{background:var(--sup2)}.ay-bt.on{background:var(--cielo);border-color:var(--cielo);color:var(--sup)}
@@ -2295,7 +2300,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
     <div class="riel-pie">
       <button class="btn pri chico oculto" id="avisosBtn" type="button">Activar notificaciones</button>
       <button class="btn lin chico oculto" id="recargarTodos" type="button" title="Hace que todos los celulares y computadoras con la app abierta tomen la última versión">Actualizar todos los dispositivos</button>
-      <button class="btn pri chico oculto" id="instalar" type="button">Instalar la app</button><button class="btn lin chico" id="tema" type="button">Modo oscuro</button>
+      <button class="btn pri chico oculto" id="instalar" type="button">Instalar la app</button><button class="btn lin chico" id="tema" type="button" role="switch" aria-checked="false"><span>Modo oscuro</span><i aria-hidden="true"></i></button>
       <button class="btn lin chico" id="salir" type="button">Salir</button>
     </div>
   </aside>
@@ -2512,9 +2517,9 @@ addEventListener("unhandledrejection", (ev) => informarError(ev.reason, "promesa
 
 // ---------- tema ----------
 try { const t = localStorage.getItem("mostrador_tema"); if (t) document.documentElement.dataset.theme = t; } catch {}
-// El botón dice a qué modo pasa: «Modo oscuro» si la app está clara y «Modo claro» si está oscura
+// Interruptor «Modo oscuro»: encendido es oscuro, apagado es claro
 const temaOscuro = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-const temaTexto = () => { $("#tema").textContent = temaOscuro() ? "Modo claro" : "Modo oscuro"; };
+const temaTexto = () => { $("#tema").setAttribute("aria-checked", String(temaOscuro())); };
 $("#tema").onclick = () => {
   document.documentElement.dataset.theme = temaOscuro() ? "light" : "dark";
   try { localStorage.setItem("mostrador_tema", document.documentElement.dataset.theme); } catch {}
