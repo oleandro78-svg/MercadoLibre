@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170611";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170624";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2942,7 +2942,7 @@ const TABS = [["#", "Para empezar"], ["hoy", "Inicio"], ["oportunidades", "Oport
   ["#", "Equipo"], ["equipo", "Equipo"],
   ["#", "Ajustes"], ["cuentas", "Configuración"]];
 const SUBTABS = {
-  preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["bot_pub", "Bot por publicación"], ["envios_correo", "Envíos con Correo"], ["probar", "Probar el bot"]],
+  preguntas: [["preguntas", "Bandeja"], ["dudas", "Dudas frecuentes"], ["bot_pub", "Bot por publicación"], ["envios_correo", "Cotización"], ["probar", "Probar el bot"]],
   facturacion: [["facturacion", "Resumen"], ["fact_cobros", "Cobros"], ["fact_por_emitir", "Por emitir"], ["fact_revisar", "Para aprobar"], ["fact_error", "Con error"], ["fact_emitidas", "Emitidas"], ["fact_prueba", "Prueba"], ["fact_reglas", "Reglas"], ["fact_config", "Configuración"]],
   rentabilidad: [["rentabilidad", "Tablero"], ["rent_simulador", "Simulador de precio"], ["rent_precios", "Precios para revisar"], ["rent_publicidad", "Publicidad"], ["rent_envio", "Tipo de envío"], ["rent_juntos", "Se compran juntos"]],
   rent_compras: [["rent_compras", "Compras"], ["rent_productos", "Productos y stock"], ["rent_reposicion", "Reposición"], ["rent_publicaciones", "Qué lleva cada publicación"], ["rent_revisiones", "Revisiones pendientes"]],
@@ -6087,11 +6087,11 @@ VISTAS.envios_correo = async () => {
   const emp = S.clienteId || S.empSel || S.soporte || S.yo?.clientes?.[0]?.id;
   const d = await seguro(() => api("correo_venta_ver", { cliente_id: emp }));
   if (!d || S.tab !== "envios_correo") return;
-  if (!d.habilitado) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Envíos con Correo</h1><p>La cotización con Correo Argentino no está habilitada para tu negocio.</p></div></div>`; return; }
+  if (!d.habilitado) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>La cotización con Correo Argentino no está habilitada para tu negocio.</p></div></div>`; return; }
   const st = S.ec = { pct: d.recargo_pct, red: d.redondeo, frases: new Set(d.frases), propia: d.frase_propia ?? "", ent: new Set(d.entregas), modo: d.modo_pubs, q: "", fil: "t", pubs: null, cambio: {} };
   const extra = (d.frases ?? []).filter((f) => !EC_FRASES.includes(f));
   const fmt = (n) => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 });
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Envíos con Correo</h1><p>En estas publicaciones, cuando un comprador pregunta cuánto sale el envío y da su código postal, el bot lo cotiza con Correo Argentino. Si no da el código postal, se lo pide.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Cotización</h1><p>En estas publicaciones, cuando un comprador pregunta cuánto sale el envío y da su código postal, el bot lo cotiza con Correo Argentino. Si no da el código postal, se lo pide.</p></div></div>
     ${d.conectado ? "" : `<div class="panel" style="border-color:var(--ladrillo)"><b>Todavía no cotiza:</b> falta conectar la cuenta de Correo Argentino. <a href="#" id="ecCon">Ir a la conexión</a></div>`}
     <div class="grilla g2" style="align-items:start">
     <div class="panel"><h3 style="margin-top:0">Cómo responde el bot</h3>
@@ -14530,7 +14530,7 @@ VISTAS.correo = async () => {
   const estado = !c.tiene_credenciales ? `<span class="chip c-error">Sin conectar</span>`
     : !c.customer_id ? `<span class="chip c-cal">Falta el número de cliente</span>`
     : c.ultimo_error ? `<span class="chip c-error">Con error</span>` : c.validado_at ? `<span class="chip c-ok">Funcionando · probada ${esc(fechaCorta(c.validado_at))}</span>` : `<span class="chip c-cal">Cargada, sin probar</span>`;
-  $("#main").innerHTML = `<div class="cabecera"><div><h1>Correo Argentino</h1><p>En las publicaciones con la entrega <b>a acordar con el vendedor</b>, cuando un comprador pregunta cuánto sale el envío y da su código postal, el bot lo cotiza con tu cuenta MiCorreo. Acá se configura la conexión; qué publicaciones se cotizan y cómo responde el bot está en <a href="#" data-ir-ec>Preguntas › Envíos con Correo</a>.</p></div></div>
+  $("#main").innerHTML = `<div class="cabecera"><div><h1>Correo Argentino</h1><p>En las publicaciones con la entrega <b>a acordar con el vendedor</b>, cuando un comprador pregunta cuánto sale el envío y da su código postal, el bot lo cotiza con tu cuenta MiCorreo. Acá se configura la conexión; qué publicaciones se cotizan y cómo responde el bot está en <a href="#" data-ir-ec>Preguntas › Cotización</a>.</p></div></div>
     <div class="panel"><h3 style="margin-top:0">Tu cuenta MiCorreo ${estado}</h3>
       ${c.ultimo_error ? `<p class="peq" style="color:var(--ladrillo)">${esc(c.ultimo_error)}</p>` : ""}
       <form id="caF" class="imp-form">
@@ -14552,7 +14552,7 @@ VISTAS.correo = async () => {
       <form id="caT" class="imp-form"><div><label class="et" for="caTcp">Código postal de destino</label><input id="caTcp" inputmode="numeric" maxlength="8" placeholder="Por ejemplo: 5000"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="et">Peso (g)<input id="caTp" inputmode="numeric" value="1000" style="width:90px"></label><label class="et">Alto (cm)<input id="caTa" inputmode="numeric" value="10" style="width:70px"></label><label class="et">Ancho (cm)<input id="caTn" inputmode="numeric" value="20" style="width:70px"></label><label class="et">Largo (cm)<input id="caTl" inputmode="numeric" value="30" style="width:70px"></label></div>
         <div class="imp-bt"><button class="btn lin" type="submit">Cotizar</button></div></form>
-      <div id="caTr"></div><p class="peq mut">Es el precio de Correo Argentino, sin el porcentaje que sumás en Envíos con Correo.</p>
+      <div id="caTr"></div><p class="peq mut">Es el precio de Correo Argentino, sin el porcentaje que sumás en Preguntas › Cotización.</p>
     </div>`;
   $("#main").querySelector("[data-ir-ec]").onclick = (ev) => { ev.preventDefault(); ir("envios_correo"); };
   const val = (id) => $(id).value.trim();
