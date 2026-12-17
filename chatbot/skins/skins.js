@@ -4,7 +4,7 @@
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "21"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "22"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
     wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
@@ -33,6 +33,8 @@
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) { m.dataset.orig ??= m.content; const cb = SKINS[actual].barra; m.content = cb ? (oscuro() ? cb[1] : cb[0]) : m.dataset.orig; }
     if (document.body) barra();
+    // Las pantallas que miden el alto (el chat) se vuelven a acomodar con el estilo nuevo
+    setTimeout(() => { try { window.dispatchEvent(new Event("resize")); } catch {} }, 350);
   }
   const oscuro = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
   aplicar(actual);

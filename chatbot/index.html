@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172057";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612172108";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1865,6 +1865,8 @@ body.verificando #ingreso{visibility:hidden}
 /* Los botones dentro de una celda no parten su texto */
 td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch-at .at-a{color:#53bdeb}:root:not([data-theme="light"]) .ch-at .at-x{color:#6fcf6a}}
+/* Chat en celular: las solapas de Equipo no se pegan al borde */
+@media (max-width:960px){#main:has(>.cht)>.subnav:not(.subnav-g){margin:0;padding:0 16px}}
 /* Ayuda en la pantalla (botón «?») */
 .ay-bt{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--cielo);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-weight:700;font-size:16px}
 .ay-bt:hover{background:var(--sup2)}.ay-bt.on{background:var(--cielo);border-color:var(--cielo);color:var(--sup)}
@@ -2241,7 +2243,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612172057"></script>
+<script src="skins/skins.js?v=202612172108"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12120,7 +12122,11 @@ function altoChat() {
   // El menú de solapas de Equipo queda arriba de la lista de chats (no adentro de una conversación)
   const barra = document.querySelector(".barra-movil"), sn = document.querySelector("#main > .subnav"), snb = sn && sn.offsetParent ? sn.getBoundingClientRect().bottom : 0;
   const top = Math.max(barra ? Math.max(0, barra.getBoundingClientRect().bottom) : 0, snb);
-  const vv = window.visualViewport, alto = vv ? vv.height + vv.offsetTop - top : innerHeight - top;
+  // Si abajo hay una barra de secciones a la vista, la lista termina arriba de ella (si no, tapa el botón «Nuevo chat»)
+  const bi = [...document.querySelectorAll(".barra-inf, .skin-barra")].find((e) => e.getClientRects().length && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden");
+  const abajo = bi ? Math.max(0, innerHeight - bi.getBoundingClientRect().top + (parseFloat(getComputedStyle(bi).marginTop) || 0)) : 0;
+  const vv = window.visualViewport, teclado = vv ? vv.height < innerHeight - 120 : false;
+  const alto = (vv ? vv.height + vv.offsetTop - top : innerHeight - top) - (teclado ? 0 : abajo);
   c.style.setProperty("--cht-top", `${top}px`); c.style.setProperty("--cht-alto", `${Math.max(200, alto)}px`);
   const box = document.querySelector("#chMsjs"); if (box && document.activeElement?.id === "chTx") box.scrollTop = box.scrollHeight;
 }
@@ -12151,7 +12157,7 @@ VISTAS.chat = async () => {
     panelBusChat(k); };
   pintarChipsChat();
   $("#chFil").onclick = (e) => { const b = e.target.closest("[data-chf]"); if (!b) return; S.chatFil = b.dataset.chf; $("#chFil").querySelectorAll("[data-chf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarListaChats(); };
-  altoChat();
+  altoChat(); setTimeout(altoChat, 300); setTimeout(altoChat, 1200); // otra vez cuando terminan de acomodarse las barras
   await cargarChats();
   if (S.chatCitas) abrirCitas(); else if (S.chatId) abrirChat(S.chatId);
 };
