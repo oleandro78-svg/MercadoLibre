@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172113";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172147";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1865,6 +1865,20 @@ body.verificando #ingreso{visibility:hidden}
 /* Los botones dentro de una celda no parten su texto */
 td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch-at .at-a{color:#53bdeb}:root:not([data-theme="light"]) .ch-at .at-x{color:#6fcf6a}}
+/* Fotos de perfil: tapan las iniciales dentro del mismo círculo */
+.av,.av-m,.eq-av,.mi-av{position:relative;overflow:hidden}
+.av-ft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.mp-caja{display:flex;gap:14px;align-items:center}
+.mp-av{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--sup2);color:var(--tinta);font-weight:600;font-size:26px;overflow:hidden}
+.mp-av img{width:100%;height:100%;object-fit:cover;display:block}
+/* Nuevo chat: opciones arriba y lista de personas */
+.nc-op{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%}
+.nc-op:hover,.nc-op.on{background:var(--sup2)}.nc-op:focus-visible{outline:2px solid var(--cielo)}
+.nc-op>i{width:40px;height:40px;border-radius:50%;background:var(--pino);color:var(--sobre-pino,#fff);display:grid;place-items:center;flex:none}
+.nc-op>i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nc-op b{display:block;font-weight:600}.nc-op span{display:block;color:var(--piz);font-size:13px}
+.nc-tit{color:var(--piz);font-size:13px;font-weight:600;margin:10px 10px 2px}
+.nc-it input[hidden]{display:none}.nc-it .av{flex:none}
 /* Chat en celular: «Nuevo chat» va fijo a la pantalla, arriba de la barra de secciones (dentro de la lista quedaba fuera de la vista) */
 @media (max-width:960px){
   .cht.ver-lista .wa-fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:36}
@@ -2249,7 +2263,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172113"></script>
+<script src="../chatbot/skins/skins.js?v=202612172147"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2312,6 +2326,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
       <button class="btn pri chico oculto" id="avisosBtn" type="button">Activar notificaciones</button>
       <button class="btn lin chico oculto" id="recargarTodos" type="button" title="Hace que todos los celulares y computadoras con la app abierta tomen la última versión">Actualizar todos los dispositivos</button>
       <button class="btn pri chico oculto" id="instalar" type="button">Instalar la app</button><button class="btn lin chico" id="tema" type="button" role="switch" aria-checked="false"><span>Modo oscuro</span><i aria-hidden="true"></i></button>
+      <button class="btn lin chico" id="miPerfilBtn" type="button">Mi perfil</button>
       <button class="btn lin chico" id="salir" type="button">Salir</button>
     </div>
   </aside>
@@ -2685,6 +2700,7 @@ async function salir() {
 $("#salir").onclick = salir;
 // Menú del celular: mientras está abierto, la pantalla de atrás queda tapada; tocarla (o Escape) cierra el menú
 $("#abrirRiel").onclick = () => $("#riel").classList.toggle("abierto");
+$("#miPerfilBtn").onclick = () => { $("#riel").classList.remove("abierto"); miPerfil(); };
 $("#rielVelo").onclick = () => $("#riel").classList.remove("abierto");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#riel").classList.remove("abierto"); });
 // ================= AVISOS DE PREGUNTAS NUEVAS =================
@@ -3673,7 +3689,7 @@ VISTAS.equipo_lista = async () => {
       avisos = `<div class="avisos-p"><div class="av-t pend">${ICONO.sinCampana}<span>Todavía no entró. Cuando entre por primera vez, el panel le va a pedir activar las notificaciones.</span></div></div>`;
     }
     return `<article class="persona ${baja ? "de-baja" : ""}" data-id="${m.id}">
-      <span class="av-m" style="width:48px;height:48px;font-size:15px;background:${m.color}22;color:${m.color};box-shadow:inset 0 0 0 2px ${m.color}" aria-hidden="true">${esc(iniciales(nombre))}</span>
+      <span class="av-m" style="width:48px;height:48px;font-size:15px;background:${m.color}22;color:${m.color};box-shadow:inset 0 0 0 2px ${m.color}" aria-hidden="true">${esc(iniciales(nombre))}${avFoto(nombre)}</span>
       <div class="p-datos"><div class="p-nom"><b>${esc(nombre)}</b>${m.vos ? `<span class="mut">(vos)</span>` : ""}</div>
         <div class="mut peq p-mail">${esc(m.email ?? "")}</div>
         <div class="p-chips"><span class="rol-t ${m.rol}">${m.rol === "admin" ? "Administrador" : "Operador"}</span>
@@ -3873,7 +3889,7 @@ function eqFicha() {
   const llega = adm ? ["Todo lo de su negocio, según sus notificaciones."] : f.areas.filter((a) => eqAreaSirve(a, susEmps.length ? susEmps : emps)).filter((a) => a.llega && c.tareas[a.k] && (c.niveles[a.k] ?? 0) >= 2).map((a) => a.llega);
   const disp = (m.dispositivos ?? []).length;
   return `<button type="button" class="btn lin chico eq-vol" data-eqvol>‹ Equipo</button>
-    <div class="eq-fh"><span class="eq-av g" style="background:${m.color}">${esc(iniciales(m.nombre || m.email))}</span><div style="flex:1;min-width:180px"><h2>${esc(m.nombre || m.email)}${vos ? " (vos)" : ""}</h2><p class="mut peq" style="margin:2px 0 0">${esc(m.email ?? "")}${m.estado === "invitado" ? " · Invitado: todavía no entró" : ""} · ${disp ? `Notificaciones activas en ${disp === 1 ? "1 dispositivo" : `${disp} dispositivos`}` : "Sin notificaciones activadas"}</p></div>
+    <div class="eq-fh"><span class="eq-av g" style="background:${m.color}">${esc(iniciales(m.nombre || m.email))}${avFoto(m.nombre || m.email)}</span><div style="flex:1;min-width:180px"><h2>${esc(m.nombre || m.email)}${vos ? " (vos)" : ""}</h2><p class="mut peq" style="margin:2px 0 0">${esc(m.email ?? "")}${m.estado === "invitado" ? " · Invitado: todavía no entró" : ""} · ${disp ? `Notificaciones activas en ${disp === 1 ? "1 dispositivo" : `${disp} dispositivos`}` : "Sin notificaciones activadas"}</p></div>
       ${multi ? "" : `<span class="eq-seg"><button type="button" class="${adm ? "on" : ""}" data-eqrol="admin"${vos ? " disabled" : ""}>Administrador</button><button type="button" class="${adm ? "" : "on"}" data-eqrol="operador"${vos ? " disabled" : ""}>Operador</button></span>`}
       <details class="menu-p eq-acc"><summary class="btn lin chico">Más ▾</summary><div class="menu-l" role="menu"><button type="button" data-eqa="actividad">Ver su actividad</button><button type="button" data-eqa="nombre">Cambiar nombre</button><button type="button" data-eqa="codigo">${m.estado === "invitado" ? "Nuevo código de invitación" : "Código para nueva clave"}</button>${disp ? `<button type="button" data-eqa="probar">Mandarle una notificación de prueba</button>` : ""}${vos ? "" : `<button type="button" data-eqa="baja" class="pel">Dar de baja</button>`}</div></details></div>
     ${multi ? `<section class="eq-blq eq-emps"><h3>En qué empresas trabaja</h3><p class="mut peq">Esta ficha vale para todas las empresas del cliente. En cada una elegís si está y con qué rol.</p>${emps.map((e) => { const r = c.en[e.id] ?? null, no = vos || !e.administra;
@@ -4129,7 +4145,7 @@ VISTAS.rendimiento = async () => {
     <td>${dur(x.tiempo_mediana_seg)}<div class="peq mut">promedio ${dur(x.tiempo_prom_seg)}</div></td>
     <td><b style="color:${x.repreguntas_pct > 15 ? "var(--ladrillo)" : "inherit"}">${pctTxt(x.repreguntas_pct)}</b><div class="peq mut">${num(x.repreguntas)} de ${num(x.respondidas)}</div></td>
     <td>${extra.descartadas ?? "—"}</td><td>${extra.asignadas ?? "—"}</td><td class="peq mut">${extra.ultima ? hace(extra.ultima) : "—"}</td></tr>`;
-  const avP = (p) => `<span class="av-m" style="width:34px;height:34px;background:${p.color}22;color:${p.color};box-shadow:inset 0 0 0 2px ${p.color}" aria-hidden="true">${esc(iniciales(p.nombre))}</span>`;
+  const avP = (p) => `<span class="av-m" style="width:34px;height:34px;background:${p.color}22;color:${p.color};box-shadow:inset 0 0 0 2px ${p.color}" aria-hidden="true">${esc(iniciales(p.nombre))}${avFoto(p.nombre)}</span>`;
   const avI = (txt, c) => `<span class="av-m" style="width:34px;height:34px;background:${c};color:#fff" aria-hidden="true">${txt}</span>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Desempeño</h1><p>Cómo se respondieron las preguntas. Período: ${esc(nombrePer())}.</p></div>${selPeriodo()}</div>
     <div class="medidas">
@@ -4367,7 +4383,7 @@ function ruedasHora(v) {
 const ACT_MOD = { preguntas: ["Preguntas", "m-p"], ventas: ["Ventas", "m-v"], despacho: ["Despacho", "m-d"], reclamos: ["Reclamos", "m-r"], devoluciones: ["Devoluciones", "m-r"], retiros_full: ["Retiros Full", "m-r"], notas: ["Notas", "m-s"], conocimiento: ["Conocimiento", "m-s"], calendario: ["Calendario", "m-s"], equipo: ["Equipo", "m-s"], chat: ["Chat", "m-s"], configuracion: ["Configuración", "m-s"], facturacion: ["Facturación", "m-s"], rentabilidad: ["Rentabilidad", "m-s"], app: ["App", "m-s"] };
 const ACT_PER = [["hoy", "Hoy"], ["ayer", "Ayer"], ["7d", "Últimos 7 días"], ["30d", "Últimos 30 días"]];
 const colorDe = (lista, id) => PALETA[Math.max(0, lista.findIndex((x) => x.id === id)) % PALETA.length];
-const avAct = (p, c) => `<span class="av-m" style="width:32px;height:32px;background:${c}22;color:${c};box-shadow:inset 0 0 0 2px ${c}" aria-hidden="true">${esc(iniciales(p?.nombre ?? "?"))}</span>`;
+const avAct = (p, c) => `<span class="av-m" style="width:32px;height:32px;background:${c}22;color:${c};box-shadow:inset 0 0 0 2px ${c}" aria-hidden="true">${esc(iniciales(p?.nombre ?? "?"))}${avFoto(p?.nombre ?? "?")}</span>`;
 const horaAct = (iso) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const durAct = (seg) => !seg ? "—" : seg < 3600 ? `${Math.round(seg / 60)} min` : `${Math.floor(seg / 3600)} h ${String(Math.round((seg % 3600) / 60)).padStart(2, "0")} min`;
 function rangoAct(k) {
@@ -4565,7 +4581,7 @@ setInterval(() => {
 }, 60000);
 
 // Equipo → Permisos: qué ve y qué puede hacer cada operador. Todo arranca apagado; cada cambio se guarda en el momento.
-const avP = (n, t) => `<span class="av-m" style="width:${t}px;height:${t}px;background:var(--sup2);color:var(--tinta);flex:none" aria-hidden="true">${esc(iniciales(n))}</span>`;
+const avP = (n, t) => `<span class="av-m" style="width:${t}px;height:${t}px;background:var(--sup2);color:var(--tinta);flex:none" aria-hidden="true">${esc(iniciales(n))}${avFoto(n)}</span>`;
 const permAlcTxt = (p) => !p ? "Sin acceso" : p.alcance === "todo" ? "Toda la cuenta" : p.alcance === "categorias" ? `${p.categorias.length} ${p.categorias.length === 1 ? "categoría" : "categorías"}` : `${p.publicaciones.length} ${p.publicaciones.length === 1 ? "publicación" : "publicaciones"}`;
 VISTAS.permisos = async () => {
   const emp = empRec();
@@ -10525,7 +10541,7 @@ function escucharMenuChat(caja, st, accion) {
 }
 // Círculo con las iniciales, siempre del mismo color para la misma persona
 const AV_COLORES = [["#DFF3E4", "#1D6B3A"], ["#E3EEFB", "#24548F"], ["#FCEBD9", "#8A4B12"], ["#F4E3F7", "#6E2C7D"], ["#FBE3E3", "#8E2B2B"], ["#E4F4F4", "#1F6464"], ["#EFEBDD", "#5E5326"]];
-const avPersona = (n) => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [f, t] = AV_COLORES[h % AV_COLORES.length]; return `<span class="mi-av" style="background:${f};color:${t}" aria-hidden="true">${esc(iniciales(n))}</span>`; };
+const avPersona = (n) => { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [f, t] = AV_COLORES[h % AV_COLORES.length]; return `<span class="mi-av" style="background:${f};color:${t}" aria-hidden="true">${esc(iniciales(n))}${avFoto(n)}</span>`; };
 async function infoChat(m, st) {
   const r = await seguro(() => api("chat_info", { cliente_id: empChat(), mensaje_id: m.id })); if (!r) return;
   const ps = r.personas ?? [], directo = st.chat?.tipo === "directo";
@@ -12109,11 +12125,46 @@ async function compartirEnChat(origen, ref) {
     else b.disabled = false;
   };
 }
-const avatar = (n, tipo) => `<i class="av ${tipo === "directo" ? "" : "av-g"}" aria-hidden="true">${tipo === "general" ? "★" : esc(iniciales(n))}</i>`;
+const avatar = (n, tipo) => `<i class="av ${tipo === "directo" ? "" : "av-g"}" aria-hidden="true">${tipo === "general" ? "★" : esc(iniciales(n))}${tipo === "directo" ? avFoto(n) : ""}</i>`;
+
+// ---------- Fotos de perfil ----------
+// Cada persona carga la suya en «Mi perfil». Se guardan chicas (160 px) y se muestran donde aparece la persona: chat,
+// calendario, notas, equipo, actividad. Sin foto, quedan las iniciales de siempre.
+const FOTOS_P = { porNombre: new Map(), porId: new Map(), at: 0, yo: null, miNombre: "" };
+const avFoto = (n) => { const f = FOTOS_P.porNombre.get(String(n ?? "").trim().toLowerCase()); return f ? `<img class="av-ft" src="${esc(f)}" alt="">` : ""; };
+async function cargarFotosP(emp) {
+  if (!emp) return;
+  FOTOS_P.at = Date.now();
+  const r = await api("chat_fotos", { cliente_id: emp }).catch(() => null); if (!r) return;
+  const antes = FOTOS_P.porNombre.size;
+  FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map(); FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? "";
+  for (const f of r.fotos ?? []) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) continue; FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
+  if (FOTOS_P.porNombre.size !== antes) try { refrescarSiSePuede(); } catch {}
+}
+// Achica la imagen elegida a un cuadrado de 160 px (recorta el centro) para que pese poco
+function achicarFoto(archivo) {
+  return new Promise((ok, mal) => { const img = new Image(), u = URL.createObjectURL(archivo);
+    img.onload = () => { const L = 160, c = document.createElement("canvas"); c.width = c.height = L; const m = Math.min(img.naturalWidth, img.naturalHeight);
+      c.getContext("2d").drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, L, L); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.82)); };
+    img.onerror = () => { URL.revokeObjectURL(u); mal(new Error("No se pudo leer esa imagen")); }; img.src = u; });
+}
+function miPerfil() {
+  const emp = empChat(); if (!emp) { aviso("Elegí un negocio para cargar tu foto"); return; }
+  let foto = FOTOS_P.porId.get(FOTOS_P.yo) ?? null, cambio = false;
+  const v = abrirHoja(`<div class="cajon-cab"><h2>Mi perfil</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
+    <div class="mp-caja"><span class="mp-av" id="mpAv"></span><div><b>${esc(FOTOS_P.miNombre || "Tu usuario")}</b><p class="peq mut" style="margin:2px 0 0">Tu foto se ve en el chat, en el calendario, en las notas y donde aparezca tu nombre.</p></div></div>
+    <div class="fila" style="margin-top:14px;gap:8px;flex-wrap:wrap"><label class="btn lin" style="cursor:pointer;margin:0">Elegir foto<input type="file" id="mpArch" accept="image/*" hidden></label><button class="btn lin" id="mpQuitar" type="button">Quitar foto</button><div class="n"><button class="btn pri" id="mpOk" type="button" disabled>Guardar</button></div></div>`);
+  const pintar = () => { $("#mpAv", v).innerHTML = foto ? `<img src="${esc(foto)}" alt="Tu foto">` : esc(iniciales(FOTOS_P.miNombre || "?")); $("#mpQuitar", v).hidden = !foto; $("#mpOk", v).disabled = !cambio; };
+  pintar();
+  $("#mpArch", v).onchange = async (e) => { const a = e.target.files?.[0]; FOTOS.at = 0; if (!a) return; try { foto = await achicarFoto(a); cambio = true; pintar(); } catch (x) { aviso(x.message); } };
+  $("#mpQuitar", v).onclick = () => { foto = null; cambio = true; pintar(); };
+  $("#mpOk", v).onclick = async () => { if (!(await seguro(() => api("chat_foto_guardar", { cliente_id: emp, foto })))) return; v.remove(); aviso(foto ? "Foto guardada" : "Foto quitada"); await cargarFotosP(emp); try { refrescarSiSePuede(); } catch {} };
+}
 
 // Contador del menú: mensajes sin leer y citas en notas
 async function contarChat() {
   const emp = empChat(); if (!emp || !S.rol || (S.rol === "admin" && !S.soporte) || !tieneServ("equipo")) return;
+  if (Date.now() - FOTOS_P.at > 600_000) cargarFotosP(emp); // las fotos del equipo, cada 10 minutos
   const r = await api("chat_contador", { cliente_id: emp }).catch(() => null); if (!r) return;
   const n = (r.chat ?? 0) + (r.citas ?? 0);
   if (n > (S.chatN ?? 0) && S.chatN != null && S.tab !== "chat") sonar?.();
@@ -12486,19 +12537,58 @@ async function abrirChat(id) {
 }
 
 function nuevoChat(emp) {
+  // Tres formas: tocar a una persona abre el chat de a dos; «Nuevo grupo» arma un grupo; «Aviso a varios» manda el mismo
+  // mensaje al chat individual de cada persona elegida.
   const eq = S.chatEq ?? [];
+  let modo = "uno";
+  const IC = { grupo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6"/></svg>', aviso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>' };
   const v = abrirHoja(`<div class="cajon-cab"><h2>Nuevo chat</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
-    <p class="peq mut" style="margin:0 0 10px">Elegí una persona para un chat de a dos, o varias para armar un grupo.</p>
-    <div class="nc-lista">${eq.map((m) => `<label class="nc-it"><input type="checkbox" value="${esc(m.id)}">${avatar(m.nombre, "directo")}<span>${esc(m.nombre)}</span></label>`).join("") || `<p class="mut">No hay otras personas en el equipo.</p>`}</div>
+    <input type="search" id="ncBus" placeholder="Buscar persona" aria-label="Buscar persona" autocomplete="off" style="width:100%;margin-bottom:8px">
+    <button type="button" class="nc-op" data-ncm="grupo"><i>${IC.grupo}</i><span><b>Nuevo grupo</b><span>Elegís varias personas y le ponés nombre</span></span></button>
+    <button type="button" class="nc-op" data-ncm="aviso"><i>${IC.aviso}</i><span><b>Aviso a varios</b><span>Escribís una vez y le llega a cada uno por separado</span></span></button>
+    <p class="nc-tit" id="ncTit">Tu equipo</p>
+    <div class="nc-lista">${eq.map((m) => `<label class="nc-it" data-nom="${esc(m.nombre.toLowerCase())}"><input type="checkbox" value="${esc(m.id)}" hidden>${avatar(m.nombre, "directo")}<span>${esc(m.nombre)}</span></label>`).join("") || `<p class="mut">No hay otras personas en el equipo.</p>`}</div>
     <div id="ncGrupo" hidden style="margin-top:12px"><label class="peq" for="ncNom">Nombre del grupo</label><input id="ncNom" maxlength="60" style="width:100%" placeholder="Por ejemplo: Despacho"></div>
-    <div class="fila" style="margin-top:14px"><div class="n"><button class="btn pri" id="ncOk" type="button" disabled>Empezar</button></div></div>`);
+    <div id="ncAviso" hidden style="margin-top:12px"><label class="peq" for="ncTx">El aviso</label><textarea id="ncTx" rows="3" maxlength="2000" style="width:100%" placeholder="Por ejemplo: mañana el depósito abre a las 10"></textarea></div>
+    <div class="fila" id="ncPie" hidden style="margin-top:14px"><div class="n"><button class="btn pri" id="ncOk" type="button" disabled>Crear grupo</button></div></div>`);
   const sel = () => [...v.querySelectorAll(".nc-lista input:checked")].map((x) => x.value);
-  v.querySelector(".nc-lista").onchange = () => { const n = sel().length; $("#ncGrupo", v).hidden = n < 2; $("#ncOk", v).disabled = !n; $("#ncOk", v).textContent = n > 1 ? "Crear grupo" : "Empezar"; };
-  $("#ncOk", v).onclick = async () => {
-    const r = await seguro(() => api("chat_nuevo", { cliente_id: emp, miembros: sel(), nombre: $("#ncNom", v).value })); if (!r) return;
+  const pintar = () => {
+    v.querySelectorAll("[data-ncm]").forEach((b) => b.classList.toggle("on", b.dataset.ncm === modo));
+    v.querySelectorAll(".nc-lista input").forEach((x) => { x.hidden = modo === "uno"; if (modo === "uno") x.checked = false; });
+    $("#ncTit", v).textContent = modo === "grupo" ? "Elegí quiénes van al grupo" : modo === "aviso" ? "Elegí a quiénes les llega" : "Tu equipo";
+    $("#ncGrupo", v).hidden = modo !== "grupo"; $("#ncAviso", v).hidden = modo !== "aviso"; $("#ncPie", v).hidden = modo === "uno";
+    const n = sel().length;
+    $("#ncOk", v).textContent = modo === "aviso" ? (n ? `Enviar a ${n}` : "Enviar") : "Crear grupo";
+    $("#ncOk", v).disabled = modo === "grupo" ? n < 2 || !$("#ncNom", v).value.trim() : n < 1 || !$("#ncTx", v).value.trim();
+  };
+  v.querySelectorAll("[data-ncm]").forEach((b) => b.onclick = () => { modo = modo === b.dataset.ncm ? "uno" : b.dataset.ncm; pintar(); });
+  $("#ncBus", v).oninput = () => { const q = sinAcentosTxt($("#ncBus", v).value); v.querySelectorAll(".nc-it").forEach((l) => l.hidden = !!q && !sinAcentosTxt(l.dataset.nom).includes(q)); };
+  $("#ncNom", v).oninput = pintar; $("#ncTx", v).oninput = pintar;
+  v.querySelector(".nc-lista").onchange = pintar;
+  // Sin modo elegido, tocar a una persona abre el chat con ella
+  v.querySelector(".nc-lista").onclick = async (e) => {
+    if (modo !== "uno") return;
+    const l = e.target.closest(".nc-it"); if (!l) return; e.preventDefault();
+    const r = await seguro(() => api("chat_nuevo", { cliente_id: emp, miembros: [l.querySelector("input").value] })); if (!r) return;
     v.remove(); await cargarChats(); abrirChat(r.id);
   };
+  $("#ncOk", v).onclick = async () => {
+    const quienes = sel();
+    if (modo === "grupo") {
+      const r = await seguro(() => api("chat_nuevo", { cliente_id: emp, miembros: quienes, nombre: $("#ncNom", v).value })); if (!r) return;
+      v.remove(); await cargarChats(); abrirChat(r.id); return;
+    }
+    // Aviso a varios: el mismo texto al chat de a dos de cada persona
+    const texto = $("#ncTx", v).value.trim(); $("#ncOk", v).disabled = true; let ok = 0;
+    for (const u of quienes) {
+      try { const c = await api("chat_nuevo", { cliente_id: emp, miembros: [u] }); await api("chat_enviar", { cliente_id: emp, chat_id: c.id, texto }); ok++; } catch {}
+    }
+    v.remove(); await cargarChats();
+    aviso(ok === quienes.length ? `Aviso enviado a ${ok} ${ok === 1 ? "persona" : "personas"}` : `Se envió a ${ok} de ${quienes.length}. Probá de nuevo con el resto.`);
+  };
+  pintar();
 }
+const sinAcentosTxt = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 function opcionesGrupo(chat, miembros) {
   const fuera = (S.chatEq ?? []).filter((m) => !miembros.some((x) => x.id === m.id));
   const v = abrirHoja(`<div class="cajon-cab"><h2>${esc(chat.nombre)}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div>
