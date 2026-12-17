@@ -4,7 +4,7 @@
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "22"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "23"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
     wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
@@ -200,7 +200,7 @@
     const bd = document.querySelector("#nhCamp1 .bd"), nNot = bd && !bd.hidden ? bd.textContent.trim() : "";
     const html = bts.map((b) => `<button type="button" data-bt="${b.dataset.t}" title="${nombre(b)}" aria-label="${nombre(b)}" class="${b.classList.contains("on") || b.classList.contains("abierta") || b.nextElementSibling?.querySelector?.(".on") ? "on" : ""}">${svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</button>`).join("")
       + `<span class="sr-fin"></span><button type="button" data-sr="notif" title="Notificaciones" aria-label="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${nNot ? `<i>${nNot}</i>` : ""}</button>`
-      + `<button type="button" class="ay-bt" title="Ayuda" aria-label="Ayuda">?</button><button type="button" data-sr="menu" title="Menú" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
+      + `<button type="button" class="ay-bt" title="Ayuda" aria-label="Ayuda">?</button><button type="button" class="yo-ft" title="Mi perfil" aria-label="Mi perfil"></button><button type="button" data-sr="menu" title="Menú" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
     if (html === firmaR && r) return;
     firmaR = html;
     if (!r) {
@@ -213,6 +213,7 @@
       document.getElementById("app")?.appendChild(r);
     }
     r.innerHTML = html;
+    try { window.pintarYoFoto?.(); } catch {}
   }
   function vigilar() {
     const nav = document.getElementById("nav");
