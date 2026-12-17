@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171432";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612171502";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2395,6 +2395,7 @@ async function revisarRecarga() {
   if (!Number.isFinite(marca) || marca <= CARGADA) return; // una marca que no es fecha no recarga nada
   const escribiendo = [...PRES.tecleo.values()].some((t) => Date.now() - t < 20000);
   if (escribiendo) return; // se vuelve a intentar en la próxima vuelta
+  if (fotosSinTerminar()) return; // cargó fotos en una devolución, un reclamo o un mensaje: se espera a que termine
   try { aviso("Actualizando la app…"); } catch {}
   setTimeout(() => location.reload(), 600);
 }
@@ -2406,7 +2407,19 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) revi
 // 5 minutos. Si hay una más nueva, se recarga sola en un momento seguro: no mientras alguien escribe, tiene texto sin
 // enviar, una ventana abierta o el escáner prendido. Mientras tanto, un aviso discreto. Nadie tiene que hacer nada.
 let VERSION_NUEVA = null, VERSION_AVISO = false;
+// Fotos o archivos cargados en un trabajo sin terminar (la revisión de una devolución, la respuesta de un reclamo, un
+// mensaje con adjuntos…): la app no se recarga hasta que la persona termine. Se da por terminado cuando lo envía o lo
+// guarda, cuando sale de esa venta o devolución, o si pasan 30 minutos sin cargar otra foto.
+const FOTOS = { at: 0, clave: "" };
+const claveTrabajo = () => `${S.tab}|${S.msjId ?? ""}|${S.devId ?? ""}|${S.pvRec ?? ""}|${S.chatId ?? ""}`;
+document.addEventListener("change", (e) => { const t = e.target; if (t?.tagName === "INPUT" && t.type === "file" && t.files?.length) { FOTOS.at = Date.now(); FOTOS.clave = claveTrabajo(); } }, true);
+function fotosSinTerminar() {
+  if (!FOTOS.at) return false;
+  if (Date.now() - FOTOS.at > 30 * 60_000 || FOTOS.clave !== claveTrabajo()) { FOTOS.at = 0; return false; }
+  return true;
+}
 function momentoSeguro() {
+  if (fotosSinTerminar()) return false; // cargó fotos y todavía no terminó
   if ([...PRES.tecleo.values()].some((t) => Date.now() - t < 20000)) return false; // escribiendo
   const a = document.activeElement;
   if (a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes(a.type)) || a.isContentEditable)) return false;
@@ -13500,6 +13513,7 @@ async function detalleDevolucion0(id) {
       if (enviar && !registrar() && yo.sinAprobacion && !(await confirmarEnvio(d, st, r))) return;
       b.disabled = true;
       const x = await seguro(() => api("devolucion_guardar", registrar() && enviar ? { id, registrar: true, revision: st } : { id, enviar, revision: st }));
+      if (x) FOTOS.at = 0; // la revisión quedó guardada o enviada: ya se puede actualizar la app
       b.disabled = false;
       if (!x) return;
       aviso(x.estado === "registrada" ? "Quedó registrado cómo llegó" : x.estado === "enviada" ? (st.resultado === "falla" ? "Problema informado a MercadoLibre" : "Confirmado a MercadoLibre") : x.estado === "para_aprobar" ? "Mandada a aprobar" : "Guardada");
@@ -15165,17 +15179,296 @@ const AYUDA_PANT = {
     ["[data-nguardar]", "Guardar nota", "Guarda la nota en esta devolución, con tu nombre y la hora."],
   ],
 };
+// Ayuda del resto de las pantallas
+Object.assign(AYUDA_PANT, {
+  hoy: [
+    ["#ppCard", "Primeros pasos", "Lo que falta configurar para usar toda la app. Tocá el botón de cada paso para completarlo."],
+    ["[data-ppver]", "Ver todos los pasos", "Abre la lista completa de pasos, con los que ya hiciste."],
+    [".ini-g", "Lo que espera hoy", "Los pendientes del negocio, agrupados por urgencia. Lo urgente va primero."],
+    ["[data-ini]", "Un pendiente", "Tocalo para ir directo a la pantalla donde se resuelve.", "pendiente urgente inicio"],
+  ],
+  oportunidades: [
+    ["#opTabs", "Tipos de oportunidad", "Cada pestaña es una forma de ganar o recuperar plata. El número indica cuántas hay."],
+    ["#opRe", "Volver a calcular", "Revisa de nuevo las ventas y actualiza la lista. Puede tardar un rato."],
+    ["#recFil", "Estado", "Separa lo que falta reclamar de lo que ya reclamaste o descartaste."],
+    [".op-ayuda>summary", "Qué aparece acá", "Explica qué casos entran en esta lista y cómo se calculan."],
+    ["[data-oprep]", "Reclamar", "Abre los datos del caso para reclamarle a MercadoLibre.", "reclamar recuperar dinero"],
+    ["[data-oest]", "Cambiar el estado", "Marcá el caso como reclamado, recuperado o descartado, así no vuelve a aparecer como pendiente."],
+  ],
+  dudas: [
+    ["#ddQ", "Buscar publicación", "Busca por título o número de publicación."],
+    ["#ddOrd", "Ordenar", "Cambia el orden de la lista de publicaciones."],
+    ["#ddLista", "Publicaciones con dudas", "Las publicaciones donde los compradores preguntan seguido lo mismo. Tocá una para ver qué preguntan.", "dudas frecuentes preguntas repetidas"],
+    ["#ddDer", "Las dudas de esa publicación", "Qué preguntan los compradores y una propuesta para mejorar la descripción, así dejan de preguntarlo."],
+  ],
+  bot_pub: [
+    ["#bpBus", "Buscar publicación", "Busca por título o código."],
+    [".bp-nota", "Nota para el bot", "Una indicación que el bot tiene en cuenta solo al responder preguntas de esa publicación.", "nota bot publicacion indicacion"],
+  ],
+  envios_correo: [
+    ["#ecT", "Las partes de Cotización", "Publicaciones: cómo cotiza cada una. Tarifas Flex: lo que cobrás por zona. Zonas Flex: las que tenés activas en MercadoLibre. Cómo responde: el texto del bot.", "cotizar envio flex correo"],
+    ["[data-m]", "Cómo cotiza esta publicación", "«No cotiza»: el bot no da precio de envío. «Correo»: cotiza con Correo Argentino según las medidas. «Flex»: usa tu tarifa por zona.", "correo flex no cotiza"],
+    ["#ecTn", "Agregar tarifa", "Crea otra lista de precios Flex, por ejemplo para productos grandes."],
+    ["[data-tp]", "Precio de la zona", "Lo que le cobrás al comprador por llevar el paquete a ese grupo de zonas. Vacío quiere decir que con esa tarifa no llegás ahí."],
+    ["#ecG3", "Guardar", "Guarda las tarifas. El bot las usa desde la próxima pregunta."],
+  ],
+  probar: [
+    ["#pQ", "Elegir la publicación", "Buscá la publicación sobre la que querés probar. Sin texto, muestra las que tuvieron preguntas esta semana.", "probar bot simular"],
+    ["#pT", "La pregunta", "Escribí la pregunta como la haría un comprador."],
+    ["#pB", "Ver respuesta", "Muestra lo que respondería el bot. Es una prueba: no se publica nada en MercadoLibre."],
+  ],
+  facturacion: [
+    ["#fMono", "Lo facturado", "El total facturado en los últimos 12 meses y cómo viene el mes."],
+    ["#fBuscar", "Buscar cobros sin facturar", "Revisa los cobros recibidos y muestra los que todavía no tienen comprobante.", "cobros sin factura pendientes"],
+  ],
+  fact_cobros: [
+    ["#fQ", "Buscar", "Busca un cobro por comprador, importe o número."],
+    [".ff-f", "Filtros", "Muestra solo los cobros de un medio, un estado o un período."],
+  ],
+  fact_por_emitir: [
+    ["#fQ", "Buscar comprobante", "Busca por comprador, número de venta o importe."],
+    [".ff-f", "Filtros", "Muestra solo los comprobantes de un medio de cobro, un tipo o un período."],
+    ["#fStop", "Detener", "Frena la emisión que está en curso. Lo que ya se emitió queda emitido.", "frenar parar emision"],
+  ],
+  fact_revisar: [
+    ["#fQ", "Buscar comprobante", "Busca por comprador, número de venta o importe."],
+    [".ff-f", "Filtros", "Muestra solo una parte de la lista."],
+    ["#main", "Para aprobar", "Comprobantes que una regla mandó a revisión. No se emiten hasta que alguien los apruebe.", "aprobar revisar comprobante"],
+  ],
+  fact_error: [
+    ["#fQ", "Buscar comprobante", "Busca por comprador, número de venta o importe."],
+    ["#main", "Con error", "Comprobantes que ARCA rechazó o que no se pudieron armar. Cada uno dice el motivo y qué corregir.", "error rechazado arca"],
+  ],
+  fact_emitidas: [
+    ["[data-fnuevo]", "Nuevo comprobante", "Arma a mano una factura, nota de crédito o nota de débito.", "factura manual nota credito debito"],
+    ["#fQ", "Buscar comprobante", "Busca por número, comprador, CUIT o importe."],
+    [".ff-f", "Filtros", "Muestra solo los comprobantes de un tipo, un medio o un período."],
+    ["[data-fflimpiar]", "Limpiar todo", "Quita todos los filtros y vuelve a mostrar la lista completa."],
+  ],
+  fact_prueba: [
+    ["#prbXls", "Descargar en Excel", "Baja la comparación completa para revisarla con tu contador."],
+    ["#prbMas", "Ver más", "Muestra más comprobantes de la comparación."],
+    ["#prbEmpezar", "Empezar a facturar", "Termina la prueba y deja a Mostrador emitiendo los comprobantes de verdad. Hacelo solo cuando la comparación te convenza.", "prueba empezar emitir"],
+  ],
+  fact_reglas: [
+    ["#rgNueva", "Nueva regla", "Crea una regla: una condición (por ejemplo, el medio de cobro o el importe) y qué hacer con ese comprobante.", "regla automatica condicion"],
+    [".rg-tabs", "Generales y por cliente", "Las generales valen para todos. Las de un cliente valen solo para ese comprador y se aplican antes."],
+    ["[data-rgsub]", "Orden de las reglas", "Las reglas se prueban de arriba hacia abajo y se aplica la primera que coincide. Con las flechas cambiás el orden."],
+    ["[data-rged]", "Editar", "Cambia la condición o lo que hace la regla."],
+    ["[data-rgact]", "Pausar", "Deja la regla sin efecto sin borrarla. Se puede volver a activar."],
+    ["[data-rgbor]", "Borrar", "Elimina la regla. No se puede deshacer."],
+  ],
+  fact_config: [
+    ["#faPanel", "Facturación automática", "Elegí de qué cobros se emite el comprobante solo, sin que nadie lo apruebe."],
+    ["#fClaA", "Clase de factura A", "La clase que te asignó ARCA: A común, A con leyenda «Operación sujeta a retención» o A con CBU informada."],
+    ["#fDefC", "Defensa del Consumidor", "Agrega al pie la leyenda que exige tu jurisdicción."],
+    ["#fLey", "Leyenda propia", "Un texto tuyo que sale al pie de todos los comprobantes."],
+    ["[data-comp]", "Tipos de comprobante", "Marcá los que tu empresa puede emitir según su condición ante ARCA."],
+    ["#fEnv", "El envío", "Elegí si el costo de envío va dentro de la factura o fuera."],
+    ["#fInt", "Los intereses", "Elegí si los intereses de las cuotas van dentro de la factura o fuera."],
+    ["#fIva", "IVA", "La alícuota que se usa cuando un producto no tiene una propia."],
+    ["#fDiseno", "Diseñar la factura", "Abre el editor para cambiar cómo se ve el comprobante: logo, textos y colores.", "diseno logo pdf"],
+  ],
+  numeros: [
+    ["#main", "Mis números", "Tu trabajo en el período: cuánto respondiste, cuánto tardaste y cómo te fue.", "desempeno mis numeros"],
+  ],
+  rentabilidad: [
+    ["#perSel", "Período", "Elegí de qué fechas se calcula todo lo que ves en la pantalla."],
+    ["#rtFlex", "Cargar costos de mensajería", "Cargá lo que te cobra la mensajería por los envíos Flex, para que la ganancia salga bien.", "flex mensajeria costo"],
+    ["#rtFil", "Filtros", "Muestra solo una cuenta, un tipo de envío o un grupo de publicaciones."],
+    [".rt-seg", "Por período o por publicación", "Cambia entre el resumen del período y el detalle publicación por publicación."],
+    [".rt-q", "Buscar", "Busca por título, número de publicación o código."],
+    [".rt-th", "Ordenar por columna", "Tocá el título de una columna para ordenar por ese dato. Otro toque invierte el orden."],
+    [".rt-ics", "Acciones de la fila", "Abrir el detalle de la ganancia, ir al simulador o revisar el costo de esa publicación."],
+  ],
+  rent_simulador: [
+    ["#simBus", "Buscar publicación", "Busca por título o número la publicación que querés simular."],
+    ["#simLista", "Elegir la publicación", "Tocá una para probar precios: vas a ver cuánto te queda con cada precio, comisión y tipo de envío.", "simular precio ganancia"],
+  ],
+  rent_precios: [
+    ["#gxRe", "Volver a calcular", "Revisa otra vez cada publicación con el costo, la comisión y el envío de hoy."],
+    ["#gxObj", "Ganancia objetivo", "Cambia la ganancia que querés lograr. Con eso se decide qué precios conviene revisar."],
+    [".gl-der", "El detalle", "Qué cambió en esa publicación y qué precio te dejaría la ganancia que buscás."],
+    ["[data-sim]", "Abrir en el simulador", "Lleva esa publicación al simulador para probar otros precios."],
+  ],
+  rent_publicidad: [
+    ["#gxDias", "Período", "De cuántos días se toman las ventas y el gasto en publicidad."],
+    [".gl-der", "El detalle", "Cuánto gastaste en publicidad en esa publicación y cuánto vendiste gracias a ella."],
+  ],
+  rent_envio: [
+    [".gl-der", "El detalle", "Compara cuánto te deja la publicación con cada tipo de envío y cuál conviene."],
+  ],
+  rent_juntos: [
+    [".gl-der", "El detalle", "Con qué otros productos se compra junto. Sirve para armar combos o sugerir el segundo producto."],
+  ],
+  rent_compras: [
+    ["#main", "Compras", "Las compras de mercadería, locales e importaciones, con su costo. De acá sale el costo de cada producto.", "compra mercaderia costo importacion"],
+    ["#rcDocs", "Subir archivos", "Adjuntá la factura o las fotos de la compra, en PDF o imagen."],
+    ["#rcG", "Guardar", "Guarda la compra y actualiza el costo y el stock de los productos."],
+    ["#rcB", "Borrar", "Elimina la compra. No se puede deshacer."],
+  ],
+  rent_productos: [
+    ["#rpStock", "Actualizar stock de MercadoLibre", "Trae de MercadoLibre el stock actual de cada publicación."],
+    ["#rpNuevo", "Agregar producto o insumo", "Crea un producto o un insumo (caja, bolsa, etiqueta) con su costo.", "producto insumo nuevo"],
+    ["#rpBus", "Buscar", "Busca por nombre o código."],
+    ["#rpPub", "Filtrar", "Muestra todos, solo los que tienen publicación o solo los que no."],
+    [".ord-th", "Ordenar por columna", "Tocá el título de una columna para ordenar por ese dato."],
+    ["[data-rpe]", "Editar el producto", "Abre la ficha para cambiar el costo, el stock o los datos del producto."],
+  ],
+  rent_reposicion: [
+    ["#gxDem", "Demora del proveedor", "Cambia cuántos días tarda en llegar un pedido. Con eso se calcula cuándo conviene pedir."],
+    ["#repTab", "Para pedir", "Separa lo que conviene pedir ahora de lo que todavía alcanza."],
+    [".gl-der", "El detalle", "Cuánto se vende por día, para cuántos días alcanza el stock y cuánto conviene pedir.", "reponer pedir stock"],
+  ],
+  rent_publicaciones: [
+    ["#rcBus", "Buscar", "Busca por título, código o SKU."],
+    ["#rcFalta", "Solo las que faltan", "Muestra solo las publicaciones que todavía no tienen cargado qué producto llevan."],
+    ["[data-rce]", "Qué lleva", "Indicá qué productos e insumos lleva la publicación. Con eso se calcula su costo.", "componentes costo publicacion"],
+  ],
+  rent_revisiones: [
+    ["#main", "Revisiones pendientes", "Diferencias entre lo comprado y el stock que hay que revisar para que los costos queden bien."],
+  ],
+  rent_fiscal: [
+    ["[data-fzfil]", "Filtrar empresas", "Muestra todas las empresas o solo las que tienen algo para revisar."],
+    ["[data-fzconsultar]", "Consultar ARCA ahora", "Vuelve a traer de ARCA la condición fiscal de la empresa."],
+    ["[data-fzmano]", "Corregir a mano", "Cambia un dato cuando lo que informa ARCA no es lo que corresponde."],
+    [".fz-hist>summary", "Historial", "Los cambios de la configuración fiscal, con fecha."],
+  ],
+  equipo: [
+    ["#eqSumar", "Sumar una persona", "Invita a alguien al equipo y elegís qué puede ver y hacer.", "invitar usuario empleado"],
+    [".eq-per", "Una persona", "Tocala para ver su ficha: permisos, horario, dispositivos y notificaciones."],
+    [".eq-bajas>summary", "Dadas de baja", "Las personas que ya no entran a la app. Se pueden volver a sumar."],
+  ],
+  cobertura: [
+    ["#cobSol", "Qué tarea mirar", "Elegí una tarea (preguntas, despacho, posventa) o todo junto."],
+    [".cob-heat", "La semana de un vistazo", "Cada cuadro es una hora de un día. Cuanto más claro, menos gente hay cubriendo. Tocá un día para ver el detalle.", "horario cobertura turnos"],
+  ],
+  chat: [
+    ["#chBus", "Buscar", "Busca en los nombres de los chats y en el texto de los mensajes."],
+    ["#chBf", "Filtros de la búsqueda", "Acota por quién lo escribió, la fecha, si tiene fotos o enlaces, o si te mencionaron."],
+    ["#chFil", "Qué chats ver", "Todos, solo los que tienen mensajes sin leer o solo los grupos."],
+    ["#chNuevo", "Nuevo chat", "Empieza una conversación con una persona o arma un grupo.", "chat grupo mensaje equipo"],
+  ],
+  calendario: [
+    ["#calAnt", "Cambiar de mes", "Con las flechas pasás al mes anterior o al siguiente."],
+    ["#calHoy", "Hoy", "Vuelve al mes y al día de hoy."],
+    ["#calLupa", "Buscar", "Abre el buscador del calendario: por texto, quién lo escribió, fecha, tipo y estado."],
+    [".cal-grid", "El mes", "Tocá un día para ver lo que hay agendado."],
+    ["#calNuevo", "Nuevo evento", "Agenda algo con día, hora, recordatorio e invitados.", "evento recordatorio agendar"],
+  ],
+  rendimiento: [
+    ["#perSel", "Período", "Elegí de qué fechas se calcula el desempeño."],
+    [".pestanas", "Qué comparar", "El comparativo general, o el detalle de una tarea: preguntas, ventas o posventa."],
+    ["#rcTiempo", "Cómo fue en el tiempo", "La evolución día por día de cada persona."],
+  ],
+  actividad: [
+    ["#actPer", "Período", "De qué fechas se muestra la actividad."],
+    ["#actQuien", "Persona", "Muestra solo lo que hizo una persona."],
+    ["#actMod", "Módulo", "Muestra solo la actividad de una parte de la app."],
+    [".act-l", "El registro", "Cada cosa que se hizo, con quién y cuándo. Tocá una para ir a esa venta o pregunta.", "registro historial quien hizo"],
+  ],
+  asignaciones: [
+    ["#asNueva", "Nueva asignación", "Definí a quién le tocan las preguntas, ventas o devoluciones de una categoría o publicación.", "asignar repartir tareas"],
+    ["#asVista", "Cómo verlas", "Por categoría, por persona o por publicación."],
+    ["#excNueva", "Agregar excepción", "Una publicación que va para otra persona aunque su categoría diga otra cosa."],
+  ],
+  permisos: [
+    ["#pmCopiar", "Copiar de otra persona", "Le pone a esta persona los mismos permisos que tiene otra."],
+    ["#pmApagar", "Apagar todo", "Quita todos los permisos de una vez, para empezar de cero."],
+    ["#peOk", "Guardar", "Guarda los permisos. La persona los ve la próxima vez que abre la app."],
+  ],
+  notificaciones: [
+    [".seg", "Quién recibe cada aviso", "Elegí, para cada tipo de novedad, a quién le llega la notificación."],
+    [".nf-num", "Minutos de espera", "Cuánto se espera antes de avisar o de pasar el aviso a otra persona."],
+    ["#nfProbarAdm", "Mandarme una de prueba", "Te llega una notificación de prueba a este dispositivo."],
+    ["#nfMias", "Mis notificaciones", "Abre tus propias preferencias: horario y qué avisos querés recibir."],
+  ],
+  misnotif: [
+    ["#nfProbar", "Mandarme una de prueba", "Te llega una notificación de prueba, para confirmar que funcionan en este dispositivo."],
+    ["#nfBaja", "Desactivar", "Este dispositivo deja de recibir notificaciones."],
+    [".nf-dias", "Días", "Los días en que querés recibir notificaciones."],
+    ["[data-hdesde]", "Horario", "Fuera de este horario no te llegan avisos, salvo los urgentes si los dejás activados."],
+    ["#nfOtroHor", "Otro horario", "Agrega un segundo tramo, por ejemplo si cortás al mediodía."],
+    ["#nfUrg", "Urgentes", "Si está activado, lo urgente te llega aunque estés fuera de horario."],
+    [".nf-sw[data-tipo]", "Cada tipo de aviso", "Activá o desactivá cada novedad por separado.", "notificacion aviso activar"],
+  ],
+  cuentas: [
+    ["#cxNueva", "Conectar una cuenta", "Suma una cuenta de MercadoLibre, Mercado Pago, Tiendanube, ARCA o Correo Argentino.", "conectar cuenta mercadolibre mercado pago tiendanube arca"],
+    ["#cxFil", "Filtrar", "Muestra todas las cuentas, solo las que andan bien o solo las que tienen un problema."],
+    ["[data-vf]", "Verificar", "Prueba ahora si la conexión sigue funcionando."],
+    ["[data-cx]", "Volver a conectar", "Renueva el permiso cuando la cuenta se desconectó o venció."],
+    ["[data-pv]", "Punto de venta", "El punto de venta de ARCA con el que se factura lo de esa cuenta."],
+    ["[data-ed]", "Datos", "El nombre y los datos de la cuenta."],
+    ["[data-cf]", "Ajustes del bot", "Cómo responde el bot en esa cuenta."],
+  ],
+  conocimiento: [
+    ["#cTabs", "Las partes", "Instrucciones y catálogo, correcciones y lo que el bot aprendió."],
+    ["#dN", "Nuevo documento", "Agrega un texto que el bot usa para responder: políticas, medidas, garantía.", "documento instrucciones bot"],
+    ["#kN", "Nueva corrección", "Le indicás al bot cómo responder mejor un tipo de pregunta."],
+  ],
+  material: [
+    ["#mpBus", "Buscar producto", "Busca el producto al que querés cargarle documentación."],
+    ["#hjSub", "Subir archivo o link", "Agrega un manual, una foto o un enlace para enviarle al comprador después de la venta.", "manual instructivo archivo enviar"],
+    ["#hjDes", "Descartar los no marcados", "Quita de la lista los archivos sugeridos que no marcaste."],
+  ],
+  listas: [
+    ["[data-etq]", "Editar la lista", "Cambia las opciones que aparecen en los desplegables de la app, como los motivos o las etiquetas."],
+  ],
+  impresoras: [
+    ["#impNom", "Nombre", "Un nombre para reconocer la impresora, por ejemplo «Zebra del depósito»."],
+    ["#impFmt", "Formato", "Común en hoja A4, térmica con PDF de 10x15 o térmica Zebra."],
+    ["#impCtl", "Hoja de control", "Si además de la etiqueta se imprime una hoja con lo que lleva el paquete."],
+    ["#impG", "Agregar impresora", "Guarda la impresora para elegirla en Despacho."],
+    ["#impZeb", "Buscar impresoras Zebra", "Busca las Zebra conectadas a esta computadora."],
+    ["#notaG", "Texto de la nota", "Guarda el texto que sale impreso junto con el paquete."],
+  ],
+  circuito: [
+    [".cir-paso", "Los pasos del despacho", "Cada paso por el que pasa un paquete. Activá solo los que usa tu depósito.", "circuito pasos armado control"],
+  ],
+  uso: [
+    ["#pcD", "Período", "Elegí desde y hasta qué día ver el consumo."],
+    ["#pcOk", "Ver este período", "Recalcula el uso con las fechas elegidas."],
+    ["#main", "Plan y uso", "El plan contratado, lo que se usó en el período y lo que costó.", "plan consumo costo abono"],
+  ],
+  config: [
+    ["#cfNiv", "A qué se aplica", "Los ajustes pueden valer para todo el negocio, para una empresa o para una cuenta."],
+    ["#cfCuerpo", "Ajustes del bot", "Cuándo responde solo, cuándo pide aprobación, el tono y los horarios."],
+    ["#cfG", "Guardar configuración", "Guarda los cambios. El bot los usa desde la próxima pregunta."],
+  ],
+  correo: [
+    ["#caF", "Conexión con Correo Argentino", "Los datos de tu cuenta de MiCorreo. Los carga el dueño de la cuenta; con eso el bot puede cotizar envíos."],
+    ["#caO", "Código postal de origen", "Desde dónde salen los paquetes."],
+    ["#caT", "Cotización de prueba", "Probá un código postal, peso y medidas para ver qué cotiza el Correo."],
+  ],
+  tiendanube: [
+    ["#tnCon", "Conectar Tiendanube", "Vincula tu tienda para ver sus ventas y facturarlas desde acá."],
+  ],
+});
+// Cosas que se repiten en muchas pantallas: se explican igual en todas
+const AYUDA_COMUN = [
+  ["#main>.subnav", "Pantallas de esta sección", "Con esta barra pasás entre las pantallas de la sección."],
+  [".cabecera h1", "Dónde estás", "El nombre de la pantalla."],
+  ["#perSel", "Período", "Elegí de qué fechas se muestran los datos."],
+  [".gl-q", "Buscar", "Escribí parte del nombre o del código para achicar la lista."],
+  [".gl-ord", "Ordenar", "Cambia el orden de la lista."],
+  [".gl-chips", "Filtros rápidos", "Cada botón muestra una parte de la lista. El número dice cuántos hay."],
+  [".gl-izq,.gl-lista", "La lista", "Tocá un renglón para ver su detalle."],
+  ["[data-glmas],[data-rtmas],#rpMas,#rcMas", "Mostrar más", "Agrega más renglones a la lista."],
+  [".ayuda>button", "Ayuda puntual", "Este signo explica el dato que tiene al lado."],
+];
 const AYUDA_SIEMPRE = [
   [".barra-inf", "Las secciones", "Con esta barra pasás de una sección a otra. El número indica lo que espera en cada una."],
   [".barra-movil #abrirRiel", "Menú", "Abre todas las secciones de la app y el cambio de negocio."],
   [".nh-camp", "Notificaciones", "Todo lo que la app te avisó en los últimos 90 días. El número rojo son las que no leíste."],
 ];
+const ayNom = (tab) => AYUDA_NOMBRE[tab] || tituloPantalla(tab) || tab;
 const AY = { modo: false, paso: -1, lista: [], obs: null, t: 0, foco: null };
 const ayVisible = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
 const ayEl = (sel) => { try { return [...document.querySelectorAll(sel)].find(ayVisible) ?? null; } catch { return null; } };
 // Lo que tiene ayuda y está a la vista ahora, en el orden de la pantalla
 function ayActuales() {
-  const l = [...(AYUDA_PANT[S.tab] ?? []), ...AYUDA_SIEMPRE].map((x) => ({ x, el: ayEl(x[0]) })).filter((y) => y.el);
+  const vistos = new Set();
+  const l = [...(AYUDA_PANT[S.tab] ?? []), ...AYUDA_COMUN, ...AYUDA_SIEMPRE].map((x) => ({ x, el: ayEl(x[0]) })).filter((y) => y.el && !vistos.has(y.el) && vistos.add(y.el));
   return l.sort((a, b) => { const ra = a.el.getBoundingClientRect(), rb = b.el.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; });
 }
 function ayCapa() { let c = $("#ayCapa"); if (!c) { c = document.createElement("div"); c.id = "ayCapa"; c.className = "ay-ui"; document.body.appendChild(c); } return c; }
@@ -15200,7 +15493,7 @@ function ayGloboPos() {
   const abajo = r.bottom + 12; g.style.top = (abajo + g.offsetHeight > H - 12 ? Math.max(12, r.top - g.offsetHeight - 12) : abajo) + "px";
 }
 function ayGlobo(x, el, pie, oscuro) {
-  ayCerrarGlobo(); AY.foco = el;
+  ayCerrarGlobo(); AY.foco = el?.id === "main" ? null : el; // lo que explica la pantalla entera va al centro, sin marco
   const f = document.createElement("div"); f.id = "ayFoco"; f.className = "ay-foco" + (oscuro ? " osc" : ""); document.body.appendChild(f);
   const g = document.createElement("div"); g.id = "ayGlobo"; g.className = "ay-globo ay-ui"; g.setAttribute("role", "dialog"); g.setAttribute("aria-label", x[1]);
   g.innerHTML = `<b>${esc(x[1])}</b><p>${esc(x[2])}</p><div class="ay-pie">${pie}</div>`; document.body.appendChild(g);
@@ -15231,7 +15524,7 @@ function ayBuscar(q) {
   const puede = (tab) => !!document.querySelector(`#nav button[data-t="${tab}"], .barra-inf button[data-t="${tab}"]`) || tab === S.tab;
   const r = [];
   for (const [tab, l] of Object.entries(AYUDA_PANT)) { if (!puede(tab)) continue;
-    for (const x of l) { const txt = aySin(`${x[1]} ${x[2]} ${x[3] ?? ""} ${AYUDA_NOMBRE[tab]}`); if (pal.every((w) => txt.includes(w))) r.push({ tab, x }); } }
+    for (const x of l) { const txt = aySin(`${x[1]} ${x[2]} ${x[3] ?? ""} ${ayNom(tab)}`); if (pal.every((w) => txt.includes(w))) r.push({ tab, x }); } }
   return r.slice(0, 8);
 }
 async function ayIr(tab, x) {
@@ -15239,7 +15532,7 @@ async function ayIr(tab, x) {
   if (S.tab !== tab) ir(tab);
   let el = null; for (let i = 0; i < 20 && !(el = ayEl(x[0])); i++) await new Promise((r) => setTimeout(r, 200));
   if (el) el.scrollIntoView({ block: "center", behavior: "auto" });
-  ayGlobo(el ? x : [x[1], `${x[2]} Aparece en ${AYUDA_NOMBRE[tab]}, al abrir un elemento de la lista.`], el, `<span>${el ? "Está acá" : esc(AYUDA_NOMBRE[tab])}</span><button type="button" data-aypaso="-1">Entendido</button>`, false);
+  ayGlobo(el ? x : [x[1], `${x[2]} Está en ${ayNom(tab)}; puede hacer falta abrir un renglón de la lista para verlo.`], el, `<span>${el ? "Está acá" : esc(ayNom(tab))}</span><button type="button" data-aypaso="-1">Entendido</button>`, false);
 }
 function ayMenu(bt) {
   if ($("#ayMenu")) { $("#ayMenu").remove(); return; }
@@ -15253,7 +15546,7 @@ function ayMenu(bt) {
   const r = bt.getBoundingClientRect(), an = Math.min(340, innerWidth - 24); m.style.width = an + "px";
   m.style.left = Math.min(innerWidth - an - 12, Math.max(12, r.right - an)) + "px"; m.style.top = Math.min(innerHeight - m.offsetHeight - 12, r.bottom + 8) + "px";
   $("#ayQ").oninput = () => { const q = $("#ayQ").value.trim(), res = ayBuscar(q); $("#ayOps").hidden = !!q; AY.res = res;
-    $("#ayRes").innerHTML = !q ? "" : res.length ? res.map((y, i) => `<button type="button" data-ayres="${i}">${esc(y.x[1])}<small>${esc(AYUDA_NOMBRE[y.tab])}</small></button>`).join("") : `<p class="peq mut" style="margin:8px 2px 0">No encontré nada con esas palabras.</p>`; };
+    $("#ayRes").innerHTML = !q ? "" : res.length ? res.map((y, i) => `<button type="button" data-ayres="${i}">${esc(y.x[1])}<small>${esc(ayNom(y.tab))}</small></button>`).join("") : `<p class="peq mut" style="margin:8px 2px 0">No encontré nada con esas palabras.</p>`; };
 }
 document.addEventListener("click", (e) => {
   const t = e.target;
