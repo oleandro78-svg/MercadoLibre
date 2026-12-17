@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170203";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170206";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -7193,11 +7193,24 @@ function fnVerPdf(url, titulo, nombre) {
   const d = document.createElement("div"); d.id = "fnVisor";
   d.innerHTML = `<div style="position:fixed;inset:0;z-index:9998;background:rgba(20,32,42,.55);display:flex;align-items:center;justify-content:center;padding:16px"><div role="dialog" aria-modal="true" aria-label="${esc(titulo)}" style="background:var(--sup);color:var(--tinta);border-radius:14px;width:900px;max-width:100%;height:92vh;display:flex;flex-direction:column;overflow:hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--linea)"><b>${esc(titulo)}</b><span style="display:flex;gap:8px"><a class="btn lin chico" href="${url}" download="${esc(nombre)}">Descargar</a><button type="button" class="btn lin chico" data-x aria-label="Cerrar">Cerrar</button></span></div>
-    <iframe src="${url}" title="${esc(titulo)}" style="flex:1;border:0;width:100%;background:#fff"></iframe></div></div>`;
+    <div data-pv style="flex:1;overflow:auto;background:var(--sup2,#e9eef2);padding:10px;display:grid;gap:10px;align-content:start"><p class="mut" style="text-align:center;margin:24px 0">Abriendo el comprobante…</p></div></div></div>`;
   const cerrar = () => { d.remove(); URL.revokeObjectURL(url); document.removeEventListener("keydown", esc_); };
   const esc_ = (e) => { if (e.key === "Escape") cerrar(); };
   d.querySelector("[data-x]").onclick = cerrar; d.firstChild.onclick = (e) => { if (e.target === d.firstChild) cerrar(); };
   document.addEventListener("keydown", esc_); document.body.appendChild(d);
+  // Se dibuja cada página (en el celular el navegador no muestra un PDF dentro de la app, solo ofrece «Abrir»)
+  (async () => {
+    const caja = d.querySelector("[data-pv]");
+    try {
+      const pdf = await (await pdfJs()).getDocument(url).promise, ancho = Math.max(280, caja.clientWidth - 20), dpr = Math.min(3, window.devicePixelRatio || 1);
+      caja.innerHTML = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const pg = await pdf.getPage(i), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: (ancho / v1.width) * dpr });
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; c.style.cssText = "width:100%;height:auto;background:#fff;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15)";
+        caja.appendChild(c); await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      }
+    } catch { caja.innerHTML = `<iframe src="${url}" title="${esc(titulo)}" style="width:100%;height:100%;min-height:70vh;border:0;background:#fff"></iframe>`; }
+  })();
 }
 function fnLetra(F) { return !S.factNuevoRI ? "C" : ["responsable_inscripto", "monotributo"].includes(F.receptor.condicion) ? "A" : "B"; }
 // Misma cuenta que el servidor: en la A los precios van sin IVA; en la B y la C, con IVA
