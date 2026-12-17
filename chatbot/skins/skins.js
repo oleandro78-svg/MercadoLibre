@@ -4,13 +4,13 @@
 // no cambia cómo funciona nada. Para agregar otra: sumarla en SKINS y crear su archivo .css.
 (function () {
   const BASE = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");
-  const VER = "13"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
+  const VER = "14"; // subir al cambiar los .css para que los teléfonos no usen la copia vieja
   const SKINS = {
     clasica: { nombre: "Clásica", desc: "El diseño de siempre de Mostrador", muestra: ["#F2F5F7", "#16202A", "#0D7A64"] },
     wa: { nombre: "Estilo WhatsApp", desc: "Listas, colores y barra de abajo como en WhatsApp", css: "whatsapp.css", muestra: ["#FFFFFF", "#111B21", "#1DAB61"], barra: ["#FFFFFF", "#111B21"] },
     ig: { nombre: "Estilo Instagram", desc: "Barra flotante con iconos, globitos con lo pendiente y menú de tres rayitas", css: "instagram.css", muestra: ["#FFFFFF", "#000000", "#0095F6"], barra: ["#FFFFFF", "#000000"],
       // Barra flotante solo con iconos (sin «Más»: el menú son las tres rayitas de arriba) y globitos con lo pendiente
-      principales: [["hoy"], ["preguntas", "bandeja"], ["mensajes"], ["despacho"], ["devoluciones"]], sinMas: true, globos: true },
+      principales: [["hoy"], ["preguntas", "bandeja"], ["mensajes"], ["despacho"], ["devoluciones"]], sinMas: true, globos: true, riel: true },
   };
   const CLAVE = "mostrador_skin";
   const leer = () => { try { const v = localStorage.getItem(CLAVE); return SKINS[v] ? v : "clasica"; } catch { return "clasica"; } };
@@ -112,12 +112,17 @@
     punto: '<circle cx="12" cy="12" r="3" fill="currentColor"/>',
     mas: '<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
   };
+  // Color de cada sección en los globitos
+  const COLOR = { hoy: "#111827", oportunidades: "#F59E0B", preguntas: "#8B5CF6", bandeja: "#8B5CF6", mensajes: "#0095F6", despacho: "#FF7A1A", devoluciones: "#FF3040",
+    facturacion: "#16A34A", rentabilidad: "#0EA5A4", rent_compras: "#D97706", equipo: "#6366F1", cuentas: "#64748B", chat: "#EC4899", calendario: "#EF4444" };
+  const irA = (t) => { const b = document.querySelector(`#nav > button[data-t="${t}"]`) ?? document.querySelector(`#nav button[data-t="${t}"]`);
+    if (!b) return; if (typeof window.navIr === "function") window.navIr(b); else b.click(); try { scrollTo(0, 0); } catch {} };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[k] ?? ICONOS.punto}</svg>`;
   let firma = "";
   function barra() {
     let el = document.getElementById("skinBarra");
     const nav = document.getElementById("nav");
-    if (!SKINS[actual].barra || !nav || !nav.children.length) { if (el) el.remove(); firma = ""; document.getElementById("skinGlo")?.remove(); firmaG = ""; return; }
+    if (!SKINS[actual].barra || !nav || !nav.children.length) { if (el) el.remove(); firma = ""; document.getElementById("skinGlo")?.remove(); firmaG = ""; document.getElementById("skinRiel")?.remove(); firmaR = ""; return; }
     const bts = [...nav.querySelectorAll("button[data-t]")].filter((b) => !b.classList.contains("off"));
     const usados = new Set(), items = [];
     const sk = SKINS[actual];
@@ -134,7 +139,8 @@
     const masOn = resto.some((b) => b.classList.contains("on"));
     const html = items.map(({ b, ic }) => `<button type="button" data-bt="${b.dataset.t}" title="${nombre(b)}" aria-label="${nombre(b)}" class="${b.classList.contains("on") ? "on" : ""}"><span class="sb-ic">${svg(ic)}${n(b) ? `<i class="sb-n">${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="sb-p"></i>` : ""}</span><span class="sb-t">${nombre(b)}</span></button>`).join("")
       + (sk.sinMas ? "" : `<button type="button" data-bt="__mas" class="${masOn ? "on" : ""}"><span class="sb-ic">${svg("mas")}${restoN ? `<i class="sb-n">${restoN > 99 ? "99+" : restoN}</i>` : ""}</span><span class="sb-t">Más</span></button>`);
-    globos(sk, bts.filter((b) => !b.closest(".nav-sub")), n, nuevas, nombre);
+    const arriba = bts.filter((b) => !b.closest(".nav-sub"));
+    globos(sk, arriba, n, nuevas, nombre); riel(sk, arriba, n, nuevas, nombre);
     if (html === firma && el) return;
     firma = html;
     if (!el) {
@@ -142,8 +148,7 @@
       el.onclick = (e) => {
         const x = e.target.closest("[data-bt]"); if (!x) return;
         if (x.dataset.bt === "__mas") { document.getElementById("abrirRiel")?.click(); return; }
-        document.querySelector(`#nav button[data-t="${x.dataset.bt}"]`)?.click();
-        try { scrollTo(0, 0); } catch {}
+        irA(x.dataset.bt);
       };
       document.getElementById("app")?.appendChild(el);
     }
@@ -152,22 +157,47 @@
   let firmaG = "";
   function globos(sk, bts, n, nuevas, nombre) {
     let g = document.getElementById("skinGlo");
-    const con = sk.globos ? bts.filter((b) => n(b) || nuevas(b)) : [];
-    if (!con.length) { if (g) g.remove(); firmaG = ""; return; }
-    const html = con.map((b) => `<button type="button" data-bt="${b.dataset.t}" class="${b.classList.contains("on") ? "on" : ""}"><span class="sg-c">${svg(ICONOS[b.dataset.t] ? b.dataset.t : "punto")}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : `<i class="p"></i>`}</span><span class="sg-t">${nombre(b)}</span></button>`).join("");
+    if (!sk.globos || !bts.length) { if (g) g.remove(); firmaG = ""; return; }
+    const pend = (b) => n(b) || nuevas(b) ? 1 : 0;
+    const lista = [...bts].sort((a, b) => pend(b) - pend(a));
+    const html = lista.map((b) => `<button type="button" data-bt="${b.dataset.t}" class="${b.classList.contains("on") ? "on " : ""}${pend(b) ? "pd" : ""}" style="--c:${COLOR[b.dataset.t] ?? "#64748B"}"><span class="sg-c">${svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</span><span class="sg-t">${nombre(b)}</span></button>`).join("");
     if (html === firmaG && g) return;
     firmaG = html;
     if (!g) {
-      g = document.createElement("div"); g.id = "skinGlo"; g.className = "skin-glo"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Pendientes");
-      g.onclick = (e) => { const x = e.target.closest("[data-bt]"); if (x) { document.querySelector(`#nav button[data-t="${x.dataset.bt}"]`)?.click(); try { scrollTo(0, 0); } catch {} } };
+      g = document.createElement("div"); g.id = "skinGlo"; g.className = "skin-glo"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Secciones");
+      g.onclick = (e) => { const x = e.target.closest("[data-bt]"); if (x) irA(x.dataset.bt); };
       const main = document.getElementById("main"); main?.parentNode.insertBefore(g, main);
     }
     g.innerHTML = html;
+  }
+  // Computadora: columna angosta de iconos que flota a la izquierda; las tres rayitas abren el menú completo
+  let firmaR = "";
+  function riel(sk, bts, n, nuevas, nombre) {
+    let r = document.getElementById("skinRiel");
+    if (!sk.riel || !bts.length) { if (r) r.remove(); firmaR = ""; return; }
+    const bd = document.querySelector("#nhCamp1 .bd"), nNot = bd && !bd.hidden ? bd.textContent.trim() : "";
+    const html = bts.map((b) => `<button type="button" data-bt="${b.dataset.t}" title="${nombre(b)}" aria-label="${nombre(b)}" class="${b.classList.contains("on") || b.classList.contains("abierta") || b.nextElementSibling?.querySelector?.(".on") ? "on" : ""}">${svg(b.dataset.t)}${n(b) ? `<i>${n(b) > 99 ? "99+" : n(b)}</i>` : nuevas(b) ? `<i class="p"></i>` : ""}</button>`).join("")
+      + `<span class="sr-fin"></span><button type="button" data-sr="notif" title="Notificaciones" aria-label="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${nNot ? `<i>${nNot}</i>` : ""}</button>`
+      + `<button type="button" class="ay-bt" title="Ayuda" aria-label="Ayuda">?</button><button type="button" data-sr="menu" title="Menú" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
+    if (html === firmaR && r) return;
+    firmaR = html;
+    if (!r) {
+      r = document.createElement("nav"); r.id = "skinRiel"; r.className = "skin-riel"; r.setAttribute("aria-label", "Secciones");
+      r.onclick = (e) => {
+        const x = e.target.closest("[data-bt]"); if (x) return irA(x.dataset.bt);
+        const y = e.target.closest("[data-sr]"); if (!y) return;
+        if (y.dataset.sr === "menu") document.getElementById("riel")?.classList.toggle("abierto"); else document.getElementById("nhCamp1")?.click();
+      };
+      document.getElementById("app")?.appendChild(r);
+    }
+    r.innerHTML = html;
   }
   function vigilar() {
     const nav = document.getElementById("nav");
     if (!nav) return;
     new MutationObserver(() => barra()).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], characterData: true });
+    const camp = document.getElementById("nhCamp1");
+    if (camp) new MutationObserver(() => { firma = ""; barra(); }).observe(camp, { childList: true, subtree: true, attributes: true, characterData: true });
     barra();
   }
   const listo = () => { ponerBoton(); vigilar(); aplicar(actual); };

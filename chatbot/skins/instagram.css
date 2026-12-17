@@ -288,3 +288,49 @@
 [data-skin="ig"] .fn-fab{background:var(--pino);color:#fff}
 /* El botón de escanear o verificar queda solo con el icono: su texto no se asoma por fuera */
 [data-skin="ig"] .mod-bus .m-esc>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ================= Segunda vuelta: alineación de arriba, globitos de colores y versión de computadora ================= */
+[data-skin="ig"] .nh-camp .bd{background:var(--acento);color:#fff;border-color:var(--sup);font-weight:700}
+.skin-riel{display:none}
+/* Globitos: cada sección con su color; las que tienen algo pendiente llevan aro */
+[data-skin="ig"] .skin-glo{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:6px 16px 10px;background:var(--papel)}
+[data-skin="ig"] .skin-glo::-webkit-scrollbar{display:none}
+[data-skin="ig"] body:has(.ver-chat) .skin-glo{display:none}
+[data-skin="ig"] .skin-glo button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;width:70px;flex:none;text-align:center;font-size:12px;color:var(--tinta);-webkit-tap-highlight-color:transparent}
+[data-skin="ig"] .skin-glo .sg-c{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;box-shadow:none;margin:4px}
+[data-skin="ig"] .skin-glo .pd .sg-c{box-shadow:0 0 0 2.5px var(--papel),0 0 0 5px var(--c)}
+[data-skin="ig"] .skin-glo .on .sg-c{box-shadow:0 0 0 2.5px var(--papel),0 0 0 5px var(--tinta)}
+[data-skin="ig"] .skin-glo svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[data-skin="ig"] .skin-glo i{position:absolute;right:-6px;top:-5px;font-style:normal;background:var(--acento);color:#fff;font-size:11px;font-weight:700;line-height:18px;min-width:18px;padding:0 5px;border-radius:999px;box-shadow:0 0 0 2px var(--papel)}
+[data-skin="ig"] .skin-glo i.p{min-width:0;width:12px;height:12px;padding:0;right:0;top:0}
+[data-skin="ig"] .skin-glo .sg-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-skin="ig"] .skin-glo .on .sg-t{font-weight:700}
+@media (max-width:960px){
+  /* Arriba: los tres iconos del mismo tamaño y a la misma altura */
+  [data-skin="ig"] .barra-movil{align-items:center}
+  [data-skin="ig"] .barra-movil .nh-camp,[data-skin="ig"] .barra-movil .ay-bt,[data-skin="ig"] #abrirRiel{box-sizing:border-box;width:28px;height:28px;min-width:28px;padding:0;margin:0;display:grid!important;place-items:center;align-self:center;line-height:1;flex:none}
+  [data-skin="ig"] .barra-movil .ay-bt{width:25px;height:25px;min-width:25px;border:1.9px solid currentColor;font-size:14px;font-weight:700}
+  [data-skin="ig"] .barra-movil .nh-camp .bd,[data-skin="ig"] #abrirRiel .cuenta-n,[data-skin="ig"] #abrirRiel .cuenta-nueva{top:-7px;right:-8px;min-width:18px;height:18px;line-height:18px;font-size:11px;font-weight:700;padding:0 4px;border:0;box-shadow:0 0 0 2px var(--sup);background:var(--acento);color:#fff;display:block;text-align:center}
+  [data-skin="ig"] .barra-movil .nh-camp .bd[hidden]{display:none}
+}
+@media (min-width:961px){
+  /* Computadora: columna de iconos que flota; el menú completo se abre con las tres rayitas */
+  [data-skin="ig"] .app{grid-template-columns:minmax(0,1fr);padding-left:92px;align-content:start}
+  [data-skin="ig"] .riel{position:fixed;left:88px;top:12px;bottom:12px;height:auto;width:300px;z-index:60;border:1px solid var(--linea);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.22);transform:translateX(-150%);transition:transform .2s}
+  [data-skin="ig"] .riel.abierto{transform:none}
+  [data-skin="ig"] .riel.abierto + .riel-velo{display:block;position:fixed;inset:0;z-index:59;background:rgba(0,0,0,.25)}
+  [data-skin="ig"] .skin-riel{display:flex;flex-direction:column;align-items:center;gap:4px;position:fixed;left:12px;top:12px;bottom:12px;width:64px;padding:12px 0;z-index:61;border-radius:32px;overflow-y:auto;scrollbar-width:none;
+    background:color-mix(in srgb,var(--sup) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.14),0 0 0 1px var(--linea)}
+  [data-skin="ig"] .skin-riel button{all:unset;cursor:pointer;position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--tinta)}
+  [data-skin="ig"] .skin-riel button:hover{background:var(--sup2)}
+  [data-skin="ig"] .skin-riel button:focus-visible{outline:2px solid var(--cielo)}
+  [data-skin="ig"] .skin-riel svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  [data-skin="ig"] .skin-riel .on{background:var(--sup2)}[data-skin="ig"] .skin-riel .on svg{stroke-width:2.6}
+  [data-skin="ig"] .skin-riel i{position:absolute;right:1px;top:1px;font-style:normal;background:var(--acento);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;min-width:17px;padding:0 4px;border-radius:999px;text-align:center;box-shadow:0 0 0 2px var(--sup)}
+  [data-skin="ig"] .skin-riel i.p{min-width:0;width:10px;height:10px;padding:0;right:7px;top:7px}
+  [data-skin="ig"] .skin-riel .sr-fin{margin-top:auto}
+  [data-skin="ig"] .skin-riel .ay-bt{width:26px;height:26px;margin:10px 0;border:1.9px solid currentColor;font-weight:700;font-size:14px;background:transparent}
+  /* Sin el menú a la vista, las pantallas de cada sección vuelven arriba */
+  [data-skin="ig"] #main>.subnav,[data-skin="ig"] #main .subnav.subnav-g{display:flex!important}
+  [data-skin="ig"] .skin-glo{padding:14px 34px 4px;gap:18px}
+}
