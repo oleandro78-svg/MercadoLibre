@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170245";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612170552";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2124,6 +2124,15 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
   .eq-ar{grid-template-columns:1fr;row-gap:8px}.eq-niv{display:flex;width:100%}.eq-niv button{flex:1;text-align:center;padding:6px 4px}
   .eq-pie{margin:16px -16px -14px;padding:12px 16px;bottom:var(--barra-alto,0px)}
 }
+.pb-lista{margin-top:8px;border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+.pb-cab{font-size:12px;color:var(--piz);padding:8px 12px;background:var(--sup2)}
+.pb-it{display:flex;gap:10px;align-items:center;padding:9px 12px;border:0;border-top:1px solid var(--linea);background:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.pb-it:hover,.pb-it:focus-visible{background:var(--pino-2);outline:none}
+.pb-ft{width:44px;height:44px;border-radius:8px;flex:none;object-fit:cover;font-size:10px;display:grid;place-items:center;text-align:center}
+.pb-tx{min-width:0;flex:1}.pb-tx b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb-tx small{opacity:.7;font-size:12.5px}
+.pb-ct{font-size:11.5px;border-radius:999px;padding:2px 8px;background:var(--sup2);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+.pb-sel{display:flex;gap:12px;align-items:center;border:2px solid var(--pino);border-radius:12px;padding:10px 12px;min-width:0}
+@media (max-width:520px){.pb-ct{display:none}}
 </style>
 <script src="skins/skins.js"></script>
 </head>
@@ -5251,16 +5260,45 @@ function marcarIncorrecta(c) {
 
 // ================= PROBAR =================
 VISTAS.probar = () => {
+  // La publicación se elige con un buscador; la cuenta sale de la publicación elegida
+  const st = S.prob = { q: "", elegida: null, n: 0 };
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Probar</h1><p>Mirá qué respondería el bot con los datos reales de una publicación. No se publica nada.</p></div></div>
-    <div class="grilla g2" style="align-items:start"><div class="panel"><label class="et" for="pC" style="margin-top:0">Cuenta</label><select id="pC">${optsCuentas("")}</select>
-      <label class="et" for="pI">Publicación (código o link)</label><input id="pI" placeholder="MLA1234567890 o el link del producto">
+    <div class="grilla g2" style="align-items:start"><div class="panel"><span class="et" style="margin-top:0">Publicación</span><div id="pZ"></div>
       <label class="et" for="pT">Pregunta del comprador</label><textarea id="pT" placeholder="¿Hacen envíos a Córdoba?"></textarea>
-      <button class="btn osc" style="margin-top:14px" id="pB">Ver respuesta</button></div>
-      <div id="pR"><div class="panel vacio"><b>Acá aparece la respuesta</b>Con el motivo de la decisión y lo que costó.</div></div></div>`;
+      <button class="btn osc" style="margin-top:14px" id="pB" disabled>Ver respuesta</button></div>
+      <div id="pR"><div class="panel vacio"><b>Acá aparece la respuesta</b>Con el motivo de la decisión.</div></div></div>`;
+  const cuentaIds = S.res.cuentas.map((c) => c.id);
+  const fila = (p) => `<button type="button" class="pb-it" data-pb="${esc(p.id)}">${foto(p.foto, "pb-ft")}<span class="pb-tx"><b>${esc(p.titulo)}</b><small>${p.estado === "paused" ? "Pausada · " : ""}${esc(p.id)}${p.precio != null ? ` · ${factPesos(p.precio)}` : ""}${p.stock != null ? ` · ${p.stock ? `${num(p.stock)} disponibles` : "sin stock"}` : ""}${p.preguntas ? ` · ${p.preguntas} ${p.preguntas === 1 ? "pregunta" : "preguntas"} esta semana` : ""}</small></span><span class="pb-ct">${esc(p.cuenta)}</span></button>`;
+  let filas = [], timer = 0;
+  const lista = (r) => {
+    filas = r?.filas ?? [];
+    const cab = !st.q.trim() ? (filas.length ? "Con preguntas en los últimos 7 días" : "Escribí para buscar") : filas.length ? `${filas.length === 8 ? "Primeras 8" : filas.length} ${filas.length === 1 ? "publicación" : "publicaciones"}` : "Sin resultados";
+    const l = $("#pL"); if (!l) return;
+    l.innerHTML = `<div class="pb-cab">${cab}</div>${filas.map(fila).join("") || (st.q.trim() ? `<div class="pb-it" style="cursor:default" role="status">No hay publicaciones con «${esc(st.q)}» en tus cuentas.</div>` : "")}`;
+  };
+  const buscar = async () => {
+    const n = ++st.n; $("#pL") && ($("#pL").querySelector(".pb-cab").textContent = "Buscando…");
+    const r = await api("probar_buscar", { cuenta_ids: cuentaIds, buscar: st.q }).catch((e) => ({ error: e.message ?? String(e) }));
+    if (n !== st.n || S.tab !== "probar") return;
+    if (r?.error) { $("#pL").innerHTML = `<div class="pb-cab" style="color:var(--ladrillo)">No se pudo buscar: ${esc(r.error)}</div>`; return; }
+    lista(r);
+  };
+  const pintar = () => {
+    const z = $("#pZ"), p = st.elegida;
+    $("#pB").disabled = !p;
+    if (p) { z.innerHTML = `<div class="pb-sel">${foto(p.foto, "pb-ft")}<span class="pb-tx"><b>${esc(p.titulo)}</b><small>${esc(p.id)}${p.precio != null ? ` · ${factPesos(p.precio)}` : ""} · cuenta ${esc(p.cuenta)}</small></span><button type="button" class="btn lin chico" id="pCam">Cambiar</button></div>`;
+      $("#pCam").onclick = () => { st.elegida = null; pintar(); $("#pQ").focus(); }; return; }
+    z.innerHTML = `<input id="pQ" type="search" value="${esc(st.q)}" placeholder="Buscá por título, código MLA o pegá el link" autocomplete="off" aria-label="Buscar publicación"><div class="pb-lista" id="pL"><div class="pb-cab">Buscando…</div></div>`;
+    $("#pQ").oninput = (e) => { st.q = e.target.value; clearTimeout(timer); timer = setTimeout(buscar, 300); };
+    $("#pL").onclick = (e) => { const b = e.target.closest("[data-pb]"); if (!b) return; st.elegida = filas.find((x) => x.id === b.dataset.pb); pintar(); };
+    if (filas.length || st.q) lista({ filas }); buscar();
+  };
+  pintar();
   $("#pB").onclick = async () => {
     const b = $("#pB"); botonEspera(b, "Pensando");
-    const r = await seguro(() => api("probar", { cuenta_id: $("#pC").value, item_id: $("#pI").value, texto: $("#pT").value }));
-    b.disabled = false; b.textContent = "Ver respuesta"; if (!r) return;
+    const p = S.prob?.elegida; if (!p) { b.disabled = false; b.textContent = "Ver respuesta"; return; }
+    const r = await seguro(() => api("probar", { cuenta_id: p.cuenta_id, item_id: p.id, texto: $("#pT").value }));
+    b.disabled = !S.prob?.elegida; b.textContent = "Ver respuesta"; if (!r) return;
     const est = r.decision === "responder" ? "respondida" : r.decision === "revision" ? "pendiente_revision" : "ignorada";
     $("#pR").innerHTML = `<div class="conv">${foto(r.foto)}<div><div class="cab"><b>${esc(r.publicacion)}</b></div>
       <div class="burbuja">${esc($("#pT").value)}</div></div>
