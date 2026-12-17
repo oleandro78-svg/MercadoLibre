@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172259";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172305";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1938,6 +1938,10 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .mm-menu .mm-emo button.on{background:var(--pino-2)}
 .mm-menu .mm-emo .mm-mas{width:34px;height:34px;background:var(--sup2);color:var(--piz);font-size:22px}
 .ch-fotos img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* Ventas: foto de quien escribió, a la derecha del primer mensaje de cada tanda */
+.burbujas .b{position:relative}.burbujas .b.b-con-fto{margin-right:40px;max-width:calc(78% - 40px)}
+.b-fto{position:absolute;right:-42px;top:0}.b-fto .av{width:32px;height:32px;font-size:11.5px}
+.por-av{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.por-av .av{width:22px;height:22px;font-size:9px}p .por-av{margin-right:6px}
 /* Deslizar para responder */
 .ch-msjs .ch-b{touch-action:pan-y}.ch-b.deslizando{will-change:transform}
 .ch-desl{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,20,26,.18);color:#fff;opacity:0;pointer-events:none;transform:scale(0)}
@@ -2338,7 +2342,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172259"></script>
+<script src="../chatbot/skins/skins.js?v=202612172305"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -5345,7 +5349,7 @@ VISTAS.preguntas = async () => {
       ${p.item_thumbnail ? `<img src="${esc(p.item_thumbnail)}" alt="" loading="lazy">` : `<div class="sinfoto"></div>`}
       <div><div class="q">${esc(p.texto_pregunta)}</div><div class="a">${esc(p.respuesta_enviada ?? p.respuesta_sugerida ?? p.error ?? "")}</div>
       <div class="peq mut" style="margin-top:4px">${esc(p.item_titulo ?? p.ml_item_id ?? "")}</div></div>
-      <div class="lado">${chip(p.estado)}${p.con_notas ? `<span class="chip c-nota">Notas</span>` : ""}${p.respondida_por === "bot" ? "<span>por el bot</span>" : p.respondida_por === "auto" ? "<span>respuesta automática por demora</span>" : p.respondida_nombre ? `<span>por ${esc(p.respondida_nombre)}</span>` : p.descartada_nombre ? `<span>descartó ${esc(p.descartada_nombre)}</span>` : ""}<span>${haceVivo(p.fecha_pregunta ?? p.created_at)}</span>${p.tiempo_respuesta_seg != null ? `<span>respondida en ${dur(p.tiempo_respuesta_seg)}</span>` : ""}${S.res.cuentas.length > 1 ? `<span>${esc(cuentaNom(p.cuenta_id))}</span>` : ""}</div></div>`).join("")}</div>
+      <div class="lado">${chip(p.estado)}${p.con_notas ? `<span class="chip c-nota">Notas</span>` : ""}${p.respondida_por === "bot" ? "<span>por el bot</span>" : p.respondida_por === "auto" ? "<span>respuesta automática por demora</span>" : p.respondida_nombre ? `<span class="por-av">${avatar(p.respondida_nombre, "directo")}por ${esc(p.respondida_nombre)}</span>` : p.descartada_nombre ? `<span>descartó ${esc(p.descartada_nombre)}</span>` : ""}<span>${haceVivo(p.fecha_pregunta ?? p.created_at)}</span>${p.tiempo_respuesta_seg != null ? `<span>respondida en ${dur(p.tiempo_respuesta_seg)}</span>` : ""}${S.res.cuentas.length > 1 ? `<span>${esc(cuentaNom(p.cuenta_id))}</span>` : ""}</div></div>`).join("")}</div>
     <div class="fila" style="padding:14px 0"><span class="mut peq">${num(r.total)} preguntas</span><div class="n"><button class="btn lin chico" id="ant" ${f.desde ? "" : "disabled"}>Anteriores</button> <button class="btn lin chico" id="sig" ${f.desde + 40 < r.total ? "" : "disabled"}>Siguientes</button></div></div>`
     : `<div class="vacio"><b>No hay preguntas con este filtro</b>Probá con otro estado${S.res.cuentas.length > 1 ? " o cuenta" : ""}.</div>`;
   if ($("#ant")) $("#ant").onclick = () => { f.desde = Math.max(0, f.desde - 40); VISTAS.preguntas(); };
@@ -5366,7 +5370,7 @@ async function detalle(id) {
       ${p.item_precio != null ? `<p class="peq mut" style="margin:8px 0 0">${esc(p.item_moneda)} ${Number(p.item_precio).toLocaleString("es-AR")}, stock ${p.item_stock ?? "—"}. ${esc(p.item_entrega ?? "")}</p>` : ""}</div></div>
     ${(p.anteriores ?? []).length ? `<div class="bloque"><details${p.anteriores.length <= 3 ? " open" : ""}><summary>${p.anteriores.length === 1 ? "1 pregunta anterior" : `${num(p.anteriores.length)} preguntas anteriores`} de este comprador</summary>
       ${p.anteriores.map((a) => `<div class="ref p-ant" data-pant="${a.id}" role="button" tabindex="0"><div class="o">${esc(fecha(a.fecha_pregunta ?? a.created_at))} · ${esc(a.item_titulo ?? a.ml_item_id ?? "")}${a.item_titulo && a.ml_item_id === p.ml_item_id ? " (esta publicación)" : ""}</div><b>${esc(a.texto_pregunta)}</b>${a.respuesta_enviada ? `<div>${esc(a.respuesta_enviada)}</div>${a.respondida_at ? `<div class="o">Respondida el ${esc(fecha(a.respondida_at))}</div>` : ""}` : `<div class="o">${esc(a.estado === "descartada" ? "Descartada, sin respuesta" : "Sin responder")}</div>`}</div>`).join("")}</details></div>` : ""}
-    ${p.respuesta_enviada ? `<div class="bloque"><h3>Respuesta publicada</h3><p class="mut peq" style="margin:0 0 6px">${p.respondida_por === "bot" ? "La publicó el bot" : p.respondida_por === "auto" ? "Respuesta automática: nadie la respondió a tiempo. Si conseguís el dato, el comprador tiene que volver a preguntar" : p.respondida_por === "panel" ? (p.respondida_nombre ? "La publicó " + esc(p.respondida_nombre) + " desde el panel" : "Publicada desde el panel") : "Respondida directamente en MercadoLibre, fuera del panel"}, ${fecha(p.respondida_at)}</p>
+    ${p.respuesta_enviada ? `<div class="bloque"><h3>Respuesta publicada</h3><p class="mut peq" style="margin:0 0 6px">${p.respondida_por === "bot" ? "La publicó el bot" : p.respondida_por === "auto" ? "Respuesta automática: nadie la respondió a tiempo. Si conseguís el dato, el comprador tiene que volver a preguntar" : p.respondida_por === "panel" ? (p.respondida_nombre ? `<span class="por-av">${avatar(p.respondida_nombre, "directo")}</span>La publicó ` + esc(p.respondida_nombre) + " desde el panel" : "Publicada desde el panel") : "Respondida directamente en MercadoLibre, fuera del panel"}, ${fecha(p.respondida_at)}</p>
       <div class="caja pre">${esc(p.respuesta_enviada)}</div><button class="btn lin chico" style="margin-top:8px" id="malR">Marcar como incorrecta</button></div>` : ""}
     ${p.respuesta_enviada && p.respuesta_sugerida && p.respondida_por === "mercadolibre" ? `<div class="bloque"><h3>Lo que había sugerido el bot</h3><div class="caja pre">${esc(p.respuesta_sugerida)}</div></div>` : ""}
     ${editable ? `<div class="bloque" data-pres="preg:${p.id}"><h3>Respuesta a publicar</h3><select id="rapSel" style="margin-bottom:8px"><option value="">Insertar una respuesta rápida…</option></select>
@@ -10510,6 +10514,8 @@ function estadoMsj(m) {
 function burbujas(ms) {
   let dia = "";
   S.msjsVista = ms;
+  // Foto de quien escribió desde la app, al lado del primer mensaje de cada tanda. Lo escrito directo en MercadoLibre no trae nombre.
+  const conFotos = ms.some((m) => m.de === "vendedor" && m.enviado_nombre);
   return ms.map((m, i) => {
     const d = new Date(m.fecha).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
     const sep = d !== dia ? `<div class="dia">${esc(d)}</div>` : ""; dia = d;
@@ -10518,7 +10524,9 @@ function burbujas(ms) {
     const mod = m.moderacion && m.moderacion !== "clean" ? `<div class="mod-x">${m.moderacion === "rejected" ? "MercadoLibre no lo entregó" : "En revisión de MercadoLibre"}${m.moderacion_motivo ? ` (${esc(m.moderacion_motivo)})` : ""}</div>` : "";
     const quien = m.de === "vendedor" ? (m.enviado_nombre ? `${esc(m.enviado_nombre)} · ` : m.opcion ? "Con motivo · " : "") : "";
     const st = m.de === "vendedor" ? estadoMsj(m) : null;
-    return `${sep}<div class="b ${m.de === "comprador" ? "b-comp" : "b-vend"}" data-mi="${i}">${m.texto ? esc(m.texto).replace(/\n/g, "<br>") : ""}${adj}${mod}<small>${quien}${hora}${st ? `<span class="tilde ${st.k}" role="img" aria-label="${st.txt}">${st.svg}</span>` : ""}</small></div>`;
+    const ant = ms[i - 1], primero = !!sep || !ant || ant.de !== m.de || (ant.enviado_nombre ?? "") !== (m.enviado_nombre ?? "");
+    const fto = m.de === "vendedor" && m.enviado_nombre && primero ? `<span class="b-fto" title="${esc(m.enviado_nombre)}">${avatar(m.enviado_nombre, "directo")}</span>` : "";
+    return `${sep}<div class="b ${m.de === "comprador" ? "b-comp" : "b-vend"} ${m.de === "vendedor" && conFotos ? "b-con-fto" : ""}" data-mi="${i}">${fto}${m.texto ? esc(m.texto).replace(/\n/g, "<br>") : ""}${adj}${mod}<small>${quien}${hora}${st ? `<span class="tilde ${st.k}" role="img" aria-label="${st.txt}">${st.svg}</span>` : ""}</small></div>`;
   }).join("");
 }
 
