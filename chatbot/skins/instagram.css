@@ -346,3 +346,9 @@
 [data-skin="ig"] .skin-glo .sg-c img{position:absolute;inset:0;width:100%;height:100%}
 [data-skin="ig"] .skin-glo svg.sg-im{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;stroke:none;fill:initial;stroke-width:initial}
 [data-skin="ig"] .skin-glo svg.sg-im *{vector-effect:none}
+/* Computadora: los globitos quedan a la vista también en Ventas y en el chat (la pantalla se achica para hacerles lugar) */
+@media (min-width:961px){
+  [data-skin="ig"] body:has(.ver-chat) .skin-glo{display:flex}
+  [data-skin="ig"] .skin-glo{height:110px;box-sizing:border-box;flex:none}
+  [data-skin="ig"] .app:has(>.skin-glo) .msj,[data-skin="ig"] .app:has(>.skin-glo) .cht{height:calc(100vh - 110px)}
+}
