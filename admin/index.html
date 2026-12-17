@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172213";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172219";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2281,7 +2281,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172213"></script>
+<script src="../chatbot/skins/skins.js?v=202612172219"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -3142,6 +3142,7 @@ function confTitulo(n) {
 // Agrupa las solapas de Configuración por nivel (devuelve null en las otras secciones)
 function subtabsAgrupadas(sec, l) {
   if (sec !== "cuentas") return null;
+  l = l.filter(([k]) => k !== "misnotif"); // «Mis notificaciones» se abre desde Mi perfil: no se repite en Configuración
   const gs = [];
   // En «Todos mis negocios» no hay una empresa elegida: lo de empresa (Cuentas conectadas) es de todas
   for (const [k, t] of l) { const n0 = CONF_NIVEL[k] ?? "emp", n = n0 === "emp" && !S.clienteId ? "cli" : n0; let g = gs.find((x) => x.n === n); if (!g) gs.push(g = { n, items: [] }); g.items.push([k, t]); }
@@ -3233,7 +3234,7 @@ function armarNav() {
     // Operador: el mismo menú agrupado, solo con las secciones que tiene habilitadas
     const ok = vistasPermitidas();
     const ve = (t) => ok.has(t[0]) || subtabsDe(t[0]).some(([k]) => ok.has(k));
-    const l = TABS.filter((t) => t[0] === "#" || ve(t));
+    const l = TABS.filter((t) => (t[0] === "#" || ve(t)) && t[0] !== "numeros"); // «Mis números» se abre desde Mi perfil
     html = l.filter((t, i) => t[0] !== "#" || (l[i + 1] && l[i + 1][0] !== "#")).map((t) => boton(t)).join("");
   }
   else {
@@ -12205,7 +12206,7 @@ function miPerfil() {
     <div class="mp-gr"><h3>Cómo se ve</h3><button type="button" class="mp-it" data-mp="oscuro" role="switch" aria-checked="${temaOscuro()}"><span><b>Modo oscuro</b></span><i class="mp-sw" aria-hidden="true"></i></button>${skin ? fila("estilo", "Estilo", "", `${estilo} ›`) : ""}</div>
     ${duenoApp ? "" : `<div class="mp-gr"><h3>Mi trabajo</h3>${fila("", "Mi horario", hor ? `${esc(hor)} · lo carga el administrador` : "Todavía no tenés un horario cargado")}
       ${puedo.length ? `<details class="mp-det"><summary class="mp-it"><span><b>Qué puedo hacer</b><small>${puedo.length} ${puedo.length === 1 ? "sección" : "secciones"}</small></span><span class="mp-der">›</span></summary><p class="peq" style="margin:0;padding:0 14px 12px">${esc(puedo.join(", "))}.</p></details>` : ""}
-      ${ok?.has("despacho") ? fila("imp", "Mi impresora", "Se elige en Despacho") : ""}${ok?.has("numeros") ? fila("num", "Mis números", "Tu desempeño del mes") : ""}</div>`}
+      ${ok?.has("numeros") ? fila("num", "Mis números", "Tu desempeño del mes") : ""}</div>`}
     <div class="mp-gr"><h3>Mi cuenta</h3>${FOTOS_P.email ? fila("", "Correo de ingreso", esc(FOTOS_P.email)) : ""}${fila("instalar", "Instalar la app", "")}</div>
     <div class="mp-gr">${fila("salir", `<span class="mp-rojo">Salir</span>`, "", "")}</div>`);
   const pintar = () => { $("#mpAv", v).innerHTML = foto ? `<img src="${esc(foto)}" alt="Tu foto">` : esc(iniciales(nombre)); const q = $("#mpQuitar", v); if (q) q.style.display = !foto || !emp || duenoApp ? "none" : ""; };
