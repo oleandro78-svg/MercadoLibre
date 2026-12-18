@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180304";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180327";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1943,8 +1943,8 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .b-fto{position:absolute;right:-52px;top:0}.b-fto .av{width:42px;height:42px;font-size:14px}
 .por-av{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}.por-av .av{width:36px;height:36px;font-size:13px}p .por-av{margin-right:8px}
 /* Conversación mostrada desde el teléfono mientras llega lo nuevo */
-.m-chat.actualizando .chat-cab{position:relative}
-.m-chat.actualizando .chat-cab::after{content:"Actualizando…";position:absolute;right:12px;bottom:1px;font-size:11px;color:var(--piz)}
+.bv-act{position:relative}
+.bv-act::after{content:"Actualizando…";position:absolute;right:12px;bottom:1px;font-size:11px;line-height:1.2;color:var(--piz);pointer-events:none}
 /* Deslizar para responder */
 .ch-msjs .ch-b{touch-action:pan-y}.ch-b.deslizando{will-change:transform}
 .ch-desl{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,20,26,.18);color:#fff;opacity:0;pointer-events:none;transform:scale(0)}
@@ -2345,7 +2345,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612180304"></script>
+<script src="skins/skins.js?v=202612180327"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2812,8 +2812,39 @@ const BOVEDA = (() => {
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)));
     }),
     borrar: () => enCola(borrarYa),
+    // Nombre de lo guardado: pantalla + negocio + lo que haga falta (por ejemplo el número de chat)
+    clave: (pantalla, ...partes) => [pantalla, ...partes].join("|"),
+    // Aviso chico de «Actualizando…» sobre un elemento mientras llega lo nuevo
+    marca: (el, on) => el?.classList.toggle("bv-act", !!on),
+    // El servidor rechazó el pedido (no es una falla de conexión): la persona ya no tiene acceso
+    rechazo: (msg) => navigator.onLine && !/tiempo|tard|conexi|internet|red\b|fetch|network/i.test(String(msg ?? "")),
   };
 })();
+// La forma normal de usar la bóveda en cualquier pantalla: mostrar al instante lo guardado y cambiarlo por lo nuevo.
+//   clave    nombre de lo guardado (armarlo con BOVEDA.clave)
+//   pedir    () => promesa con lo que responde el servidor
+//   mostrar  (dato, { guardado }) => pinta la pantalla; se llama una vez con lo guardado (si hay) y otra con lo nuevo
+//   sigue    () => true mientras la persona siga en esa pantalla; si cambió, no se pinta nada
+//   resumir  (dato) => lo que se guarda, para guardar solo lo reciente (por defecto, todo)
+//   marca    () => elemento donde va el aviso de «Actualizando…» (opcional)
+//   saltear  true para no mostrar lo guardado (por ejemplo, si la pantalla ya tiene datos de esta sesión)
+// Devuelve { dato, error, mostroGuardado }. Si el servidor rechaza el pedido, borra todo lo guardado.
+// No usar con importes, stock ni datos fiscales: ahí un dato viejo a la vista puede llevar a un error.
+async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false }) {
+  let llego = false, mostroGuardado = false;
+  const pedido = Promise.resolve().then(pedir).then((dato) => ({ dato }), (e) => ({ error: e?.message ?? String(e) })).finally(() => { llego = true; });
+  if (!saltear) {
+    const g = await BOVEDA.sacar(clave);
+    if (g != null && !llego && sigue()) { mostroGuardado = true; mostrar(g, { guardado: true }); BOVEDA.marca(marca?.(), true); }
+  }
+  const r = await pedido;
+  if (!sigue()) return { ...r, mostroGuardado };
+  BOVEDA.marca(marca?.(), false);
+  if (r.error) { if (BOVEDA.rechazo(r.error)) BOVEDA.borrar(); return { error: r.error, mostroGuardado }; }
+  BOVEDA.poner(clave, resumir(r.dato));
+  mostrar(r.dato, { guardado: false });
+  return { dato: r.dato, mostroGuardado };
+}
 try { sb.auth.onAuthStateChange?.((ev) => { if (ev === "SIGNED_OUT") BOVEDA.borrar(); }); } catch {}
 
 let saliendo = false;
@@ -12516,26 +12547,21 @@ VISTAS.chat = async () => {
   if (S.chatCitas) abrirCitas(); else if (S.chatId) abrirChat(S.chatId);
 };
 async function cargarChats() {
-  const emp = empChat(); let llego = false;
-  const pedido = api("chat_lista", { cliente_id: emp }).catch((e) => ({ error: e.message })).finally(() => { llego = true; });
-  // Mientras responde el servidor se muestra la lista guardada en el teléfono
-  if (S.chatListaEmp !== emp) {
-    const g = await BOVEDA.sacar(`chats|${emp}`);
-    if (g && !llego && S.tab === "chat" && $("#chLista")) { S.chatEq = g.equipo; S.chatYo = g.yo; S.chatListaDatos = g; S.chatListaEmp = emp; pintarListaChats(); enlazarListaChats(); }
-  }
-  const r = await pedido;
+  const emp = empChat();
+  const r = await alInstante({
+    clave: BOVEDA.clave("chats", emp),
+    pedir: () => api("chat_lista", { cliente_id: emp }),
+    sigue: () => S.tab === "chat" && !!$("#chLista"),
+    saltear: S.chatListaEmp === emp,   // ya hay una lista de esta sesión a la vista
+    mostrar: (d) => { S.chatEq = d.equipo; S.chatYo = d.yo; S.chatListaDatos = d; S.chatListaEmp = emp; pintarListaChats(); enlazarListaChats(); },
+  });
   if (S.tab !== "chat" || !$("#chLista")) return;
   if (r.error) {
-    // Sin acceso (ya no es del equipo, se le quitó el chat): lo guardado se borra en el momento
-    if (navigator.onLine && !/tiempo|tard|conexi|internet|red\b|fetch|network/i.test(r.error)) { BOVEDA.borrar(); S.chatListaEmp = null; $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`; }
-    else if (S.chatListaEmp !== emp) $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`;
+    const rechazo = BOVEDA.rechazo(r.error); if (rechazo) S.chatListaEmp = null;
+    // Sin conexión y con una lista a la vista, se deja la lista; si no hay nada que mostrar, va el motivo
+    if (rechazo || S.chatListaEmp !== emp) $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`;
     return;
   }
-  S.chatEq = r.equipo; S.chatYo = r.yo;
-  S.chatListaDatos = r; S.chatListaEmp = emp;
-  BOVEDA.poner(`chats|${emp}`, r);
-  pintarListaChats();
-  enlazarListaChats();
   if (hayBusChat()) buscarChats();
 }
 function enlazarListaChats() {
@@ -12842,7 +12868,7 @@ async function abrirChat(id) {
     else {
       const primera = !st.ultimo;
       // Lo que se mostró desde el teléfono se reemplaza por lo que manda el servidor
-      if (primera && st.deBoveda) { st.msjs = []; st.deBoveda = false; $("#chMsjs")?.closest(".m-chat")?.classList.remove("actualizando"); }
+      if (primera && st.deBoveda) { st.msjs = []; st.deBoveda = false; BOVEDA.marca($("#chMsjs")?.closest(".m-chat")?.querySelector(".chat-cab"), false); }
       const reacAntes = JSON.stringify(st.reac ?? {});
       st.chat = r.chat; st.miembros = r.miembros; if (r.reacciones) st.reac = r.reacciones;
       // Nunca agregar dos veces el mismo mensaje
@@ -12863,7 +12889,7 @@ async function abrirChat(id) {
       // Lo reciente de la conversación queda guardado, cifrado, para abrirla al instante la próxima vez
       if (!ver && (primera || nuevos.length || reacAntes !== JSON.stringify(st.reac ?? {}))) {
         const ult = st.msjs.slice(-60), ids = new Set(ult.map((m) => String(m.id)));
-        BOVEDA.poner(`chat|${empChat()}|${id}`, { chat: st.chat, miembros: st.miembros, msjs: ult, reac: Object.fromEntries(Object.entries(st.reac ?? {}).filter(([k]) => ids.has(k))) });
+        BOVEDA.poner(BOVEDA.clave("chat", empChat(), id), { chat: st.chat, miembros: st.miembros, msjs: ult, reac: Object.fromEntries(Object.entries(st.reac ?? {}).filter(([k]) => ids.has(k))) });
       }
     }
     S.chatTimer = setTimeout(traer, RT.ok ? 30000 : document.hidden ? 15000 : 3000);
@@ -12872,13 +12898,13 @@ async function abrirChat(id) {
   tx.addEventListener("focus", () => { setTimeout(altoChat, 50); setTimeout(altoChat, 350); });
   // Primero lo guardado en el teléfono (si hay), y enseguida lo del servidor
   if (!(S.chatBus?.ver?.chat === id)) {
-    const g = await BOVEDA.sacar(`chat|${empChat()}|${id}`);
+    const g = await BOVEDA.sacar(BOVEDA.clave("chat", empChat(), id));
     if (g?.msjs?.length && S.chatId === id && !st.ultimo && $("#chMsjs")) {
       st.chat = g.chat; st.miembros = g.miembros ?? []; st.msjs = g.msjs; st.reac = g.reac ?? {}; st.deBoveda = true;
       $("#chNom").textContent = g.chat.nombre; if ($("#chAv")) $("#chAv").innerHTML = avatar(g.chat.nombre, g.chat.tipo);
       $("#chMsjs").classList.toggle("grupo", g.chat.tipo !== "directo");
       $("#chMiem").textContent = g.chat.tipo === "directo" ? "" : st.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
-      $("#chMsjs").closest(".m-chat")?.classList.add("actualizando");
+      BOVEDA.marca($("#chMsjs").closest(".m-chat")?.querySelector(".chat-cab"), true);
       pintar(true);
     }
   }
