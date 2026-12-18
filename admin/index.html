@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180341";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180413";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2345,7 +2345,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612180341"></script>
+<script src="../chatbot/skins/skins.js?v=202612180413"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2704,9 +2704,18 @@ $("#fCodigo").onsubmit = async (e) => {
 };
 
 // Entrada con usuario: decide qué ve según sus clientes y su rol en cada una
+// Si lo guardado en el teléfono hace fallar el arranque, se borra y se arranca de nuevo por el camino normal
 async function entrarUsuario() {
+  try { return await entrarUsuario0(); }
+  catch (e) { if (!S.usoArranque) throw e; await BOVEDA.borrar(); S.usoArranque = false; S.deArranque = null; return await entrarUsuario0(); }
+}
+async function entrarUsuario0() {
   S.modo = "usuario"; S.clienteId = "";
-  S.yo = await api("yo"); aplicarVistas(S.yo?.vistas);
+  // Arranque al instante: si en este teléfono quedó guardado (cifrado) lo de la última vez, la app abre con eso y enseguida lo
+  // pone al día. Solo vale para la misma persona: la sesión dice quién es sin consultar al servidor.
+  S.deArranque = null; S.nuevoArranque = {}; S.usoArranque = false;
+  try { const uid = (await sb.auth.getSession())?.data?.session?.user?.id; const g = uid ? await BOVEDA.sacar(claveArranque()) : null; if (g?.uid === uid && g.datos) { S.deArranque = g.datos; if (g.cont) S.cont = g.cont; } } catch {}
+  S.yo = await apiArr("yo"); aplicarVistas(S.yo?.vistas);
   BOVEDA.de("uid", S.yo?.usuario?.id);   // si en este teléfono entró otra persona, lo guardado de la anterior se borra
   // Dos links: el de clientes y operadores, y el del dueño de la app. Cada uno manda al otro a quien no corresponde
   // (la sesión es la misma, así que entra directo).
@@ -2736,6 +2745,81 @@ async function entrarUsuario() {
   if (!abrirDesdeEnlace(location.hash)) ir(inicio());
   setTimeout(() => { ponerAlDiaML(); revisarAvisos(); }, 300);
   iniciarAvisos();
+  // Se abrió con lo guardado: ahora se pide lo real y se corrige lo que haya cambiado. Si no había nada guardado, se guarda lo recién traído.
+  const uso = S.usoArranque; S.deArranque = null;
+  if (uso) ponerAlDiaArranque().catch(() => {}); else guardarArranque();
+}
+// Para las pantallas que piden y pintan todo junto (no se les puede separar el pedido del pintado): al ENTRAR a la pantalla
+// devuelve al instante lo de la última vez (de esta sesión o de la bóveda) y agenda repetir() para traer lo real; en cualquier
+// otro pedido (refrescos, después de una acción) va directo al servidor y guarda lo que trae. Mismas reglas que alInstante.
+const MEM_INST = new Map();
+async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir = (d) => d, vence = null } = {}) {
+  if (entrada && repetir) {
+    const g = MEM_INST.get(clave) ?? await BOVEDA.sacar(clave);
+    if (g != null) { setTimeout(repetir, 0); return JSON.parse(JSON.stringify(g)); }
+  }
+  const r = await pedir();
+  if (r != null) { const x = resumir(r); MEM_INST.set(clave, x); if (MEM_INST.size > 60) MEM_INST.delete(MEM_INST.keys().next().value); BOVEDA.poner(clave, x, vence?.(r) ?? null); }
+  return r;
+}
+// Repite una carga cuando la persona no está escribiendo en la pantalla (para no pisarle lo que escribe); prueba hasta 5 veces
+function repetirLibre(f, vez = 0) {
+  if (document.activeElement?.matches?.("#main textarea, #main input:not([type=checkbox]):not([type=radio])") && document.activeElement.value && vez < 5) return void setTimeout(() => repetirLibre(f, vez + 1), 4000);
+  f();
+}
+// Saca de un dato lo personal que no debe quedar en el teléfono: domicilios, teléfonos, documentos y datos de facturación
+function sinPersonales(x) {
+  if (Array.isArray(x)) return x.map(sinPersonales);
+  if (!x || typeof x !== "object") return x;
+  const o = {};
+  for (const [k, v] of Object.entries(x)) { if (/address|receiver|domicilio|direccion|phone|telefono|billing|fiscal|identification|doc_|dni|cuit|email/i.test(k)) continue; o[k] = sinPersonales(v); }
+  return o;
+}
+// Borrador: lo que la persona está escribiendo queda guardado (cifrado) y vuelve si la app se cierra o se actualiza sola.
+// Devuelve { listo } para llamar cuando el texto se envió: ahí el borrador se descarta.
+function borrador(el, clave) {
+  if (!el) return { listo() {} };
+  let t = null; const original = el.value;
+  BOVEDA.sacar(clave).then((g) => { if (g?.texto && el.isConnected && el.value === original && g.texto !== original) { el.value = g.texto; el.dispatchEvent(new Event("input", { bubbles: true })); } });
+  el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { const v = el.value; if (v.trim() && v !== original) BOVEDA.poner(clave, { texto: v }); else BOVEDA.quitar(clave); }, 500); });
+  return { listo: () => { clearTimeout(t); BOVEDA.quitar(clave); } };
+}
+// ---- Arranque guardado en el teléfono ----
+const claveArranque = () => BOVEDA.clave("arranque", window.MOSTRADOR_LINK || "app");
+// Como api(), pero durante el arranque devuelve lo guardado si lo hay; todo lo que pasa por acá queda anotado para guardarlo
+async function apiArr(accion, datos) {
+  const k = `${accion}|${JSON.stringify(datos ?? {})}`;
+  if (S.deArranque && S.deArranque[k] !== undefined) { S.usoArranque = true; return JSON.parse(JSON.stringify(S.deArranque[k])); }
+  const r = await api(accion, datos);
+  (S.nuevoArranque ??= {})[k] = r;
+  return r;
+}
+// Los numeritos del menú se guardan junto con el arranque (sin volver a pedir nada)
+async function guardarContArranque() {
+  const g = await BOVEDA.sacar(claveArranque()); if (g?.uid && g.uid === S.yo?.usuario?.id) BOVEDA.poner(claveArranque(), { ...g, cont: S.cont ?? null });
+}
+function guardarArranque() {
+  const uid = S.yo?.usuario?.id; if (!uid || !Object.keys(S.nuevoArranque ?? {}).length) return;
+  BOVEDA.poner(claveArranque(), { uid, datos: S.nuevoArranque, cont: S.cont ?? null });
+}
+async function ponerAlDiaArranque() {
+  S.nuevoArranque = {};
+  let yo;
+  try { yo = await apiArr("yo"); }
+  catch (e) { if (BOVEDA.rechazo(e?.message)) { await BOVEDA.borrar(); sb.auth.signOut(); } return; }   // sin conexión: se sigue con lo guardado
+  // Dejó de tener negocios o le corresponde el otro enlace: se borra lo guardado y se arranca de cero, por el camino normal
+  const link = window.MOSTRADOR_LINK;
+  if ((!comoDueno() && !yo.clientes?.length) || (link === "dueno" && !yo.usuario?.admin_app) || (link === "app" && yo.usuario?.admin_app && !yo.clientes?.length)) { await BOVEDA.borrar(); location.reload(); return; }
+  const antes = JSON.stringify({ c: S.yo?.clientes, a: S.yo?.usuario?.admin_app });
+  S.yo = { ...yo, vistas: S.yo?.vistas ?? yo.vistas };   // los filtros que la persona tiene puestos ahora no se pisan
+  if (!comoDueno() && S.clienteId && !clienteYo(S.clienteId)) { elegirCliente(S.yo.clientes.find((x) => x.rol === "admin")?.id ?? (S.yo.clientes.length > 1 ? "*" : S.yo.clientes[0].id)); }
+  const rol = S.rol;
+  await recargar().catch(() => {});
+  if ($("#quien")) $("#quien").textContent = S.yo.usuario?.nombre || S.yo.usuario?.email || "";
+  armarSelector(); armarNav();
+  guardarArranque();
+  // Cambiaron los negocios, el rol o los permisos: si la pantalla abierta ya no le corresponde, va a su inicio
+  if (antes !== JSON.stringify({ c: S.yo?.clientes, a: S.yo?.usuario?.admin_app }) || rol !== S.rol) { if (esOp() && !vistasPermitidas().has(S.tab)) ir(inicio()); }
 }
 function dejarPantalla() { try { clearTimeout(sondeo); } catch {} if (S.tab) { S.tabAntes = S.tab; S.tab = ""; } }
 // "*" = todos mis clientes (bandeja unificada)
@@ -2777,8 +2861,9 @@ function armarSelector() {
 const BOVEDA = (() => {
   const BASE = "mostrador_boveda", DIA = 86400000, TOPE = 400;
   // A qué sector pertenece cada cosa guardada, según cómo empieza su nombre; lo que no figura es una lista
-  const SECTOR = { chats: "chat", chat: "chat", venta: "ventas", pregunta: "preguntas", preguntas: "preguntas" };
-  const DIAS_DEF = { chat: 90, ventas: 30, preguntas: 15, listas: 7 };
+  const SECTOR = { chats: "chat", chat: "chat", venta: "ventas", ventas: "ventas", pregunta: "preguntas", preguntas: "preguntas", borrador: "borradores", cola: "borradores", equipo: "fijos", publicaciones: "fijos" };
+  // Los cuatro primeros los fija el dueño; borradores (lo que se estaba escribiendo y lo que quedó por enviar) y datos fijos (equipo, publicaciones) tienen plazo propio
+  const DIAS_DEF = { chat: 90, ventas: 30, preguntas: 15, listas: 7, borradores: 30, fijos: 30 };
   const sectorDe = (clave) => SECTOR[String(clave).split("|")[0]] ?? "listas";
   const dias = (sector) => Number(S.yo?.boveda?.[sector]) || DIAS_DEF[sector] || 7;
   // Vencido: pasó la fecha propia del dato (por ejemplo, entrega + 30 días) o, si no tiene, los días de su sector desde que se guardó
@@ -2821,6 +2906,7 @@ const BOVEDA = (() => {
       if (vencido(clave, x)) { if (x) await tx("datos", "readwrite", (a) => a.delete(clave)); return null; }
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)));
     }),
+    quitar: (clave) => enCola(() => tx("datos", "readwrite", (a) => a.delete(clave))),
     borrar: () => enCola(borrarYa),
     // Fecha de vencimiento contada desde un hecho (por ejemplo la entrega de una venta): hecho + los días del sector
     venceDesde: (sector, fecha) => { const t = fecha ? new Date(fecha).getTime() : NaN; return Number.isFinite(t) ? t + dias(sector) * DIA : null; },
@@ -2867,7 +2953,7 @@ async function salir() {
   pararAvisos();
   try { const s = await suscripcionActual(); if (s) { await api("push_baja", { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
   saliendo = false;
-  BOVEDA.borrar();
+  BOVEDA.borrar(); MEM_INST.clear();
   sb.auth.signOut();
   S = { ...S, clave: "", rol: null, res: null, yo: null, clienteId: "", soporte: "", empSel: "", platEmp: "", plat: null };
   pintarSoporte();
@@ -2957,7 +3043,7 @@ async function revisarAvisos() {
   AV.pend = r.pendientes;
   AV.vistos = new Set([...(AV.vistos ?? []), ...r.nuevas.map((x) => x.id)]);
   avisosMensajes(r.mensajes);
-  if (r.contadores) { const a = JSON.stringify(S.cont ?? {}); S.cont = { ...(S.cont ?? {}), ...r.contadores }; if (JSON.stringify(S.cont) !== a) armarNav(); }
+  if (r.contadores) { const a = JSON.stringify(S.cont ?? {}); S.cont = { ...(S.cont ?? {}), ...r.contadores }; if (JSON.stringify(S.cont) !== a) { armarNav(); guardarContArranque(); } }
   contarDevoluciones();
   ponerContador(r.pendientes + (r.mensajes?.pendientes ?? 0));
 }
@@ -3226,20 +3312,19 @@ async function recargar() {
   if (esOp() || S.rol === "operador") {
     // El operador ve solo lo que tiene habilitado; si tiene pantallas del administrador, se carga además el resumen de ese negocio
     const rolAntes = S.rol;
-    S.yo = await api("yo"); aplicarVistas(S.yo?.vistas);
-  BOVEDA.de("uid", S.yo?.usuario?.id);   // si en este teléfono entró otra persona, lo guardado de la anterior se borra
+    S.yo = await apiArr("yo"); aplicarVistas(S.yo?.vistas);
     if (S.clienteId && !clienteYo(S.clienteId)) { elegirCliente(S.yo.clientes.length > 1 ? "*" : S.yo.clientes[0]?.id); armarSelector(); S.rol = rolAntes; }
     S.res = { cuentas: [], clientes: S.yo.clientes, stats: {}, sitios: [] };
     const ops = opsOp();
     if (OPC_ELEV.some((o) => ops.has(o))) {
       const emp = S.clienteId || S.yo.clientes.find((c) => c.rol !== "admin" && (c.permisos ?? []).some((p) => OPC_ELEV.includes(p)))?.id;
-      const r = emp ? await api("resumen", { cliente_id: emp }).catch(() => null) : null;
+      const r = emp ? await apiArr("resumen", { cliente_id: emp }).catch(() => null) : null;
       if (r) S.res = { ...r, clientes: (r.clientes ?? []).map((c) => ({ ...c, ...(clienteYo(c.id) ?? {}) })) };
     }
     return;
   }
   if (S.rol === "admin") S.empSel = S.soporte || "";
-  S.res = await api("resumen", { cliente_id: S.empSel || null });
+  S.res = await apiArr("resumen", { cliente_id: S.empSel || null });
   // Contador de Mercadería (revisiones pendientes): una vez por sesión, después de cargar lo principal
   if (!S.revPedido && S.rol !== "operador" && (S.rol !== "admin" || S.soporte)) { S.revPedido = true; setTimeout(() => contarRevisiones(), 6000); }
   // El dueño de la app no elige cliente con un selector: entra a un cliente solo en modo soporte
@@ -3585,6 +3670,7 @@ function ir(t) {
   // La pantalla actual queda en la dirección: al actualizar la página se vuelve a la misma
   try { const h = t === "mensajes" && S.msjId ? `#mensajes/${S.msjId}` : t === "devoluciones" && S.devId ? `#devoluciones/${S.devId}` : t === "devoluciones" && S.pvRec ? `#posventa/reclamo/${S.pvRec}` : t === "chat" && S.chatId ? `#chat/${S.chatId}` : t === "flex_dev" ? "#mensajes/flex" : `#${t}`; if (location.hash !== h) history.replaceState(history.state, "", location.pathname + location.search + h); } catch {}
   if (t === "preguntas") S.filtros.elegir = true;
+  S.entrada = S.tab !== t;   // se está entrando a la pantalla (no es un refresco de la misma): ahí vale mostrar primero lo guardado
   S.tab = t;
   const tb = $(".barra-movil b"); if (tb && tituloPantalla(t)) tb.textContent = tituloPantalla(t);
   const secciones = !(S.rol === "admin" && !S.soporte);
@@ -3783,11 +3869,16 @@ function enlazarCola(cont) {
 async function refrescarNav() { await recargar(); if (S.rol === "operador") S.pendOp = Math.max(0, (S.pendOp ?? 1) - 1); armarNav(); }
 
 // ================= MI BANDEJA (operador) =================
-VISTAS.bandeja = async () => {
+VISTAS.bandeja = async (real) => {
+  // Al entrar se ve al instante lo de la última vez y enseguida se pone al día (sin pisar lo que se esté escribiendo)
+  const entrada = real !== true && !!S.entrada; S.entrada = false;
+  let repetida = false; const repetir = () => { if (repetida) return; repetida = true; repetirLibre(() => { if (S.tab === "bandeja") VISTAS.bandeja(true); }); };
+  const kB = (e) => BOVEDA.clave("preguntas", S.clienteId || "todos", "bandeja", e);
   const [pend, borr] = await Promise.all([
-    seguro(() => api("preguntas", { estado: "pendiente_revision", limite: 100 })),
-    seguro(() => api("preguntas", { estado: "borrador", limite: 100 })),
+    seguro(() => apiInst(kB("te_necesita"), () => api("preguntas", { estado: "pendiente_revision", limite: 100 }), { entrada, repetir })),
+    seguro(() => apiInst(kB("para_aprobar"), () => api("preguntas", { estado: "borrador", limite: 100 }), { entrada, repetir })),
   ]);
+  if (S.tab !== "bandeja") return;
   const todas = [...(pend?.filas ?? []), ...(borr?.filas ?? [])].sort((a, b) => new Date(a.fecha_pregunta ?? a.created_at) - new Date(b.fecha_pregunta ?? b.created_at));
   // El operador solo ve lo que le llega a él (o lo que todavía no tiene a nadie asignado); no ve horarios ni lo de los demás
   const conAsig = new Set([...(pend?.con_asignaciones ?? []), ...(borr?.con_asignaciones ?? [])]);
@@ -5503,6 +5594,9 @@ async function detalle(id) {
   if ($("#malR", v)) $("#malR", v).onclick = () => marcarIncorrecta({ pregunta_id: p.id, ml_question_id: p.ml_question_id, ml_item_id: p.ml_item_id, texto_pregunta: p.texto_pregunta, respuesta_incorrecta: p.respuesta_enviada, respuesta_correcta: p.respondida_por === "mercadolibre" ? (p.respuesta_sugerida ?? "") : "" });
   if (editable) {
     const tx = $("#txR", v), cnt = () => $("#cnt", v).textContent = tx.value.length + " de 2000 caracteres"; tx.oninput = cnt; cnt();
+    // Lo que se edita de la respuesta queda guardado; al publicar, descartar o pedir otra respuesta, se descarta
+    const borP = borrador(tx, BOVEDA.clave("borrador", "pregunta", id));
+    for (const q of ["#pub", "#rep", "#desc"]) $(q, v)?.addEventListener("click", () => borP.listo(), true);
     seguro(() => api("rapidas", { cliente_id: p.cliente_id ?? cuentaDe(p.cuenta_id)?.cliente_id ?? S.empSel })).then((rs) => {
       if (!rs) return; const sel = $("#rapSel", v);
       sel.innerHTML += rs.map((r, i) => `<option value="${i}">${esc(r.titulo)}</option>`).join("");
@@ -9707,8 +9801,9 @@ VISTAS.mensajes = async () => {
   let t; $("#mBus").oninput = () => { clearTimeout(t); t = setTimeout(() => { S.msjBus = $("#mBus").value.trim(); S.msjAviso = null; cargarHilos(emp); }, 350); };
   $("#mEsc").onclick = () => escanear("Escanear la etiqueta del envío", (c) => ventaPorCodigo(emp, c), (f) => ventaPorFoto(emp, f));
   $("#main").querySelectorAll("[data-me]").forEach((b) => b.onclick = () => { S.msjEmp = b.dataset.me; S.msjId = null; VISTAS.mensajes(); });
+  const entrada = !!S.entrada; S.entrada = false;
   await etqCargar(emp);
-  const r = await cargarHilos(emp);
+  const r = await cargarHilos(emp, false, entrada);
   if (S.tab !== "mensajes") return;
   if (S.msjId) abrirConv(S.msjId);
   else if (!movil && r?.filas?.length) abrirConv(r.filas[0].id);
@@ -10311,7 +10406,7 @@ function hojaFiltros(emp) {
   };
 }
 
-async function cargarHilos(emp, mas = false) {
+async function cargarHilos(emp, mas = false, entrada = false) {
   if (!S.msjFx?.dias) S.msjFx = { ...(S.msjFx ?? {}), dias: DIAS_DEF };
   if (!S.msjFx.orden) S.msjFx.orden = ORDEN_MSJ_DEF;
   if (S.msjFx.dias !== "custom") { S.msjFx.desde_iso = rangoPeriodo(S.msjFx).a.toISOString(); delete S.msjFx.hasta_iso; }
@@ -10320,8 +10415,13 @@ async function cargarHilos(emp, mas = false) {
   const desde = mas ? S.msjCargadas : 0;
   // Desde una notificación agrupada ("3 ventas nuevas", "mensajes sin responder en 2 ventas"): solo esas ventas
   const av = S.msjAviso;
-  const r = await seguro(() => api("mensajes", av ? { cliente_id: emp, filtro: "todas", buscar: "", desde, limite: POR_PAGINA, filtros: { ids: av.ids, orden: S.msjFx?.orden }, con_productos: !S.msjProductos }
-    : { cliente_id: emp, filtro: S.msjFil, buscar: S.msjBus || "", desde, limite: POR_PAGINA, filtros: S.msjFx ?? {}, con_productos: !S.msjProductos }));
+  const pedirHilos = () => api("mensajes", av ? { cliente_id: emp, filtro: "todas", buscar: "", desde, limite: POR_PAGINA, filtros: { ids: av.ids, orden: S.msjFx?.orden }, con_productos: !S.msjProductos }
+    : { cliente_id: emp, filtro: S.msjFil, buscar: S.msjBus || "", desde, limite: POR_PAGINA, filtros: S.msjFx ?? {}, con_productos: !S.msjProductos });
+  // La primera página sin búsqueda queda guardada: al entrar a Ventas se ve al instante y enseguida se pone al día
+  const { desde_iso: _d, hasta_iso: _h, ...fxClave } = S.msjFx ?? {};
+  const r = await seguro(() => !mas && !av && !S.msjBus
+    ? apiInst(BOVEDA.clave("lista_ventas", emp, JSON.stringify([S.msjFil ?? "todas", fxClave])), pedirHilos, { entrada, repetir: () => repetirLibre(() => { if (S.tab === "mensajes") cargarHilos(emp); }) })
+    : pedirHilos());
   S.msjTrayendo = false;
   if (!r || S.tab !== "mensajes") return null;
   // «Puede ver las de los demás, sin responder»: arranca en «Mis ventas»; sin esa opción no quedan filtros que no aplican
@@ -10489,15 +10589,31 @@ async function abrirConv(id) {
   rescatarVen(); // en el celular los datos de la venta viven dentro del chat (solapa Historial): se sacan antes de borrarlo
   $("#mChat").innerHTML = cargandoChat(); $("#mVen").innerHTML = "";
   let d = null, err = null; const t0 = Date.now();
-  try { d = await api("mensajes_conversacion", { id }); } catch (e) { err = e; }
+  // Primero lo guardado en el teléfono (si hay) y enseguida lo real. Lo guardado no lleva domicilios, teléfonos ni datos fiscales.
+  const claveV = BOVEDA.clave("venta", empMsj(), id); let llego = false, deBov = false;
+  const pedido = api("mensajes_conversacion", { id }).then((x) => { d = x; }, (e) => { err = e; }).finally(() => { llego = true; });
+  const g = MEM_INST.get(claveV) ?? await BOVEDA.sacar(claveV);
+  if (g && !llego && S.msjId === id && S.tab === "mensajes") {
+    try { S.msjConv = JSON.parse(JSON.stringify(g)); pintarChat(S.msjConv); pintarVenta(S.msjConv); deBov = true; BOVEDA.marca($("#mChat .chat-cab"), true); }
+    catch { deBov = false; if ($("#mChat")) $("#mChat").innerHTML = cargandoChat(); if ($("#mVen")) $("#mVen").innerHTML = ""; }
+  }
+  await pedido;
   const ms = Date.now() - t0;
   if (S.msjId !== id || S.tab !== "mensajes") { informarError(new Error(`abrirConv cortado: msjId=${S.msjId} tab=${S.tab} (${ms} ms)`), `abrirConv ${id}`); return; }
   if (err || ms > 8000) informarError(new Error(`abrirConv ${err ? `falló: ${err.message}` : "lento"} (${ms} ms)`), `abrirConv ${id}`);
   // Si no se pudo traer o mostrar, se dice y se ofrece reintentar (nunca queda en "Cargando")
   const fallo = (m) => { const c = $("#mChat"); if (c) { c.innerHTML = `<div class="panel vacio" style="margin:18px"><b>No se pudo abrir la venta</b><p class="mut">${esc(m)}</p><button class="btn pri" type="button" id="mReint">Reintentar</button></div>`; $("#mReint").onclick = () => abrirConv(id); } };
-  if (!d) { fallo(err?.message ?? "No respondió el servidor."); return; }
+  if (!d) {
+    BOVEDA.marca($("#mChat .chat-cab"), false);
+    if (BOVEDA.rechazo(err?.message)) { BOVEDA.quitar(claveV); MEM_INST.delete(claveV); }
+    else if (deBov) return;   // sin conexión: queda a la vista lo guardado
+    fallo(err?.message ?? "No respondió el servidor."); return;
+  }
+  { const x = sinPersonales(d); MEM_INST.set(claveV, x); BOVEDA.poner(claveV, x, BOVEDA.venceDesde("ventas", d.conversacion?.envio_entregado_at)); }
+  // Si mientras tanto la persona empezó a escribir sobre lo guardado, se conserva lo escrito
+  const txV = deBov ? $("#mTx") : null, escrito = txV && txV.value !== txV.defaultValue ? txV.value : null, conFoco = !!txV && document.activeElement === txV;
   S.msjConv = d;
-  try { pintarChat(d); pintarVenta(d); } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); return; }
+  try { pintarChat(d); pintarVenta(d); if (escrito != null && $("#mTx")) { const n = $("#mTx"); n.value = escrito; n.dispatchEvent(new Event("input", { bubbles: true })); if (conFoco) { n.focus(); n.setSelectionRange(escrito.length, escrito.length); } } } catch (e) { informarError(e, `abrirConv ${id}`); fallo("Hubo un error al mostrarla. Ya quedó registrado para revisarlo."); return; }
   const h = $(`#mHilos .hilo[data-c="${id}"] .punto`); if (h) h.remove();
 }
 // Pedido de Tiendanube: mismo lugar que una venta, sin chat ni reclamos (Tiendanube no los tiene).
@@ -11460,6 +11576,7 @@ function redactarLibre(d) {
     <div id="mRes"></div>
     ${c.puede_enviar ? "" : `<p class="peq mut" style="margin:8px 0 0">No tenés permiso para enviar en este negocio: guardá el borrador y lo envía el administrador.</p>`}`;
   const tx = $("#mTx");
+  const bor = borrador(tx, BOVEDA.clave("borrador", empMsj(), "venta", c.id));
   const crecer = () => { tx.style.height = "auto"; if (!tx.value) return; tx.style.height = Math.min(tx.scrollHeight, 150) + "px"; }; // como WhatsApp: crece hasta unas 6 líneas y después se desplaza adentro
   tx.addEventListener("input", crecer); requestAnimationFrame(crecer);
   const extra = () => mat.filter((m) => elegidos.has(m.id) && m.tipo === "enlace" && !tx.value.includes(m.url)).reduce((n, m) => n + m.url.length + 1, 0);
@@ -11551,7 +11668,7 @@ function redactarLibre(d) {
     const b = $("#mEnv"); if (b.disabled) return;
     const texto = tx.value, mats = [...elegidos], adj = sueltos.slice();
     const nombres = [...mats.map((id) => mat.find((m) => Number(m.id) === Number(id))?.titulo).filter(Boolean), ...adj.map((a) => a.nombre)];
-    tx.value = ""; elegidos.clear(); sueltos.length = 0; pintarSueltos(); tx.dispatchEvent(new Event("input"));
+    tx.value = ""; bor.listo(); elegidos.clear(); sueltos.length = 0; pintarSueltos(); tx.dispatchEvent(new Event("input"));
     enviarComoWhatsApp({ texto, nombres, boton: b, llamar: () => api("mensaje_enviar", { id: c.id, texto, material_ids: mats, adjuntos: adj }),
       alSalir: () => { cargarHilos(empMsj()); setTimeout(() => { if (S.msjId === c.id && !$("#mTx")?.value) refrescarConv(c.id); }, 2500); } });
   };
@@ -12779,6 +12896,7 @@ async function abrirChat(id) {
     const pos = tx.selectionStart, antes = tx.value.slice(0, pos).replace(/@[^\s@]*$/, `@${b.dataset.men} `);
     tx.value = antes + tx.value.slice(pos); tx.focus(); tx.selectionStart = tx.selectionEnd = antes.length; $("#chMen").hidden = true;
   };
+  const bor = borrador(tx, BOVEDA.clave("borrador", empChat(), "chat", id));
   const enviar = async () => {
     const t = tx.value.trim(); if (!t && !st.refs.length && !st.imgs.length) return;
     if ($("#chEnv").disabled) return; // ya se está enviando: no sale dos veces
@@ -12787,7 +12905,7 @@ async function abrirChat(id) {
     st.imgs = []; pintarImgs();
     p.ultimoId = Math.max(0, ...st.msjs.map((m) => Number(m.id) || 0));
     st.pend = [...(st.pend ?? []), p];
-    tx.value = ""; ajustar(); $("#chEmoP").hidden = true; st.refs = []; st.resp = null; $("#chResp").innerHTML = ""; pintarRefs();
+    tx.value = ""; bor.listo(); ajustar(); $("#chEmoP").hidden = true; st.refs = []; st.resp = null; $("#chResp").innerHTML = ""; pintarRefs();
     await mandarPend(p);
     $("#chEnv").disabled = false;
   };
