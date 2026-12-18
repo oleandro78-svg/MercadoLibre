@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181448";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181455";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2357,7 +2357,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612181448"></script>
+<script src="../chatbot/skins/skins.js?v=202612181455"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -9036,16 +9036,18 @@ const DIS_ZONAS = [[297, 66, 566, 182], [272, 66, 322, 114], [30, 119, 297, 182]
 const DIS_COLORES = [[null, "Gris (como ahora)"], ["#0E5C63", "Verde petróleo"], ["#1E3F66", "Azul"], ["#7A2E3A", "Bordó"], ["#3D3D3D", "Grafito"], ["#B5651D", "Cobre"], ["#2F6B2F", "Verde"]];
 const DIS_TAM = [[7, "Muy chico"], [8.5, "Chico"], [11, "Normal"], [14, "Grande"], [18, "Título"]];
 // «Solo si…» del diseño de la factura: qué se puede mirar de cada comprobante y cómo se dice en palabras
-const DIS_COND_C = [["letra", "Letra del comprobante"], ["comprador", "Condición del comprador"], ["medio", "Se cobró por"], ["total", "Total"], ["percepciones", "Percepciones"]];
-const DIS_COND_V = { letra: [["A", "A"], ["B", "B"], ["C", "C"]], comprador: [["responsable_inscripto", "Responsable inscripto"], ["monotributo", "Monotributista"], ["exento", "Exento"], ["consumidor_final", "Consumidor final"]], medio: [["MercadoLibre", "MercadoLibre"], ["Tiendanube", "Tiendanube"], ["QR", "QR"], ["Point", "Point"], ["Transferencia", "Transferencia"], ["Pago online", "Link de pago"]] };
+const DIS_COND_C = [["comprobante", "Tipo de comprobante"], ["letra", "Letra del comprobante"], ["comprador", "Condición del comprador"], ["medio", "Se cobró por"], ["total", "Total"], ["percepciones", "Percepciones"]];
+const DIS_COMP_NOM = { factura: "Factura", nc: "Nota de crédito", nd: "Nota de débito", fce: "Factura de crédito electrónica (FCE)", fce_nc: "Nota de crédito de FCE", fce_nd: "Nota de débito de FCE" };
+// «comprobante» se completa al abrir el editor con los que emite o emitió esa empresa
+const DIS_COND_V = { comprobante: Object.entries(DIS_COMP_NOM), letra: [["A", "A"], ["B", "B"], ["C", "C"]], comprador: [["responsable_inscripto", "Responsable inscripto"], ["monotributo", "Monotributista"], ["exento", "Exento"], ["consumidor_final", "Consumidor final"]], medio: [["MercadoLibre", "MercadoLibre"], ["Tiendanube", "Tiendanube"], ["QR", "QR"], ["Point", "Point"], ["Transferencia", "Transferencia"], ["Pago online", "Link de pago"]] };
 const DIS_COND_OP = [["menor", "menor que"], ["menor_igual", "menor o igual que"], ["mayor", "mayor que"], ["mayor_igual", "mayor o igual que"], ["entre", "entre"]];
 function condFrase(si) {
   const $$ = (n) => "$ " + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
   const una = (r) => {
     if (r.c === "total") return r.op === "entre" ? `el total está entre ${$$(r.v)} y ${$$(r.v2)}` : `el total es ${(DIS_COND_OP.find(([k]) => k === r.op) ?? [, "menor que"])[1]} ${$$(r.v)}`;
     if (r.c === "percepciones") return r.op === "sin" ? "no lleva percepciones" : "lleva percepciones";
-    const vs = (r.v ?? []).map((v) => (DIS_COND_V[r.c].find(([k]) => k === v) ?? [, v])[1]), lista = vs.length > 1 ? `${vs.slice(0, -1).join(", ")} o ${vs[vs.length - 1]}` : vs[0] ?? "";
-    const que = r.c === "letra" ? "la letra" : r.c === "comprador" ? "el comprador" : "se cobró por";
+    const vs = (r.v ?? []).map((v) => r.c === "comprobante" ? (DIS_COMP_NOM[v] ?? v) : (DIS_COND_V[r.c].find(([k]) => k === v) ?? [, v])[1]), lista = vs.length > 1 ? `${vs.slice(0, -1).join(", ")} o ${vs[vs.length - 1]}` : vs[0] ?? "";
+    const que = r.c === "comprobante" ? "el comprobante" : r.c === "letra" ? "la letra" : r.c === "comprador" ? "el comprador" : "se cobró por";
     return r.c === "medio" ? `${r.op === "no_es" ? "no " : ""}se cobró por ${lista}` : `${que} ${r.op === "no_es" ? "no es" : "es"} ${lista}`;
   };
   const rs = si?.reglas ?? []; if (!rs.length) return "";
@@ -9061,6 +9063,14 @@ async function factDiseno() {
   const ejemplo = (t, url) => DIS_VARS.reduce((a, [k, , v]) => a.split(k).join(url ? encodeURIComponent(v || String(E.cuit ?? "")) : (v || String(E.cuit ?? ""))), String(t ?? ""));
   const datoTxt = (c) => c === "telefono" ? (EM.telefono ? `Tel.: ${EM.telefono}` : "") : c === "cbu" ? [EM.cbu ? `CBU/CVU: ${EM.cbu}` : "", EM.alias ? `Alias: ${EM.alias}` : ""].filter(Boolean).join(" - ") : String(EM[c] ?? "");
   let st = JSON.parse(JSON.stringify(r.diseno ?? DIS_ORIGINAL)), sel = null, hist = [], cambios = false, n = 1;
+  // Antes había un selector aparte («Aparece en: solo facturas / notas de crédito / notas de débito»). Ahora es una condición más:
+  // lo guardado con ese selector se pasa a la condición «Tipo de comprobante», con el mismo efecto.
+  for (const o of st.els ?? []) {
+    const emite = r.comprobantes_emite?.length ? r.comprobantes_emite : ["factura", "nc", "nd"];
+    const v = ({ facturas: ["factura", "fce"], nc: ["nc", "fce_nc"], nd: ["nd", "fce_nd"] }[o.en] ?? null)?.filter((k) => emite.includes(k));
+    if (v && !(o.si?.reglas ?? []).some((x) => x.c === "comprobante")) o.si = { modo: "todas", reglas: [{ c: "comprobante", op: "es", v }, ...(o.si?.modo === "alguna" ? [] : o.si?.reglas ?? [])].slice(0, 6) };
+    if (o.en) o.en = "todos";
+  }
   document.getElementById("disEd")?.remove();
   const d = document.createElement("div"); d.id = "disEd";
   d.innerHTML = `<style>
@@ -9109,8 +9119,7 @@ async function factDiseno() {
     <div id="disVars"><div class="peq mut" style="margin-bottom:4px">Agregar un dato de cada factura (va donde está el cursor):</div><div class="dis-fila">${DIS_VARS.map(([k, t]) => `<button type="button" class="btn lin chico" data-var="${k}" style="font-size:12px;padding:3px 8px">${t}</button>`).join("")}</div>
      <div class="peq" id="disEj" style="margin-top:6px;background:var(--sup2);border-radius:8px;padding:6px 8px;word-break:break-all"></div></div>
     <div id="disDatoInfo" class="peq mut"></div>
-    <label class="et" for="disEn" id="disEnL" style="margin:0">Aparece en</label><select id="disEn"><option value="todos">Todos los comprobantes</option><option value="facturas">Solo facturas</option><option value="nc">Solo notas de crédito</option><option value="nd">Solo notas de débito</option></select>
-    <div id="disCond"><div class="et" style="margin:10px 0 4px">Solo si</div><div id="disCondL"></div>
+    <div id="disCond"><div class="et" style="margin:0 0 4px">Sale solo si</div><div id="disCondL"></div>
       <div class="dis-fila" style="margin-top:6px;align-items:center"><button type="button" class="btn lin chico" id="disCondMas">Agregar condición</button><select id="disCondModo" aria-label="Cómo se combinan las condiciones" hidden><option value="todas">Tienen que cumplirse todas</option><option value="alguna">Alcanza con que se cumpla una</option></select></div>
       <p class="peq mut" id="disCondTxt" style="margin:6px 0 0"></p></div>
     <div class="dis-fila" id="disFmt"><select id="disS" aria-label="Tamaño">${DIS_TAM.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
@@ -9180,7 +9189,7 @@ async function factDiseno() {
   const panel = () => {
     const o = sel; $d("#disSel").hidden = !o; $d("#disAyuda").hidden = !!o; if (!o) return;
     $d("#disSelTit").textContent = o.k === "logo" ? "Logo" : o.k === "link" ? "Enlace" : o.k === "nombre" ? "Nombre de la empresa" : o.k === "dato" ? `Dato de la empresa: ${(DIS_DATOS.find(([k]) => k === o.campo) ?? [, ""])[1]}` : "Texto";
-    $d("#disVars").hidden = !(o.k === "txt" || o.k === "link"); $d("#disEn").hidden = $d("#disEnL").hidden = o.k === "logo" || o.k === "nombre"; if (!$d("#disEn").hidden) $d("#disEn").value = o.en ?? "todos"; $d("#disCond").hidden = $d("#disEn").hidden; if (!$d("#disCond").hidden) condPintar();
+    $d("#disVars").hidden = !(o.k === "txt" || o.k === "link"); $d("#disCond").hidden = o.k === "logo" || o.k === "nombre"; if (!$d("#disCond").hidden) condPintar();
     $d("#disDatoInfo").hidden = o.k !== "dato"; $d("#disDatoInfo").textContent = o.k === "dato" ? "Sale lo cargado en Configuración (Contacto de la empresa o Cobros por transferencia) y se actualiza solo si lo cambiás." : ""; ejemploTxt();
     const tx = o.k === "txt" || o.k === "link";
     $d("#disT").hidden = $d("#disTL").hidden = !tx; $d("#disU").hidden = $d("#disUL").hidden = o.k !== "link"; $d("#disFmt").hidden = o.k === "logo"; $d("#disLg").hidden = o.k !== "logo";
@@ -9211,8 +9220,9 @@ async function factDiseno() {
     if (!sel) return; const c = ultCampo && !ultCampo.hidden ? ultCampo : sel.k === "link" ? $d("#disU") : $d("#disT"), k = bt.dataset.var;
     const i = c.selectionStart ?? c.value.length, j = c.selectionEnd ?? i; snap(); c.value = c.value.slice(0, i) + k + c.value.slice(j); c.focus(); c.setSelectionRange(i + k.length, i + k.length);
     if (c === $d("#disU")) sel.u = c.value; else sel.t = c.value; pintar(); }; });
-  $d("#disEn").onchange = (e) => { if (!sel) return; snap(); sel.en = e.target.value; };
   // ---- «Solo si…»: condiciones para que el elemento salga (se combinan con «todas» o «alguna») ----
+  // Los tipos de comprobante que se ofrecen son los de esta empresa
+  DIS_COND_V.comprobante = (r.comprobantes_emite?.length ? r.comprobantes_emite : ["factura", "nc", "nd"]).map((k) => [k, DIS_COMP_NOM[k] ?? k]);
   const condNueva = (c) => c === "total" ? { c, op: "menor", v: 10000 } : c === "percepciones" ? { c, op: "con" } : { c, op: "es", v: [DIS_COND_V[c][0][0]] };
   const condPintar = () => {
     const o = sel; if (!o) return; const rs = o.si?.reglas ?? [];
@@ -9228,7 +9238,7 @@ async function factDiseno() {
     $d("#disCondTxt").textContent = rs.length ? condFrase(o.si) : "Sin condiciones: sale siempre.";
   };
   const condMarca = () => { const el = capa.querySelector(".dis-el.on"); if (el && sel) { el.classList.toggle("cond", !!sel.si?.reglas?.length); el.title = sel.si?.reglas?.length ? condFrase(sel.si) : ""; } $d("#disCondTxt").textContent = sel?.si?.reglas?.length ? condFrase(sel.si) : "Sin condiciones: sale siempre."; };
-  $d("#disCondMas").onclick = () => { if (!sel) return; snap(); sel.si = { modo: sel.si?.modo ?? "todas", reglas: [...(sel.si?.reglas ?? []), condNueva(sel.si?.reglas?.length ? "total" : "letra")] }; condPintar(); condMarca(); };
+  $d("#disCondMas").onclick = () => { if (!sel) return; snap(); sel.si = { modo: sel.si?.modo ?? "todas", reglas: [...(sel.si?.reglas ?? []), condNueva(DIS_COND_C.map(([k]) => k).find((k) => !(sel.si?.reglas ?? []).some((x) => x.c === k)) ?? "total")] }; condPintar(); condMarca(); };
   $d("#disCondModo").onchange = (e) => { if (!sel?.si) return; snap(); sel.si.modo = e.target.value; condMarca(); };
   $d("#disCondL").onclick = (e) => { const x = e.target.closest("[data-cx]"); if (!x || !sel?.si) return; snap(); sel.si.reglas.splice(Number(x.closest("[data-i]").dataset.i), 1); if (!sel.si.reglas.length) delete sel.si; condPintar(); condMarca(); };
   $d("#disCondL").onchange = (e) => {
