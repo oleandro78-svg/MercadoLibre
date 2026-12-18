@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180459";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181434";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2349,7 +2349,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612180459"></script>
+<script src="../chatbot/skins/skins.js?v=202612181434"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -8993,10 +8993,6 @@ VISTAS.fact_config = async () => {
         ${radio("fTr", o.transferencias, [["revisar", "Para revisar", "Pueden no ser ventas. Se decide una vez por remitente y Mostrador lo recuerda."], ["siempre", "Facturar siempre", "Todas las transferencias se tratan como ventas."], ["nunca", "No facturar nunca", "Solo se factura lo cobrado con QR, Point o link de pago."]])}
         <p class="peq mut">Nunca se facturan transferencias entre cuentas propias, rendimientos, retiros ni préstamos.</p></div>
     </div></div>
-    <div class="panel" style="margin-top:14px"><div class="et" style="margin-top:0">Las reglas y correos se guardan para</div>
-      <label class="check fact-radio"><input type="radio" name="fAlc" value="cliente" ${d.alcance !== "empresa" ? "checked" : ""}><span><b>Todas las empresas del cliente</b><span class="peq mut" style="display:block">Si esta empresa tenía reglas propias, deja de tenerlas.</span></span></label>
-      <label class="check fact-radio"><input type="radio" name="fAlc" value="empresa" ${d.alcance === "empresa" ? "checked" : ""}><span><b>Solo ${esc(e.razon_social)}</b><span class="peq mut" style="display:block">Queda como excepción: las otras empresas siguen con las reglas del cliente.</span></span></label>
-      <p class="peq mut" style="margin:6px 0 0">Los datos del emisor son siempre de esta empresa.</p></div>
     <div style="margin-top:14px"><button class="btn pri" id="fGuardar">Guardar cambios</button></div>`;
   const descTx = () => ["ml", "qr", "point", "trf", "link"].forEach((k) => { const t = $(`#fDT_${k}`); if (t) t.disabled = $("#main").querySelector(`[name=fD_${k}]:checked`)?.value !== "texto"; });
   $("#main").querySelectorAll("[name^=fD_]").forEach((r) => r.onchange = descTx); descTx();
@@ -9020,7 +9016,7 @@ VISTAS.fact_config = async () => {
     const opciones = { excluir_items: $("#fExcl").value.split("\n").map((x) => x.trim()).filter(Boolean), no_facturar_medios: [...$("#main").querySelectorAll("[name=fNoMed]:checked")].map((x) => x.value), envio: $("#fEnv").value, intereses: $("#fInt").value, iva: $("#fIva").value, mandar_comprador: $("#fMan").checked, subir_ml: $("#fSubML")?.checked ?? false, responder_a: $("#fRes").value, correo_avisos: $("#fAvi").value, correo_contador: $("#fCon").value,
       ...Object.fromEntries(["ml", "qr", "point", "trf", "link"].flatMap((k) => [[`desc_${k}`, $("#main").querySelector(`[name=fD_${k}]:checked`)?.value ?? (k === "ml" ? "ml" : "mp")], [`desc_${k}_texto`, $(`#fDT_${k}`).value]])),
       que_vende: $("#fVen").value, nc: $("#main").querySelector("[name=fNc]:checked")?.value, transferencias: $("#main").querySelector("[name=fTr]:checked")?.value };
-    if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones, alcance: $("#main").querySelector("[name=fAlc]:checked")?.value ?? "cliente" }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
+    if (await seguro(() => api("fact_config_guardar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id, campos, opciones }))) { aviso("Configuración guardada"); VISTAS.fact_config(); }
   };
 };
 
