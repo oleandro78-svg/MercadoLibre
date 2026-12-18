@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181455";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181510";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2000,15 +2000,35 @@ body.ay-modo #main *{cursor:help}
 .ay-res button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;border-top:1px solid var(--linea);padding:8px 2px;font-size:14px;color:var(--tinta)}.ay-res button:first-child{margin-top:8px}
 .ay-res small{display:block;color:var(--piz)}
 /* Historial de notificaciones (la campana) */
-.perfil-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-/* Arriba del menú, una sola fila: tu foto a la izquierda y la campana y la ayuda a la derecha. Debajo, el negocio una sola vez:
-   el selector si hay más de un negocio (ya dice cuál es y si lo administrás) o la tarjeta si hay uno solo. */
-.perfil-fila .perfil{order:5;flex:1 1 100%;min-width:0}
-.perfil-fila .yo-ft{order:0;margin-right:auto}.perfil-fila .nh-camp,.perfil-fila .ay-bt{order:1}
-.riel.con-sel #perfil{display:none}
-/* En el celular (y en el estilo Instagram, que tiene su propia barra de íconos) esos tres ya están a la vista fuera del menú: acá no se repiten */
-@media (max-width:960px){.riel .perfil-fila>.nh-camp,.riel .perfil-fila>.ay-bt,.riel .perfil-fila>.yo-ft{display:none!important}.riel.con-sel .perfil-fila{display:none}}
-:root[data-skin="ig"] .riel .perfil-fila>.nh-camp,:root[data-skin="ig"] .riel .perfil-fila>.ay-bt,:root[data-skin="ig"] .riel .perfil-fila>.yo-ft{display:none!important}
+/* Arriba del menú: la marca con la campana y la ayuda; debajo, una sola tarjeta con tu foto, tu nombre y el negocio.
+   Con más de un negocio, la tarjeta abre la lista para cambiar. El nombre del negocio aparece una sola vez. */
+.rh-top{display:flex;align-items:center;gap:8px}
+.rh-marca{flex:1;min-width:0;padding:0 4px;gap:8px;font-size:16px}
+.rcta{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r-m);background:var(--pino-2)}
+.rcta .yo-ft{width:42px;height:42px}
+.cta-b{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:6px;border-radius:8px}
+.cta-b:focus-visible{outline:2px solid var(--cielo);outline-offset:3px}
+.cta-tx{display:block;flex:1;min-width:0;line-height:1.25}
+.cta-tx b,.cta-tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta-tx b{font-size:14.5px;font-weight:600}.cta-tx span{font-size:12.5px;color:var(--piz);white-space:normal;overflow-wrap:anywhere}
+.cta-ch{display:none;flex:none;color:var(--piz)}.riel.con-sel .cta-ch{display:block}
+#selEmp{display:none!important}
+.cta-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--sup);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r-m);box-shadow:0 8px 26px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+.cta-lista button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px;border-radius:8px;font-size:14px;min-width:0}
+.cta-lista button:hover,.cta-lista button:focus-visible{background:var(--sup2)}
+.cta-lista button::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}.cta-lista button.on::before{background:var(--pino)}
+.cta-lista b{font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}.cta-lista .on b{font-weight:700}
+.cta-lista small{margin-left:auto;flex:none;color:var(--piz);font-size:12.5px}
+.p-dueno .rcta{background:#1E3140}.p-dueno .cta-tx b{color:#fff}.p-dueno .cta-tx span,.p-dueno .cta-ch{color:#9FB0BF}
+.p-soporte .rcta{background:var(--ambar-2)}
+:root[data-skin="wa"] .rcta{background:var(--sup2);border-radius:16px}
+:root[data-skin="wa"] .riel .nh-camp,:root[data-skin="wa"] .riel .ay-bt{border:0;border-radius:50%;background:var(--sup2)}
+:root[data-skin="wa"] .cta-lista{border-radius:16px}
+:root[data-skin="ig"] .rcta{background:none;padding:4px}:root[data-skin="ig"] .cta-tx b{font-weight:700}
+/* En el celular (y en el estilo Instagram, que tiene su propia barra de íconos) la campana y la ayuda ya están a la vista fuera del menú: acá no se repiten.
+   En el celular tampoco la foto, que está en la barra de arriba. */
+@media (max-width:960px){.riel .rh-top>.nh-camp,.riel .rh-top>.ay-bt,.riel .rcta>.yo-ft{display:none!important}}
+:root[data-skin="ig"] .riel .rh-top>.nh-camp,:root[data-skin="ig"] .riel .rh-top>.ay-bt{display:none!important}
 .nh-camp{position:relative;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}
 .nh-camp:hover{background:var(--sup2)}.nh-camp.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .nh-camp .bd{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:11px;font-weight:500;display:grid;place-items:center;border:2px solid var(--sup);line-height:1}
@@ -2357,7 +2377,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612181455"></script>
+<script src="skins/skins.js?v=202612181510"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2412,7 +2432,8 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 <!-- ============ APLICACIÓN ============ -->
 <div class="app oculto" id="app">
   <aside class="riel" id="riel">
-    <div class="perfil-fila"><div id="perfil" class="perfil" role="status"></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda">?</button><button class="yo-ft" type="button" aria-label="Mi perfil" title="Mi perfil"></button></div>
+    <div class="rh-top"><div class="marca rh-marca"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="4" width="20" height="15" rx="5" fill="#38C29E"/><rect x="9" y="11" width="19" height="14" rx="5" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Mostrador</b></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda">?</button></div>
+    <div class="rcta" id="cta"><button class="yo-ft" type="button" aria-label="Mi perfil" title="Mi perfil"></button><button class="cta-b" id="ctaB" type="button"><span id="perfil" class="cta-tx" role="status"></span><svg class="cta-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <select id="selEmp" class="oculto" aria-label="Cliente"></select>
     <div id="soporte" class="soporte oculto" role="status"></div>
     <nav class="nav" id="nav"></nav>
@@ -3603,31 +3624,28 @@ function bannerReclamos() {
 function pintarPerfil() {
   const app = $("#app"), caja = $("#perfil");
   app.classList.remove("p-dueno", "p-cliente", "p-operador", "p-soporte");
-  const tarjeta = (e, rol) => `<i aria-hidden="true">${esc(iniciales(e.nombre))}</i><div><b>${esc(e.nombre)}</b><span>${rol}</span></div>`;
-  let clase, html, corto, color = "";
+  let clase, corto, rol, color = "";
   if (S.rol === "admin" && !S.soporte) {
-    clase = "p-dueno"; corto = "Administración de la app";
-    html = `<div><b>Administración de la app</b><span>Todos los clientes</span></div>`;
+    clase = "p-dueno"; corto = "Administración de la app"; rol = "Todos los clientes";
   } else if (S.rol === "admin") {
-    const e = { nombre: S.soporteNom, color: S.plat?.clientes?.find((x) => x.id === S.soporte)?.color };
-    clase = "p-soporte"; color = e.color; corto = e.nombre;
-    html = tarjeta(e, "Como su administrador");
+    clase = "p-soporte"; corto = S.soporteNom; rol = "Como su administrador";
   } else if (!S.clienteId && S.rolReal === "operador") {
     // «Todos mis negocios» (también en las pantallas de administrador, que se ven con el rol de cada empresa)
     const cs = S.yo?.clientes ?? [], adm = cs.filter((x) => x.rol === "admin").length;
-    const rol = adm && adm === cs.length ? "Administrador" : adm ? "Administrador u operador, según la empresa" : "Operador";
+    rol = adm && adm === cs.length ? "Administrador" : adm ? "Administrador u operador" : "Operador";
     clase = adm === cs.length && adm ? "p-cliente" : "p-operador"; corto = "Todos mis negocios";
-    html = `<div><b>Todos mis negocios</b><span>${rol}</span></div>`;
   } else if (S.rol === "cliente") {
     const r = S.res?.clientes?.[0] ?? {};
-    const e = clienteYo(S.clienteId) ?? { nombre: r.nombre ?? S.cliente, color: r.color };
-    clase = "p-cliente"; color = e.color; corto = e.nombre;
-    html = tarjeta(e, "Administrador");
+    clase = "p-cliente"; corto = (clienteYo(S.clienteId) ?? { nombre: r.nombre ?? S.cliente }).nombre; rol = "Administrador";
   } else {
     const e = S.clienteId ? clienteYo(S.clienteId) : null;
-    clase = "p-operador"; color = e?.color ?? ""; corto = e ? e.nombre : "Todos mis negocios";
-    html = e ? tarjeta(e, "Operador") : `<div><b>Todos mis negocios</b><span>Operador</span></div>`; // (sin empresa elegida ya lo resuelve el caso de arriba)
+    clase = "p-operador"; corto = e ? e.nombre : "Todos mis negocios"; rol = "Operador";
   }
+  // Una sola tarjeta: quién sos y en qué negocio estás
+  const yoN = miNombreP();
+  const html = yoN ? `<b>${esc(yoN)}</b><span>${esc(corto ?? "")} · ${rol}</span>` : `<b>${esc(corto ?? "")}</b><span>${rol}</span>`;
+  // La foto propia se pide apenas se entra (sale primero de lo guardado en el dispositivo), para no mostrar las iniciales de más
+  if (!FOTOS_P.at) { const e = empChat(); if (e && !(S.rol === "admin" && !S.soporte)) cargarFotosP(e); }
   app.classList.add(clase);
   caja.style.setProperty("--emp", color || "");
   if (!color) caja.style.removeProperty("--emp");
@@ -12694,6 +12712,7 @@ function aplicarFotosP(r) {
   FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map(); FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? ""; FOTOS_P.horario = r.horario ?? []; FOTOS_P.email = r.email ?? "";
   for (const f of r.fotos ?? []) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) continue; FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
   pintarYoFoto();
+  try { if (S.yo && $("#perfil") && !$("#perfil b")?.textContent.includes(miNombreP() || "\u0000")) pintarPerfil(); } catch {}
   if (FOTOS_P.porNombre.size !== antes) try { refrescarSiSePuede(); } catch {}
 }
 // Achica la imagen elegida a un cuadrado de 160 px (recorta el centro) para que pese poco
@@ -12710,6 +12729,22 @@ function pintarYoFoto() {
   document.querySelectorAll(".yo-ft").forEach((b) => { b.innerHTML = f ? `<img src="${esc(f)}" alt="">` : esc(iniciales(n || "Yo")); });
 }
 window.pintarYoFoto = pintarYoFoto;
+// La tarjeta de arriba del menú: con más de un negocio abre la lista para cambiar; con uno solo, «Mi perfil»
+function cerrarListaNeg() { $(".cta-lista")?.remove(); $("#ctaB")?.setAttribute("aria-expanded", "false"); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarListaNeg(); });
+document.addEventListener("click", (e) => {
+  const op = e.target.closest(".cta-lista button"), bt = e.target.closest("#ctaB"), abierta = !!$(".cta-lista");
+  cerrarListaNeg();
+  if (op) { const sel = $("#selEmp"); if (sel.value !== op.dataset.v) { sel.value = op.dataset.v; sel.onchange?.(); } return; }
+  if (!bt || abierta) return;
+  const cs = S.yo?.clientes ?? [];
+  if (cs.length < 2 || comoDueno()) { $("#riel")?.classList.remove("abierto"); miPerfil(); return; }
+  const actual = S.clienteId || "*", l = document.createElement("div");
+  l.className = "cta-lista"; l.setAttribute("role", "menu");
+  l.innerHTML = `<button type="button" role="menuitem" data-v="*" class="${actual === "*" ? "on" : ""}"><b>Todos mis negocios</b></button>` +
+    cs.map((c) => `<button type="button" role="menuitem" data-v="${esc(c.id)}" class="${c.id === actual ? "on" : ""}"><b>${esc(c.nombre)}</b><small>${c.rol === "admin" ? "Administrás" : "Operás"}</small></button>`).join("");
+  $("#cta").appendChild(l); bt.setAttribute("aria-expanded", "true");
+});
 document.addEventListener("click", (e) => { if (e.target.closest(".yo-ft")) { $("#riel")?.classList.remove("abierto"); miPerfil(); } });
 setInterval(() => { const e = empChat(); if (e && S.rol && !(S.rol === "admin" && !S.soporte) && Date.now() - FOTOS_P.at > 600_000) cargarFotosP(e); }, 20000);
 setTimeout(() => { pintarYoFoto(); const e = empChat(); if (e && S.rol && !(S.rol === "admin" && !S.soporte)) cargarFotosP(e); }, 2500);
