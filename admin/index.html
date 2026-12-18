@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181434";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181448";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2000,7 +2000,15 @@ body.ay-modo #main *{cursor:help}
 .ay-res button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;border-top:1px solid var(--linea);padding:8px 2px;font-size:14px;color:var(--tinta)}.ay-res button:first-child{margin-top:8px}
 .ay-res small{display:block;color:var(--piz)}
 /* Historial de notificaciones (la campana) */
-.perfil-fila{display:flex;gap:8px;align-items:center}.perfil-fila .perfil{flex:1;min-width:0}
+.perfil-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Arriba del menú, una sola fila: tu foto a la izquierda y la campana y la ayuda a la derecha. Debajo, el negocio una sola vez:
+   el selector si hay más de un negocio (ya dice cuál es y si lo administrás) o la tarjeta si hay uno solo. */
+.perfil-fila .perfil{order:5;flex:1 1 100%;min-width:0}
+.perfil-fila .yo-ft{order:0;margin-right:auto}.perfil-fila .nh-camp,.perfil-fila .ay-bt{order:1}
+.riel.con-sel #perfil{display:none}
+/* En el celular (y en el estilo Instagram, que tiene su propia barra de íconos) esos tres ya están a la vista fuera del menú: acá no se repiten */
+@media (max-width:960px){.riel .perfil-fila>.nh-camp,.riel .perfil-fila>.ay-bt,.riel .perfil-fila>.yo-ft{display:none!important}.riel.con-sel .perfil-fila{display:none}}
+:root[data-skin="ig"] .riel .perfil-fila>.nh-camp,:root[data-skin="ig"] .riel .perfil-fila>.ay-bt,:root[data-skin="ig"] .riel .perfil-fila>.yo-ft{display:none!important}
 .nh-camp{position:relative;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}
 .nh-camp:hover{background:var(--sup2)}.nh-camp.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .nh-camp .bd{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:11px;font-weight:500;display:grid;place-items:center;border:2px solid var(--sup);line-height:1}
@@ -2349,7 +2357,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612181434"></script>
+<script src="../chatbot/skins/skins.js?v=202612181448"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2888,6 +2896,7 @@ function etiquetaCliente(id) {
 function armarSelector() {
   const sel = $("#selEmp");
   if (!S.yo || comoDueno()) return;
+  $("#riel")?.classList.toggle("con-sel", S.yo.clientes.length >= 2);   // con selector, la tarjeta del negocio no se repite
   if (S.yo.clientes.length < 2) { sel.classList.add("oculto"); return; }
   sel.classList.remove("oculto");
   const actual = S.clienteId || "*";
@@ -9026,6 +9035,22 @@ VISTAS.fact_config = async () => {
 const DIS_ZONAS = [[297, 66, 566, 182], [272, 66, 322, 114], [30, 119, 297, 182], [30, 184, 566, 259], [30, 259, 566, 502], [30, 549, 566, 667], [30, 669, 566, 786], [265, 789, 330, 808]];
 const DIS_COLORES = [[null, "Gris (como ahora)"], ["#0E5C63", "Verde petróleo"], ["#1E3F66", "Azul"], ["#7A2E3A", "Bordó"], ["#3D3D3D", "Grafito"], ["#B5651D", "Cobre"], ["#2F6B2F", "Verde"]];
 const DIS_TAM = [[7, "Muy chico"], [8.5, "Chico"], [11, "Normal"], [14, "Grande"], [18, "Título"]];
+// «Solo si…» del diseño de la factura: qué se puede mirar de cada comprobante y cómo se dice en palabras
+const DIS_COND_C = [["letra", "Letra del comprobante"], ["comprador", "Condición del comprador"], ["medio", "Se cobró por"], ["total", "Total"], ["percepciones", "Percepciones"]];
+const DIS_COND_V = { letra: [["A", "A"], ["B", "B"], ["C", "C"]], comprador: [["responsable_inscripto", "Responsable inscripto"], ["monotributo", "Monotributista"], ["exento", "Exento"], ["consumidor_final", "Consumidor final"]], medio: [["MercadoLibre", "MercadoLibre"], ["Tiendanube", "Tiendanube"], ["QR", "QR"], ["Point", "Point"], ["Transferencia", "Transferencia"], ["Pago online", "Link de pago"]] };
+const DIS_COND_OP = [["menor", "menor que"], ["menor_igual", "menor o igual que"], ["mayor", "mayor que"], ["mayor_igual", "mayor o igual que"], ["entre", "entre"]];
+function condFrase(si) {
+  const $$ = (n) => "$ " + Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+  const una = (r) => {
+    if (r.c === "total") return r.op === "entre" ? `el total está entre ${$$(r.v)} y ${$$(r.v2)}` : `el total es ${(DIS_COND_OP.find(([k]) => k === r.op) ?? [, "menor que"])[1]} ${$$(r.v)}`;
+    if (r.c === "percepciones") return r.op === "sin" ? "no lleva percepciones" : "lleva percepciones";
+    const vs = (r.v ?? []).map((v) => (DIS_COND_V[r.c].find(([k]) => k === v) ?? [, v])[1]), lista = vs.length > 1 ? `${vs.slice(0, -1).join(", ")} o ${vs[vs.length - 1]}` : vs[0] ?? "";
+    const que = r.c === "letra" ? "la letra" : r.c === "comprador" ? "el comprador" : "se cobró por";
+    return r.c === "medio" ? `${r.op === "no_es" ? "no " : ""}se cobró por ${lista}` : `${que} ${r.op === "no_es" ? "no es" : "es"} ${lista}`;
+  };
+  const rs = si?.reglas ?? []; if (!rs.length) return "";
+  return `Sale solo si ${rs.map(una).join(si.modo === "alguna" ? " o " : " y ")}.`;
+}
 const DIS_VARS = [["{factura}", "N.º de factura", "0019-00000123"], ["{cobro}", "N.º de cobro de Mercado Pago", "123456789012"], ["{venta_ml}", "N.º de venta de MercadoLibre", "2000001234567890"], ["{cuit_cliente}", "CUIT o DNI del cliente", "20123456786"], ["{total}", "Total", "24900.00"], ["{fecha}", "Fecha", "2026-12-04"], ["{cuit_empresa}", "CUIT de la empresa", ""]];
 const DIS_DATOS = [["telefono", "Teléfono"], ["correo", "Correo"], ["web", "Sitio web"], ["cbu", "CBU y alias"], ["contacto", "Persona de contacto"]];
 const DIS_ORIGINAL = { color: null, logo: null, els: [{ k: "nombre", x: 40, y: 76, s: 14, b: true, col: "#14202A" }] };
@@ -9057,6 +9082,11 @@ async function factDiseno() {
 #disEd .dis-el{position:absolute;cursor:move;touch-action:none;user-select:none;white-space:pre-wrap;line-height:1.2;outline:1px solid transparent;outline-offset:1px}
 #disEd .dis-el:hover{outline-color:#9CC9C2}
 #disEd .dis-el.on{outline:1.5px solid #0E6B53}
+#disEd .dis-el.cond:not(.on):not(.mal){outline:1px dashed #B5651D}
+.dis-cond{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--linea);border-radius:10px;margin-bottom:6px}
+.dis-cond select,.dis-cond input[type=number]{width:auto;min-width:0;padding:5px 8px;font-size:13.5px}.dis-cond input[type=number]{width:108px}
+.dis-cond .dis-chips{display:flex;flex-wrap:wrap;gap:4px 10px;flex:1 1 100%}.dis-cond .dis-chips label{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;white-space:nowrap}
+.dis-cond .dis-chips input{width:auto;margin:0}.dis-cond [data-cx]{margin-left:auto;padding:2px 9px;font-size:16px;line-height:1.2}
 #disEd .dis-el.mal{outline:1.5px solid #C0392B;background:rgba(192,57,43,.08)}
 #disEd .dis-el img{display:block;width:100%;height:100%;pointer-events:none}
 #disEd .dis-el.lnk{text-decoration:underline}
@@ -9080,6 +9110,9 @@ async function factDiseno() {
      <div class="peq" id="disEj" style="margin-top:6px;background:var(--sup2);border-radius:8px;padding:6px 8px;word-break:break-all"></div></div>
     <div id="disDatoInfo" class="peq mut"></div>
     <label class="et" for="disEn" id="disEnL" style="margin:0">Aparece en</label><select id="disEn"><option value="todos">Todos los comprobantes</option><option value="facturas">Solo facturas</option><option value="nc">Solo notas de crédito</option><option value="nd">Solo notas de débito</option></select>
+    <div id="disCond"><div class="et" style="margin:10px 0 4px">Solo si</div><div id="disCondL"></div>
+      <div class="dis-fila" style="margin-top:6px;align-items:center"><button type="button" class="btn lin chico" id="disCondMas">Agregar condición</button><select id="disCondModo" aria-label="Cómo se combinan las condiciones" hidden><option value="todas">Tienen que cumplirse todas</option><option value="alguna">Alcanza con que se cumpla una</option></select></div>
+      <p class="peq mut" id="disCondTxt" style="margin:6px 0 0"></p></div>
     <div class="dis-fila" id="disFmt"><select id="disS" aria-label="Tamaño">${DIS_TAM.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
      <select id="disC" aria-label="Color del texto"><option value="#14202A">Negro</option><option value="#55636E">Gris</option><option value="accent">Color de la factura</option></select>
      <button class="btn lin chico" id="disB" aria-pressed="false"><b>N</b> Negrita</button></div>
@@ -9136,7 +9169,7 @@ async function factDiseno() {
     $d("#disSw").querySelectorAll("button").forEach((b) => b.onclick = () => { snap(); st.color = b.dataset.v || null; pintar(); });
     capa.innerHTML = "";
     for (const o of st.els) {
-      const el = document.createElement("div"); el.className = `dis-el${o === sel ? " on" : ""}${o.k === "link" ? " lnk" : ""}`; el.style.left = `${o.x}px`; el.style.top = `${o.y}px`;
+      const el = document.createElement("div"); el.className = `dis-el${o === sel ? " on" : ""}${o.k === "link" ? " lnk" : ""}${o.si?.reglas?.length ? " cond" : ""}`; if (o.si?.reglas?.length) el.title = condFrase(o.si); el.style.left = `${o.x}px`; el.style.top = `${o.y}px`;
       if (o.k === "logo") { el.style.width = `${o.w}px`; el.style.height = `${o.h}px`; if (st.logo) { const im = new Image(); im.src = st.logo; im.alt = "Logo"; el.append(im); } }
       else { el.style.fontSize = `${o.s}px`; el.style.fontWeight = o.b ? 700 : 400; el.style.color = o.k === "link" ? "#0563C1" : o.col === "accent" ? "var(--ac)" : o.col; el.style.maxWidth = `${577 - o.x}px`; el.textContent = o.k === "nombre" ? E.razon_social : o.k === "dato" ? (datoTxt(o.campo) || `(${(DIS_DATOS.find(([k]) => k === o.campo) ?? [, "dato"])[1]} sin cargar)`) : ejemplo(o.t); if (o.k === "dato" && !datoTxt(o.campo)) el.style.color = "#B0B8BF"; }
       capa.append(el); if (o.k !== "logo") medir(el, o);
@@ -9147,7 +9180,7 @@ async function factDiseno() {
   const panel = () => {
     const o = sel; $d("#disSel").hidden = !o; $d("#disAyuda").hidden = !!o; if (!o) return;
     $d("#disSelTit").textContent = o.k === "logo" ? "Logo" : o.k === "link" ? "Enlace" : o.k === "nombre" ? "Nombre de la empresa" : o.k === "dato" ? `Dato de la empresa: ${(DIS_DATOS.find(([k]) => k === o.campo) ?? [, ""])[1]}` : "Texto";
-    $d("#disVars").hidden = !(o.k === "txt" || o.k === "link"); $d("#disEn").hidden = $d("#disEnL").hidden = o.k === "logo" || o.k === "nombre"; if (!$d("#disEn").hidden) $d("#disEn").value = o.en ?? "todos";
+    $d("#disVars").hidden = !(o.k === "txt" || o.k === "link"); $d("#disEn").hidden = $d("#disEnL").hidden = o.k === "logo" || o.k === "nombre"; if (!$d("#disEn").hidden) $d("#disEn").value = o.en ?? "todos"; $d("#disCond").hidden = $d("#disEn").hidden; if (!$d("#disCond").hidden) condPintar();
     $d("#disDatoInfo").hidden = o.k !== "dato"; $d("#disDatoInfo").textContent = o.k === "dato" ? "Sale lo cargado en Configuración (Contacto de la empresa o Cobros por transferencia) y se actualiza solo si lo cambiás." : ""; ejemploTxt();
     const tx = o.k === "txt" || o.k === "link";
     $d("#disT").hidden = $d("#disTL").hidden = !tx; $d("#disU").hidden = $d("#disUL").hidden = o.k !== "link"; $d("#disFmt").hidden = o.k === "logo"; $d("#disLg").hidden = o.k !== "logo";
@@ -9179,6 +9212,34 @@ async function factDiseno() {
     const i = c.selectionStart ?? c.value.length, j = c.selectionEnd ?? i; snap(); c.value = c.value.slice(0, i) + k + c.value.slice(j); c.focus(); c.setSelectionRange(i + k.length, i + k.length);
     if (c === $d("#disU")) sel.u = c.value; else sel.t = c.value; pintar(); }; });
   $d("#disEn").onchange = (e) => { if (!sel) return; snap(); sel.en = e.target.value; };
+  // ---- «Solo si…»: condiciones para que el elemento salga (se combinan con «todas» o «alguna») ----
+  const condNueva = (c) => c === "total" ? { c, op: "menor", v: 10000 } : c === "percepciones" ? { c, op: "con" } : { c, op: "es", v: [DIS_COND_V[c][0][0]] };
+  const condPintar = () => {
+    const o = sel; if (!o) return; const rs = o.si?.reglas ?? [];
+    $d("#disCondL").innerHTML = rs.map((r, i) => `<div class="dis-cond" data-i="${i}">
+      <select data-cc aria-label="Qué se mira">${DIS_COND_C.map(([k, t]) => `<option value="${k}" ${r.c === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      ${r.c === "total" ? `<select data-cop aria-label="Comparación">${DIS_COND_OP.map(([k, t]) => `<option value="${k}" ${r.op === k ? "selected" : ""}>${t}</option>`).join("")}</select><span class="peq mut">$</span><input type="number" data-cv min="0" step="0.01" value="${Number(r.v) || 0}" aria-label="Importe">${r.op === "entre" ? `<span class="peq mut">y $</span><input type="number" data-cv2 min="0" step="0.01" value="${Number(r.v2) || 0}" aria-label="Importe hasta">` : ""}`
+      : r.c === "percepciones" ? `<select data-cop aria-label="Lleva o no"><option value="con" ${r.op !== "sin" ? "selected" : ""}>lleva percepciones</option><option value="sin" ${r.op === "sin" ? "selected" : ""}>no lleva percepciones</option></select>`
+      : `<select data-cop aria-label="Es o no es"><option value="es" ${r.op !== "no_es" ? "selected" : ""}>es</option><option value="no_es" ${r.op === "no_es" ? "selected" : ""}>no es</option></select>`}
+      <button type="button" class="btn lin chico" data-cx aria-label="Quitar esta condición">×</button>
+      ${DIS_COND_V[r.c] ? `<span class="dis-chips">${DIS_COND_V[r.c].map(([k, t]) => `<label><input type="checkbox" data-cval="${esc(k)}" ${(r.v ?? []).includes(k) ? "checked" : ""}> ${t}</label>`).join("")}</span>` : ""}</div>`).join("");
+    $d("#disCondModo").hidden = rs.length < 2; $d("#disCondModo").value = o.si?.modo === "alguna" ? "alguna" : "todas";
+    $d("#disCondMas").hidden = rs.length >= 6;
+    $d("#disCondTxt").textContent = rs.length ? condFrase(o.si) : "Sin condiciones: sale siempre.";
+  };
+  const condMarca = () => { const el = capa.querySelector(".dis-el.on"); if (el && sel) { el.classList.toggle("cond", !!sel.si?.reglas?.length); el.title = sel.si?.reglas?.length ? condFrase(sel.si) : ""; } $d("#disCondTxt").textContent = sel?.si?.reglas?.length ? condFrase(sel.si) : "Sin condiciones: sale siempre."; };
+  $d("#disCondMas").onclick = () => { if (!sel) return; snap(); sel.si = { modo: sel.si?.modo ?? "todas", reglas: [...(sel.si?.reglas ?? []), condNueva(sel.si?.reglas?.length ? "total" : "letra")] }; condPintar(); condMarca(); };
+  $d("#disCondModo").onchange = (e) => { if (!sel?.si) return; snap(); sel.si.modo = e.target.value; condMarca(); };
+  $d("#disCondL").onclick = (e) => { const x = e.target.closest("[data-cx]"); if (!x || !sel?.si) return; snap(); sel.si.reglas.splice(Number(x.closest("[data-i]").dataset.i), 1); if (!sel.si.reglas.length) delete sel.si; condPintar(); condMarca(); };
+  $d("#disCondL").onchange = (e) => {
+    const fila = e.target.closest("[data-i]"); if (!fila || !sel?.si) return; const i = Number(fila.dataset.i), r = sel.si.reglas[i]; snap();
+    if (e.target.matches("[data-cc]")) { sel.si.reglas[i] = condNueva(e.target.value); condPintar(); }
+    else if (e.target.matches("[data-cop]")) { r.op = e.target.value; if (r.c === "total" && r.op === "entre" && !(Number(r.v2) >= Number(r.v))) r.v2 = Number(r.v) * 2 || 0; if (r.c === "total") condPintar(); }
+    else if (e.target.matches("[data-cval]")) { const v = new Set(r.v ?? []); e.target.checked ? v.add(e.target.dataset.cval) : v.delete(e.target.dataset.cval); if (!v.size) { e.target.checked = true; aviso("Dejá al menos uno marcado, o quitá la condición con la ×"); return; } r.v = [...v]; }
+    else if (e.target.matches("[data-cv]")) r.v = Math.max(0, Number(e.target.value) || 0);
+    else if (e.target.matches("[data-cv2]")) r.v2 = Math.max(0, Number(e.target.value) || 0);
+    condMarca();
+  };
   $d("#disDato").onchange = (e) => { const c = e.target.value; e.target.value = ""; if (!c) return; nuevo({ k: "dato", campo: c, s: 8.5, b: false, col: "#14202A" }); if (!datoTxt(c)) aviso("Ese dato todavía no está cargado: cargalo en Configuración para que salga en la factura"); };
   $d("#disTxt").onclick = () => nuevo({ k: "txt", t: "Escribí tu texto", s: 8.5, b: false, col: "#14202A" });
   $d("#disLink").onclick = () => nuevo({ k: "link", t: "Nuestra tienda", u: "https://", s: 8.5, b: false, col: "accent" });
@@ -9220,7 +9281,7 @@ async function factDiseno() {
   const paraGuardar = () => {
     const malo = st.els.find(choca); if (malo) { sel = malo; pintar(); throw new Error("Hay un elemento encima de los datos que pide ARCA (marcado en rojo): movelo a un lugar libre"); }
     const sinUrl = st.els.find((e) => e.k === "link" && !/^https?:\/\/\S{3,}$/.test(e.u ?? "")); if (sinUrl) { sel = sinUrl; pintar(); throw new Error(`Falta la dirección del enlace «${sinUrl.t}»`); }
-    return { color: st.color, logo: st.logo, els: st.els.map(({ k, x, y, w, h, t, u, s, b, col, campo, en }) => ({ k, x, y, w, h, t: k === "txt" || k === "link" ? t : undefined, u: k === "link" ? u : undefined, s, b, col, campo: k === "dato" ? campo : undefined, en })) };
+    return { color: st.color, logo: st.logo, els: st.els.map(({ k, x, y, w, h, t, u, s, b, col, campo, en, si }) => ({ k, x, y, w, h, t: k === "txt" || k === "link" ? t : undefined, u: k === "link" ? u : undefined, s, b, col, campo: k === "dato" ? campo : undefined, en, si: si?.reglas?.length ? si : undefined })) };
   };
   const cerrar = () => { d.remove(); removeEventListener("resize", escala); document.removeEventListener("keydown", tecla); };
   const tecla = (e) => { if (e.key === "Escape" && !e.target.closest("textarea,input")) $d("#disCerrar").click(); };
@@ -13959,7 +14020,7 @@ VISTAS.devoluciones = async () => {
   $("#main").innerHTML = posventaTabs() + `${kb === "devoluciones" ? busModHTML(kb) : ""}
     <div class="m-fil subr" id="recFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${grupos.filter(([k]) => n(k) || k === "revisar" || k === S.recFil).map(([k, t]) => `<button type="button" data-f="${k}" class="${S.recFil === k ? "on" : ""}">${t} · ${n(k)}</button>`).join("")}${fullN || S.recFil === "full" ? `<button type="button" data-f="full" class="${S.recFil === "full" ? "on" : ""}">Retirar de Full · ${S.fullRet?.pendientes ?? 0}</button>` : ""}${r.con_asignaciones ? `<button type="button" data-mio="1" class="${S.recMio ? "on" : ""}" aria-pressed="${!!S.recMio}">Para mí</button>` : ""}</div>
     ${kb === "devoluciones" && ["concretadas", "noconc"].includes(S.recFil) ? perDevHTML(per, r.cerradas) : ""}
-    <div class="rec-lista">${S.recFil === "full" ? fullRetirosHTML(S.fullRet) : lista.map((d) => `<button type="button" class="rec-it" data-id="${d.claim_id}" data-g="${d.est.grupo}" ${busAttr(d.comprador, d.item_titulo, d.orden_id, d.claim_id, d.extra?.pack_id, d.extra?.envio_id)}>${etqFilaHTML(etqPartes("devoluciones", d, etqConfig("devoluciones", emp)))}</button>`).join("")
+    <div class="rec-lista">${S.recFil === "full" ? fullRetirosHTML(S.fullRet) : lista.map((d) => `<button type="button" class="rec-it" data-id="${d.claim_id}" data-g="${d.est.grupo}" ${busAttr(d.comprador, d.item_titulo, d.orden_id, d.claim_id, d.extra?.pack_id, d.extra?.envio_id, d.envio_id, d.tracking)}>${etqFilaHTML(etqPartes("devoluciones", d, etqConfig("devoluciones", emp)))}</button>`).join("")
       + `<div class="panel vacio rc-vacio" hidden><b>${S.recFil === "revisar" ? "No hay devoluciones esperando revisión" : "No hay nada acá"}</b>${S.recFil === "revisar" ? "Cuando llegue una, te avisamos al celular." : ""}</div>`}</div>`;
   enlazarPvTabs();
   if (S.pvTab === "full") $("#recFil")?.remove(); else $('#recFil [data-f="full"]')?.remove();
