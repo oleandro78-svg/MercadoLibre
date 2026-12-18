@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180417";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180449";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1919,7 +1919,9 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 /* Chat en celular: la conversación ocupa justo el alto disponible (también con el teclado abierto), así la caja de escribir
    queda siempre a la vista. Va con más peso que los estilos, que le ponían un alto mínimo de pantalla completa. */
 @media (max-width:960px){
-  #main .cht{grid-template-rows:minmax(0,1fr)}
+  /* El alto lo fija la app según la pantalla y el teclado. Sin esto, una regla de más arriba lo dejaba «automático» y la
+     conversación quedaba más alta que la pantalla: la caja de escribir caía afuera (pasaba en el estilo Clásico). */
+  #main>.cht{grid-template-rows:minmax(0,1fr);height:var(--cht-alto,calc(100dvh - 57px))!important;flex:none!important}
   #main .cht .m-lista,#main .cht .m-chat{min-height:0!important;height:100%!important;max-height:100%}
   #main .cht .m-chat{display:flex;flex-direction:column;overflow:hidden}
   #main .cht.ver-lista .m-chat,#main .cht.ver-chat .m-lista{display:none}
@@ -2347,7 +2349,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612180417"></script>
+<script src="skins/skins.js?v=202612180449"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12933,7 +12935,7 @@ async function abrirChat(id) {
   const pintarImgs = () => { $("#chImgs").innerHTML = st.imgs.map((im, i) => `<span class="ch-img-p"><img src="${im.url}" alt="Foto para enviar"><button type="button" data-quitar-img="${i}" aria-label="Quitar la foto">×</button></span>`).join(""); };
   $("#chImgs").onclick = (e) => { const q = e.target.closest("[data-quitar-img]"); if (!q) return; const [x] = st.imgs.splice(Number(q.dataset.quitarImg), 1); if (x) URL.revokeObjectURL(x.url); pintarImgs(); tx.focus(); };
   // Fotos elegidas con el botón de la cámara (galería o cámara del teléfono) o pegadas en la caja
-  $("#chFoto").onchange = async (e) => { const fs = [...e.target.files].filter((f) => /^image\//.test(f.type)); e.target.value = ""; if (fs.length) await sumarFotos(fs); tx.focus(); };
+  $("#chFoto").onchange = async (e) => { const fs = [...e.target.files].filter((f) => /^image\//.test(f.type)); e.target.value = ""; if (fs.length) await sumarFotos(fs); if (!anchoMovil()) tx.focus(); };
   tx.addEventListener("paste", async (e) => {
     const fs = [...(e.clipboardData?.items ?? [])].filter((i) => i.kind === "file" && /^image\//.test(i.type)).map((i) => i.getAsFile()).filter(Boolean);
     if (!fs.length) return;
@@ -13124,7 +13126,8 @@ async function abrirChat(id) {
     }
   }
   await traer(true);
-  tx.focus();
+  // En el celular el teclado no se abre solo al entrar a una conversación: se abre cuando la persona toca la caja
+  if (!anchoMovil()) tx.focus();
 }
 
 function nuevoChat(emp) {
