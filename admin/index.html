@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612182012";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612182026";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2398,7 +2398,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612182012"></script>
+<script src="../chatbot/skins/skins.js?v=202612182026"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -3665,6 +3665,9 @@ function pintarPerfil() {
   const yoN = miNombreP();
   const html = yoN ? `<b>${esc(yoN)}</b><span>${esc(corto ?? "")} · ${rol}</span>` : `<b>${esc(corto ?? "")}</b><span>${rol}</span>`;
   // La foto propia se pide apenas se entra (sale primero de lo guardado en el dispositivo), para no mostrar las iniciales de más
+  // La foto propia queda guardada aparte en el dispositivo (no depende del negocio elegido ni de que el servidor responda):
+  // se pinta apenas se entra y se reemplaza cuando el servidor trae una distinta
+  if (!FOTOS_P.miLeida) { FOTOS_P.miLeida = true; BOVEDA.sacar(BOVEDA.clave("equipo", "yo", "foto")).then((g) => { if (!g || FOTOS_P.porNombre.size) return; FOTOS_P.miFoto = g.foto ?? null; if (!FOTOS_P.miNombre && g.nombre) FOTOS_P.miNombre = g.nombre; pintarYoFoto(); }).catch(() => {}); }
   if (!FOTOS_P.at) { const e = empChat(); if (e && !(S.rol === "admin" && !S.soporte)) cargarFotosP(e); }
   app.classList.add(clase);
   caja.style.setProperty("--emp", color || "");
@@ -12784,6 +12787,8 @@ function aplicarFotosP(r) {
   const antes = FOTOS_P.porNombre.size;
   FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map(); FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? ""; FOTOS_P.horario = r.horario ?? []; FOTOS_P.email = r.email ?? "";
   for (const f of r.fotos ?? []) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) continue; FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
+  FOTOS_P.miFoto = FOTOS_P.porId.get(FOTOS_P.yo) ?? null;
+  if (FOTOS_P.yo) BOVEDA.poner(BOVEDA.clave("equipo", "yo", "foto"), { foto: FOTOS_P.miFoto, nombre: FOTOS_P.miNombre });
   pintarYoFoto();
   try { if (S.yo && $("#perfil") && !$("#perfil b")?.textContent.includes(miNombreP() || "\u0000")) pintarPerfil(); } catch {}
   if (FOTOS_P.porNombre.size !== antes) try { refrescarSiSePuede(); } catch {}
@@ -12798,7 +12803,7 @@ function achicarFoto(archivo) {
 // El círculo con tu foto (o tus iniciales): está siempre arriba y abre «Mi perfil»
 function miNombreP() { return FOTOS_P.miNombre || S.yo?.usuario?.nombre || ""; }
 function pintarYoFoto() {
-  const f = FOTOS_P.porId.get(FOTOS_P.yo), n = miNombreP();
+  const f = FOTOS_P.porId.get(FOTOS_P.yo) ?? FOTOS_P.miFoto ?? null, n = miNombreP();
   document.querySelectorAll(".yo-ft").forEach((b) => { b.innerHTML = f ? `<img src="${esc(f)}" alt="">` : esc(iniciales(n || "Yo")); });
 }
 window.pintarYoFoto = pintarYoFoto;
