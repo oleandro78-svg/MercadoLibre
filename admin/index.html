@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180449";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180459";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2349,7 +2349,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612180449"></script>
+<script src="../chatbot/skins/skins.js?v=202612180459"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2967,6 +2967,8 @@ const BOVEDA = (() => {
     // Nombres de lo guardado que empiezan de cierta forma (para recorrer la cola de envío)
     claves: (prefijo) => enCola(async () => (await tx("datos", "readonly", (a) => a.getAllKeys())).filter((k) => String(k).startsWith(prefijo)), []),
     borrar: () => enCola(borrarYa),
+    // Para lo que todavía no tiene su hecho (una venta sin entregar): queda guardado hasta que lo tenga. Tope de un año, renovado cada vez que se abre.
+    sinVencer: () => Date.now() + 365 * DIA,
     // Fecha de vencimiento contada desde un hecho (por ejemplo la entrega de una venta): hecho + los días del sector
     venceDesde: (sector, fecha) => { const t = fecha ? new Date(fecha).getTime() : NaN; return Number.isFinite(t) ? t + dias(sector) * DIA : null; },
     // Nombre de lo guardado: pantalla + negocio + lo que haga falta (por ejemplo el número de chat)
@@ -10676,7 +10678,7 @@ async function abrirConv(id) {
     else if (deBov) return;   // sin conexión: queda a la vista lo guardado
     fallo(err?.message ?? "No respondió el servidor."); return;
   }
-  { const x = sinPersonales(d); MEM_INST.set(claveV, x); BOVEDA.poner(claveV, x, BOVEDA.venceDesde("ventas", d.conversacion?.envio_entregado_at)); }
+  { const x = sinPersonales(d); MEM_INST.set(claveV, x); BOVEDA.poner(claveV, x, BOVEDA.venceDesde("ventas", d.conversacion?.envio_entregado_at) ?? BOVEDA.sinVencer()); }
   // Si mientras tanto la persona empezó a escribir sobre lo guardado, se conserva lo escrito
   const txV = deBov ? $("#mTx") : null, escrito = txV && txV.value !== txV.defaultValue ? txV.value : null, conFoco = !!txV && document.activeElement === txV;
   S.msjConv = d;
@@ -12715,11 +12717,21 @@ function altoChat() {
   const abajo = bi ? Math.max(0, innerHeight - bi.getBoundingClientRect().top + (parseFloat(getComputedStyle(bi).marginTop) || 0)) : 0;
   const vv = window.visualViewport, teclado = vv ? vv.height < innerHeight - 120 : false;
   const alto = (vv ? vv.height + vv.offsetTop - top : innerHeight - top) - (teclado ? 0 : abajo);
-  c.style.setProperty("--cht-vv", `${Math.max(200, vv ? vv.height + vv.offsetTop : innerHeight)}px`);
-  c.style.setProperty("--cht-top", `${top}px`); c.style.setProperty("--cht-alto", `${Math.max(200, alto)}px`);
+  // Solo se escribe si cambió, porque esto se revisa seguido (ver vigilarAltoChat)
+  const poner = (k, v) => { if (c.style.getPropertyValue(k) !== v) c.style.setProperty(k, v); };
+  poner("--cht-vv", `${Math.max(200, vv ? vv.height + vv.offsetTop : innerHeight)}px`);
+  poner("--cht-top", `${top}px`); poner("--cht-alto", `${Math.max(200, alto)}px`);
   const box = document.querySelector("#chMsjs"); if (box && document.activeElement?.id === "chTx") box.scrollTop = box.scrollHeight;
 }
 if (window.visualViewport) { visualViewport.addEventListener("resize", altoChat); visualViewport.addEventListener("scroll", altoChat); }
+// Mientras el chat está abierto, el alto se revisa seguido: las barras, los globitos de arriba y la hoja del estilo pueden
+// terminar de acomodarse después de que se pintó la pantalla (más ahora que la app abre al instante con lo guardado).
+// Antes se medía tres veces al entrar y, si algo llegaba más tarde, la lista quedaba cortada.
+let vigiaChat = null;
+function vigilarAltoChat() {
+  clearInterval(vigiaChat);
+  vigiaChat = setInterval(() => { if (S.tab !== "chat" || !document.querySelector(".cht")) { clearInterval(vigiaChat); vigiaChat = null; return; } altoChat(); }, 400);
+}
 addEventListener("resize", altoChat);
 VISTAS.chat = async () => {
   const emp = empChat();
@@ -12747,6 +12759,7 @@ VISTAS.chat = async () => {
   pintarChipsChat();
   $("#chFil").onclick = (e) => { const b = e.target.closest("[data-chf]"); if (!b) return; S.chatFil = b.dataset.chf; $("#chFil").querySelectorAll("[data-chf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarListaChats(); };
   altoChat(); setTimeout(altoChat, 300); setTimeout(altoChat, 1200); // otra vez cuando terminan de acomodarse las barras
+  vigilarAltoChat();
   // Si en esta sesión ya se vio la lista, se pinta ya mismo con eso; el servidor la refresca enseguida
   if (S.chatListaDatos && S.chatListaEmp === emp) { pintarListaChats(); enlazarListaChats(); }
   // La conversación no espera a la lista: se piden las dos cosas a la vez
