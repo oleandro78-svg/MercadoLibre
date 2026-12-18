@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180413";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180417";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1945,6 +1945,8 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 /* Conversación mostrada desde el teléfono mientras llega lo nuevo */
 .bv-act{position:relative}
 .bv-act::after{content:"Actualizando…";position:absolute;right:12px;bottom:1px;font-size:11px;line-height:1.2;color:var(--piz);pointer-events:none}
+/* Mensaje en la cola de envío (sin conexión) */
+.msj-cola{all:unset;cursor:pointer;display:block;margin-top:2px;font-size:11.5px;color:var(--wa-meta-sale,var(--piz));text-decoration:underline;text-align:right}
 /* Deslizar para responder */
 .ch-msjs .ch-b{touch-action:pan-y}.ch-b.deslizando{will-change:transform}
 .ch-desl{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,20,26,.18);color:#fff;opacity:0;pointer-events:none;transform:scale(0)}
@@ -2345,7 +2347,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612180413"></script>
+<script src="../chatbot/skins/skins.js?v=202612180417"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2707,7 +2709,7 @@ $("#fCodigo").onsubmit = async (e) => {
 // Si lo guardado en el teléfono hace fallar el arranque, se borra y se arranca de nuevo por el camino normal
 async function entrarUsuario() {
   try { return await entrarUsuario0(); }
-  catch (e) { if (!S.usoArranque) throw e; await BOVEDA.borrar(); S.usoArranque = false; S.deArranque = null; return await entrarUsuario0(); }
+  catch (e) { if (!S.usoArranque) throw e; await BOVEDA.quitar(claveArranque()); S.usoArranque = false; S.deArranque = null; return await entrarUsuario0(); }
 }
 async function entrarUsuario0() {
   S.modo = "usuario"; S.clienteId = "";
@@ -2744,6 +2746,7 @@ async function entrarUsuario0() {
   armarNav(); pintarSoporte(); restaurarEstado();
   if (!abrirDesdeEnlace(location.hash)) ir(inicio());
   setTimeout(() => { ponerAlDiaML(); revisarAvisos(); }, 300);
+  setTimeout(colaVaciar, 4000);   // lo que quedó sin enviar en el chat del equipo sale ahora
   iniciarAvisos();
   // Se abrió con lo guardado: ahora se pide lo real y se corrige lo que haya cambiado. Si no había nada guardado, se guarda lo recién traído.
   const uso = S.usoArranque; S.deArranque = null;
@@ -2775,6 +2778,47 @@ function sinPersonales(x) {
   for (const [k, v] of Object.entries(x)) { if (/address|receiver|domicilio|direccion|phone|telefono|billing|fiscal|identification|doc_|dni|cuit|email/i.test(k)) continue; o[k] = sinPersonales(v); }
   return o;
 }
+// Fotos del chat del equipo: se guardan cifradas con el nombre del archivo (el enlace cambia cada vez, el archivo no).
+// La próxima vez se muestran desde el teléfono, sin volver a bajarlas, aunque el enlace guardado ya haya vencido.
+const FOTOS_OBJ = new Map();
+function fotosGuardadas(caja) {
+  caja?.querySelectorAll(".ch-b[id^='cm-'] .ch-fotos img").forEach(async (img) => {
+    if (img.dataset.bv) return; img.dataset.bv = "1";
+    let ruta = ""; try { ruta = new URL(img.currentSrc || img.src).pathname; } catch { return; }
+    if (!/\/chat\//.test(ruta)) return;
+    const clave = BOVEDA.clave("chat", "foto", ruta), poner = (u) => { if (img.isConnected) img.src = u; };
+    if (FOTOS_OBJ.has(clave)) return poner(FOTOS_OBJ.get(clave));
+    const origen = img.src, b = await BOVEDA.sacarBin(clave);
+    if (b) { const u = URL.createObjectURL(b); FOTOS_OBJ.set(clave, u); return poner(u); }
+    try { const r = await fetch(origen); if (!r.ok) return; const bl = await r.blob(); if (bl.size > 3 * 1048576 || !/^image\//.test(bl.type)) return; await BOVEDA.ponerBin(clave, bl); FOTOS_OBJ.set(clave, URL.createObjectURL(bl)); } catch {}
+  });
+}
+// Cola de envío del chat del equipo: lo que no salió por falta de conexión queda guardado (cifrado) y sale solo cuando vuelve.
+// Cada envío lleva un identificador propio (cid): si llega dos veces, el servidor no lo duplica. Solo para el chat del equipo.
+const colaClave = (emp, chat) => BOVEDA.clave("cola", emp, chat);
+async function colaPoner(emp, chat, item) { const k = colaClave(emp, chat), l = (await BOVEDA.sacar(k)) ?? []; if (!l.some((x) => x.cid === item.cid)) await BOVEDA.poner(k, [...l, item]); }
+async function colaQuitar(emp, chat, cid) { const k = colaClave(emp, chat), l = ((await BOVEDA.sacar(k)) ?? []).filter((x) => x.cid !== cid); if (l.length) await BOVEDA.poner(k, l); else await BOVEDA.quitar(k); }
+let colaAndando = false;
+async function colaVaciar() {
+  if (colaAndando || !navigator.onLine || !S.yo) return; colaAndando = true;
+  try {
+    for (const k of await BOVEDA.claves("cola|")) {
+      const [, emp, chat] = String(k).split("|");
+      for (const it of (await BOVEDA.sacar(k)) ?? []) {
+        if (it.err) continue;   // ya lo rechazó el servidor: espera a la persona
+        let ok = false, rechazo = false;
+        try { await api("chat_enviar", { cliente_id: emp, chat_id: Number(chat), ...it.datos, cid: it.cid }); ok = true; } catch (e) { rechazo = BOVEDA.rechazo(e?.message); }
+        if (!ok && !rechazo) return;   // sigue sin conexión: se intenta la próxima vez
+        // Salió: se saca de la cola. Lo rechazó el servidor: queda guardado y marcado, para que la persona lo vea en rojo y decida
+        if (ok) await colaQuitar(emp, chat, it.cid);
+        else { const l = ((await BOVEDA.sacar(k)) ?? []).map((x) => x.cid === it.cid ? { ...x, err: true } : x); await BOVEDA.poner(k, l); }
+        // Si ese chat está abierto, el pendiente deja de mostrarse (salió) o queda marcado en rojo (el servidor lo rechazó)
+        if (S.chatSt && S.tab === "chat" && String(S.chatId) === String(chat)) { const p = (S.chatSt.pend ?? []).find((x) => x.cid === it.cid); if (p) { if (ok) S.chatSt.pend = S.chatSt.pend.filter((x) => x !== p); else { p.enCola = false; p.err = true; } } S.chatTraer?.(true); }
+      }
+    }
+  } finally { colaAndando = false; }
+}
+window.addEventListener("online", () => setTimeout(colaVaciar, 1500));
 // Borrador: lo que la persona está escribiendo queda guardado (cifrado) y vuelve si la app se cierra o se actualiza sola.
 // Devuelve { listo } para llamar cuando el texto se envió: ahí el borrador se descarta.
 function borrador(el, clave) {
@@ -2806,7 +2850,7 @@ async function ponerAlDiaArranque() {
   S.nuevoArranque = {};
   let yo;
   try { yo = await apiArr("yo"); }
-  catch (e) { if (BOVEDA.rechazo(e?.message)) { await BOVEDA.borrar(); sb.auth.signOut(); } return; }   // sin conexión: se sigue con lo guardado
+  catch (e) { if (BOVEDA.rechazo(e?.message)) BOVEDA.quitar(claveArranque()); return; }   // sin conexión: se sigue con lo guardado. Si la sesión venció, la app ya cerró sesión sola
   // Dejó de tener negocios o le corresponde el otro enlace: se borra lo guardado y se arranca de cero, por el camino normal
   const link = window.MOSTRADOR_LINK;
   if ((!comoDueno() && !yo.clientes?.length) || (link === "dueno" && !yo.usuario?.admin_app) || (link === "app" && yo.usuario?.admin_app && !yo.clientes?.length)) { await BOVEDA.borrar(); location.reload(); return; }
@@ -2859,7 +2903,7 @@ function armarSelector() {
 // Configuración › App: chat del equipo, conversaciones con el comprador (desde la entrega), preguntas y listas.
 // Nunca datos fiscales de compradores.
 const BOVEDA = (() => {
-  const BASE = "mostrador_boveda", DIA = 86400000, TOPE = 400;
+  const BASE = "mostrador_boveda", DIA = 86400000, TOPE = 600;
   // A qué sector pertenece cada cosa guardada, según cómo empieza su nombre; lo que no figura es una lista
   const SECTOR = { chats: "chat", chat: "chat", venta: "ventas", ventas: "ventas", pregunta: "preguntas", preguntas: "preguntas", borrador: "borradores", cola: "borradores", equipo: "fijos", publicaciones: "fijos" };
   // Los cuatro primeros los fija el dueño; borradores (lo que se estaba escribiendo y lo que quedó por enviar) y datos fijos (equipo, publicaciones) tienen plazo propio
@@ -2907,6 +2951,19 @@ const BOVEDA = (() => {
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)));
     }),
     quitar: (clave) => enCola(() => tx("datos", "readwrite", (a) => a.delete(clave))),
+    // Archivos (fotos): se cifran igual que el resto
+    ponerBin: (clave, blob) => enCola(async () => {
+      const k = await laLlave(), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, await blob.arrayBuffer());
+      await tx("datos", "readwrite", (a) => a.put({ iv, ct, t: Date.now(), m: blob.type || "image/jpeg" }, clave));
+    }),
+    sacarBin: (clave) => enCola(async () => {
+      const x = await tx("datos", "readonly", (a) => a.get(clave));
+      if (vencido(clave, x)) { if (x) await tx("datos", "readwrite", (a) => a.delete(clave)); return null; }
+      return new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)], { type: x.m || "image/jpeg" });
+    }),
+    // Nombres de lo guardado que empiezan de cierta forma (para recorrer la cola de envío)
+    claves: (prefijo) => enCola(async () => (await tx("datos", "readonly", (a) => a.getAllKeys())).filter((k) => String(k).startsWith(prefijo)), []),
     borrar: () => enCola(borrarYa),
     // Fecha de vencimiento contada desde un hecho (por ejemplo la entrega de una venta): hecho + los días del sector
     venceDesde: (sector, fecha) => { const t = fecha ? new Date(fecha).getTime() : NaN; return Number.isFinite(t) ? t + dias(sector) * DIA : null; },
@@ -2927,7 +2984,7 @@ const BOVEDA = (() => {
 //   marca    () => elemento donde va el aviso de «Actualizando…» (opcional)
 //   saltear  true para no mostrar lo guardado (por ejemplo, si la pantalla ya tiene datos de esta sesión)
 //   vence    (dato) => fecha propia de vencimiento, con BOVEDA.venceDesde("ventas", fechaDeEntrega); sin ella, los días del sector
-// Devuelve { dato, error, mostroGuardado }. Si el servidor rechaza el pedido, borra todo lo guardado.
+// Devuelve { dato, error, mostroGuardado }. Si el servidor rechaza el pedido, descarta lo guardado de esa pantalla.
 // No usar con importes, stock ni datos fiscales: ahí un dato viejo a la vista puede llevar a un error.
 async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false, vence = null }) {
   let llego = false, mostroGuardado = false;
@@ -2939,7 +2996,9 @@ async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir =
   const r = await pedido;
   if (!sigue()) return { ...r, mostroGuardado };
   BOVEDA.marca(marca?.(), false);
-  if (r.error) { if (BOVEDA.rechazo(r.error)) BOVEDA.borrar(); return { error: r.error, mostroGuardado }; }
+  // El servidor rechazó el pedido (sin acceso a esa pantalla, por ejemplo): se descarta lo guardado de esa pantalla, no todo.
+  // Si lo que venció es la sesión, la app cierra sesión por su cuenta y ahí sí se borra todo.
+  if (r.error) { if (BOVEDA.rechazo(r.error)) BOVEDA.quitar(clave); return { error: r.error, mostroGuardado }; }
   BOVEDA.poner(clave, resumir(r.dato), vence?.(r.dato) ?? null);
   mostrar(r.dato, { guardado: false });
   return { dato: r.dato, mostroGuardado };
@@ -5597,7 +5656,8 @@ async function detalle(id) {
     // Lo que se edita de la respuesta queda guardado; al publicar, descartar o pedir otra respuesta, se descarta
     const borP = borrador(tx, BOVEDA.clave("borrador", "pregunta", id));
     for (const q of ["#pub", "#rep", "#desc"]) $(q, v)?.addEventListener("click", () => borP.listo(), true);
-    seguro(() => api("rapidas", { cliente_id: p.cliente_id ?? cuentaDe(p.cuenta_id)?.cliente_id ?? S.empSel })).then((rs) => {
+    { const eR = p.cliente_id ?? cuentaDe(p.cuenta_id)?.cliente_id ?? S.empSel; var pedirRap = () => seguro(() => apiInst(BOVEDA.clave("equipo", eR, "rapidas"), () => api("rapidas", { cliente_id: eR }), { entrada: true, repetir: () => api("rapidas", { cliente_id: eR }).then((x) => { MEM_INST.set(BOVEDA.clave("equipo", eR, "rapidas"), x); BOVEDA.poner(BOVEDA.clave("equipo", eR, "rapidas"), x); }).catch(() => {}) })); }
+    pedirRap().then((rs) => {
       if (!rs) return; const sel = $("#rapSel", v);
       sel.innerHTML += rs.map((r, i) => `<option value="${i}">${esc(r.titulo)}</option>`).join("");
       sel.onchange = () => { if (sel.value === "") return; const t = rs[Number(sel.value)].texto; tx.value = tx.value.trim() ? tx.value.trim() + " " + t : t; sel.value = ""; cnt(); tx.focus(); };
@@ -10069,7 +10129,12 @@ async function etqCargar(emp) {
   emp = etqEmp(emp); if (!emp) return null;
   S.etq ??= {};
   // Si falla la lectura no se guarda vacío: se reintenta la próxima vez (si no, la lista queda con el diseño de fábrica)
-  if (!S.etq[emp]) { const r = await api("etiquetas", { cliente_id: emp }).catch(() => null); if (!r) return null; S.etq[emp] = r; }
+  // El diseño de la lista de ventas casi no cambia: se toma del teléfono y se pone al día por detrás (así no demora la lista)
+  if (!S.etq[emp]) {
+    const kE = BOVEDA.clave("equipo", emp, "etiquetas"), pedir = () => api("etiquetas", { cliente_id: emp });
+    const r = await apiInst(kE, pedir, { entrada: true, repetir: () => pedir().then((x) => { if (x) { S.etq[emp] = x; MEM_INST.set(kE, x); BOVEDA.poner(kE, x); } }).catch(() => {}) }).catch(() => null);
+    if (!r) return null; S.etq[emp] = r;
+  }
   return S.etq[emp];
 }
 // Si una lista se dibuja antes de tener la configuración (por ejemplo, al entrar desde una notificación mientras la app
@@ -12545,8 +12610,15 @@ const FOTOS_P = { porNombre: new Map(), porId: new Map(), at: 0, yo: null, miNom
 const avFoto = (n) => { const f = FOTOS_P.porNombre.get(String(n ?? "").trim().toLowerCase()); return f ? `<img class="av-ft" src="${esc(f)}" alt="">` : ""; };
 async function cargarFotosP(emp) {
   if (!emp) return;
-  FOTOS_P.at = Date.now();
+  const primera = !FOTOS_P.at; FOTOS_P.at = Date.now();
+  // Las fotos y los datos del equipo quedan guardados: al abrir la app ya están, sin esperar al servidor
+  const claveE = BOVEDA.clave("equipo", emp, "fotos");
+  if (primera) { const g = await BOVEDA.sacar(claveE); if (g && !FOTOS_P.porNombre.size) aplicarFotosP(g); }
   const r = await api("chat_fotos", { cliente_id: emp }).catch(() => null); if (!r) return;
+  BOVEDA.poner(claveE, r);
+  aplicarFotosP(r);
+}
+function aplicarFotosP(r) {
   const antes = FOTOS_P.porNombre.size;
   FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map(); FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? ""; FOTOS_P.horario = r.horario ?? []; FOTOS_P.email = r.email ?? "";
   for (const f of r.fotos ?? []) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) continue; FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
@@ -12901,7 +12973,7 @@ async function abrirChat(id) {
     const t = tx.value.trim(); if (!t && !st.refs.length && !st.imgs.length) return;
     if ($("#chEnv").disabled) return; // ya se está enviando: no sale dos veces
     $("#chEnv").disabled = true;
-    const p = { texto: t || (st.imgs.length ? "" : "(ficha compartida)"), fotos: st.imgs.map((x) => x.url), hora: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), datos: { texto: t, refs: st.refs, respuesta_a: st.resp?.id ?? null, imagenes: st.imgs.map((x) => ({ datos: x.datos, mime: x.mime })) } };
+    const p = { cid: crypto.randomUUID(), texto: t || (st.imgs.length ? "" : "(ficha compartida)"), fotos: st.imgs.map((x) => x.url), hora: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), datos: { texto: t, refs: st.refs, respuesta_a: st.resp?.id ?? null, imagenes: st.imgs.map((x) => ({ datos: x.datos, mime: x.mime })) } };
     st.imgs = []; pintarImgs();
     p.ultimoId = Math.max(0, ...st.msjs.map((m) => Number(m.id) || 0));
     st.pend = [...(st.pend ?? []), p];
@@ -12911,9 +12983,14 @@ async function abrirChat(id) {
   };
   // Manda un mensaje pendiente; si no sale queda con el círculo rojo (como en WhatsApp) para reintentar o eliminar
   const mandarPend = async (p) => {
-    p.err = false; pintar(true);
-    const ok = await seguro(() => api("chat_enviar", { cliente_id: empChat(), chat_id: id, ...p.datos }));
+    p.err = false; p.enCola = false; pintar(true);
+    let ok = false, sinRed = false;
+    try { await api("chat_enviar", { cliente_id: empChat(), chat_id: id, ...p.datos, cid: p.cid }); ok = true; }
+    catch (e) { sinRed = !BOVEDA.rechazo(e?.message); if (!sinRed) aviso(e?.message ?? "No se pudo enviar"); }
+    // Sin conexión: queda en la cola (con reloj) y sale solo cuando vuelve. Si el servidor lo rechazó, queda en rojo para reintentar o eliminar.
+    if (!ok && sinRed) { p.enCola = true; await colaPoner(empChat(), id, { cid: p.cid, texto: p.texto, hora: p.hora, datos: p.datos }); pintar(); aviso("Sin conexión: el mensaje sale solo cuando vuelva"); return; }
     if (!ok) { p.err = true; pintar(); return; }
+    colaQuitar(empChat(), id, p.cid);
     st.pend = (st.pend ?? []).filter((x) => x !== p);
     await traer(true);
   };
@@ -12922,7 +12999,7 @@ async function abrirChat(id) {
     const x = e.target.closest("[data-pend-err]"); if (!x) return;
     e.stopPropagation();
     const p = (st.pend ?? [])[Number(x.dataset.pendErr)]; if (!p) return;
-    abrirMenu(x, [["reintentar", ICO_ENVIAR_WA, "Reintentar"], ["eliminar", ICO_BORRAR_WA, "Eliminar"]], (k) => { if (k === "reintentar") mandarPend(p); else { st.pend = st.pend.filter((y) => y !== p); pintar(); } });
+    abrirMenu(x, [["reintentar", ICO_ENVIAR_WA, "Reintentar"], ["eliminar", ICO_BORRAR_WA, "Eliminar"]], (k) => { if (k === "reintentar") mandarPend(p); else { st.pend = st.pend.filter((y) => y !== p); colaQuitar(empChat(), id, p.cid); pintar(); } });
   });
   $("#chEmo").onclick = () => { const p = $("#chEmoP"), abrir = p.hidden; if (abrir) selectorEmojis(p, tx); p.hidden = !abrir; $("#chEmo").setAttribute("aria-expanded", abrir); };
   if (!window.__emoDoc) window.__emoDoc = document.addEventListener("click", (e) => { const p = $("#chEmoP"); if (p && !p.hidden && !e.target.closest("#chEmoP,#chEmo")) { p.hidden = true; $("#chEmo")?.setAttribute("aria-expanded", "false"); } }) || true;
@@ -12982,7 +13059,7 @@ async function abrirChat(id) {
       if (!m) return true;
       usados.add(m.id); return false;
     });
-    const pend = (st.pend ?? []).map((x, i) => `<div class="ch-b mio ch-pend ${x.err ? "b-err" : ""}">${x.fotos?.length ? `<div class="ch-fotos">${x.fotos.map((u) => `<img src="${u}" alt="Foto">`).join("")}</div>` : ""}${x.texto ? `<div class="ch-tx">${esc(x.texto).replace(/\n/g, "<br>")}</div>` : ""}<span class="ch-pie"><span>${esc(x.hora)}</span>${x.err ? "" : `<span class="tilde" role="img" aria-label="Enviando">${ICO_RELOJ_WA}</span>`}</span>${x.err ? `<button type="button" class="msj-err" data-pend-err="${i}" aria-label="No se envió: tocá para reintentar o eliminar">!</button>` : ""}</div>`).join("");
+    const pend = (st.pend ?? []).map((x, i) => `<div class="ch-b mio ch-pend ${x.err ? "b-err" : ""}">${x.fotos?.length ? `<div class="ch-fotos">${x.fotos.map((u) => `<img src="${u}" alt="Foto">`).join("")}</div>` : ""}${x.texto ? `<div class="ch-tx">${esc(x.texto).replace(/\n/g, "<br>")}</div>` : ""}<span class="ch-pie"><span>${esc(x.hora)}</span>${x.err ? "" : `<span class="tilde" role="img" aria-label="Enviando">${ICO_RELOJ_WA}</span>`}</span>${x.err ? `<button type="button" class="msj-err" data-pend-err="${i}" aria-label="No se envió: tocá para reintentar o eliminar">!</button>` : x.enCola ? `<button type="button" class="msj-cola" data-pend-err="${i}" aria-label="En cola: sale cuando vuelva la conexión. Tocá para reintentar o eliminar">En cola</button>` : ""}</div>`).join("");
     box.innerHTML = (st.msjs.map((m, i) => burbuja(m, st.msjs[i - 1])).join("") + pend) || `<div class="m-vacio"><b>Todavía no hay mensajes</b><span>Escribí el primero.</span></div>`;
     if (todo || abajo) box.scrollTop = box.scrollHeight;
   };
@@ -13019,7 +13096,7 @@ async function abrirChat(id) {
         $("#chAcc").innerHTML = r.chat.tipo === "grupo" ? `<button class="btn lin chico" type="button" id="chGrupo">Grupo</button>` : "";
         if ($("#chGrupo")) $("#chGrupo").onclick = () => opcionesGrupo(r.chat, st.miembros);
       }
-      pintar(primera || bajar);
+      pintar(primera || bajar); fotosGuardadas($("#chMsjs"));
       if (S.chatBus?.ver?.chat === id) marcarBusquedaChat(id, primera);
       if (r.mensajes.length) { setTimeout(contarChat, 300); }
       // Lo reciente de la conversación queda guardado, cifrado, para abrirla al instante la próxima vez
@@ -13032,6 +13109,8 @@ async function abrirChat(id) {
   };
   S.chatTraer = traer;
   tx.addEventListener("focus", () => { setTimeout(altoChat, 50); setTimeout(altoChat, 350); });
+  // Lo que quedó en la cola de envío de este chat vuelve a mostrarse como pendiente
+  { const cola = (await BOVEDA.sacar(colaClave(empChat(), id))) ?? []; if (cola.length && S.chatId === id) { st.pend = cola.map((x) => ({ ...x, fotos: [], enCola: !x.err, err: !!x.err })); setTimeout(colaVaciar, 800); } }
   // Primero lo guardado en el teléfono (si hay), y enseguida lo del servidor
   if (!(S.chatBus?.ver?.chat === id)) {
     const g = await BOVEDA.sacar(BOVEDA.clave("chat", empChat(), id));
@@ -13041,7 +13120,7 @@ async function abrirChat(id) {
       $("#chMsjs").classList.toggle("grupo", g.chat.tipo !== "directo");
       $("#chMiem").textContent = g.chat.tipo === "directo" ? "" : st.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
       BOVEDA.marca($("#chMsjs").closest(".m-chat")?.querySelector(".chat-cab"), true);
-      pintar(true);
+      pintar(true); fotosGuardadas($("#chMsjs"));
     }
   }
   await traer(true);
