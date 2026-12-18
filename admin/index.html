@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180334";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180341";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2345,7 +2345,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612180334"></script>
+<script src="../chatbot/skins/skins.js?v=202612180341"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2771,9 +2771,18 @@ function armarSelector() {
 // Todo se cifra (AES-GCM de 256 bits) con una llave que guarda el navegador y que la app puede usar pero no leer ni copiar:
 // quien abra el archivo ve solo bytes sin sentido. Se borra al salir (o si entra otra persona) y al perder el acceso; NO al cambiar
 // de negocio: lo de cada negocio se guarda con su propio nombre y no se mezcla.
-// Se guarda poco: lo reciente de cada pantalla, y nada con más de 7 días. Nunca datos fiscales de compradores.
+// Se guarda poco: lo reciente de cada pantalla. Cuánto dura depende del tipo de dato (sector) y lo fija el dueño de la app en
+// Configuración › App: chat del equipo, conversaciones con el comprador (desde la entrega), preguntas y listas.
+// Nunca datos fiscales de compradores.
 const BOVEDA = (() => {
-  const BASE = "mostrador_boveda", DIAS = 7 * 86400000, TOPE = 40;
+  const BASE = "mostrador_boveda", DIA = 86400000, TOPE = 400;
+  // A qué sector pertenece cada cosa guardada, según cómo empieza su nombre; lo que no figura es una lista
+  const SECTOR = { chats: "chat", chat: "chat", venta: "ventas", pregunta: "preguntas", preguntas: "preguntas" };
+  const DIAS_DEF = { chat: 90, ventas: 30, preguntas: 15, listas: 7 };
+  const sectorDe = (clave) => SECTOR[String(clave).split("|")[0]] ?? "listas";
+  const dias = (sector) => Number(S.yo?.boveda?.[sector]) || DIAS_DEF[sector] || 7;
+  // Vencido: pasó la fecha propia del dato (por ejemplo, entrega + 30 días) o, si no tiene, los días de su sector desde que se guardó
+  const vencido = (clave, x) => !x || (x.v ? Date.now() > x.v : Date.now() - (x.t ?? 0) > dias(sectorDe(clave)) * DIA);
   let dbp = null, llave = null, cola = Promise.resolve(), podado = false;
   const abrir = () => dbp ??= new Promise((ok, mal) => { const r = indexedDB.open(BASE, 1); r.onupgradeneeded = () => { r.result.createObjectStore("llave"); r.result.createObjectStore("datos"); }; r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); r.onblocked = () => mal(new Error("bloqueada")); });
   const tx = async (alm, modo, f) => { const db = await abrir(); return new Promise((ok, mal) => { const t = db.transaction(alm, modo), q = f(t.objectStore(alm)); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => mal(t.error); }); };
@@ -2787,8 +2796,8 @@ const BOVEDA = (() => {
   const enCola = (f, falla = null) => (cola = cola.then(f).catch(() => falla));
   const borrarYa = () => new Promise((ok) => { llave = null; podado = false; const viejo = dbp; dbp = null; (viejo ?? Promise.resolve(null)).then((db) => db?.close()).catch(() => {}).finally(() => { const r = indexedDB.deleteDatabase(BASE); r.onsuccess = r.onerror = r.onblocked = () => ok(true); }); });
   const podar = async () => {
-    const filas = []; await tx("datos", "readonly", (a) => { a.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { filas.push([c.key, c.value?.t ?? 0]); c.continue(); } }; });
-    const viejas = filas.filter(([, t]) => Date.now() - t > DIAS).map(([k]) => k), resto = filas.filter(([, t]) => Date.now() - t <= DIAS).sort((x, y) => y[1] - x[1]).slice(TOPE).map(([k]) => k);
+    const filas = []; await tx("datos", "readonly", (a) => { a.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { filas.push([c.key, c.value?.t ?? 0, vencido(c.key, { t: c.value?.t, v: c.value?.v })]); c.continue(); } }; });
+    const viejas = filas.filter((f) => f[2]).map(([k]) => k), resto = filas.filter((f) => !f[2]).sort((x, y) => y[1] - x[1]).slice(TOPE).map(([k]) => k);
     if (viejas.length || resto.length) await tx("datos", "readwrite", (a) => { for (const k of [...viejas, ...resto]) a.delete(k); });
   };
   return {
@@ -2800,18 +2809,21 @@ const BOVEDA = (() => {
       if (m && m !== valor) await borrarYa();
       await tx("llave", "readwrite", (a) => a.put(valor, que));
     }),
-    poner: (clave, dato) => enCola(async () => {
+    // vence: fecha propia a partir de la cual el dato deja de valer (en milisegundos); sin ella, valen los días de su sector
+    poner: (clave, dato, vence = null) => enCola(async () => {
       const k = await laLlave(), iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(dato)));
-      await tx("datos", "readwrite", (a) => a.put({ iv, ct, t: Date.now() }, clave));
+      await tx("datos", "readwrite", (a) => a.put({ iv, ct, t: Date.now(), ...(vence ? { v: Number(vence) } : {}) }, clave));
       if (!podado) { podado = true; await podar(); }
     }),
     sacar: (clave) => enCola(async () => {
       const x = await tx("datos", "readonly", (a) => a.get(clave));
-      if (!x || Date.now() - x.t > DIAS) return null;
+      if (vencido(clave, x)) { if (x) await tx("datos", "readwrite", (a) => a.delete(clave)); return null; }
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)));
     }),
     borrar: () => enCola(borrarYa),
+    // Fecha de vencimiento contada desde un hecho (por ejemplo la entrega de una venta): hecho + los días del sector
+    venceDesde: (sector, fecha) => { const t = fecha ? new Date(fecha).getTime() : NaN; return Number.isFinite(t) ? t + dias(sector) * DIA : null; },
     // Nombre de lo guardado: pantalla + negocio + lo que haga falta (por ejemplo el número de chat)
     clave: (pantalla, ...partes) => [pantalla, ...partes].join("|"),
     // Aviso chico de «Actualizando…» sobre un elemento mientras llega lo nuevo
@@ -2828,9 +2840,10 @@ const BOVEDA = (() => {
 //   resumir  (dato) => lo que se guarda, para guardar solo lo reciente (por defecto, todo)
 //   marca    () => elemento donde va el aviso de «Actualizando…» (opcional)
 //   saltear  true para no mostrar lo guardado (por ejemplo, si la pantalla ya tiene datos de esta sesión)
+//   vence    (dato) => fecha propia de vencimiento, con BOVEDA.venceDesde("ventas", fechaDeEntrega); sin ella, los días del sector
 // Devuelve { dato, error, mostroGuardado }. Si el servidor rechaza el pedido, borra todo lo guardado.
 // No usar con importes, stock ni datos fiscales: ahí un dato viejo a la vista puede llevar a un error.
-async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false }) {
+async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false, vence = null }) {
   let llego = false, mostroGuardado = false;
   const pedido = Promise.resolve().then(pedir).then((dato) => ({ dato }), (e) => ({ error: e?.message ?? String(e) })).finally(() => { llego = true; });
   if (!saltear) {
@@ -2841,7 +2854,7 @@ async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir =
   if (!sigue()) return { ...r, mostroGuardado };
   BOVEDA.marca(marca?.(), false);
   if (r.error) { if (BOVEDA.rechazo(r.error)) BOVEDA.borrar(); return { error: r.error, mostroGuardado }; }
-  BOVEDA.poner(clave, resumir(r.dato));
+  BOVEDA.poner(clave, resumir(r.dato), vence?.(r.dato) ?? null);
   mostrar(r.dato, { guardado: false });
   return { dato: r.dato, mostroGuardado };
 }
@@ -12543,8 +12556,13 @@ VISTAS.chat = async () => {
   pintarChipsChat();
   $("#chFil").onclick = (e) => { const b = e.target.closest("[data-chf]"); if (!b) return; S.chatFil = b.dataset.chf; $("#chFil").querySelectorAll("[data-chf]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintarListaChats(); };
   altoChat(); setTimeout(altoChat, 300); setTimeout(altoChat, 1200); // otra vez cuando terminan de acomodarse las barras
-  await cargarChats();
-  if (S.chatCitas) abrirCitas(); else if (S.chatId) abrirChat(S.chatId);
+  // Si en esta sesión ya se vio la lista, se pinta ya mismo con eso; el servidor la refresca enseguida
+  if (S.chatListaDatos && S.chatListaEmp === emp) { pintarListaChats(); enlazarListaChats(); }
+  // La conversación no espera a la lista: se piden las dos cosas a la vez
+  const lista = cargarChats();
+  if (S.chatId && !S.chatCitas) abrirChat(S.chatId);
+  await lista;
+  if (S.chatCitas) abrirCitas();
 };
 async function cargarChats() {
   const emp = empChat();
