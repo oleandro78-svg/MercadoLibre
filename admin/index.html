@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612182036";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612182115";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1413,6 +1413,16 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .din-cb dt{color:var(--piz)}.din-cb dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.din-cb dd.neg{color:var(--ladrillo)}
 .din-cb .tot{font-weight:700;color:var(--tinta);border-top:1px solid var(--linea);padding-top:6px;margin-top:2px}
 @media (max-width:420px){.din-cb dl{padding-left:12px}}
+.def-b{border:1px solid var(--linea);border-radius:12px;padding:12px;margin-top:16px}
+.def-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.def-lt{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--linea)}
+.def-lt li{position:relative;padding:0 0 10px 12px;font-size:14px}
+.def-lt li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--sup);border:2px solid var(--piz)}
+.def-lt li.ojo::before{border-color:var(--ambar);background:var(--ambar)}
+.def-lt small{display:block;color:var(--piz);font-size:12.5px}.def-lt q{display:block;quotes:"«" "»";margin-top:2px;overflow-wrap:anywhere}
+.def-con{background:var(--ambar-2);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:8px}.def-con b{display:block}
+.def-acc{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.def-acc .lnk[hidden]{display:none}
+.def-orig{margin-top:10px;border:1px dashed var(--linea);border-radius:12px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;color:var(--piz)}
 .din-op{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--piz);margin:2px 0 6px}.din-op code{font:600 12.5px var(--fuente);color:var(--tinta);background:var(--sup2);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
 .din-cp{all:unset;cursor:pointer;font-size:12px;font-weight:500;color:var(--cielo)}.din-priv{margin-top:14px}
 .c-tabs{margin:0;padding:0 14px;background:var(--sup)}.c-tabs .chip{margin-left:6px;font-size:11.5px;padding:1px 8px}
@@ -2398,7 +2408,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612182036"></script>
+<script src="../chatbot/skins/skins.js?v=202612182115"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -14255,6 +14265,29 @@ async function detalleDevolucion0(id) {
   const d = r.devolucion, rv = r.revision, yo = r.yo;
   const enviada = rv?.estado === "enviada";
   const st = { resultado: rv?.resultado ?? null, motivo: rv?.motivo ?? null, descripcion: rv?.descripcion ?? "", fotos: [...(rv?.fotos ?? [])] };
+  // Defensa del reclamo (documento 25): lo que escribió el comprador y el texto que redactó la inteligencia artificial
+  const cp = r.comprador ?? { escribio: false, linea: [] };
+  let defensa = rv?.defensa ?? null, redactando = false;
+  const DEF_NOM = { pregunta: "Preguntó en la publicación", compra: "Compró", entrega: "Se entregó", mensaje: "Escribió en la venta", otra_devolucion: "Hizo otra devolución", reclamo: "Abrió el reclamo" };
+  const defFecha = (x) => { const f = new Date(x); return isNaN(f) ? "" : f.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); };
+  const defensaHTML = () => !cp.escribio ? `<div class="def-b"><h3 class="rec-h3" style="margin-top:0">Lo que escribió el comprador</h3><p class="peq mut" style="margin:0">El comprador no hizo preguntas ni escribió en la venta. No hay nada para sumar a la descripción: la escribís vos.</p></div>`
+    : `<div class="def-b"><h3 class="rec-h3" style="margin-top:0">Lo que escribió el comprador <span class="peq mut">Mostrador lo junta solo</span></h3>
+      <div class="def-ch">${cp.preguntas ? `<span class="chip c-ok">${cp.preguntas} ${cp.preguntas === 1 ? "pregunta" : "preguntas"} en la publicación</span>` : ""}${cp.mensajes ? `<span class="chip c-ok">${cp.mensajes} ${cp.mensajes === 1 ? "mensaje" : "mensajes"} en la venta</span>` : ""}</div>
+      <ol class="def-lt">${cp.linea.map((x) => `<li class="${x.clave ? "ojo" : ""}"><b>${esc(DEF_NOM[x.tipo] ?? x.tipo)}</b><small>${esc(defFecha(x.fecha))}${x.detalle ? ` · ${esc(x.detalle)}` : ""}${x.otra_publicacion ? ` · en otra publicación: ${esc(x.otra_publicacion)}` : ""}</small>${x.texto ? `<q>${esc(x.texto)}</q>` : ""}${x.respuesta ? `<small>Se le respondió: ${esc(x.respuesta)}</small>` : ""}</li>`).join("")}</ol>
+      ${defensa?.contradicciones?.length ? `<h3 class="rec-h3">Lo que se contradice</h3>${defensa.contradicciones.map((c) => `<div class="def-con"><b>${esc(c.titulo)}</b>${esc(c.detalle)}</div>`).join("")}` : defensa && !defensa.hay_argumento ? `<p class="peq mut" style="margin:8px 0 0">Se analizó lo que escribió y no hay una contradicción a tu favor. La descripción cuenta solo cómo llegó el producto.</p>` : ""}</div>`;
+  const defMarca = () => { const m = $("#defMarca"); if (!m || !defensa?.texto_ia) return; const ed = String(st.descripcion).trim() !== String(defensa.texto_ia).trim(); m.textContent = ed ? "Modificado por vos" : "Escrito por la inteligencia artificial"; m.className = `chip ${ed ? "c-mot" : "c-cal"}`; const v = $("#defVolver"); if (v) v.hidden = !ed; };
+  // Se redacta sola al elegir el motivo, si el comprador escribió algo y nadie escribió todavía otra descripción
+  const redactar = async () => {
+    if (!cp.escribio || redactando || !st.motivo || st.resultado !== "falla") return;
+    const actual = String(st.descripcion).trim();
+    if (actual && actual !== String(defensa?.texto_ia ?? "").trim() && !/^La devolución llegó incompleta\. Falta: /.test(actual)) return;
+    if (defensa?.texto_ia && defensa.motivo === st.motivo && actual) return;
+    redactando = true; pintarFalla();
+    const x = await api("devolucion_sugerir", { id, motivo: st.motivo, notas: actual, fotos: st.fotos }).catch((e) => ({ error: e.message }));
+    redactando = false;
+    if (x?.descripcion) { defensa = x.defensa ?? null; st.descripcion = x.descripcion; } else if (x?.error) aviso(`No se pudo redactar: ${x.error}`);
+    if (st.resultado === "falla") pintarFalla();
+  };
   // Desde Oportunidades → «Reportar el problema»: la revisión llega con el texto empezado (el motivo lo elige la persona)
   if (S.devPre?.id === id) { if (!rv) { st.resultado = "falla"; st.descripcion = S.devPre.descripcion; } S.devPre = null; }
   const motivoTxt = (k) => r.motivos.find((m) => m.id === k)?.texto ?? k;
@@ -14393,12 +14426,15 @@ async function detalleDevolucion0(id) {
       <div id="recFotos"></div>
       ${r.despacho?.length ? `<h3 class="rec-h3">Fotos de cuando se despachó <span class="peq mut">son la mejor prueba</span></h3>
         <div class="fotos-g">${r.despacho.flatMap((x) => x.fotos).map((f) => `<label class="foto-c desp"><img src="${esc(f.url ?? "")}" alt=""><span><input type="checkbox" data-desp="${esc(f.path)}" ${st.fotos.some((y) => y.path === f.path) ? "checked" : ""}> Incluir</span></label>`).join("")}</div>` : ""}
-      <h3 class="rec-h3">Descripción del problema</h3>
-      <textarea id="recDesc" rows="5" maxlength="2000" placeholder="Contá qué encontraste al abrir el paquete. Podés tocar los problemas típicos de arriba o pedirle la descripción a la IA.">${esc(st.descripcion)}</textarea>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn lin chico" id="recIA">✨ Sugerir descripción con IA</button><span class="peq mut" id="recIAt" style="align-self:center"></span></div>
+      ${defensaHTML()}
+      <h3 class="rec-h3">Descripción para MercadoLibre ${defensa?.texto_ia ? `<span class="chip c-cal" id="defMarca">Escrito por la inteligencia artificial</span>` : ""}</h3>
+      <textarea id="recDesc" rows="${defensa?.texto_ia ? 10 : 5}" maxlength="2000" placeholder="Contá qué encontraste al abrir el paquete. Podés tocar los problemas típicos de arriba."${redactando ? " disabled" : ""}>${esc(st.descripcion)}</textarea>
+      ${redactando ? `<p class="peq mut" style="margin:8px 0 0">${buscandoTxt("Redactando con lo que escribió el comprador")}</p>` : defensa?.texto_ia ? `<p class="peq mut" style="margin:8px 0 0">Mostrador la redactó sola, con lo que escribió el comprador. Podés cambiarla; el texto original queda guardado.</p>
+        <div class="def-acc"><button type="button" class="lnk" id="defVer">Ver el texto original de la inteligencia artificial</button><button type="button" class="lnk" id="defVolver" hidden>Volver a ese texto</button></div><div class="def-orig" id="defOrig" hidden></div>` : ""}
       <div class="env-que"><b>Qué pasa al enviar</b><p>MercadoLibre revisa tu reporte con las fotos y decide. Mientras tanto la plata queda retenida. Una vez enviado no se puede cambiar.</p></div>`;
     casillasFotos($("#recFotos"), ["Embalaje como llegó", "Etiqueta", "Producto", "Daño o faltante"], st.fotos, null, `devolucion-${id}`);
-    $("#recDesc").oninput = () => { st.descripcion = $("#recDesc").value; };
+    $("#recDesc").oninput = () => { st.descripcion = $("#recDesc").value; defMarca(); };
+    defMarca();
     pintarPie();
   };
   $("#main").onclick = async (e) => {
@@ -14408,23 +14444,17 @@ async function detalleDevolucion0(id) {
       st.motivo = b.dataset.mo;
       const f = faltan();
       if (st.motivo === "SRF3" && f.length && !String(st.descripcion).trim()) st.descripcion = `La devolución llegó incompleta. Falta: ${f.join("; ")}.`;
-      pintarFalla(); return;
+      pintarFalla(); redactar(); return;
     }
+    if (b.id === "defVer") { const o = $("#defOrig"); o.hidden = !o.hidden; o.textContent = defensa?.texto_ia ?? ""; b.textContent = o.hidden ? "Ver el texto original de la inteligencia artificial" : "Ocultar el texto original"; return; }
+    if (b.id === "defVolver") { st.descripcion = defensa?.texto_ia ?? ""; $("#recDesc").value = st.descripcion; defMarca(); return; }
     if (b.dataset.ver != null) { verFotos(despFotos.map((f) => f.url), Number(b.dataset.ver)); return; }
     if (b.dataset.tip) { const t = $("#recDesc"); t.value = (t.value.trim() ? t.value.trim() + (/[.!?]$/.test(t.value.trim()) ? " " : ". ") : "") + b.dataset.tip; st.descripcion = t.value; return; }
-    if (b.id === "recIA") {
-      if (!st.motivo) return aviso("Elegí primero qué pasó");
-      b.disabled = true; $("#recIAt").innerHTML = `${buscandoTxt("Mirando las fotos")}`;
-      const x = await seguro(() => api("devolucion_sugerir", { id, motivo: st.motivo, notas: $("#recDesc").value, fotos: st.fotos }));
-      b.disabled = false; $("#recIAt").textContent = "";
-      if (x?.descripcion) { const antes = $("#recDesc").value; $("#recDesc").value = x.descripcion; st.descripcion = x.descripcion; if (antes.trim()) ofrecerVolver($("#recIAt"), $("#recDesc"), antes); }
-      return;
-    }
     if (b.id === "recVolver") { volverSub(() => { S.devId = null; ir("devoluciones"); }); return; }
     if (b.id === "recBorr" || b.id === "recEnv") {
       const enviar = b.id === "recEnv";
       if (enviar && st.resultado === "falla" && !st.motivo) return aviso("Elegí qué pasó");
-      if (enviar && st.resultado === "falla" && !String(st.descripcion).trim()) return aviso("Escribí la descripción o pedísela a la IA");
+      if (enviar && st.resultado === "falla" && !String(st.descripcion).trim()) return aviso("Escribí la descripción");
       if (enviar && !registrar() && yo.sinAprobacion && !(await confirmarEnvio(d, st, r))) return;
       b.disabled = true;
       const x = await seguro(() => api("devolucion_guardar", registrar() && enviar ? { id, registrar: true, revision: st } : { id, enviar, revision: st }));
