@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181849";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181906";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2394,7 +2394,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612181849"></script>
+<script src="skins/skins.js?v=202612181906"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11350,7 +11350,8 @@ function datosDinero(id) {
   S.dinDatos = S.dinDatos ?? {};
   return S.dinDatos[id] ??= api("venta_dinero", { conversacion_id: id }).catch((e) => { delete S.dinDatos[id]; throw e; });
 }
-// Los cobros de la venta, uno debajo del otro: la flechita abre lo que Mercado Pago informa de cada uno
+// Los cobros de la venta, uno debajo del otro: la flechita abre lo propio de cada pago (estado, medio, importe, liberación).
+// Los cargos, los impuestos y el neto no van acá: son de la venta y se explican una sola vez, en el desglose de abajo.
 const fechaHoraD = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ""); };
 const cobrosD = (cs) => `<div class="din-op">${cs.length > 1 ? `Cobros (${cs.length})` : "Cobro"}</div>` + cs.map((c) => {
   const f = (t, v, cl = "") => `<dt>${esc(t)}</dt><dd${cl ? ` class="${cl}"` : ""}>${v}</dd>`;
@@ -11358,9 +11359,7 @@ const cobrosD = (cs) => `<div class="din-op">${cs.length > 1 ? `Cobros (${cs.len
     <span class="cp-par"><code>#${esc(c.id)}</code>${etqCopiar(c.id)}</span><span class="din-cb-m"><b>${pesosD(c.monto)}</b><small>${esc(c.medio)}${c.cuotas > 1 ? ` · ${c.cuotas} cuotas` : ""}</small></span></summary>
     <dl>${f("Estado", `<span class="chip ${c.ok ? "c-ok" : "c-cal"}">${esc(c.estado)}</span>`)}${c.aprobado ? f("Aprobado", esc(fechaHoraD(c.aprobado))) : ""}${f("Medio de pago", esc(c.medio))}${f("Cuotas", c.cuotas)}${f("Importe", pesosD(c.monto))}
       ${c.cupon_ml > 0 ? f("Cupón que paga MercadoLibre", pesosD(c.cupon_ml)) + f("Pagó el comprador", pesosD(c.pagado)) : ""}
-      ${(c.cargos ?? []).map((g) => f(g.titulo, pesosD(g.monto), g.monto < 0 ? "neg" : "")).join("")}
       ${f("Devoluciones", c.devuelto > 0 ? pesosD(-c.devuelto) : "Ninguna", c.devuelto > 0 ? "neg" : "")}
-      <dt class="tot">Neto de este cobro</dt><dd class="tot">${pesosD(c.neto)}</dd>
       ${c.libera ? f(c.liberado ? "Se liberó" : "Se libera", esc(fechaHoraD(c.libera).slice(0, 10))) : ""}</dl></details>`; }).join("");
 // El detalle de un cobro sigue abierto aunque la venta se vuelva a pintar (llega un mensaje, se actualiza sola)
 document.addEventListener("toggle", (e) => { const d = e.target; if (!d?.matches?.("details.din-cb[data-cb]")) return; (S.dinCbAb ??= new Set())[d.open ? "add" : "delete"](d.dataset.cb); }, true);
