@@ -1,9 +1,22 @@
 // Mostrador: guarda la pantalla del panel para que abra rápido. Los datos siempre se piden al servidor.
-const VERSION = "mostrador-v638";
+const VERSION = "mostrador-v639";
 const BASE = ["./", "index.html", "manifest.webmanifest", "../chatbot/icono-192.png", "../chatbot/icono-512.png", "../chatbot/icono-notif.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
+// Fotos de productos: memoria aparte, que no se borra al actualizar la app. Se piden con permiso de lectura para guardar
+// su tamaño real; si el sitio no lo da, se muestran igual pero sin guardar. Tope: las 800 más nuevas.
+const FOTOS = "mostrador-fotos-v1", FOTOS_MAX = 800;
+let fotosN = 0;
+async function fotoProducto(r) {
+  let c = null;
+  try { c = await caches.open(FOTOS); const m = await c.match(r.url); if (m) return m; } catch { /* sin memoria: de la red */ }
+  try {
+    const res = await fetch(r.url, { mode: "cors", credentials: "omit" });
+    if (res.ok && c) { const copia = res.clone(); c.put(r.url, copia).then(async () => { if (++fotosN % 40) return; const ks = await c.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - FOTOS_MAX))) await c.delete(k); }).catch(() => {}); }
+    return res;
+  } catch { return fetch(r); }
+}
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== FOTOS).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET") return;
@@ -19,6 +32,8 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(clave)));
     return;
   }
+  // Fotos de las publicaciones (MercadoLibre y Tiendanube): quedan guardadas en el dispositivo y se muestran al instante
+  if (/(^|\.)(mlstatic\.com|mitiendanube\.com)$/i.test(u.hostname) && /\.(jpe?g|png|webp|gif)$/i.test(u.pathname)) { e.respondWith(fotoProducto(r)); return; }
   // Íconos, librería y letras: de la memoria si están
   e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => {
     if (res.ok && (u.origin === location.origin || u.hostname.includes("jsdelivr") || u.hostname.includes("gstatic") || u.hostname.includes("googleapis"))) {

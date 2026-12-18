@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612182026";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612182036";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2398,7 +2398,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612182026"></script>
+<script src="skins/skins.js?v=202612182036"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -3066,7 +3066,8 @@ async function salir() {
   pararAvisos();
   try { const s = await suscripcionActual(); if (s) { await api("push_baja", { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
   saliendo = false;
-  BOVEDA.borrar(); MEM_INST.clear();
+  BOVEDA.borrar(); MEM_INST.clear(); FOTOS_P.todas = new Map(); FOTOS_P.miFoto = null;
+  try { caches.delete("mostrador-fotos-v1"); } catch {}
   sb.auth.signOut();
   S = { ...S, clave: "", rol: null, res: null, yo: null, clienteId: "", soporte: "", empSel: "", platEmp: "", plat: null };
   pintarSoporte();
@@ -3667,7 +3668,9 @@ function pintarPerfil() {
   // La foto propia se pide apenas se entra (sale primero de lo guardado en el dispositivo), para no mostrar las iniciales de más
   // La foto propia queda guardada aparte en el dispositivo (no depende del negocio elegido ni de que el servidor responda):
   // se pinta apenas se entra y se reemplaza cuando el servidor trae una distinta
-  if (!FOTOS_P.miLeida) { FOTOS_P.miLeida = true; BOVEDA.sacar(BOVEDA.clave("equipo", "yo", "foto")).then((g) => { if (!g || FOTOS_P.porNombre.size) return; FOTOS_P.miFoto = g.foto ?? null; if (!FOTOS_P.miNombre && g.nombre) FOTOS_P.miNombre = g.nombre; pintarYoFoto(); }).catch(() => {}); }
+  if (!FOTOS_P.miLeida) { FOTOS_P.miLeida = true; BOVEDA.sacar(BOVEDA.clave("equipo", "yo", "foto")).then((g) => { if (!g || FOTOS_P.yo) return; FOTOS_P.miFoto = g.foto ?? null; if (!FOTOS_P.miNombre && g.nombre) FOTOS_P.miNombre = g.nombre; pintarYoFoto(); }).catch(() => {});
+    // Las fotos de todas las personas, de todos los negocios, guardadas en el dispositivo
+    BOVEDA.sacar(BOVEDA.clave("equipo", "todos", "fotos")).then((g) => { if (!g?.fotos?.length) return; const t = (FOTOS_P.todas ??= new Map()); for (const f of g.fotos) if (!t.has(String(f.id))) t.set(String(f.id), f); fotosDeTodas(); try { refrescarSiSePuede(); } catch {} }).catch(() => {}); }
   if (!FOTOS_P.at) { const e = empChat(); if (e && !(S.rol === "admin" && !S.soporte)) cargarFotosP(e); }
   app.classList.add(clase);
   caja.style.setProperty("--emp", color || "");
@@ -12776,17 +12779,27 @@ async function cargarFotosP(emp) {
   const primera = !FOTOS_P.at; FOTOS_P.at = Date.now();
   // Las fotos y los datos del equipo quedan guardados: al abrir la app ya están, sin esperar al servidor
   const claveE = BOVEDA.clave("equipo", emp, "fotos");
-  if (primera) { const g = await BOVEDA.sacar(claveE); if (g && !FOTOS_P.porNombre.size) aplicarFotosP(g); }
+  if (primera) { const g = await BOVEDA.sacar(claveE); if (g && !FOTOS_P.yo) aplicarFotosP({ ...g, _deTodas: true }); }
   const r = await api("chat_fotos", { cliente_id: emp }).catch(() => null);
   // Si el servidor no respondió, se vuelve a pedir en unos 40 segundos (no a los 10 minutos): si no, queda el globito con iniciales
   if (!r) { FOTOS_P.at = Date.now() - 560_000; return; }
   BOVEDA.poner(claveE, r);
   aplicarFotosP(r);
 }
+function fotosDeTodas() {
+  FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map();
+  for (const f of (FOTOS_P.todas ?? new Map()).values()) { FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
+}
 function aplicarFotosP(r) {
   const antes = FOTOS_P.porNombre.size;
-  FOTOS_P.porNombre = new Map(); FOTOS_P.porId = new Map(); FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? ""; FOTOS_P.horario = r.horario ?? []; FOTOS_P.email = r.email ?? "";
-  for (const f of r.fotos ?? []) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) continue; FOTOS_P.porId.set(f.id, f.foto); if (f.nombre) FOTOS_P.porNombre.set(f.nombre.trim().toLowerCase(), f.foto); }
+  FOTOS_P.yo = r.yo; FOTOS_P.miNombre = r.nombre ?? ""; FOTOS_P.horario = r.horario ?? []; FOTOS_P.email = r.email ?? "";
+  // Las fotos de las personas valen para todos los negocios: lo que trae el negocio elegido se suma a lo ya guardado en
+  // el dispositivo (no lo reemplaza), y esa lista completa queda guardada. Quien quitó su foto llega sin foto y se quita.
+  const todas = (FOTOS_P.todas ??= new Map());
+  for (const f of r.fotos ?? []) { if (f.id == null) continue; if (/^data:image\/(jpeg|png|webp);base64,/.test(f.foto ?? "")) todas.set(String(f.id), { id: f.id, nombre: f.nombre ?? "", foto: f.foto }); else todas.delete(String(f.id)); }
+  for (const id of r.sin ?? []) todas.delete(String(id));
+  fotosDeTodas();
+  if (!r._deTodas) BOVEDA.poner(BOVEDA.clave("equipo", "todos", "fotos"), { fotos: [...todas.values()] });
   FOTOS_P.miFoto = FOTOS_P.porId.get(FOTOS_P.yo) ?? null;
   if (FOTOS_P.yo) BOVEDA.poner(BOVEDA.clave("equipo", "yo", "foto"), { foto: FOTOS_P.miFoto, nombre: FOTOS_P.miNombre });
   pintarYoFoto();
