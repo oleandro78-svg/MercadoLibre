@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612172352";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612180001";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2342,7 +2342,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612172352"></script>
+<script src="../chatbot/skins/skins.js?v=202612180001"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12612,7 +12612,8 @@ async function abrirChat(id) {
       <div class="ch-emo" id="chEmoP" hidden></div>
       <div class="wa-comp"><div class="wa-pill wa-pill-ch wa-pill-izq"><button type="button" class="wa-ic" id="chEmo" title="Emojis" aria-label="Emojis" aria-expanded="false">${ICO_EMOJI_WA}</button>
         <button type="button" class="wa-ic" id="chRef" title="Hacer referencia a una venta, pregunta, devolución o publicación" aria-label="Hacer referencia a una venta, pregunta, devolución o publicación">${ICO_REF_WA}</button>
-        <textarea id="chTx" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea></div>
+        <textarea id="chTx" rows="1" placeholder="Mensaje" aria-label="Mensaje"></textarea>
+        <label class="wa-ic" title="Mandar fotos" aria-label="Mandar fotos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.1-1.6a1 1 0 0 1 .8-.4h4.6a1 1 0 0 1 .8.4L16.2 6h1.3A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><input type="file" id="chFoto" accept="image/*" multiple hidden></label></div>
         <button type="button" class="wa-env" id="chEnv" aria-label="Enviar">${ICO_ENVIAR_WA}</button></div></div>`;
   if ($("#chConv .m-atras")) $("#chConv .m-atras").onclick = volverChats;
   const tx = $("#chTx");
@@ -12626,10 +12627,15 @@ async function abrirChat(id) {
   // Fotos: se pegan desde el portapapeles (Ctrl+V o mantener apretado → Pegar) y quedan arriba del cuadro hasta enviar
   const pintarImgs = () => { $("#chImgs").innerHTML = st.imgs.map((im, i) => `<span class="ch-img-p"><img src="${im.url}" alt="Foto para enviar"><button type="button" data-quitar-img="${i}" aria-label="Quitar la foto">×</button></span>`).join(""); };
   $("#chImgs").onclick = (e) => { const q = e.target.closest("[data-quitar-img]"); if (!q) return; const [x] = st.imgs.splice(Number(q.dataset.quitarImg), 1); if (x) URL.revokeObjectURL(x.url); pintarImgs(); tx.focus(); };
+  // Fotos elegidas con el botón de la cámara (galería o cámara del teléfono) o pegadas en la caja
+  $("#chFoto").onchange = async (e) => { const fs = [...e.target.files].filter((f) => /^image\//.test(f.type)); e.target.value = ""; if (fs.length) await sumarFotos(fs); tx.focus(); };
   tx.addEventListener("paste", async (e) => {
     const fs = [...(e.clipboardData?.items ?? [])].filter((i) => i.kind === "file" && /^image\//.test(i.type)).map((i) => i.getAsFile()).filter(Boolean);
     if (!fs.length) return;
     if (!e.clipboardData.getData("text/plain")) e.preventDefault();
+    await sumarFotos(fs);
+  });
+  const sumarFotos = async (fs) => {
     for (const f of fs) {
       if (st.imgs.length >= 4) { aviso("Se pueden mandar hasta 4 fotos por mensaje"); break; }
       if (f.size > 8 * 1048576) { aviso("La foto tiene que pesar menos de 8 MB"); continue; }
@@ -12637,7 +12643,7 @@ async function abrirChat(id) {
       st.imgs.push({ datos: ch.datos, mime: ch.tipo || "image/jpeg", url: URL.createObjectURL(f) });
     }
     pintarImgs();
-  });
+  };
   $("#chRef").onclick = () => elegirFicha(empChat(), (f) => { if (!st.refs.some((x) => x.origen === f.origen && x.ref === f.ref)) st.refs.push(f); pintarRefs(); tx.focus(); });
   // "@" muestra la gente del chat para citarla; "#" abre el buscador de referencias
   tx.oninput = () => {
