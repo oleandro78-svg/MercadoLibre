@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181510";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181535";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2000,11 +2000,17 @@ body.ay-modo #main *{cursor:help}
 .ay-res button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;border-top:1px solid var(--linea);padding:8px 2px;font-size:14px;color:var(--tinta)}.ay-res button:first-child{margin-top:8px}
 .ay-res small{display:block;color:var(--piz)}
 /* Historial de notificaciones (la campana) */
-/* Arriba del menú: la marca con la campana y la ayuda; debajo, una sola tarjeta con tu foto, tu nombre y el negocio.
-   Con más de un negocio, la tarjeta abre la lista para cambiar. El nombre del negocio aparece una sola vez. */
-.rh-top{display:flex;align-items:center;gap:8px}
-.rh-marca{flex:1;min-width:0;padding:0 4px;gap:8px;font-size:16px}
-.rcta{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r-m);background:var(--pino-2)}
+/* Arriba del menú, una sola tarjeta de dos pisos: arriba, tu foto, tu nombre y el negocio (con más de un negocio, abre la
+   lista para cambiar); abajo, Notificaciones y Ayuda con su nombre. El nombre del negocio aparece una sola vez. */
+.rcta{border-radius:var(--r-m);background:var(--pino-2)}
+.rcta-arr{position:relative;display:flex;align-items:center;gap:10px;padding:10px}
+.rcta-pie{display:flex;border-top:1px solid color-mix(in srgb,var(--tinta) 10%,transparent)}
+.riel .rcta-pie .nh-camp,.riel .rcta-pie .ay-bt{all:unset;cursor:pointer;box-sizing:border-box;position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 4px;font-size:12.5px;font-weight:500;color:inherit}
+.riel .rcta-pie .ay-bt{flex:0 0 auto;padding:10px 12px;border-left:1px solid color-mix(in srgb,var(--tinta) 10%,transparent)}
+.riel .rcta-pie .ay-bt b{font-size:15px;font-weight:700;color:var(--cielo)}
+.riel .rcta-pie .nh-camp .bd{position:static;border:0;margin:0}.riel .rcta-pie svg,.riel .rcta-pie .bd{flex:none}.riel .rcta-pie .rcta-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.riel .rcta-pie button:focus-visible{outline:2px solid var(--cielo);outline-offset:-2px;border-radius:8px}
+.riel .rcta-pie button:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
 .rcta .yo-ft{width:42px;height:42px}
 .cta-b{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:6px;border-radius:8px}
 .cta-b:focus-visible{outline:2px solid var(--cielo);outline-offset:3px}
@@ -2019,16 +2025,15 @@ body.ay-modo #main *{cursor:help}
 .cta-lista button::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}.cta-lista button.on::before{background:var(--pino)}
 .cta-lista b{font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}.cta-lista .on b{font-weight:700}
 .cta-lista small{margin-left:auto;flex:none;color:var(--piz);font-size:12.5px}
-.p-dueno .rcta{background:#1E3140}.p-dueno .cta-tx b{color:#fff}.p-dueno .cta-tx span,.p-dueno .cta-ch{color:#9FB0BF}
+.p-dueno .rcta{background:#1E3140}.p-dueno .rcta-pie,.p-dueno .rcta-pie .ay-bt{border-color:#2C4153}.p-dueno .riel .rcta-pie .ay-bt b{color:#A9C0FF}.p-dueno .cta-tx b{color:#fff}.p-dueno .cta-tx span,.p-dueno .cta-ch{color:#9FB0BF}
 .p-soporte .rcta{background:var(--ambar-2)}
 :root[data-skin="wa"] .rcta{background:var(--sup2);border-radius:16px}
-:root[data-skin="wa"] .riel .nh-camp,:root[data-skin="wa"] .riel .ay-bt{border:0;border-radius:50%;background:var(--sup2)}
 :root[data-skin="wa"] .cta-lista{border-radius:16px}
-:root[data-skin="ig"] .rcta{background:none;padding:4px}:root[data-skin="ig"] .cta-tx b{font-weight:700}
+:root[data-skin="ig"] .rcta{background:none}:root[data-skin="ig"] .rcta-arr{padding:4px}:root[data-skin="ig"] .cta-tx b{font-weight:700}
 /* En el celular (y en el estilo Instagram, que tiene su propia barra de íconos) la campana y la ayuda ya están a la vista fuera del menú: acá no se repiten.
    En el celular tampoco la foto, que está en la barra de arriba. */
-@media (max-width:960px){.riel .rh-top>.nh-camp,.riel .rh-top>.ay-bt,.riel .rcta>.yo-ft{display:none!important}}
-:root[data-skin="ig"] .riel .rh-top>.nh-camp,:root[data-skin="ig"] .riel .rh-top>.ay-bt{display:none!important}
+@media (max-width:960px){.riel .rcta-pie,.riel .rcta .yo-ft{display:none!important}}
+:root[data-skin="ig"] .riel .rcta-pie{display:none!important}
 .nh-camp{position:relative;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--sup);color:var(--tinta);display:grid;place-items:center;cursor:pointer;padding:0}
 .nh-camp:hover{background:var(--sup2)}.nh-camp.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .nh-camp .bd{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--ladrillo);color:#fff;font-size:11px;font-weight:500;display:grid;place-items:center;border:2px solid var(--sup);line-height:1}
@@ -2377,7 +2382,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612181510"></script>
+<script src="../chatbot/skins/skins.js?v=202612181535"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2432,8 +2437,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 <!-- ============ APLICACIÓN ============ -->
 <div class="app oculto" id="app">
   <aside class="riel" id="riel">
-    <div class="rh-top"><div class="marca rh-marca"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="4" width="20" height="15" rx="5" fill="#38C29E"/><rect x="9" y="11" width="19" height="14" rx="5" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Mostrador</b></div><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda">?</button></div>
-    <div class="rcta" id="cta"><button class="yo-ft" type="button" aria-label="Mi perfil" title="Mi perfil"></button><button class="cta-b" id="ctaB" type="button"><span id="perfil" class="cta-tx" role="status"></span><svg class="cta-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+    <div class="rcta" id="cta"><div class="rcta-arr"><button class="yo-ft" type="button" aria-label="Mi perfil" title="Mi perfil"></button><button class="cta-b" id="ctaB" type="button"><span id="perfil" class="cta-tx" role="status"></span><svg class="cta-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="rcta-pie"><button class="nh-camp" id="nhCamp1" type="button" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="rcta-t">Notificaciones</span><span class="bd" hidden></span></button><button class="ay-bt" type="button" aria-label="Ayuda" title="Ayuda"><b aria-hidden="true">?</b><span class="rcta-t">Ayuda</span></button></div></div>
     <select id="selEmp" class="oculto" aria-label="Cliente"></select>
     <div id="soporte" class="soporte oculto" role="status"></div>
     <nav class="nav" id="nav"></nav>
@@ -8597,7 +8601,7 @@ function factPruebaPintar() {
   const detalle = (r) => { const m = r.mostrador ?? {}, o = r.otro;
     return `<tr class="prb-det" data-prbd="${esc(r.ref)}" hidden><td colspan="6"><div class="prb-vs"><div><b>Mostrador haría</b> <span class="chip">Prueba: no enviada a ARCA</span>${m.emite ? `<div class="peq">Factura ${esc(m.letra)} · ${esc(m.condicion ?? "")}</div>${(m.items ?? []).map((i) => `<div class="peq">${i.c !== 1 ? `${num(i.c)} × ` : ""}${esc(i.d)} · ${factPesos(i.s)}</div>`).join("")}<div><b>Total ${factPesos(m.total)}</b></div>` : `<div class="peq">${esc(m.motivo ?? "No factura")}</div>`}</div>
       <div><b>El otro sistema hizo</b>${o ? `<div class="peq">Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")} del ${esc(o.fecha ?? "")} · ${esc(o.condicion ?? "")}</div>${Number(o.descuento) ? `<div class="peq">Descuento ${factPesos(o.descuento)}</div>` : ""}<div><b>Total ${factPesos(o.total)}</b></div>${o.nc ? `<div class="peq">Nota de crédito ${String(o.nc.pv).padStart(5, "0")}-${String(o.nc.numero).padStart(8, "0")} por ${factPesos(o.nc.total)}</div>` : ""}` : `<div class="peq">No subió ninguna factura a la venta.</div>`}</div></div>
-      <div class="peq mut" style="margin-top:6px">Cobro ${esc(String(r.ref))} · venta ${esc(String(r.orden ?? ""))}</div></td></tr>`; };
+      <div class="peq mut" style="margin-top:6px">${r.mostrador?.cobros?.length > 1 ? `Cobros ${esc(r.mostrador.cobros.join(" y "))}` : `Cobro ${esc(String(r.ref))}`} · venta ${esc(String(r.orden ?? ""))}</div></td></tr>`; };
   const filas = vis.slice(0, S.factPruebaVer);
   const motBtn = (k, t, n, extra = "") => `<button type="button" class="prb-mot${f === k ? " on" : ""}" data-prbf="${k}"><span>${t}${extra}</span><b>${num(n)}</b></button>`;
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Prueba de ${hayTN ? "las ventas" : "las ventas de MercadoLibre"}</h1>${hayTN ? `<div class="prb-canal">${[["todos", "Todos los canales"], ["ml", "MercadoLibre"], ["tn", "Tiendanube"]].map(([k, t]) => `<button type="button" class="prb-mot${canal === k ? " on" : ""}" data-prbc="${k}"><span>${t}</span></button>`).join("")}</div>` : ""}<p>${abierta ? `Desde el ${fd(pr.desde)}, hasta que decidas empezar a facturar con Mostrador.` : `Del ${fd(pr.desde)} al ${fd(pr.hasta)}.`} Mostrador arma la factura de cada venta cobrada <b>sin enviarla a ARCA</b> y la compara con la del otro sistema: en MercadoLibre, la que subió a la venta; en Tiendanube, la que aparece en ARCA.${d.revisado_at ? ` Revisado ${factHace(new Date(d.revisado_at).getTime())}; se revisa cada 10 minutos.` : ""}</p></div></div>
@@ -12743,7 +12747,7 @@ document.addEventListener("click", (e) => {
   l.className = "cta-lista"; l.setAttribute("role", "menu");
   l.innerHTML = `<button type="button" role="menuitem" data-v="*" class="${actual === "*" ? "on" : ""}"><b>Todos mis negocios</b></button>` +
     cs.map((c) => `<button type="button" role="menuitem" data-v="${esc(c.id)}" class="${c.id === actual ? "on" : ""}"><b>${esc(c.nombre)}</b><small>${c.rol === "admin" ? "Administrás" : "Operás"}</small></button>`).join("");
-  $("#cta").appendChild(l); bt.setAttribute("aria-expanded", "true");
+  $(".rcta-arr").appendChild(l); bt.setAttribute("aria-expanded", "true");
 });
 document.addEventListener("click", (e) => { if (e.target.closest(".yo-ft")) { $("#riel")?.classList.remove("abierto"); miPerfil(); } });
 setInterval(() => { const e = empChat(); if (e && S.rol && !(S.rol === "admin" && !S.soporte) && Date.now() - FOTOS_P.at > 600_000) cargarFotosP(e); }, 20000);
