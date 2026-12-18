@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181908";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612181911";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2397,7 +2397,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612181908"></script>
+<script src="skins/skins.js?v=202612181911"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11361,8 +11361,11 @@ const cobrosD = (cs) => `<div class="din-op">${cs.length > 1 ? `Cobros (${cs.len
   return `<details class="din-cb" data-cb="${esc(c.id)}"${S.dinCbAb?.has(String(c.id)) ? " open" : ""}><summary><svg class="din-cb-f" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     <span class="cp-par"><code>#${esc(c.id)}</code>${etqCopiar(c.id)}</span><span class="din-cb-m"><b>${pesosD(c.monto)}</b><small>${esc(c.medio)}${c.cuotas > 1 ? ` · ${c.cuotas} cuotas` : ""}</small></span></summary>
     <dl>${f("Estado", `<span class="chip ${c.ok ? "c-ok" : "c-cal"}">${esc(c.estado)}</span>`)}${c.aprobado ? f("Aprobado", esc(fechaHoraD(c.aprobado))) : ""}${f("Medio de pago", esc(c.medio))}${f("Cuotas", c.cuotas)}${f("Importe", pesosD(c.monto))}
-      ${c.cupon_ml > 0 ? f("Cupón que paga MercadoLibre", pesosD(c.cupon_ml)) + f("Pagó el comprador", pesosD(c.pagado)) : ""}
+      ${c.intereses > 0 ? f(`Intereses de ${c.cuotas} cuotas (los cobra Mercado Pago)`, "+" + pesosD(c.intereses)) : ""}
+      ${c.cupon_ml > 0 ? f("Cupón que paga MercadoLibre", "−" + pesosD(c.cupon_ml)) : ""}
+      ${c.cupon_ml > 0 || c.intereses > 0 ? f("Pagó el comprador", pesosD(c.pagado)) : ""}
       ${f("Devoluciones", c.devuelto > 0 ? pesosD(-c.devuelto) : "Ninguna", c.devuelto > 0 ? "neg" : "")}
+      ${c.devuelto_comprador > 0 && Math.abs(c.devuelto_comprador - c.devuelto) > 0.009 ? f("Al comprador le devolvieron", pesosD(c.devuelto_comprador)) : ""}
       ${c.libera ? f(c.liberado ? "Se liberó" : "Se libera", esc(fechaHoraD(c.libera).slice(0, 10))) : ""}</dl></details>`; }).join("");
 // El detalle de un cobro sigue abierto aunque la venta se vuelva a pintar (llega un mensaje, se actualiza sola)
 document.addEventListener("toggle", (e) => { const d = e.target; if (!d?.matches?.("details.din-cb[data-cb]")) return; (S.dinCbAb ??= new Set())[d.open ? "add" : "delete"](d.dataset.cb); }, true);
@@ -11393,7 +11396,6 @@ async function cargarDinero(id) {
     ${(e.ops ?? []).map((o) => opD(o.texto, o.id)).join("")}
     ${e.grupos.length > 1 || e.grupos[0]?.sub ? e.grupos.map(grupoD).join("") + totalD("Total", e.neto) : ""}
     ${e.reclamo ? `<button type="button" class="lnk" data-ct-ir="reclamo">Ver el reclamo</button>` : ""}</div>`;
-  const cp = r.comprador;
   const lin = (et, m, d) => `<div class="din-l"><span>${esc(et)}</span><span class="din-m">${m}</span>${d ? `<span class="din-d">${esc(d)}</span>` : ""}</div>`;
   caja.innerHTML = `<div class="din-res">
       <div class="mut peq">${r.sin_comision ? "Cobrado, antes de la comisión del medio de pago" : r.provisorio && r.estado === "a_liberar" ? "Te va a quedar de esta venta" : "Te quedó de esta venta"}</div>
@@ -11412,13 +11414,6 @@ async function cargarDinero(id) {
       ${(r.grupos ?? []).map(grupoD).join("")}${totalD(r.sin_comision ? "Total antes de la comisión" : r.provisorio && r.estado === "a_liberar" ? "A cobrar" : "Total", r.cobrado)}</div>
     ${r.eventos.length ? `<div class="din-sec"><h4>Después de la venta <small>${r.eventos.length === 1 ? "1 movimiento" : r.eventos.length + " movimientos"}</small></h4>${r.eventos.map(ev).join("")}</div>` : ""}
     ${r.flex ? `<div class="din-sec" id="cFlx">${flexDinHTML(r)}</div>` : ""}
-    ${cp ? `<details class="din-cp-b"><summary>Lo que pagó el comprador</summary>
-      ${lin("Precio", pesosD(cp.precio))}
-      ${cp.intereses ? lin(`Intereses de ${cp.cuotas} cuotas`, "+" + pesosD(cp.intereses), "Los cobra Mercado Pago, no pasan por tu cuenta") : ""}
-      ${cp.cupon_ml ? lin("Cupón de MercadoLibre", "−" + pesosD(cp.cupon_ml), "Lo paga MercadoLibre, no vos") : ""}
-      <div class="din-l din-tot"><span>Pagó</span><span class="din-m">${pesosD(cp.pago)}</span></div>
-      ${cp.le_devolvieron ? lin("Le devolvieron", pesosD(cp.le_devolvieron), Math.abs(cp.le_devolvieron - cp.devuelto_precio) > 0.009 ? `${pesosD(cp.devuelto_precio)} del precio y ${pesosD(cp.le_devolvieron - cp.devuelto_precio)} de intereses u otros cargos que había pagado` : "") : ""}
-    </details>` : ""}
     <p class="din-priv mut peq">${r.provisorio && r.estado === "a_liberar" ? "Montos según el pago: pueden cambiar hasta que se libere. " : ""}Solo lo ven los administradores del negocio.</p>`;
   caja.querySelectorAll("[data-ct-ir]").forEach((x) => x.onclick = () => pestConv(x.dataset.ctIr));
   if (r.flex) enlazarFlexDin(caja, r);
