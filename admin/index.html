@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181906";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181908";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1892,7 +1892,10 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 @media (max-width:960px){.ch-msjs.grupo .ch-b:not(.mio){max-width:calc(86% - 44px)}.ch-msjs.grupo{padding-left:8px}}
 /* Fotos de perfil: tapan las iniciales dentro del mismo círculo */
 .av,.av-m,.eq-av,.mi-av{position:relative;overflow:hidden}
-.av-ft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.av-ft{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.av-ft{cursor:zoom-in}.yo-ft .av-ft{cursor:pointer}
+.ft-gr{position:fixed;inset:0;z-index:100000;background:rgba(10,14,18,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;cursor:zoom-out;outline:0}
+.ft-gr img{width:min(78vmin,460px);height:min(78vmin,460px);object-fit:cover;border-radius:20px;background:#222;box-shadow:0 12px 50px rgba(0,0,0,.5)}
+.ft-gr b{color:#fff;font-size:18px;font-weight:600;text-align:center}.ft-gr .btn{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
 /* El círculo con tu foto, arriba; y lo que pasó a «Mi perfil» ya no va en el menú */
 .yo-ft{all:unset;cursor:pointer;box-sizing:border-box;width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--pino-2);color:var(--pino-t);font-size:13px;font-weight:600;box-shadow:0 0 0 2px var(--sup),0 0 0 3.5px var(--pino)}
 .yo-ft img{width:100%;height:100%;object-fit:cover;display:block}.yo-ft:focus-visible{outline:2px solid var(--cielo);outline-offset:4px}
@@ -2394,7 +2397,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612181906"></script>
+<script src="../chatbot/skins/skins.js?v=202612181908"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12727,6 +12730,26 @@ const avatar = (n, tipo) => `<i class="av ${tipo === "directo" ? "" : "av-g"}" a
 // Cada persona carga la suya en «Mi perfil». Se guardan chicas (160 px) y se muestran donde aparece la persona: chat,
 // calendario, notas, equipo, actividad. Sin foto, quedan las iniciales de siempre.
 const FOTOS_P = { porNombre: new Map(), porId: new Map(), at: 0, yo: null, miNombre: "", horario: [], email: "" };
+// Tocar la foto de alguien del equipo la abre en grande (la propia, arriba del menú, sigue abriendo «Mi perfil»).
+// No se abre cuando la foto es casi todo el botón que la contiene: ahí tocarla es apretar ese botón.
+function verFotoPersona(src, nombre) {
+  $(".ft-gr")?.remove();
+  const d = document.createElement("div");
+  d.className = "ft-gr"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", nombre ? `Foto de ${nombre}` : "Foto"); d.tabIndex = -1;
+  d.innerHTML = `<img src="${esc(src)}" alt="${esc(nombre ? `Foto de ${nombre}` : "Foto")}">${nombre ? `<b>${esc(nombre)}</b>` : ""}<button type="button" class="btn lin chico">Cerrar</button>`;
+  const cerrar = () => { d.remove(); document.removeEventListener("keydown", tecla, true); };
+  const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); cerrar(); } };
+  d.onclick = cerrar; document.addEventListener("keydown", tecla, true);
+  document.body.appendChild(d); d.focus();
+}
+document.addEventListener("click", (e) => {
+  const img = e.target.closest?.("img.av-ft"); if (!img || img.closest(".yo-ft")) return;
+  const bt = img.closest("button,a,label,[role=button],[role=option],[role=menuitem]");
+  if (bt && bt.getBoundingClientRect().width <= img.getBoundingClientRect().width * 2.2) return;
+  e.preventDefault(); e.stopPropagation();
+  let nombre = ""; for (const [n, f] of FOTOS_P.porNombre) if (f === img.getAttribute("src")) { nombre = n.replace(/(^|\s)\S/g, (c) => c.toUpperCase()); break; }
+  verFotoPersona(img.getAttribute("src"), nombre);
+}, true);
 const avFoto = (n) => { const f = FOTOS_P.porNombre.get(String(n ?? "").trim().toLowerCase()); return f ? `<img class="av-ft" src="${esc(f)}" alt="">` : ""; };
 async function cargarFotosP(emp) {
   if (!emp) return;
