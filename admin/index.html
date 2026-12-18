@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612181918";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612182012";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2173,7 +2173,7 @@ a[data-fir]{color:var(--pino);font-weight:600;text-decoration:underline;text-und
 .prb-mots{display:grid;gap:6px}.prb-mot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--sup2);border:0;font:inherit;font-size:14px;color:var(--tinta);cursor:pointer;text-align:left}
 .prb-mot.on{outline:2px solid var(--tinta)}
 .prb-t td small{display:block;color:var(--piz);font-size:13px}.prb-fila{cursor:pointer}
-.prb-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prb-vs>div{background:var(--sup2);border-radius:9px;padding:10px;min-width:0}
+.prb-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prb-vs>div{background:var(--sup2);border-radius:9px;padding:10px;min-width:0}.prb-nc{margin-top:8px;padding-top:8px;border-top:1px dashed var(--linea)}
 @media (max-width:640px){.prb-vs{grid-template-columns:1fr}}
 .prb-canal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.prb-canal .prb-mot{padding:6px 12px}
 .prb-pie{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:0 8px}
@@ -2398,7 +2398,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612181918"></script>
+<script src="../chatbot/skins/skins.js?v=202612182012"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -8609,14 +8609,21 @@ function factPruebaPintar() {
   const pc = (n) => listas.length ? `${(n / listas.length * 100).toFixed(1)}%` : "0%";
   const porMot = {}; for (const r of dif) porMot[r.motivo] = (porMot[r.motivo] ?? 0) + 1;
   const f = S.factPruebaF;
-  const vis = f === "coinciden" ? coinc : f === "esperan" ? todas.filter((r) => r.resultado === "esperando") : f === "dif" ? dif : dif.filter((r) => r.motivo === f);
+  // Ventas devueltas: la nota de crédito que haría Mostrador contra la del otro sistema
+  const conNc = todas.filter((r) => r.nc?.mostrador);
+  const NC_RES = { coincide: ["c-ok", "Nota de crédito: coincide"], distinta: ["c-mot", "Nota de crédito: distinta"], esperando: ["", "Nota de crédito: esperando la otra"], solo_mostrador: ["c-mot", "Nota de crédito: solo Mostrador"], solo_otro: ["c-mot", "Nota de crédito: solo el otro sistema"] };
+  const chipNc = (r) => { const x = r.nc?.mostrador ? NC_RES[r.nc.resultado] ?? ["", "Devuelta"] : null; return x ? ` <span class="chip ${x[0]}">${x[1]}</span>` : ""; };
+  const ncMos = (r) => { const a = r.nc?.mostrador; return !a ? "" : `<div class="prb-nc">${a.emite ? `<div class="peq">Nota de crédito ${esc(a.letra ?? "")}${a.parcial ? " parcial" : ""}</div><div><b>Total ${factPesos(a.total)}</b></div>` : `<div class="peq">No haría nota de crédito: ${esc(a.motivo ?? "")}</div>`}</div>`; };
+  const ncOtro = (r) => { if (!r.nc?.mostrador) return ""; const o = r.nc.otro; return `<div class="prb-nc">${o ? `<div class="peq">Nota de crédito ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")} del ${esc(o.fecha ?? "")}</div><div><b>Total ${factPesos(o.total)}</b></div>` : `<div class="peq">Todavía no aparece ninguna nota de crédito suya en ARCA.</div>`}</div>`; };
+  const ncPie = (r) => r.nc?.mostrador ? `<div class="peq" style="margin-top:6px"><b>Devolución:</b> al comprador le devolvieron ${factPesos(r.nc.devuelto)}${r.nc.dev_at ? ` el ${hm(r.nc.dev_at)}` : ""}.${r.nc.explicacion ? ` ${esc(r.nc.explicacion)}.` : ""}</div>` : "";
+  const vis = f === "nc" ? conNc : f === "coinciden" ? coinc : f === "esperan" ? todas.filter((r) => r.resultado === "esperando") : f === "dif" ? dif : dif.filter((r) => r.motivo === f);
   const mos = (r) => { const m = r.mostrador ?? {}; return m.emite ? `Factura ${esc(m.letra)}<small>${factPesos(m.total)}${m.condicion ? ` · ${esc(m.condicion)}` : ""}</small>` : `No factura<small>${esc(m.motivo ?? "")}</small>`; };
   const otro = (r) => { const o = r.otro; return o ? `Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")}<small>${factPesos(o.total)}${o.condicion ? ` · ${esc(o.condicion)}` : ""}</small>` : `<span class="mut">Sin factura subida</span>`; };
   const chip = (r) => r.resultado === "coincide" ? `<span class="chip c-ok">Coincide</span>` : r.resultado === "esperando" ? `<span class="chip">Esperando</span>` : r.veredicto === "mostrador" ? `<span class="chip c-ok">Mostrador bien</span>` : `<span class="chip c-mot">Revisar</span>`;
   const comprador = (r) => r.mostrador?.comprador ? esc(r.mostrador.comprador) : "Consumidor final";
   const detalle = (r) => { const m = r.mostrador ?? {}, o = r.otro;
-    return `<tr class="prb-det" data-prbd="${esc(r.ref)}" hidden><td colspan="6"><div class="prb-vs"><div><b>Mostrador haría</b> <span class="chip">Prueba: no enviada a ARCA</span>${m.emite ? `<div class="peq">Factura ${esc(m.letra)} · ${esc(m.condicion ?? "")}</div>${(m.items ?? []).map((i) => `<div class="peq">${i.c !== 1 ? `${num(i.c)} × ` : ""}${esc(i.d)} · ${factPesos(i.s)}</div>`).join("")}<div><b>Total ${factPesos(m.total)}</b></div>` : `<div class="peq">${esc(m.motivo ?? "No factura")}</div>`}</div>
-      <div><b>El otro sistema hizo</b>${o ? `<div class="peq">Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")} del ${esc(o.fecha ?? "")} · ${esc(o.condicion ?? "")}</div>${Number(o.descuento) ? `<div class="peq">Descuento ${factPesos(o.descuento)}</div>` : ""}<div><b>Total ${factPesos(o.total)}</b></div>${o.nc ? `<div class="peq">Nota de crédito ${String(o.nc.pv).padStart(5, "0")}-${String(o.nc.numero).padStart(8, "0")} por ${factPesos(o.nc.total)}</div>` : ""}` : `<div class="peq">No subió ninguna factura a la venta.</div>`}</div></div>
+    return `<tr class="prb-det" data-prbd="${esc(r.ref)}" hidden><td colspan="6"><div class="prb-vs"><div><b>Mostrador haría</b> <span class="chip">Prueba: no enviada a ARCA</span>${m.emite ? `<div class="peq">Factura ${esc(m.letra)} · ${esc(m.condicion ?? "")}</div>${(m.items ?? []).map((i) => `<div class="peq">${i.c !== 1 ? `${num(i.c)} × ` : ""}${esc(i.d)} · ${factPesos(i.s)}</div>`).join("")}<div><b>Total ${factPesos(m.total)}</b></div>` : `<div class="peq">${esc(m.motivo ?? "No factura")}</div>`}${ncMos(r)}</div>
+      <div><b>El otro sistema hizo</b>${o ? `<div class="peq">Factura ${esc(o.letra)} ${String(o.pv).padStart(5, "0")}-${String(o.numero).padStart(8, "0")} del ${esc(o.fecha ?? "")} · ${esc(o.condicion ?? "")}</div>${Number(o.descuento) ? `<div class="peq">Descuento ${factPesos(o.descuento)}</div>` : ""}<div><b>Total ${factPesos(o.total)}</b></div>${o.nc ? `<div class="peq">Nota de crédito ${String(o.nc.pv).padStart(5, "0")}-${String(o.nc.numero).padStart(8, "0")} por ${factPesos(o.nc.total)}</div>` : ""}` : `<div class="peq">No subió ninguna factura a la venta.</div>`}${ncOtro(r)}</div></div>${ncPie(r)}
       <div class="peq mut" style="margin-top:6px">${r.mostrador?.cobros?.length > 1 ? `Cobros ${esc(r.mostrador.cobros.join(" y "))}` : `Cobro ${esc(String(r.ref))}`} · venta ${esc(String(r.orden ?? ""))}</div></td></tr>`; };
   const filas = vis.slice(0, S.factPruebaVer);
   const motBtn = (k, t, n, extra = "") => `<button type="button" class="prb-mot${f === k ? " on" : ""}" data-prbf="${k}"><span>${t}${extra}</span><b>${num(n)}</b></button>`;
@@ -8629,10 +8636,10 @@ function factPruebaPintar() {
       <div class="panel"><div style="font-weight:600;margin-bottom:8px">Por qué son distintas</div><div class="prb-mots">
         ${motBtn("dif", "Todas las diferencias", dif.length)}
         ${Object.keys(PRUEBA_MOT).filter((k) => porMot[k]).map((k) => motBtn(k, PRUEBA_MOT[k], porMot[k], k === "cupon" ? ` <span class="chip c-ok">Mostrador bien</span>` : "")).join("")}
-        ${motBtn("coinciden", "Las que coinciden", coinc.length)}${esperan ? motBtn("esperan", "Esperando la otra factura", esperan) : ""}</div></div>
+        ${conNc.length ? motBtn("nc", "Ventas devueltas (notas de crédito)", conNc.length) : ""}${motBtn("coinciden", "Las que coinciden", coinc.length)}${esperan ? motBtn("esperan", "Esperando la otra factura", esperan) : ""}</div></div>
     </div>
     <div class="panel" style="padding:6px 8px 12px">${vis.length ? `<div style="overflow-x:auto"><table class="tabla apilable prb-t"><thead><tr><th>Cobro</th><th>Venta</th><th>Mostrador haría</th><th>El otro sistema hizo</th><th>Por qué</th><th></th></tr></thead><tbody>
-      ${filas.map((r) => `<tr class="prb-fila" data-prb="${esc(r.ref)}"><td data-l="Cobro">${hm(r.cobro_at)}</td><td data-l="Venta">${esTN(r) ? `<span class="chip" style="background:var(--tn-2,#E8E9FA);color:var(--tn,#3B3FB6)">Tiendanube</span> Pedido ${esc(String(r.orden).slice(1))}` : esc(String(r.orden ?? ""))}<small>${comprador(r)}</small></td><td data-l="Mostrador">${mos(r)}</td><td data-l="Otro sistema">${otro(r)}</td><td data-l="Por qué">${esc(r.explicacion ?? (r.resultado === "coincide" ? "Igual en los dos" : ""))}</td><td>${chip(r)}</td></tr>${detalle(r)}`).join("")}
+      ${filas.map((r) => `<tr class="prb-fila" data-prb="${esc(r.ref)}"><td data-l="Cobro">${hm(r.cobro_at)}</td><td data-l="Venta">${esTN(r) ? `<span class="chip" style="background:var(--tn-2,#E8E9FA);color:var(--tn,#3B3FB6)">Tiendanube</span> Pedido ${esc(String(r.orden).slice(1))}` : esc(String(r.orden ?? ""))}<small>${comprador(r)}</small></td><td data-l="Mostrador">${mos(r)}</td><td data-l="Otro sistema">${otro(r)}</td><td data-l="Por qué">${esc(r.explicacion ?? (r.resultado === "coincide" ? "Igual en los dos" : ""))}</td><td>${chip(r)}${chipNc(r)}</td></tr>${detalle(r)}`).join("")}
       </tbody></table></div>` : `<div class="vacio">${f === "dif" ? "No hay diferencias." : "No hay ventas en este grupo."}</div>`}
       <div class="prb-pie"><span class="peq mut">Mostrando ${num(filas.length)} de ${num(vis.length)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${vis.length > filas.length ? `<button class="btn lin chico" id="prbMas" type="button">Ver más</button>` : ""}<button class="btn lin chico" id="prbXls" type="button">Descargar en Excel</button></span></div></div>
     <div class="panel" style="margin-top:14px"><div style="font-weight:600">${empezo ? "Mostrador ya está facturando" : abierta ? "Cuando decidas dejar el otro sistema" : termino ? "La prueba terminó" : `El ${fd(pr.hasta)}, al terminar la prueba`}</div>
@@ -12767,7 +12774,9 @@ async function cargarFotosP(emp) {
   // Las fotos y los datos del equipo quedan guardados: al abrir la app ya están, sin esperar al servidor
   const claveE = BOVEDA.clave("equipo", emp, "fotos");
   if (primera) { const g = await BOVEDA.sacar(claveE); if (g && !FOTOS_P.porNombre.size) aplicarFotosP(g); }
-  const r = await api("chat_fotos", { cliente_id: emp }).catch(() => null); if (!r) return;
+  const r = await api("chat_fotos", { cliente_id: emp }).catch(() => null);
+  // Si el servidor no respondió, se vuelve a pedir en unos 40 segundos (no a los 10 minutos): si no, queda el globito con iniciales
+  if (!r) { FOTOS_P.at = Date.now() - 560_000; return; }
   BOVEDA.poner(claveE, r);
   aplicarFotosP(r);
 }
