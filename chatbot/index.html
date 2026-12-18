@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180115";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612180304";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1942,6 +1942,9 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .burbujas .b{position:relative}.burbujas .b.b-con-fto{margin-right:50px;max-width:calc(78% - 50px)}
 .b-fto{position:absolute;right:-52px;top:0}.b-fto .av{width:42px;height:42px;font-size:14px}
 .por-av{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}.por-av .av{width:36px;height:36px;font-size:13px}p .por-av{margin-right:8px}
+/* Conversación mostrada desde el teléfono mientras llega lo nuevo */
+.m-chat.actualizando .chat-cab{position:relative}
+.m-chat.actualizando .chat-cab::after{content:"Actualizando…";position:absolute;right:12px;bottom:1px;font-size:11px;color:var(--piz)}
 /* Deslizar para responder */
 .ch-msjs .ch-b{touch-action:pan-y}.ch-b.deslizando{will-change:transform}
 .ch-desl{position:fixed;z-index:60;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,20,26,.18);color:#fff;opacity:0;pointer-events:none;transform:scale(0)}
@@ -2342,7 +2345,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612180115"></script>
+<script src="skins/skins.js?v=202612180304"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2704,6 +2707,7 @@ $("#fCodigo").onsubmit = async (e) => {
 async function entrarUsuario() {
   S.modo = "usuario"; S.clienteId = "";
   S.yo = await api("yo"); aplicarVistas(S.yo?.vistas);
+  BOVEDA.de("uid", S.yo?.usuario?.id);   // si en este teléfono entró otra persona, lo guardado de la anterior se borra
   // Dos links: el de clientes y operadores, y el del dueño de la app. Cada uno manda al otro a quien no corresponde
   // (la sesión es la misma, así que entra directo).
   const link = window.MOSTRADOR_LINK;
@@ -2742,6 +2746,7 @@ function elegirCliente(id) {
   // Mientras se cargan los datos de la otra empresa, la pantalla anterior deja de refrescarse sola (si no, por ejemplo
   // Despacho se pedía con la empresa nueva y decía «Tu empresa no tiene contratado Despacho»)
   dejarPantalla();
+  BOVEDA.de("emp", id);   // lo guardado en el teléfono es de una persona y un negocio: al cambiar, se borra
   try { localStorage.setItem("mostrador_cliente_sel", id); } catch {}
 }
 const inicio = () => esOp() ? (() => { const ok = vistasPermitidas(); return ["hoy", "bandeja", "mensajes", "despacho", "devoluciones", "chat", "calendario", "numeros"].find((v) => ok.has(v)) ?? [...ok].find((v) => v !== "misnotif") ?? "sin_permisos"; })() : S.rol === "cliente" && !modsActuales().has("preguntas") && modsActuales().has("mensajes") ? "mensajes" : S.rol === "admin" && !S.soporte ? "plataforma" : (S.rol === "cliente" || S.soporte) && modsActuales().has("facturacion") && !modsActuales().has("preguntas") && !modsActuales().has("mensajes") ? "facturacion" : "hoy";
@@ -2762,6 +2767,55 @@ function armarSelector() {
   sel.onchange = async () => { elegirCliente(sel.value); S.filtros.cuenta_id = ""; S.confCta = ""; await recargar(); armarNav(); ir(inicio()); };
 }
 
+// ================= BÓVEDA: datos guardados en el teléfono, cifrados =================
+// Sirve para abrir pantallas al instante con lo último que se vio, mientras por detrás se trae lo nuevo.
+// Todo se cifra (AES-GCM de 256 bits) con una llave que guarda el navegador y que la app puede usar pero no leer ni copiar:
+// quien abra el archivo ve solo bytes sin sentido. Se borra al salir, al cambiar de persona o de negocio y al perder el acceso.
+// Se guarda poco: lo reciente de cada pantalla, y nada con más de 7 días. Nunca datos fiscales de compradores.
+const BOVEDA = (() => {
+  const BASE = "mostrador_boveda", DIAS = 7 * 86400000, TOPE = 40;
+  let dbp = null, llave = null, cola = Promise.resolve(), podado = false;
+  const abrir = () => dbp ??= new Promise((ok, mal) => { const r = indexedDB.open(BASE, 1); r.onupgradeneeded = () => { r.result.createObjectStore("llave"); r.result.createObjectStore("datos"); }; r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); r.onblocked = () => mal(new Error("bloqueada")); });
+  const tx = async (alm, modo, f) => { const db = await abrir(); return new Promise((ok, mal) => { const t = db.transaction(alm, modo), q = f(t.objectStore(alm)); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => mal(t.error); }); };
+  const laLlave = async () => {
+    if (llave) return llave;
+    let k = await tx("llave", "readonly", (a) => a.get("k"));
+    if (!k) { k = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); await tx("llave", "readwrite", (a) => a.put(k, "k")); }
+    return llave = k;
+  };
+  // Una operación a la vez, y ninguna falla hacia afuera: si el teléfono no deja guardar, la app sigue como antes
+  const enCola = (f, falla = null) => (cola = cola.then(f).catch(() => falla));
+  const borrarYa = () => new Promise((ok) => { llave = null; podado = false; const viejo = dbp; dbp = null; (viejo ?? Promise.resolve(null)).then((db) => db?.close()).catch(() => {}).finally(() => { const r = indexedDB.deleteDatabase(BASE); r.onsuccess = r.onerror = r.onblocked = () => ok(true); }); });
+  const podar = async () => {
+    const filas = []; await tx("datos", "readonly", (a) => { a.openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { filas.push([c.key, c.value?.t ?? 0]); c.continue(); } }; });
+    const viejas = filas.filter(([, t]) => Date.now() - t > DIAS).map(([k]) => k), resto = filas.filter(([, t]) => Date.now() - t <= DIAS).sort((x, y) => y[1] - x[1]).slice(TOPE).map(([k]) => k);
+    if (viejas.length || resto.length) await tx("datos", "readwrite", (a) => { for (const k of [...viejas, ...resto]) a.delete(k); });
+  };
+  return {
+    // De quién es lo guardado: si cambia la persona o el negocio, se borra todo antes de seguir
+    // Se anotan por separado la persona ("uid") y el negocio ("emp") dueños de lo guardado.
+    de: (que, valor) => enCola(async () => {
+      if (!valor) return;
+      const m = await tx("llave", "readonly", (a) => a.get(que));
+      if (m && m !== valor) await borrarYa();
+      await tx("llave", "readwrite", (a) => a.put(valor, que));
+    }),
+    poner: (clave, dato) => enCola(async () => {
+      const k = await laLlave(), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(dato)));
+      await tx("datos", "readwrite", (a) => a.put({ iv, ct, t: Date.now() }, clave));
+      if (!podado) { podado = true; await podar(); }
+    }),
+    sacar: (clave) => enCola(async () => {
+      const x = await tx("datos", "readonly", (a) => a.get(clave));
+      if (!x || Date.now() - x.t > DIAS) return null;
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: x.iv }, await laLlave(), x.ct)));
+    }),
+    borrar: () => enCola(borrarYa),
+  };
+})();
+try { sb.auth.onAuthStateChange?.((ev) => { if (ev === "SIGNED_OUT") BOVEDA.borrar(); }); } catch {}
+
 let saliendo = false;
 async function salir() {
   if (saliendo) return; saliendo = true;
@@ -2769,6 +2823,7 @@ async function salir() {
   pararAvisos();
   try { const s = await suscripcionActual(); if (s) { await api("push_baja", { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
   saliendo = false;
+  BOVEDA.borrar();
   sb.auth.signOut();
   S = { ...S, clave: "", rol: null, res: null, yo: null, clienteId: "", soporte: "", empSel: "", platEmp: "", plat: null };
   pintarSoporte();
@@ -3128,6 +3183,7 @@ async function recargar() {
     // El operador ve solo lo que tiene habilitado; si tiene pantallas del administrador, se carga además el resumen de ese negocio
     const rolAntes = S.rol;
     S.yo = await api("yo"); aplicarVistas(S.yo?.vistas);
+  BOVEDA.de("uid", S.yo?.usuario?.id);   // si en este teléfono entró otra persona, lo guardado de la anterior se borra
     if (S.clienteId && !clienteYo(S.clienteId)) { elegirCliente(S.yo.clientes.length > 1 ? "*" : S.yo.clientes[0]?.id); armarSelector(); S.rol = rolAntes; }
     S.res = { cuentas: [], clientes: S.yo.clientes, stats: {}, sitios: [] };
     const ops = opsOp();
@@ -12460,17 +12516,33 @@ VISTAS.chat = async () => {
   if (S.chatCitas) abrirCitas(); else if (S.chatId) abrirChat(S.chatId);
 };
 async function cargarChats() {
-  const emp = empChat(); const r = await api("chat_lista", { cliente_id: emp }).catch((e) => ({ error: e.message }));
+  const emp = empChat(); let llego = false;
+  const pedido = api("chat_lista", { cliente_id: emp }).catch((e) => ({ error: e.message })).finally(() => { llego = true; });
+  // Mientras responde el servidor se muestra la lista guardada en el teléfono
+  if (S.chatListaEmp !== emp) {
+    const g = await BOVEDA.sacar(`chats|${emp}`);
+    if (g && !llego && S.tab === "chat" && $("#chLista")) { S.chatEq = g.equipo; S.chatYo = g.yo; S.chatListaDatos = g; S.chatListaEmp = emp; pintarListaChats(); enlazarListaChats(); }
+  }
+  const r = await pedido;
   if (S.tab !== "chat" || !$("#chLista")) return;
-  if (r.error) { $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`; return; }
+  if (r.error) {
+    // Sin acceso (ya no es del equipo, se le quitó el chat): lo guardado se borra en el momento
+    if (navigator.onLine && !/tiempo|tard|conexi|internet|red\b|fetch|network/i.test(r.error)) { BOVEDA.borrar(); S.chatListaEmp = null; $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`; }
+    else if (S.chatListaEmp !== emp) $("#chLista").innerHTML = `<p class="mut" style="padding:16px">${esc(r.error)}</p>`;
+    return;
+  }
   S.chatEq = r.equipo; S.chatYo = r.yo;
-  S.chatListaDatos = r;
+  S.chatListaDatos = r; S.chatListaEmp = emp;
+  BOVEDA.poner(`chats|${emp}`, r);
   pintarListaChats();
+  enlazarListaChats();
+  if (hayBusChat()) buscarChats();
+}
+function enlazarListaChats() {
   $("#chLista").onclick = (e) => {
     const bm = e.target.closest("[data-cbmsj]");
     if (bm) { const m = S.chatBus.res.mensajes[Number(bm.dataset.cbmsj)]; S.chatBus.ver = { chat: m.chat_id, id: m.id }; abrirChat(m.chat_id); return; }
     const b = e.target.closest("[data-chat],[data-citas]"); if (!b) return; if (S.chatBus) S.chatBus.ver = null; if (b.dataset.citas) abrirCitas(); else abrirChat(Number(b.dataset.chat)); };
-  if (hayBusChat()) buscarChats();
 }
 // Lista de chats como la pantalla principal de WhatsApp: búsqueda, filtros (Todos, No leídos, Grupos) y globito verde
 // ---------- Buscador del chat: en todos los mensajes, con filtros (quién, fecha, chat, tipo, menciones) ----------
@@ -12766,9 +12838,12 @@ async function abrirChat(id) {
     const ver = S.chatBus?.ver?.chat === id ? S.chatBus.ver.id : null;
     const r = await api("chat_mensajes", { cliente_id: empChat(), chat_id: id, desde_id: st.ultimo || null, ver_id: !st.ultimo ? ver : null }).catch((e) => ({ error: e.message }));
     if (S.chatId !== id || !$("#chMsjs")) return;
-    if (r.error) { if (!st.ultimo) $("#chMsjs").innerHTML = `<p class="mut">${esc(r.error)}</p>`; }
+    if (r.error) { if (!st.ultimo && !st.deBoveda) $("#chMsjs").innerHTML = `<p class="mut">${esc(r.error)}</p>`; }
     else {
       const primera = !st.ultimo;
+      // Lo que se mostró desde el teléfono se reemplaza por lo que manda el servidor
+      if (primera && st.deBoveda) { st.msjs = []; st.deBoveda = false; $("#chMsjs")?.closest(".m-chat")?.classList.remove("actualizando"); }
+      const reacAntes = JSON.stringify(st.reac ?? {});
       st.chat = r.chat; st.miembros = r.miembros; if (r.reacciones) st.reac = r.reacciones;
       // Nunca agregar dos veces el mismo mensaje
       const ya = new Set(st.msjs.map((m) => m.id)), nuevos = r.mensajes.filter((m) => !ya.has(m.id));
@@ -12785,11 +12860,28 @@ async function abrirChat(id) {
       pintar(primera || bajar);
       if (S.chatBus?.ver?.chat === id) marcarBusquedaChat(id, primera);
       if (r.mensajes.length) { setTimeout(contarChat, 300); }
+      // Lo reciente de la conversación queda guardado, cifrado, para abrirla al instante la próxima vez
+      if (!ver && (primera || nuevos.length || reacAntes !== JSON.stringify(st.reac ?? {}))) {
+        const ult = st.msjs.slice(-60), ids = new Set(ult.map((m) => String(m.id)));
+        BOVEDA.poner(`chat|${empChat()}|${id}`, { chat: st.chat, miembros: st.miembros, msjs: ult, reac: Object.fromEntries(Object.entries(st.reac ?? {}).filter(([k]) => ids.has(k))) });
+      }
     }
     S.chatTimer = setTimeout(traer, RT.ok ? 30000 : document.hidden ? 15000 : 3000);
   };
   S.chatTraer = traer;
   tx.addEventListener("focus", () => { setTimeout(altoChat, 50); setTimeout(altoChat, 350); });
+  // Primero lo guardado en el teléfono (si hay), y enseguida lo del servidor
+  if (!(S.chatBus?.ver?.chat === id)) {
+    const g = await BOVEDA.sacar(`chat|${empChat()}|${id}`);
+    if (g?.msjs?.length && S.chatId === id && !st.ultimo && $("#chMsjs")) {
+      st.chat = g.chat; st.miembros = g.miembros ?? []; st.msjs = g.msjs; st.reac = g.reac ?? {}; st.deBoveda = true;
+      $("#chNom").textContent = g.chat.nombre; if ($("#chAv")) $("#chAv").innerHTML = avatar(g.chat.nombre, g.chat.tipo);
+      $("#chMsjs").classList.toggle("grupo", g.chat.tipo !== "directo");
+      $("#chMiem").textContent = g.chat.tipo === "directo" ? "" : st.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
+      $("#chMsjs").closest(".m-chat")?.classList.add("actualizando");
+      pintar(true);
+    }
+  }
   await traer(true);
   tx.focus();
 }
