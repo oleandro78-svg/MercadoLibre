@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612190253";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612192334";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1972,6 +1972,8 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .por-av{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}.por-av .av{width:36px;height:36px;font-size:13px}p .por-av{margin-right:8px}
 /* Conversación mostrada desde el teléfono mientras llega lo nuevo */
 .bv-act{position:relative}
+body[data-ds-viejo] #dsImp,body[data-ds-viejo] .ds-imp button,body[data-ds-viejo] #dsAcc,body[data-ds-viejo] #dsLista button,body[data-ds-viejo] #dsLista input{pointer-events:none;opacity:.55}
+body[data-ds-viejo] #dsLista{position:relative}body[data-ds-viejo] #dsLista::before{content:"Actualizando… en un momento vas a poder imprimir y marcar.";display:block;font-size:12.5px;color:var(--piz);padding:0 2px 8px}
 .bv-act::after{content:"Actualizando…";position:absolute;right:12px;bottom:1px;font-size:11px;line-height:1.2;color:var(--piz);pointer-events:none}
 /* Mensaje en la cola de envío (sin conexión) */
 .msj-cola{all:unset;cursor:pointer;display:block;margin-top:2px;font-size:11.5px;color:var(--wa-meta-sale,var(--piz));text-decoration:underline;text-align:right}
@@ -2408,7 +2410,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612190253"></script>
+<script src="../chatbot/skins/skins.js?v=202612192334"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2825,6 +2827,26 @@ async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir 
   const r = await pedir();
   if (r != null) { const x = resumir(r); MEM_INST.set(clave, x); if (MEM_INST.size > 60) MEM_INST.delete(MEM_INST.keys().next().value); BOVEDA.poner(clave, x, vence?.(r) ?? null); }
   return r;
+}
+// Para las listas que arman toda la pantalla (Despacho, Devoluciones, Reclamos): lo guardado de la última vez y cómo guardarlo.
+// La copia que queda en el teléfono va sin datos personales del comprador y sin importes.
+async function listaGuardada(clave, entrada) {
+  if (!entrada) return null;
+  const g = MEM_INST.get(clave) ?? await BOVEDA.sacar(clave);
+  return g == null ? null : JSON.parse(JSON.stringify(g));
+}
+function listaGuardar(clave, dato) {
+  if (dato == null) return;
+  const x = sinImportes(sinPersonales(dato));
+  MEM_INST.set(clave, x); if (MEM_INST.size > 60) MEM_INST.delete(MEM_INST.keys().next().value);
+  BOVEDA.poner(clave, x);
+}
+function sinImportes(x) {
+  if (Array.isArray(x)) return x.map(sinImportes);
+  if (!x || typeof x !== "object") return x;
+  const o = {};
+  for (const [k, v] of Object.entries(x)) { if (/^(total|precio|price|monto|amount|importe|costo)$|_(monto|amount|importe|precio|price|total|costo)$|^(monto|importe|precio|total)_/i.test(k)) continue; o[k] = sinImportes(v); }
+  return o;
 }
 // Repite una carga cuando la persona no está escribiendo en la pantalla (para no pisarle lo que escribe); prueba hasta 5 veces
 function repetirLibre(f, vez = 0) {
@@ -3454,6 +3476,8 @@ function lugGuardar() {
   try { localStorage.setItem(LUG, JSON.stringify(g)); } catch {}
 }
 addEventListener("pagehide", lugGuardar);
+// Recepción de una devolución: cada cosa que se toca o escribe actualiza el borrador guardado en el teléfono
+for (const ev of ["click", "input", "change"]) document.addEventListener(ev, (e) => { if (S.devId && S.tab === "devoluciones" && e.target.closest?.("#main") && !e.target.closest("#recBorr, #recEnv")) S.devBorr?.(); }, true);
 document.addEventListener("visibilitychange", () => { if (document.hidden) lugGuardar(); });
 // Cuánto tiempo vale «volver a donde estaba» (lo fija el dueño de la app; 0 = abrir siempre en Inicio)
 const volverMs = () => { const m = Number(S.yo?.volver_min ?? 30); return (Number.isFinite(m) ? m : 30) * 60000; };
@@ -14151,12 +14175,16 @@ function enlazarPvTabs() {
   $("#main .pv-tabs").onclick = (e) => { const b = e.target.closest("[data-pv]"); if (b && b.dataset.pv !== S.pvTab) { S.pvTab = b.dataset.pv; S.pvRec = null; VISTAS.devoluciones(); } };
 }
 const fechaRec = (f) => f ? cuandoPlazo(f) : "";
-async function vistaReclamos() {
+async function vistaReclamos(entrada = false) {
   const emp = empRec();
-  $("#main").innerHTML = posventaTabs() + `<p class="mut">${buscandoTxt("Buscando reclamos")}</p>`; enlazarPvTabs();
+  const kRc = BOVEDA.clave("reclamos", emp);
+  const guardada = S.pvRec ? null : await listaGuardada(kRc, entrada);
+  if (!guardada) { $("#main").innerHTML = posventaTabs() + `<p class="mut">${buscandoTxt("Buscando reclamos")}</p>`; enlazarPvTabs(); }
   if (S.pvRec) return detalleReclamoPV(S.pvRec);
-  const [r] = await Promise.all([seguro(() => api("posventa_reclamos", { cliente_id: emp })), etqCargar(emp)]);
+  const [r] = guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("posventa_reclamos", { cliente_id: emp })), etqCargar(emp)]);
   if (!r || S.tab !== "devoluciones" || S.pvTab !== "reclamos" || S.devId || S.pvRec) return;
+  if (guardada) setTimeout(() => repetirLibre(() => { if (S.tab === "devoluciones" && S.pvTab === "reclamos" && !S.devId && !S.pvRec) vistaReclamos(); }), 0);
+  else listaGuardar(kRc, r);
   S.pvRecs = Object.fromEntries([...r.abiertos, ...r.cerrados].map((x) => [x.conv, x]));
   S.rcFil ??= "abiertos";
   const resp = r.abiertos.filter((x) => x.responder);
@@ -14214,19 +14242,25 @@ async function detalleReclamoPV(id) {
   await cargarReclamo(id);
 }
 VISTAS.devoluciones = async () => {
+  const entrada = !!S.entrada; S.entrada = false;
   if (S.devId) return detalleDevolucion(S.devId);
   // Solo las secciones de Posventa que la persona tiene asignadas
   { const m = modsActuales(), ok = [["reclamos", "reclamos"], ["devoluciones", "devoluciones"], ["flex", "mensajes"], ["full", "retiros_full"]].filter(([, k]) => m.has(k)).map(([t]) => t);
     if (verPorPub() && (m.has("reclamos") || m.has("devoluciones"))) ok.push("porpub");
     if (!ok.includes(S.pvTab)) S.pvTab = ok[0] ?? "devoluciones"; }
-  if (S.pvTab === "reclamos") return vistaReclamos();
+  if (S.pvTab === "reclamos") return vistaReclamos(entrada);
   if (S.pvTab === "porpub") return vistaPorPub();
   if (S.pvTab === "flex") return VISTAS.flex_dev();
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Posventa</h1><p>Elegí un cliente.</p></div></div>`; return; }
   const per = perDevCerradas();
   S.frEmp = emp;
-  const [r, fr] = await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
+  // Al entrar se muestra la lista guardada en el teléfono y enseguida la real. Retiros de Full no se guarda (es stock).
+  const kDev = BOVEDA.clave("devoluciones", emp, per.desde ?? "", per.hasta ?? "");
+  const guardada = S.pvTab === "full" ? null : await listaGuardada(kDev, entrada);
+  if (guardada) await etqCargar(emp);
+  const [r, fr] = guardada ? [guardada, null] : await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
+  if (!guardada) listaGuardar(kDev, r);
   if (fr) S.fullRet = fr;
   const lista = r.devoluciones.map((d) => ({ ...d, est: estadoDev(d) })).filter((d) => !S.recMio || d.es_mia);
   const n = (g) => lista.filter((d) => d.est.grupo === g).length;
@@ -14243,6 +14277,7 @@ VISTAS.devoluciones = async () => {
     <div class="rec-lista">${S.recFil === "full" ? fullRetirosHTML(S.fullRet) : lista.map((d) => `<button type="button" class="rec-it" data-id="${d.claim_id}" data-g="${d.est.grupo}" ${busAttr(d.comprador, d.item_titulo, d.orden_id, d.claim_id, d.extra?.pack_id, d.extra?.envio_id, d.envio_id, d.tracking)}>${etqFilaHTML(etqPartes("devoluciones", d, etqConfig("devoluciones", emp)))}</button>`).join("")
       + `<div class="panel vacio rc-vacio" hidden><b>${S.recFil === "revisar" ? "No hay devoluciones esperando revisión" : "No hay nada acá"}</b>${S.recFil === "revisar" ? "Cuando llegue una, te avisamos al celular." : ""}</div>`}</div>`;
   enlazarPvTabs();
+  if (guardada) { BOVEDA.marca($("#main .rec-lista"), true); setTimeout(() => repetirLibre(() => { if (S.tab === "devoluciones" && !S.devId && !["reclamos", "porpub", "flex"].includes(S.pvTab)) VISTAS.devoluciones(); }), 0); }
   if (S.pvTab === "full") $("#recFil")?.remove(); else $('#recFil [data-f="full"]')?.remove();
   escucharClientes(() => VISTAS.devoluciones());
   // Buscador: en Devoluciones busca en todas (no solo en el filtro elegido); en Full, por publicación o venta
@@ -14429,6 +14464,22 @@ async function detalleDevolucion0(id) {
   const despFotos = (r.despacho ?? []).flatMap((x) => x.fotos ?? []).filter((f) => f.url);
   const despNota = (r.despacho ?? []).map((x) => x.nota).filter(Boolean).join(" · ");
   st.tiene ??= rv?.tiene ?? {};
+  // Lo que se va cargando queda guardado en el teléfono: si la app se cierra a mitad de la revisión, no se pierde.
+  // Vale si es más nuevo que lo último que guardó el servidor.
+  const kBorr = BOVEDA.clave("borrador", "devolucion", id);
+  { const g = await BOVEDA.sacar(kBorr);
+    if (S.tab !== "devoluciones" || S.devId !== id) return;
+    if (g?.st && (!rv?.updated_at || g.at > Date.parse(rv.updated_at))) {
+      const antes = JSON.stringify([st.resultado, st.motivo, st.descripcion, st.tiene, st.fotos.length]);
+      const urls = new Set(st.fotos.map((f) => f?.path ?? f?.url ?? JSON.stringify(f)));
+      Object.assign(st, { resultado: g.st.resultado ?? st.resultado, motivo: g.st.motivo ?? st.motivo, descripcion: g.st.descripcion || st.descripcion, tiene: { ...st.tiene, ...(g.st.tiene ?? {}) },
+        fotos: [...st.fotos, ...(g.st.fotos ?? []).filter((f) => !urls.has(f?.path ?? f?.url ?? JSON.stringify(f)))] });
+      if (antes !== JSON.stringify([st.resultado, st.motivo, st.descripcion, st.tiene, st.fotos.length])) setTimeout(() => aviso("Recuperamos lo que habías cargado en este dispositivo"), 400);
+    }
+  }
+  let tBorr = [];
+  const guardarBorr = () => { tBorr.forEach(clearTimeout); tBorr = [600, 5000].map((ms) => setTimeout(() => { if (S.tab === "devoluciones" && S.devId === id) BOVEDA.poner(kBorr, { at: Date.now(), st: JSON.parse(JSON.stringify(st)) }); }, ms)); };
+  S.devBorr = guardarBorr;
   const cajaTxt = (p) => p ? `${[p.largo, p.ancho, p.alto].filter(Boolean).join(" × ")} cm${p.peso_g ? ` · ${num(Math.round(p.peso_g / 100) / 10)} kg` : ""}` : "";
   const enviadoHtml = `<section class="panel env" aria-labelledby="envT"><h2 id="envT" class="rec-h" style="margin-top:0">Cómo se envió</h2>
       ${despFotos.length ? `<div class="env-fotos" role="list">${despFotos.map((f, i) => `<button type="button" role="listitem" class="env-f" data-ver="${i}"><img src="${esc(f.url ?? "")}" alt="Foto ${i + 1} del despacho" loading="lazy"></button>`).join("")}</div>
@@ -14533,6 +14584,7 @@ async function detalleDevolucion0(id) {
       b.disabled = true;
       const x = await seguro(() => api("devolucion_guardar", registrar() && enviar ? { id, registrar: true, revision: st } : { id, enviar, revision: st }));
       if (x) FOTOS.at = 0; // la revisión quedó guardada o enviada: ya se puede actualizar la app
+      if (x) { tBorr.forEach(clearTimeout); tBorr = []; BOVEDA.quitar(kBorr); }   // ya está en el servidor: el borrador del teléfono sobra
       b.disabled = false;
       if (!x) return;
       aviso(x.estado === "registrada" ? "Quedó registrado cómo llegó" : x.estado === "enviada" ? (st.resultado === "falla" ? "Problema informado a MercadoLibre" : "Confirmado a MercadoLibre") : x.estado === "para_aprobar" ? "Mandada a aprobar" : "Guardada");
@@ -15579,10 +15631,18 @@ function fdConfirmar(emp) {
 VISTAS.despacho = async (op = {}) => {
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Despacho</h1><p>Elegí un cliente.</p></div></div>`; return; }
-  if (!op.rapido) { S.dsSel = new Set(); $("#main").innerHTML = `<div class="cabecera"><div><h1>Despacho</h1><p>${buscandoTxt("Buscando lo que hay que despachar")}</p></div></div>`; }
+  // Al ENTRAR se muestra primero la lista guardada en el teléfono y enseguida se trae la real (op.dePaso). Mientras se ve la guardada
+  // no se puede imprimir ni marcar nada: una venta pudo cancelarse o despacharse desde otro lado.
+  const entrada = !!S.entrada && !op.rapido && !op.dePaso; S.entrada = false;
+  const kDs = BOVEDA.clave("despacho", emp);
+  const guardada = await listaGuardada(kDs, entrada);
+  if (!op.rapido && !op.dePaso) { S.dsSel = new Set(); if (!guardada) $("#main").innerHTML = `<div class="cabecera"><div><h1>Despacho</h1><p>${buscandoTxt("Buscando lo que hay que despachar")}</p></div></div>`; }
   const scroll = window.scrollY, foco = document.activeElement?.id;
-  const [d] = await Promise.all([seguro(() => api("despacho_lista", { cliente_id: emp, rapido: !!op.rapido })), etqCargar(emp)]);
+  const [d] = guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("despacho_lista", { cliente_id: emp, rapido: !!op.rapido })), etqCargar(emp)]);
+  if (!guardada) document.body.removeAttribute("data-ds-viejo");
   if (!d || S.tab !== "despacho") return;
+  if (guardada) { document.body.setAttribute("data-ds-viejo", "1"); setTimeout(() => repetirLibre(() => { if (S.tab === "despacho") VISTAS.despacho({ dePaso: true }); else document.body.removeAttribute("data-ds-viejo"); }), 0); }
+  else if (!op.rapido) listaGuardar(kDs, { ...d, envios: (d.envios ?? []).map(({ destino, ...c }) => c) });
   vigilarDespacho(emp);
   const imps = d.impresoras ?? [];
   let impId = (S.rol === "admin" ? impLocal(emp) : d.mia?.id) ?? null;
