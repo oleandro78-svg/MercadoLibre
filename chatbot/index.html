@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612182115";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612190253";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2408,7 +2408,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612182115"></script>
+<script src="skins/skins.js?v=202612190253"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2805,7 +2805,7 @@ async function entrarUsuario0() {
   try { await recargar(); }
   catch (e) { if (!S.soporte) throw e; S.soporte = ""; try { sessionStorage.removeItem("mostrador_soporte"); } catch {} await recargar(); }
   armarNav(); pintarSoporte(); restaurarEstado();
-  if (!abrirDesdeEnlace(location.hash)) ir(inicio());
+  if (!abrirDesdeEnlace(location.hash) && !lugAbrirUltimo()) ir(inicio());
   setTimeout(() => { ponerAlDiaML(); revisarAvisos(); }, 300);
   setTimeout(colaVaciar, 4000);   // lo que quedó sin enviar en el chat del equipo sale ahora
   iniciarAvisos();
@@ -2953,7 +2953,7 @@ function armarSelector() {
   const actual = S.clienteId || "*";
   sel.innerHTML = `<option value="*" ${actual === "*" ? "selected" : ""}>Todos mis negocios</option>` +
     S.yo.clientes.map((e) => `<option value="${e.id}" ${e.id === actual ? "selected" : ""}>${esc(e.nombre)}${e.rol === "admin" ? " (administrás)" : ""}</option>`).join("");
-  sel.onchange = async () => { elegirCliente(sel.value); S.filtros.cuenta_id = ""; S.confCta = ""; await recargar(); armarNav(); ir(inicio()); };
+  sel.onchange = () => cambiarNegocio(sel.value);
 }
 
 // ================= BÓVEDA: datos guardados en el teléfono, cifrados =================
@@ -3076,7 +3076,7 @@ async function salir() {
   pararAvisos();
   try { const s = await suscripcionActual(); if (s) { await api("push_baja", { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
   saliendo = false;
-  BOVEDA.borrar(); MEM_INST.clear(); FOTOS_P.todas = new Map(); FOTOS_P.miFoto = null;
+  BOVEDA.borrar(); MEM_INST.clear(); MEM_RES.clear(); try { localStorage.removeItem(LUG); } catch {} FOTOS_P.todas = new Map(); FOTOS_P.miFoto = null;
   try { caches.delete("mostrador-fotos-v1"); } catch {}
   sb.auth.signOut();
   S = { ...S, clave: "", rol: null, res: null, yo: null, clienteId: "", soporte: "", empSel: "", platEmp: "", plat: null };
@@ -3429,6 +3429,69 @@ sb.auth.getSession().then(({ data }) => {
 }).catch(finVerif);
 setTimeout(finVerif, 8000); // por las dudas: nunca dejar la pantalla en blanco
 
+// El resumen de cada negocio (cuentas, módulos y menú) queda guardado en el teléfono. Al CAMBIAR de negocio (S.resRapido)
+// se usa el guardado para mostrar todo en el momento, y lo real se trae enseguida por detrás; en cualquier otro pedido va al servidor.
+const MEM_RES = new Map();
+async function resumenNeg(datos) {
+  const k = BOVEDA.clave("resumen", datos.cliente_id || negClave());   // el negocio va en la sesión del pedido, no siempre en los datos
+  // Al abrir la app también vale el guardado de ESTE negocio (el arranque guardado puede ser de otro negocio)
+  const arr = !!S.deArranque;
+  if (S.resRapido || arr) { const g = MEM_RES.get(k) ?? await BOVEDA.sacar(k); if (g) { if (arr) S.usoArranque = true; else S.resGuardado = true; return JSON.parse(JSON.stringify(g)); } }
+  const r = await apiArr("resumen", datos);
+  if (r && !arr) { MEM_RES.set(k, r); BOVEDA.poner(k, r); }
+  return r;
+}
+const negClave = () => comoDueno() ? (S.soporte || "app") : (S.clienteId || "todos");
+// ---- Dónde estaba la persona: la última pantalla de cada negocio queda anotada en el teléfono (solo la dirección, sin datos) ----
+const LUG = "mostrador_lugares";
+const lugKey = () => S.clienteId || "*";
+function lugLeer() { try { const g = JSON.parse(localStorage.getItem(LUG) ?? "null"); return g && g.u === S.yo?.usuario?.id ? g : null; } catch { return null; } }
+function lugGuardar() {
+  if (S.modo !== "usuario" || !S.yo?.usuario?.id || comoDueno() || !S.tab) return;
+  const g = lugLeer() ?? { u: S.yo.usuario.id, emp: {} };
+  const l = { h: location.hash || `#${S.tab}`, t: Date.now() };
+  g.emp[lugKey()] = l; g.ult = { ...l, e: lugKey() };
+  try { localStorage.setItem(LUG, JSON.stringify(g)); } catch {}
+}
+addEventListener("pagehide", lugGuardar);
+document.addEventListener("visibilitychange", () => { if (document.hidden) lugGuardar(); });
+// Cuánto tiempo vale «volver a donde estaba» (lo fija el dueño de la app; 0 = abrir siempre en Inicio)
+const volverMs = () => { const m = Number(S.yo?.volver_min ?? 30); return (Number.isFinite(m) ? m : 30) * 60000; };
+// Al abrir la app: si se cerró hace poco, vuelve a la pantalla (venta, chat…) donde estaba
+function lugAbrirUltimo() {
+  const u = lugLeer()?.ult;
+  if (!u?.h || u.e !== lugKey() || !volverMs() || Date.now() - u.t > volverMs() || u.h === `#${inicio()}`) return false;
+  try { return abrirDesdeEnlace(u.h); } catch { return false; }
+}
+// Al cambiar de negocio: vuelve a la pantalla donde estaba en ese negocio (si pasó mucho tiempo, a la pantalla pero no a la venta o chat puntual)
+function lugAbrirNegocio() {
+  const l = lugLeer()?.emp?.[lugKey()]; if (!l?.h) return false;
+  const h = volverMs() && Date.now() - l.t <= volverMs() ? l.h : l.h.split(/[/?]/)[0];
+  if (h === `#${inicio()}`) return false;
+  try { return abrirDesdeEnlace(h); } catch { return false; }
+}
+// Cambio de negocio: se ve en el momento con lo guardado y se pone al día por detrás
+async function cambiarNegocio(id) {
+  lugGuardar();
+  const turno = S.cambioN = (S.cambioN ?? 0) + 1;
+  elegirCliente(id); S.filtros.cuenta_id = ""; S.confCta = "";
+  $("#main").innerHTML = cargandoPantalla(); window.scrollTo(0, 0);
+  try { pintarPerfil(); } catch {}
+  const marca = (on) => BOVEDA.marca($(".rcta-arr"), on);
+  marca(true);
+  S.resRapido = true; S.resGuardado = false;
+  try { await recargar(); } finally { S.resRapido = false; }
+  if (turno !== S.cambioN) return;
+  armarNav();
+  if (!lugAbrirNegocio()) ir(inicio());
+  if (!S.resGuardado || S.tab === "hoy") return marca(false);   // Inicio ya trae lo real y corrige el menú por su cuenta
+  // Se mostró lo guardado: ahora lo real. Si cambió algo (cuentas, módulos, permisos), el menú se corrige solo
+  const tab = S.tab;
+  try { await recargar(); } catch {}
+  if (turno !== S.cambioN) return;
+  marca(false); armarNav();
+  if (S.tab === tab && esOp() && !vistasPermitidas().has(S.tab)) ir(inicio());
+}
 async function recargar() {
   // Abono sin pagar: la franja; si quedó suspendido, la pantalla de suspendido (una sola vez por cambio de estado)
   setTimeout(() => saludFranja().catch(() => {}), 0);
@@ -3436,19 +3499,19 @@ async function recargar() {
   if (esOp() || S.rol === "operador") {
     // El operador ve solo lo que tiene habilitado; si tiene pantallas del administrador, se carga además el resumen de ese negocio
     const rolAntes = S.rol;
-    S.yo = await apiArr("yo"); aplicarVistas(S.yo?.vistas);
+    if (!S.resRapido) { S.yo = await apiArr("yo"); aplicarVistas(S.yo?.vistas); }   // al cambiar de negocio la persona es la misma: no se vuelve a pedir
     if (S.clienteId && !clienteYo(S.clienteId)) { elegirCliente(S.yo.clientes.length > 1 ? "*" : S.yo.clientes[0]?.id); armarSelector(); S.rol = rolAntes; }
     S.res = { cuentas: [], clientes: S.yo.clientes, stats: {}, sitios: [] };
     const ops = opsOp();
     if (OPC_ELEV.some((o) => ops.has(o))) {
       const emp = S.clienteId || S.yo.clientes.find((c) => c.rol !== "admin" && (c.permisos ?? []).some((p) => OPC_ELEV.includes(p)))?.id;
-      const r = emp ? await apiArr("resumen", { cliente_id: emp }).catch(() => null) : null;
+      const r = emp ? await resumenNeg({ cliente_id: emp }).catch(() => null) : null;
       if (r) S.res = { ...r, clientes: (r.clientes ?? []).map((c) => ({ ...c, ...(clienteYo(c.id) ?? {}) })) };
     }
     return;
   }
   if (S.rol === "admin") S.empSel = S.soporte || "";
-  S.res = await apiArr("resumen", { cliente_id: S.empSel || null });
+  S.res = await resumenNeg({ cliente_id: S.empSel || null });
   // Contador de Mercadería (revisiones pendientes): una vez por sesión, después de cargar lo principal
   if (!S.revPedido && S.rol !== "operador" && (S.rol !== "admin" || S.soporte)) { S.revPedido = true; setTimeout(() => contarRevisiones(), 6000); }
   // El dueño de la app no elige cliente con un selector: entra a un cliente solo en modo soporte
@@ -3827,19 +3890,29 @@ const foto = (u, cls = "foto") => u ? `<img class="${cls}" src="${esc(u)}" alt="
 // ================= HOY =================
 VISTAS.primeros_pasos = vistaPrimerosPasos;
 VISTAS.hoy = async () => {
-  await recargar(); armarNav();
-  // Primeros pasos: se piden cuando Inicio ya está dibujado
-  (async () => { for (let i = 0; i < 60 && S.tab === "hoy" && !$("#ppCard"); i++) await new Promise((ok) => setTimeout(ok, 150)); ppTarjeta(); })();
-  // Lo pendiente del negocio (para el dueño de la app sin negocio elegido: solo las preguntas, como antes)
-  const emp = S.rol === "admin" && !S.soporte ? S.empSel || null : empRec();
-  const veDev = emp && modsActuales().has("devoluciones") && (!esOp() || vistasPermitidas().has("devoluciones"));
-  const [pend, borr, pd, dv] = await Promise.all([
-    seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "pendiente_revision", limite: 30 })),
-    seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "borrador", limite: 30 })),
-    emp ? api("pendientes", { cliente_id: emp }).catch(() => null) : null,
-    veDev ? api("devoluciones", { cliente_id: emp }).catch(() => null) : null,
-  ]);
-  if (S.tab !== "hoy") return;
+  // Abre al instante con lo último que se vio de este negocio y enseguida lo cambia por lo real.
+  // No se guarda lo que depende de precios o stock («Para ganar más»): eso aparece cuando llega lo nuevo.
+  const neg = negClave(), sigue = () => S.tab === "hoy" && negClave() === neg;
+  const r = await alInstante({
+    clave: BOVEDA.clave("inicio", neg), saltear: !S.entrada, sigue, marca: () => $("#main .portada"),
+    resumir: (d) => ({ ...d, pd: d.pd ? { ...d.pd, precios: null, reposicion: null, sin_promo: null } : d.pd }),
+    pedir: async () => {
+      await recargar(); armarNav();
+      const emp = S.rol === "admin" && !S.soporte ? S.empSel || null : empRec();
+      const veDev = emp && modsActuales().has("devoluciones") && (!esOp() || vistasPermitidas().has("devoluciones"));
+      const [pend, borr, pd, dv] = await Promise.all([
+        seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "pendiente_revision", limite: 30 })),
+        seguro(() => api("preguntas", { cliente_id: S.empSel || null, estado: "borrador", limite: 30 })),
+        emp ? api("pendientes", { cliente_id: emp }).catch(() => null) : null,
+        veDev ? api("devoluciones", { cliente_id: emp }).catch(() => null) : null,
+      ]);
+      return { pend, borr, pd, dv };
+    },
+    mostrar: pintarHoy,
+  });
+  if (r.error && !r.mostroGuardado && sigue()) $("#main").innerHTML = `<div class="panel vacio"><b>No se pudo cargar Inicio</b>${esc(r.error)}</div>`;
+};
+function pintarHoy({ pend, borr, pd, dv }, { guardado } = {}) {
   const filas = [...(pend?.filas ?? []), ...(borr?.filas ?? [])].sort((a, b) => new Date(a.fecha_pregunta ?? a.created_at) - new Date(b.fecha_pregunta ?? b.created_at));
   const sinConectar = S.res.cuentas.filter((c) => !c.conectada);
   const tareas = tareasInicio(pd, dv, filas);
@@ -3865,7 +3938,8 @@ VISTAS.hoy = async () => {
     if (sub) S.pvTab = sub;
     ir(v);
   });
-};
+  if (!guardado) ppTarjeta();
+}
 
 // Tareas pendientes del Inicio, con su grupo (u: urgente, s: hoy o mañana, m: para ganar más) y el vencimiento para ordenar
 const iniVe = (v) => !esOp() || vistasPermitidas().has(v);
