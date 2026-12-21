@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211730";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211909";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2418,7 +2418,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612211730"></script>
+<script src="../chatbot/skins/skins.js?v=202612211909"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -6352,6 +6352,10 @@ async function cfgLotes() {
     <label class="et" for="revS" style="margin-top:14px">Buscar cobros nuevos en Mercado Pago cada</label>
     <div style="display:flex;gap:8px;align-items:center"><input type="number" id="revS" min="10" max="300" step="10" value="${c.revisar ?? 30}" style="width:90px"> <span>segundos</span></div>
     <p class="peq mut" style="margin:4px 0 0">De 10 a 300. Vale para todas las empresas con la facturación automática prendida: es lo máximo que tarda un cobro en facturarse. La revisión completa de cada minuto sigue igual, como respaldo.</p>
+    ${c.padron ? `<h3 style="margin:18px 0 4px">Consultas al padrón de ARCA</h3>
+    <p class="peq mut" style="margin:0 0 6px">Para saber la razón social y la condición frente al IVA de cada comprador. El padrón principal acepta listados; el de respaldo, que completa los nombres que el principal no trae, va de a una persona.</p>
+    <div class="ri-g">${[["lote", "Padrón principal: documentos por consulta"], ["pedido_max", "Documentos por pedido, como máximo"], ["respaldo_paralelo", "Padrón de respaldo: consultas al mismo tiempo"], ["respaldo_tope", "Padrón de respaldo: personas por pedido (0 = no usarlo)"], ["memoria_min", "Recordar cada consulta durante (minutos)"]].map(([k, t]) => { const l = c.padron_lim?.[k] ?? {}; return `<label class="et" for="pd_${k}">${t}</label><input type="number" id="pd_${k}" data-pd="${k}" min="${l.min ?? 0}" max="${l.max ?? ""}" value="${c.padron[k]}" title="De ${l.min ?? 0} a ${l.max ?? ""}">`; }).join("")}</div>
+    <p class="peq mut" style="margin:4px 0 0">ARCA acepta hasta ${c.padron_lim?.lote?.max ?? ""} documentos por consulta en el padrón principal. Más consultas al mismo tiempo en el de respaldo lo hacen más rápido, pero si son demasiadas ARCA empieza a demorar o a rechazar.</p>` : ""}
     <h3 style="margin:18px 0 4px">Fotos que se guardan</h3>
     <p class="peq mut" style="margin:0 0 6px">Fotos del chat del equipo, de las devoluciones y del despacho. Se achican en el celular antes de subirlas.</p>
     <div class="ri-g">
@@ -6380,6 +6384,7 @@ async function cfgLotes() {
   r.oninput = () => { n.value = r.value; calc(); }; n.oninput = () => { r.value = n.value; calc(); }; p.onchange = calc; calc();
   $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked, revisar: Number($("#revS").value),
     fotos_max: { kb: Number($("#fmK").value) },
+    ...(c.padron ? { padron: Object.fromEntries([...box.querySelectorAll("[data-pd]")].map((i) => [i.dataset.pd, Number(i.value)])) } : {}),
     reintentos: { primeros: $("#riP").value, cada: Number($("#riC").value), aviso_h: Number($("#riA").value), plazo_d: Number($("#riD").value), caida_prueba: Number($("#riQ").value), caida_aviso_h: Number($("#riH").value) } })); listo(); if (x) { S.factLote = x.tam; if (S.yo && x.fotos_max) S.yo.fotos_max = x.fotos_max; aviso("Guardado"); } };
 }
 VISTAS.config = async () => {
