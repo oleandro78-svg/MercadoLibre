@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211621";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211721";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2418,7 +2418,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612211621"></script>
+<script src="../chatbot/skins/skins.js?v=202612211721"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -6345,8 +6345,8 @@ async function cfgLotes() {
   const ri = c.reintentos ?? { primeros: [5, 15, 30], cada: 60, aviso_h: 24, plazo_d: 5, caida_aviso_h: 2, caida_prueba: 5 };
   box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">Facturación · envío a ARCA</h2><span class="chip c-mot">Solo el dueño</span></div>
     <label class="et" for="lotN">Comprobantes por lote</label>
-    <div style="display:flex;gap:10px;align-items:center"><input type="range" id="lotR" min="1" max="100" value="${c.tam}" style="flex:1"><input type="number" id="lotN" min="1" max="100" value="${c.tam}" style="width:90px"></div>
-    <p class="peq mut" style="margin:4px 0 0">De 1 a 100. Si ARCA rechaza alguno del lote, ese y los que siguen se mandan de a uno.</p>
+    <div style="display:flex;gap:10px;align-items:center"><input type="range" id="lotR" min="1" max="${c.tam_max ?? 100}" value="${c.tam}" style="flex:1"><input type="number" id="lotN" min="1" max="${c.tam_max ?? 100}" value="${c.tam}" style="width:90px"></div>
+    <p class="peq mut" style="margin:4px 0 0">De 1 a ${c.tam_max ?? 100}. Es la cantidad que va en cada pedido a ARCA, para todas las empresas. Si ARCA rechaza alguno, ese sale solo con su motivo y el resto vuelve a ir en bloque.</p>
     <label class="check fact-radio" style="margin-top:10px"><input type="checkbox" id="lotP" ${c.paralelo ? "checked" : ""}><span><b>Mandar a ARCA los distintos tipos de comprobante al mismo tiempo</b><span class="peq mut" style="display:block">Por ejemplo, las Facturas A, las B y las notas de crédito salen a la vez, cada una con su numeración. Los lotes de un mismo tipo van siempre uno detrás del otro.</span></span></label>
     <div class="peq" id="lotCalc" style="background:var(--sup2);border-radius:8px;padding:8px 10px;margin-top:8px"></div>
     <label class="et" for="revS" style="margin-top:14px">Buscar cobros nuevos en Mercado Pago cada</label>
@@ -6375,7 +6375,7 @@ async function cfgLotes() {
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" id="lotG">Guardar</button></div>`;
   const n = $("#lotN"), r = $("#lotR"), p = $("#lotP");
-  const calc = () => { const v = Math.max(1, Math.min(100, Math.round(+n.value || 1))), b = Math.ceil(400 / v), a = Math.ceil(40 / v);
+  const calc = () => { const v = Math.max(1, Math.min(c.tam_max ?? 100, Math.round(+n.value || 1))), b = Math.ceil(400 / v), a = Math.ceil(40 / v);
     $("#lotCalc").innerHTML = `Ejemplo con 440 cobros (400 Facturas B y 40 A): <b>${num(p.checked ? Math.max(a, b) : a + b)} ${p.checked ? "tandas" : "pedidos"} a ARCA</b>${p.checked ? ` (${num(a + b)} pedidos, A y B a la vez)` : ", uno detrás del otro"}, en vez de 440 de a uno.`; };
   r.oninput = () => { n.value = r.value; calc(); }; n.oninput = () => { r.value = n.value; calc(); }; p.onchange = calc; calc();
   $("#lotG").onclick = async (e) => { const listo = botonEspera(e.currentTarget, "Guardando"); const x = await seguro(() => api("fact_lotes_guardar", { tam: Number(n.value), paralelo: p.checked, revisar: Number($("#revS").value),
@@ -8656,7 +8656,7 @@ async function factEmitir(refs, emp, listo, aprobar = []) {
   d.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
   let plan = [];
   let ini = null;
-  try { for (let i = 0; i < refs.length; i += 25) { const r = await api("fact_emitir_previa", { cliente_id: emp, refs: refs.slice(i, i + 25), aprobar }, 150_000); plan.push(...r.plan); ini = r.inicio ?? ini; } }
+  try { const tamP = S.factLote || 1; for (let i = 0; i < refs.length; i += tamP) { const r = await api("fact_emitir_previa", { cliente_id: emp, refs: refs.slice(i, i + tamP), aprobar }, 150_000); plan.push(...r.plan); ini = r.inicio ?? ini; } }
   catch (e) { cuerpo.innerHTML = `<p style="color:var(--ladrillo)">${esc(e.message ?? String(e))}</p><button type="button" class="btn lin" data-x>Cerrar</button>`; cuerpo.querySelector("[data-x]").onclick = cerrar; return; }
   const si = plan.filter((x) => x.emitir).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.fecha_cobro).localeCompare(String(b.fecha_cobro))), no = plan.filter((x) => !x.emitir);
   const fd = (x) => String(x ?? "").split("-").reverse().join("/");
@@ -8682,7 +8682,7 @@ async function factEmitir(refs, emp, listo, aprobar = []) {
     ok.disabled = true; cuerpo.querySelector("[data-x]").disabled = true;
     const caja = cuerpo.querySelector("#feRes"), hechos = [], fallas = [];
     const orden = si.map((x) => x.ref);
-    const tam = S.factLote || 25;
+    const tam = S.factLote || 1;   // el tamaño lo manda el servidor (ajuste del dueño); si no llegó, de a uno
     for (let i = 0; i < orden.length; i += tam) {
       caja.innerHTML = esperaCaja(`Emitiendo ${num(Math.min(i + tam, orden.length))} de ${num(orden.length)}`, "No cierres la app hasta que termine");
       try {
