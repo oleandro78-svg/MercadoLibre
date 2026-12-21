@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211548";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612211558";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1474,6 +1474,10 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .rc-tx{display:grid;gap:2px;min-width:0}.rc-tx b{font-size:15px;line-height:1.3}.rc-tx .p{color:var(--piz);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-vence{font-size:13px;font-weight:500;color:var(--ladrillo)}
 .rc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rc-chip{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--sup2);color:var(--piz)}.rc-chip.r{background:var(--ladrillo-2);color:var(--ladrillo)}.rc-chip.a{background:var(--ambar-2);color:var(--ambar-t)}.rc-chip.c{background:var(--cielo-2);color:var(--cielo)}
+.fact-cmp{margin-left:6px;vertical-align:-2px}.fact-cmp.off{opacity:.35;cursor:default}
+.fc-res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}.fc-res>div{background:var(--sup2);border-radius:10px;padding:8px 12px}.fc-res dt{font-size:12.5px;color:var(--piz)}.fc-res dd{margin:0;font-size:15px}
+.fc-lista{display:grid;gap:6px}.fc-it{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:1px solid var(--linea);border-radius:10px;padding:9px 12px;font-size:14px}
+.fc-it:hover{background:var(--sup2)}.fc-it:focus-visible{outline:2px solid var(--pino);outline-offset:1px}.fc-it small{display:block;color:var(--piz);font-size:12.5px}.fc-it .n{white-space:nowrap;font-variant-numeric:tabular-nums}.fc-it[aria-disabled]{cursor:default}
 .rc-vuelta{border:1px solid var(--linea);border-radius:12px;padding:10px 14px;font-size:14px;display:grid;gap:0}
 .rc-vuelta>b{margin-bottom:4px}.rc-vuelta>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.rc-vuelta>div+div{border-top:1px solid var(--linea)}.rc-vuelta>div b{white-space:nowrap}
 .rc-vuelta p{margin:6px 0 0;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}.rc-v-ok{background:var(--pino-2);color:var(--pino-t)}.rc-v-ojo{background:var(--ambar-2);color:var(--ambar-t)}
@@ -2414,7 +2418,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612211548"></script>
+<script src="../chatbot/skins/skins.js?v=202612211558"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -3520,6 +3524,11 @@ async function cambiarNegocio(id) {
   marca(false); armarNav();
   if (S.tab === tab && esOp() && !vistasPermitidas().has(S.tab)) ir(inicio());
 }
+// «Prueba» en el menú de Facturación: lo dice el resumen de la empresa (antes dependía de haber abierto Facturación y por eso aparecía a veces)
+function aplicarFactPrueba() {
+  const c = (S.res?.clientes ?? []).find((x) => x.id === (S.clienteId || S.empSel)) ?? (S.res?.clientes?.length === 1 ? S.res.clientes[0] : null);
+  if (c && "fact_prueba" in c) S.factPrueba = c.fact_prueba ? (S.factPrueba || true) : null;
+}
 async function recargar() {
   // Abono sin pagar: la franja; si quedó suspendido, la pantalla de suspendido (una sola vez por cambio de estado)
   setTimeout(() => saludFranja().catch(() => {}), 0);
@@ -3536,10 +3545,12 @@ async function recargar() {
       const r = emp ? await resumenNeg({ cliente_id: emp }).catch(() => null) : null;
       if (r) S.res = { ...r, clientes: (r.clientes ?? []).map((c) => ({ ...c, ...(clienteYo(c.id) ?? {}) })) };
     }
+    aplicarFactPrueba();
     return;
   }
   if (S.rol === "admin") S.empSel = S.soporte || "";
   S.res = await resumenNeg({ cliente_id: S.empSel || null });
+  aplicarFactPrueba();
   // Contador de Mercadería (revisiones pendientes): una vez por sesión, después de cargar lo principal
   if (!S.revPedido && S.rol !== "operador" && (S.rol !== "admin" || S.soporte)) { S.revPedido = true; setTimeout(() => contarRevisiones(), 6000); }
   // El dueño de la app no elige cliente con un selector: entra a un cliente solo en modo soporte
@@ -7638,7 +7649,15 @@ const factFecha = (v) => { if (!v) return ""; const t = new Date(new Date(v).get
 const ddmm = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
 const deDdmm = (t) => { const m = String(t ?? "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) return null; const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; const d = new Date(`${iso}T12:00:00Z`); return isNaN(d) || d.toISOString().slice(0, 10) !== iso ? null : iso; };
 const mascaraFecha = (el) => el.addEventListener("input", () => { const n = el.value.replace(/\D/g, "").slice(0, 8); el.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; });
-const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit || x?.doc_nro ? "Sin nombre en Mercado Pago" : "Consumidor final"); const raw = String(x?.cuit ?? x?.doc_nro ?? x?.documento ?? x?.dni ?? "").replace(/^(CUIT|CUIL|DNI|Doc\.)\s*/i, ""), dig = raw.replace(/\D/g, ""); const d = dig.length === 11 ? cuitTxt(dig) : raw; return `<div>${esc(n)}</div>${d ? `<div class="mut peq fact-dato">${esc(d)}${factCopiar(dig || d, dig.length === 11 ? "Copiar CUIT" : "Copiar documento")}</div>` : ""}`; };
+// «Comprobantes de este comprador»: datos para identificarlo (documento o, si no hay, una venta de MercadoLibre) y el botón.
+// Sin documento ni venta de MercadoLibre no se lo puede identificar: el botón queda apagado y lo dice.
+const factCompDatos = (r) => { const x = r?.receptor ?? r ?? {}; const dig = String(r?.dec?.facturar_a?.cuit ?? x.cuit ?? x.doc_nro ?? x.documento ?? x.dni ?? r?.r?.doc ?? "").replace(/\D/g, "");
+  return { doc: dig.length >= 7 && Number(dig) > 0 ? dig : "", ord: String(r?.orden_ml ?? r?.r?.ml_orden ?? "").replace(/\D/g, ""), nom: r?.dec?.facturar_a?.nombre ?? (x.nombre || x.razon_social || x.receptor_nombre || "") }; };
+const FACT_COMP_NO = "Sin documento: no se puede identificar al comprador";
+const factCompAttrs = (c) => `data-fcomp="1" data-fcd="${esc(c.doc)}" data-fco="${esc(c.doc ? "" : c.ord)}" data-fcn="${esc(c.nom)}"`;
+const factCompBtn = (r) => { const c = factCompDatos(r), si = c.doc || c.ord, t = si ? "Ver todos los comprobantes de este comprador" : FACT_COMP_NO;
+  return `<button type="button" class="fact-cp fact-cmp${si ? "" : " off"}" data-tip="${esc(t)}" aria-label="${esc(t)}" ${si ? factCompAttrs(c) : 'aria-disabled="true"'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI.comprador}</svg></button>`; };
+const factRecep = (r) => { const x = r?.receptor ?? r; const n = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit || x?.doc_nro ? "Sin nombre en Mercado Pago" : "Consumidor final"); const raw = String(x?.cuit ?? x?.doc_nro ?? x?.documento ?? x?.dni ?? "").replace(/^(CUIT|CUIL|DNI|Doc\.)\s*/i, ""), dig = raw.replace(/\D/g, ""); const d = dig.length === 11 ? cuitTxt(dig) : raw; return `<div class="fact-dato">${esc(n)}${factCompBtn(r)}</div>${d ? `<div class="mut peq fact-dato">${esc(d)}${factCopiar(dig || d, dig.length === 11 ? "Copiar CUIT" : "Copiar documento")}</div>` : ""}`; };
 // Columnas de cada lista: título y valor para ordenar (se ordena tocando el título)
 // Celda «Cobro»: fecha y hora en un renglón; debajo, el número de operación chico con su botón de copiar
 // Pedido de Tiendanube: se muestra su número (y el medio con que se pagó); si no, el número de operación
@@ -7738,7 +7757,7 @@ function factCelLista(k, l) {
       <div class="fcel-det" data-fcdet="${id}"${ab ? "" : " hidden"}><dl>${dd("Cobro", `${esc(fh.dia)} ${esc(fh.hora)}`)}${dd("Operación", op ? `${esc(op)}${factCopiar(op, "Copiar número de operación")}` : "")}${dd("Medio", esc(r.medio ?? ""))}
         ${dd(dig.length === 11 ? "CUIT" : "Documento", doc ? `${esc(doc)}${factCopiar(dig, "Copiar")}` : "")}${d?.facturar_a ? dd("Pagó", esc(r.receptor?.nombre || r.receptor?.documento || "sin datos")) : ""}${dd("Factura", esc(letra ? (String(letra).length <= 2 ? `Factura ${letra}` : letra) : ""))}
         ${dd(k === "fact_error" ? "Qué pasó" : k === "fact_revisar" ? "Por qué espera" : pe ? "Qué va a pasar" : "Estado", que)}${pe && factDePaso(r) && !factFalloPend(r) ? dd("", "Sale sola en menos de un minuto") : ""}</dl>
-        ${pe ? factFallo(r) : ""}${hist}${acc ? `<div class="fcel-btns">${acc}</div>` : ""}</div>`;
+        ${pe ? factFallo(r) : ""}${hist}${(() => { const c = factCompDatos(r); const bc = c.doc || c.ord ? `<button type="button" class="btn lin chico" ${factCompAttrs(c)}>Comprobantes del comprador</button>` : ""; return acc || bc ? `<div class="fcel-btns">${acc}${bc}</div>` : ""; })()}</div>`;
   }).join("");
   return `<div class="fcel"><div class="fcel-cab${pe ? "" : " sin-sel"}">${pe ? "<span></span>" : ""}<span>Cobro</span><span>Comprador</span><span class="n">Importe</span></div>${filas}</div>`;
 }
@@ -7773,6 +7792,7 @@ function factFilasCompu(k, l0) {
 }
 // ---------- Emitidas: cada comprobante con sus acciones y, debajo, los que se hicieron sobre él ----------
 const FI = {
+  comprador: '<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.4-7 8-7"/><circle cx="17" cy="16.5" r="3.5"/><path d="M19.6 19.1L22.5 22"/>',
   ver: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
   bajar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>',
   correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', devolver: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
@@ -7866,7 +7886,8 @@ function factEmitidasTabla(todas, n) {
     const ref = String(r.ref_externa ?? ""), op = /^MP-/.test(ref) ? ref.slice(3) : "", origen = r.medio === "Transferencia" || /^TRF-/.test(ref) ? "Transferencia" : /^MP-/.test(ref) ? "Cobro" : /^NC-ANULA/.test(ref) ? "Anulación" : "";
     const b = (k, t, attrs, off = "") => `<button type="button" class="fcel-ac${off ? " off fact-ic" : ""}" ${off ? `aria-disabled="true" data-off="${esc(off)}"` : attrs}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${FI[k]}</svg><span>${t}</span></button>`;
     const np = (o) => factPuede(o) ? "" : FACT_NOPERM;
-    const acc = [b("ver", "Ver", `data-fver="${id}" data-fvert="${esc(tit)}"`, np("fact_desc")), b("bajar", "Descargar", `data-fdesc="${id}"`, np("fact_desc")), b("qr", "QR", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`, np("fact_mandar")),
+    const cmp = factCompDatos(r);
+    const acc = [b("ver", "Ver", `data-fver="${id}" data-fvert="${esc(tit)}"`, np("fact_desc")), b("bajar", "Descargar", `data-fdesc="${id}"`, np("fact_desc")), b("qr", "QR", `data-qr="${id}" data-qrt="${esc(`${tit} · ${factPesos(r.total)}`)}"`, np("fact_mandar")), b("comprador", "Del comprador", factCompAttrs(cmp), cmp.doc || cmp.ord ? "" : FACT_COMP_NO),
       ...(esNota ? [] : [b("copia", "Otra igual", `data-fotra="${id}"`, np("fact_manual")), b("presu", "Presupuesto", `data-fpres="${id}"`, np("fact_manual")), b("devolver", "Nota de crédito", `data-fnc="${id}"`, anulada || np("fact_nc")), b("cargo", "Nota de débito", "", anulada || pruebas),
         b("nombre", "Otro nombre", `data-frh="${id}"`, anulada || np("fact_rehacer") || (etR === "Anulada en parte" ? "Ya tiene una nota de crédito: hacé la nota del saldo y una factura a mano" : "")), b("fce", "Crédito MiPyME", "", anulada || pruebas)])].join("");
     const x = r.receptor ?? r, nom = x?.nombre || x?.razon_social || x?.receptor_nombre || (x?.documento || x?.cuit || x?.doc_nro ? "Sin nombre" : "Consumidor final");
@@ -7956,6 +7977,26 @@ function factSelBarra() {
   return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fqrsel>${n === 1 ? "QR para bajarlo" : `QR para bajar los ${n}`}</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
 }
 // Ver el comprobante en la misma app (sin descargarlo)
+// Hoja «Comprobantes de [comprador]»: todo lo emitido a esa persona en esta empresa, con el total. Se pide al servidor cada vez
+// (los datos fiscales no se guardan en el teléfono).
+async function factDelComprador({ doc, ord, nom }) {
+  const emp = S.clienteId || S.res?.clientes?.[0]?.id;
+  const quien = nom && nom !== "Consumidor final" ? nom : doc ? (doc.length === 11 ? cuitTxt(doc) : `Documento ${doc}`) : "este comprador";
+  const v = abrirHoja(`<div class="cajon-cab"><h2>Comprobantes de ${esc(quien)}</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div><div id="fcCuerpo"><p class="mut">${buscandoTxt("Buscando sus comprobantes")}</p></div>`);
+  const caja = $("#fcCuerpo", v);
+  let r; try { r = await api("fact_comprador", { cliente_id: emp, doc, orden_ml: ord }); } catch (e) { if (caja.isConnected) caja.innerHTML = `<p class="mut">No se pudo buscar: ${esc(e.message ?? String(e))}</p>`; return; }
+  if (!caja.isConnected) return;
+  const l = r.filas ?? [], rs = r.resumen ?? {};
+  if (!l.length) { caja.innerHTML = `<div class="panel vacio">${r.por ? "No hay comprobantes emitidos a este comprador en esta empresa." : "No se pudo identificar al comprador: no tiene documento ni una venta de MercadoLibre asociada."}</div>`; return; }
+  const nro = (f) => `${String(f.punto_venta ?? "").padStart(5, "0")}-${String(f.numero ?? "").padStart(8, "0")}`;
+  const fd = (x) => String(x ?? "").slice(0, 10).split("-").reverse().join("/");
+  const puedeVer = factPuede("fact_desc");
+  caja.innerHTML = `<p class="mut peq" style="margin:0 0 10px">Identificado por ${esc(r.por === "documento" ? `su documento${doc ? ` (${doc.length === 11 ? cuitTxt(doc) : doc})` : ""}` : "su usuario de MercadoLibre")}. Solo esta empresa.</p>
+    <dl class="fc-res"><div><dt>Comprobantes</dt><dd>${num(rs.n ?? l.length)}</dd></div><div><dt>Facturado</dt><dd>${factPesos(rs.facturado ?? 0)}</dd></div><div><dt>Notas de crédito</dt><dd>${rs.notas_credito ? "−" : ""}${factPesos(rs.notas_credito ?? 0)}</dd></div><div><dt>Neto</dt><dd><b>${factPesos(rs.neto ?? 0)}</b></dd></div></dl>
+    ${r.hay_mas ? `<p class="mut peq">Se muestran los ${num(l.length)} más recientes; el total es de esos.</p>` : ""}
+    <div class="fc-lista">${l.map((f) => { const tit = `${f.tipo_nombre ?? "Comprobante"} ${nro(f)}`; return `<button type="button" class="fc-it" ${puedeVer ? `data-fcver="${esc(f.id)}" data-fcvert="${esc(tit)}"` : `aria-disabled="true" data-tip="${esc(FACT_NOPERM)}"`}><span><b>${esc(f.tipo_nombre ?? "Comprobante")}</b><small>${esc(nro(f))} · ${esc(fd(f.fecha))}</small></span><span class="n">${f.es_nc ? "−" : ""}${factPesos(Math.abs(Number(f.total ?? 0)))}</span></button>`; }).join("")}</div>`;
+  caja.onclick = (e) => { const b = e.target.closest("[data-fcver]"); if (b) factVer(b.dataset.fcver, b.dataset.fcvert); };
+}
 async function factVer(id, tit) {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
   const r = await seguro(() => api("fact_enlace", { cliente_id: emp, ids: [id] })); if (!r?.url) return;
@@ -7993,6 +8034,7 @@ document.addEventListener("click", (e) => {
   const cp = e.target.closest?.("[data-copiar]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copiar).then(() => aviso("Copiado"), () => aviso("No se pudo copiar")); return; }
   const off = e.target.closest?.(".fact-ic.off"); if (off) { aviso(off.dataset.off); return; }
   const d = e.target.closest?.("[data-fdesc]"); if (d) return factDescargar([d.dataset.fdesc]);
+  const fc = e.target.closest?.("[data-fcomp]"); if (fc) { e.preventDefault(); e.stopPropagation(); return factDelComprador({ doc: fc.dataset.fcd, ord: fc.dataset.fco, nom: fc.dataset.fcn }); }
   const vr = e.target.closest?.("[data-fver]"); if (vr) return factVer(vr.dataset.fver, vr.dataset.fvert);
   if (e.target.closest?.("[data-fnuevo]")) { S.factNuevo = fnNuevo(); S.factNuevoDe = null; return factNuevo(); }
   const fo = e.target.closest?.("[data-fotra],[data-fpres]"); if (fo) return fnDesde(fo.dataset.fotra ?? fo.dataset.fpres, fo.dataset.fpres !== undefined);
