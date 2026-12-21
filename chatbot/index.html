@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612211346";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612211548";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1474,6 +1474,10 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .rc-tx{display:grid;gap:2px;min-width:0}.rc-tx b{font-size:15px;line-height:1.3}.rc-tx .p{color:var(--piz);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-vence{font-size:13px;font-weight:500;color:var(--ladrillo)}
 .rc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rc-chip{font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--sup2);color:var(--piz)}.rc-chip.r{background:var(--ladrillo-2);color:var(--ladrillo)}.rc-chip.a{background:var(--ambar-2);color:var(--ambar-t)}.rc-chip.c{background:var(--cielo-2);color:var(--cielo)}
+.rc-vuelta{border:1px solid var(--linea);border-radius:12px;padding:10px 14px;font-size:14px;display:grid;gap:0}
+.rc-vuelta>b{margin-bottom:4px}.rc-vuelta>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.rc-vuelta>div+div{border-top:1px solid var(--linea)}.rc-vuelta>div b{white-space:nowrap}
+.rc-vuelta p{margin:6px 0 0;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}.rc-v-ok{background:var(--pino-2);color:var(--pino-t)}.rc-v-ojo{background:var(--ambar-2);color:var(--ambar-t)}
+.rc-vuelta small{color:var(--piz);font-size:12.5px;margin-top:6px}
 .rc-accs{display:grid!important;gap:8px}.rc-accs .btn{width:100%;justify-content:center}.rc-plazo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--ladrillo);color:#fff}.rc-plazo b{font-size:17px;white-space:nowrap}
 .rc-acc-f{display:grid;gap:8px;margin-top:12px}.rc-acc-f .btn{width:100%;justify-content:center}.btn.peligro{background:var(--ladrillo);border-color:var(--ladrillo);color:#fff}
 .et{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-size:15px}.et *{min-width:0}.et h3{margin:0 0 6px;font-size:13.5px;color:var(--piz);font-weight:500}
@@ -2410,7 +2414,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612211346"></script>
+<script src="skins/skins.js?v=202612211548"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11732,7 +11736,7 @@ async function cargarReclamo(id) {
   caja.innerHTML = lista.map((x) => fichaReclamo(x)).join("") || `<p class="mut">${v?.cancelada ? `La venta se canceló${v.devuelto ? ` y se le devolvieron ${esc(plata(v.devuelto, v.moneda ?? "ARS"))} al comprador` : ""}. MercadoLibre ya no muestra el pedido de cancelación.` : "MercadoLibre no informa reclamos para esta venta."}</p>`;
   const pie = lista.find((x) => x.abierto);
   $("#cpRec").querySelector(".rec-pie")?.remove();
-  if (pie) $("#cpRec").insertAdjacentHTML("beforeend", accionesReclamo(pie));
+  if (pie) $("#cpRec").insertAdjacentHTML("beforeend", accionesReclamo(pie, (S.pvRec === id ? S.pvRecConv : S.msjConv?.conversacion) ?? {}));
   enlazarAccionesReclamo(id, pie);
   caja.querySelectorAll("[data-rdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.rdev); ir("devoluciones"); });
   caja.onclick = async (e) => {
@@ -11753,7 +11757,19 @@ const REC_ACC = [
   ["reembolso", ["refund"], "Reembolsar dinero", "lin"],
   ["mediacion", ["open_dispute"], "Contactar a Mercado Libre", "lin"],
 ];
-function accionesReclamo(pie) {
+// «Si el producto vuelve»: el costo del envío de vuelta que informa MercadoLibre para ese reclamo, al lado de lo cobrado por
+// la venta. Es solo un dato para decidir: no sugiere qué hacer ni cuánto ofrecer (decisión de Leandro, 21/12/2026).
+function envioVueltaHTML(pie, venta) {
+  if (pie.envio_vuelta == null) return "";
+  const env = Number(pie.envio_vuelta), mon = venta.moneda ?? "ARS", cob = Number(venta.pagado ?? venta.total);
+  const hayCob = Number.isFinite(cob) && cob > 0;
+  return `<div class="rc-vuelta"><b>Si el producto vuelve</b>
+    <div><span>El envío de vuelta te cuesta</span><b>${esc(plata(env, mon))}</b></div>
+    ${hayCob ? `<div><span>Cobraste por esta venta</span><b>${esc(plata(cob, mon))}</b></div>` : ""}
+    ${env === 0 ? `<p class="rc-v-ok">El envío de vuelta no tiene costo para vos.</p>` : hayCob && env > cob ? `<p class="rc-v-ojo">El envío de vuelta cuesta más que lo que cobraste por la venta.</p>` : ""}
+    <small>Importe informado por MercadoLibre para este reclamo. Se debita cuando el producto vuelve.</small></div>`;
+}
+function accionesReclamo(pie, venta = {}) {
   const hab = new Set((pie.acciones ?? []).map((a) => a.accion));
   const ob = (pie.acciones ?? []).filter((a) => a.obligatoria && a.vence).sort((a, b) => String(a.vence).localeCompare(String(b.vence)))[0];
   const bts = REC_ACC.filter(([, ks]) => ks.some((k) => hab.has(k)));
@@ -11762,6 +11778,7 @@ function accionesReclamo(pie) {
       ? `<b>No tenés que hacer nada</b><span>${esc(pie.descripcion || "El producto vuelve al depósito de Full y MercadoLibre te avisa el resultado de la revisión.")}</span>`
       : pie.dev_llego ? `<b>Revisá la devolución</b><span>El producto ya te llegó. Revisalo en Devoluciones e indicá cómo llegó.</span>`
       : `<b>Resolviste el reclamo ofreciendo la devolución${pie.dev_creada ? ` el ${esc(new Date(pie.dev_creada).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }))}` : ""}</b><span>${pie.dev_despachada ? "El comprador ya la despachó. Cuando te llegue, revisala en Devoluciones." : "Cuando el comprador realice el despacho, le reintegraremos el dinero y el envío será gratis para vos."}</span>`}</div>` : ""}
+    ${envioVueltaHTML(pie, venta)}
     ${ob ? `<div class="rc-plazo"><span>Tenés que responder antes de</span><b>${esc(cuandoPlazo(ob.vence))}</b></div>` : ""}
     ${bts.length ? bts.map(([k, , t, c]) => `<button type="button" class="btn ${c}" data-racc="${k}">${t}</button>`).join("") + `<p class="et-nota">Antes de cada acción te mostramos qué va a pasar y te pedimos confirmación. Queda registrado quién lo hizo.</p>`
       : pie.dev_en_curso === "full" && pie.etapa_ml === "claim" ? "" : `<p class="mut" style="margin:0">Por ahora MercadoLibre no te pide nada en este reclamo.</p>`}</div>`;
