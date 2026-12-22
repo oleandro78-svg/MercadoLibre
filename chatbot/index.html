@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612211909";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612220418";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2418,7 +2418,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612211909"></script>
+<script src="skins/skins.js?v=202612220418"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16180,6 +16180,14 @@ function nhDia(iso) {
   const hoy = new Date(), ayer = new Date(Date.now() - 86400_000);
   return k(d) === k(hoy) ? "Hoy" : k(d) === k(ayer) ? `Ayer · ${k(d)}` : k(d);
 }
+// Notificaciones guardadas con «Sin responder hace N min»: ese tiempo era el del momento del aviso y, leído después, engaña.
+// Se muestra desde qué hora esperaba la pregunta (hora del aviso menos N minutos).
+function nhTit(x) {
+  const t = String(x?.titulo ?? ""), m = t.match(/^Sin responder hace (\d+) min/);
+  if (!m || !x?.at) return t;
+  const av = new Date(x.at), d = new Date(av.getTime() - Number(m[1]) * 60_000), dd = (z) => `${String(z.getDate()).padStart(2, "0")}/${String(z.getMonth() + 1).padStart(2, "0")}`;
+  return t.replace(m[0], `Sin responder desde las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}${dd(d) === dd(av) ? "" : ` del ${dd(d)}`}`);
+}
 function nhPintar() {
   const caja = $("#nhPanel"); if (!caja) return;
   const st = S.nh, items = st.items ?? [], n = items.filter((x) => !x.leida).length;
@@ -16210,15 +16218,15 @@ function nhPintar() {
     const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
     if (g.length === 1) {
       h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}">${icono(c)}</span>
-        <span style="min-width:0">${x.asunto ? `<b>${esc(x.titulo)}</b><span class="nh-sub">${esc([x.asunto, x.asunto_sub].filter(Boolean).join(" · "))}</span>` : `<b>${esc(x.titulo)}</b>`}${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${empresa(x)}${ret(x)}</span>
+        <span style="min-width:0">${x.asunto ? `<b>${esc(nhTit(x))}</b><span class="nh-sub">${esc([x.asunto, x.asunto_sub].filter(Boolean).join(" · "))}</span>` : `<b>${esc(nhTit(x))}</b>`}${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${empresa(x)}${ret(x)}</span>
         <span class="nh-hr">${hora(x.at)}</span></button>`;
       continue;
     }
     const ab = S.nh.abierto === k, nl = g.some((y) => !y.leida);
     h += `<div class="nh-g${nl ? " nl" : ""}${ab ? " ab" : ""}"><button type="button" class="nh-it nh-gh" data-nhg="${esc(k)}" aria-expanded="${ab}"><span class="nh-ic nh-${c}">${icono(c)}<span class="nh-nro">${g.length}</span></span>
-        <span style="min-width:0"><b>${esc(x.asunto ?? x.titulo)}</b>${x.asunto_sub ? `<span class="nh-sub">${esc(x.asunto_sub)}</span>` : ""}<span class="nh-cu"><i>${esc(x.titulo)}${x.cuerpo ? ":" : ""}</i> ${esc(x.cuerpo ?? "")}</span>${empresa(x)}</span>
+        <span style="min-width:0"><b>${esc(x.asunto ?? nhTit(x))}</b>${x.asunto_sub ? `<span class="nh-sub">${esc(x.asunto_sub)}</span>` : ""}<span class="nh-cu"><i>${esc(nhTit(x))}${x.cuerpo ? ":" : ""}</i> ${esc(x.cuerpo ?? "")}</span>${empresa(x)}</span>
         <span class="nh-der"><span class="nh-hr">${hora(x.at)}</span><span class="nh-fl"></span></span></button>
-      ${ab ? `<div class="nh-rama">${g.map((y) => { const dy = nhDia(y.at); return `<div class="nh-ev${y.leida ? "" : " nl"}${/reclamo|devoluci|no salió|no se sabe|cancelada|problema/i.test(y.titulo) ? " r" : ""}"><b>${esc(y.titulo)}</b>${y.cuerpo ? `<span>${esc(y.cuerpo)}</span>` : ""}<small>${dy === dia ? "" : `${esc(dy)} · `}${hora(y.at)}</small>${ret(y)}<button type="button" class="nh-abrir" data-nhid="${y.id}">Ver</button></div>`; }).join("")}
+      ${ab ? `<div class="nh-rama">${g.map((y) => { const dy = nhDia(y.at); return `<div class="nh-ev${y.leida ? "" : " nl"}${/reclamo|devoluci|no salió|no se sabe|cancelada|problema/i.test(y.titulo) ? " r" : ""}"><b>${esc(nhTit(y))}</b>${y.cuerpo ? `<span>${esc(y.cuerpo)}</span>` : ""}<small>${dy === dia ? "" : `${esc(dy)} · `}${hora(y.at)}</small>${ret(y)}<button type="button" class="nh-abrir" data-nhid="${y.id}">Ver</button></div>`; }).join("")}
         <button type="button" class="nh-ir" data-nhid="${x.id}">${/^conv:|^orden:/.test(k) ? "Abrir la venta" : /^item:/.test(k) ? "Ver las preguntas" : /^fact:/.test(k) ? "Ver en «Con error»" : /^chat:/.test(k) ? "Abrir el chat" : "Abrir"}</button></div>` : ""}</div>`;
   }
   $("#nhLista").innerHTML = h;
