@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612221059";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612221245";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2427,7 +2427,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612221059"></script>
+<script src="skins/skins.js?v=202612221245"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -7468,7 +7468,20 @@ function factEnVivo(p) {
 { const vigilar = () => { const m = document.getElementById("main"); if (m) new MutationObserver(() => { if (FACT_VIVO_TABS.has(S.tab) && !document.getElementById("factVivoInd")) factIndicador(); }).observe(m, { childList: true }); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigilar); else vigilar(); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") factLatido(); });
-const factPruebas = (d) => d?.automatica === false ? `<div class="fa-aviso"><b>La facturación automática está apagada.</b> Los cobros se emiten a mano desde «Por emitir».${S.tab === "fact_config" ? "" : ` <a href="#" data-faprender>Prenderla</a>`}</div>` : "";
+// Cartel de cambio de condición frente al IVA (lo detecta el servidor leyendo ARCA): la emisión queda frenada hasta que
+// un administrador confirma. Va arriba de todas las pantallas de Facturación.
+const factCondicion = (d) => { const c = d?.cambio_condicion; if (!c) return "";
+  return `<div class="fa-aviso"><b>ARCA informa un cambio: la empresa figura como ${esc(c.ahora)}.</b> Antes: ${esc(c.antes)}. Detectado el ${esc(fecha(c.at))}.<br>La facturación está en pausa porque cambian los comprobantes${c.emite ? `: pasa a emitir ${esc(c.emite)}` : ""}. Los cobros quedan en «Por emitir» y no se pierden.<div style="margin-top:8px"><button type="button" class="btn pri chico" data-fcond>Revisar y reanudar</button></div></div>`; };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-fcond]"); if (!b) return; const emp = S.clienteId || S.res?.clientes?.[0]?.id, c = S.factCond ?? {};
+  const v = cajon(`<div class="cab"><h2>Reanudar con la condición nueva</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
+    <p style="margin:0 0 8px">Mostrador vuelve a consultar ARCA ahora. Si el cambio sigue, la empresa queda como <b>${esc(c.ahora ?? "la condición nueva")}</b>${c.emite ? ` y pasa a emitir ${esc(c.emite)}` : ""}.</p>
+    <p class="mut peq" style="margin:0 0 6px">Antes de reanudar, revisá con tu contador:</p>
+    <ul class="mut peq" style="margin:0 0 12px;padding-left:18px"><li>que el punto de venta esté habilitado en ARCA para los comprobantes nuevos;</li><li>la alícuota de IVA de lo que vendés (Configuración de Facturación);</li><li>las notas de crédito de facturas anteriores al cambio.</li></ul>
+    <p class="err" id="fcErr"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn lin" data-cerrar type="button">Todavía no</button><button class="btn pri" id="fcOk" type="button">Reanudar</button></div>`, true);
+  v.querySelector("#fcOk").onclick = async () => { const ok = v.querySelector("#fcOk"); ok.disabled = true; v.querySelector("#fcErr").textContent = "";
+    try { const r = await api("fact_condicion", { cliente_id: b.dataset.emp || emp }); v.remove(); aviso(r.sin_cambio ? "ARCA ya no informa el cambio: sigue como estaba" : `Listo: la empresa quedó como ${String(r.condicion_iva ?? "").replace(/^IVA /, "")}`); (VISTAS[S.tab] ?? VISTAS.facturacion)?.(); }
+    catch (x) { v.querySelector("#fcErr").textContent = x?.message ?? String(x); ok.disabled = false; } }; });
+const factPruebas = (d) => (S.factCond = d?.cambio_condicion ?? null, factCondicion(d)) + (d?.automatica === false ? `<div class="fa-aviso"><b>La facturación automática está apagada.</b> Los cobros se emiten a mano desde «Por emitir».${S.tab === "fact_config" ? "" : ` <a href="#" data-faprender>Prenderla</a>`}</div>` : "");
 // Fechas: el campo de fecha del navegador se muestra según el idioma del equipo (a veces mm/dd/aaaa). En toda la app
 // se reemplaza por un campo dd/mm/aaaa con su calendario; para el código, .value sigue siendo aaaa-mm-dd.
 const VALOR_INPUT = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
