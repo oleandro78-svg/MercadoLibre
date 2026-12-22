@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221314";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221353";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2452,7 +2452,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612221314"></script>
+<script src="../chatbot/skins/skins.js?v=202612221353"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -7585,9 +7585,10 @@ function factInterruptorAcciones(d, listo) {
     };
   });
 }
-async function factEstado() {
+// sinConteo: para las pantallas que no muestran cuántos cobros hay «Por emitir» (contarlos es leer Mercado Pago en vivo y tarda)
+async function factEstado(sinConteo = false) {
   const emp = S.clienteId || S.res?.clientes?.[0]?.id;
-  const d = await seguro(() => api("fact_estado", { cliente_id: emp }));
+  const d = await seguro(() => api("fact_estado", { cliente_id: emp, ...(sinConteo ? { sin_previa: true } : {}) }));
   if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
   if (d && !!d.prueba !== !!S.factPrueba) { S.factPrueba = d.prueba ?? null; pintarSubNav(); }
   // «Monotributo» en el menú de Facturación: solo si ARCA informa que la empresa es monotributista
@@ -7693,7 +7694,7 @@ function mnSimular(m, porMes) {
   return r;
 }
 VISTAS.fact_mono = async () => {
-  const d = await factEstado(); if (!d || S.tab !== "fact_mono") return; if (!d.emisor) return factSinEmisor();
+  const d = await factEstado(true); if (!d || S.tab !== "fact_mono") return; if (!d.emisor) return factSinEmisor();
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Monotributo</h1><p>Cuánto podés facturar todavía y qué hace Mostrador antes de que te pases.</p></div><span id="mnChip"></span></div>
     <div id="mnCuerpo"><div class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div></div>`;
   mnCargar(0);
@@ -8318,7 +8319,7 @@ async function fnDesde(id, presupuesto) {
   if (S.tab !== "fact_emitidas") ir("fact_emitidas"); else factNuevo();
 }
 async function factNuevo() {
-  const d = await factEstado(); if (!d || S.tab !== "fact_emitidas" || !S.factNuevo) return; if (!d.emisor) return factSinEmisor();
+  const d = await factEstado(true); if (!d || S.tab !== "fact_emitidas" || !S.factNuevo) return; if (!d.emisor) return factSinEmisor();
   S.factEst = d; S.factNuevoRI = /responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
   const F = S.factNuevo, emp = S.clienteId || S.res?.clientes?.[0]?.id, R = F.receptor;
   // Si cambia la letra entre A y B, los precios se pasan para que el total no cambie
@@ -9330,7 +9331,7 @@ async function rgProbar(g) {
   b.disabled = false;
 }
 VISTAS.fact_config = async () => {
-  const d = await factEstado(); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
+  const d = await factEstado(true); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
   const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0], em = e.empresa ?? {};
   const sel = (id, v, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(v) === k ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   const radio = (n, v, ops) => ops.map(([k, t, x]) => `<label class="check fact-radio"><input type="radio" name="${n}" value="${k}" ${v === k ? "checked" : ""}><span><b>${t}</b><span class="peq mut" style="display:block">${x}</span></span></label>`).join("");
