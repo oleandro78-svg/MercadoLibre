@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612220418";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612221059";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -503,6 +503,15 @@ body.verificando .arr-esq{display:flex;flex-direction:column;position:fixed;inse
 .gl-num{text-align:right;white-space:nowrap}.gl-num b{display:block;font-weight:600}.gl-num span{font-size:12.5px;color:var(--piz)}
 .gl-mas{padding:12px 14px;text-align:center}.gl-mas button{all:unset;cursor:pointer;color:var(--pino);font-weight:500}
 .gl-h{margin:0 0 4px;font-size:19px;line-height:1.25}.gl-h3{font-size:15px;margin:14px 0 4px}.gl-ul{margin:0;padding-left:18px}
+.mc{font-variant-numeric:tabular-nums}.mc-f{display:grid;grid-template-columns:minmax(0,1fr) auto 50px;gap:10px;padding:6px 0;font-size:14.5px;align-items:baseline}
+.mc-f>span:nth-child(2){text-align:right;white-space:nowrap}.mc-f>.mc-p{text-align:right;color:var(--piz);font-size:12.5px}
+.mc-f.s>span:first-child{padding-left:12px;color:var(--piz)}.mc-f.sub{border-top:1px solid var(--linea);font-weight:700;margin-top:2px}
+.mc-f.gan{border-top:2px solid var(--tinta);font-weight:700;font-size:16px;margin-top:4px}
+.mc-g{font-size:12.5px;font-weight:700;color:var(--piz);margin:12px 0 0}.mc-g:first-child{margin-top:0}
+.mc-b{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:8px 0 6px}.mc-b i{display:block;height:100%;min-width:2px}
+.mc-l{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--piz)}.mc-l span{display:inline-flex;align-items:center;gap:5px}.mc-l i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.mc-fo{background:var(--pino-2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}.mc-fo b{font-size:20px;display:block;margin-top:2px}
+.mc-n{color:var(--piz);font-size:12.5px;margin:8px 0 0}
 .gl-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:15px;margin:14px 0}.gl-kv span:nth-child(odd){color:var(--piz)}.gl-kv span:nth-child(even){text-align:right}
 @media (max-width:820px){.gl-app{grid-template-columns:1fr}.gl-izq{border-right:0}.gl-der{display:none}.gl-app.ver .gl-izq{display:none}.gl-app.ver .gl-der{display:block}}
 .rt-calc{margin:-6px 2px 12px}.rt-calc.act::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ambar-t);margin-right:6px;vertical-align:1px;animation:rtLat 1.2s infinite}@keyframes rtLat{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.rt-calc.act::before{animation:none}}
@@ -2418,7 +2427,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612220418"></script>
+<script src="skins/skins.js?v=202612221059"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -17093,6 +17102,34 @@ function pintarRent() {
 // título de una columna), de a 20 con «Mostrar 20 más» y la fila de totales siempre a la vista, que suma todo lo que
 // cumple la búsqueda y los filtros. En el celular, lista de a 12 con el detalle al tocar.
 const RT_COLS = [["venta", "Vendido"], ["devoluciones", "Devoluciones"], ["cargos", "Cargos ML"], ["envios", "Envíos"], ["flex", "Costo Flex"], ["publicidad", "Publicidad"], ["factura", "Factura ML"], ["impuestos", "Impuestos"], ["costo", "Costo producto"]];
+// La cuenta del margen de una publicación, en orden (pedido de Leandro, 22/12/2026: «no se entiende la cuenta»):
+// vendido − devoluciones = venta neta (el 100 %); se resta por grupos; queda la ganancia; margen = ganancia ÷ venta neta.
+// `val(clave)` da el importe ya en la unidad de la pantalla (total del período o por unidad vendida). Los costos vienen en negativo.
+const MC_CLR = { ml: "#F2C14E", prod: "#7A8B99", imp: "#B08BBB", flex: "#E08E79", gan: "#1DAB61" };
+function cuentaMargen(val, margen, o = {}) {
+  const n = (k) => Number(val(k)) || 0, venta = n("venta"), dev = n("devoluciones"), neta = venta + dev, gan = n("ganancia");
+  const pc = (v) => neta > 0 ? `${(Math.round(Math.abs(v) / neta * 1000) / 10).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : "";
+  const fila = (t, v, cls = "s", p = pc(v)) => `<div class="mc-f ${cls}"><span>${t}</span><span class="${cls === "gan" ? signo(v) : ""}">${pz0(v)}</span><span class="mc-p">${p}</span></div>`;
+  const grupo = (tit, filas) => { const l = filas.filter(([, k]) => n(k)); return l.length ? `<div class="mc-g">${tit}</div>${l.map(([t, k]) => fila(t, n(k))).join("")}` : ""; };
+  const ml = n("cargos") + n("envios") + n("publicidad") + n("factura"), imp = n("impuestos") + n("iva_pagar"), partes = [["ml", "MercadoLibre", ml], ["prod", "Producto", n("costo")], ["imp", "Impuestos", imp], ["flex", "Flex", n("flex")]].filter((x) => x[2]);
+  const barra = neta > 0 && gan > 0 && partes.every((x) => x[2] <= 0);
+  const de100 = (v) => pz(Math.round(Math.abs(v) / neta * 1000) / 10);
+  const mg = margen == null ? "—" : String(margen).replace(".", ",") + "%";
+  return `<div class="mc">
+    ${barra ? `<div class="mc-g">De cada $ 100 que te quedan de venta</div>
+      <div class="mc-b" role="img" aria-label="Reparto de cada 100 pesos de venta neta">${partes.map(([k, , v]) => `<i style="width:${Math.abs(v) / neta * 100}%;background:${MC_CLR[k]}"></i>`).join("")}<i style="flex:1;background:${MC_CLR.gan}"></i></div>
+      <div class="mc-l">${partes.map(([k, t, v]) => `<span><i style="background:${MC_CLR[k]}"></i>${t} ${de100(v)}</span>`).join("")}<span><i style="background:${MC_CLR.gan}"></i><b style="color:var(--tinta)">Ganancia ${de100(gan)}</b></span></div>` : ""}
+    <div class="mc-g">Lo que vendiste</div>
+    ${fila("Vendido", venta, "", "")}${dev ? fila("− Devoluciones", dev, "s", "") : ""}
+    ${fila("= Venta neta", neta, "sub", neta > 0 ? "100%" : "")}
+    ${grupo("Lo que se lleva MercadoLibre", [["Cargos por vender", "cargos"], ["Envíos", "envios"], ["Publicidad", "publicidad"], ["Cargos de la factura", "factura"]])}
+    ${grupo("Tus costos", [["Costo del producto", "costo"], ["Mensajería Flex", "flex"]])}
+    ${grupo("Impuestos", [["Retenciones y percepciones", "impuestos"], ["IVA a pagar", "iva_pagar"]])}
+    ${fila("= Total que se descuenta", gan - neta, "sub")}
+    ${fila("= Ganancia", gan, "gan", margen == null ? "" : mg)}
+    <div class="mc-fo">Margen = ganancia ÷ venta neta<br>${pz0(gan)} ÷ ${pz0(neta)}<b>${mg}</b></div>
+    <p class="mc-n">Los porcentajes son sobre la venta neta: lo vendido menos las devoluciones.${o.nota ? ` ${o.nota}` : ""}</p></div>`;
+}
 const RT_ORD = [["venta", "Más vendido"], ["ganancia", "Más ganancia"], ["ganancia:a", "Menos ganancia (pierden primero)"], ["margen", "Mayor margen"], ["margen:a", "Menor margen"], ["unidades", "Más unidades"]];
 function rtTabla(caja, filas, o) {
   const st = ((S.rtV ??= {})[o.ult ? "ult" : "per"] ??= { q: "", ord: "venta", n: 20, nc: 12, sel: null });
@@ -17129,11 +17166,11 @@ function rtTabla(caja, filas, o) {
       ${D.length ? "" : `<div class="vacio"><b>${filas.length ? "Ninguna publicación coincide con la búsqueda" : esc(o.vacio)}</b></div>`}</div>`;
     // Celular
     const x = st.sel != null ? D.find((y) => y.item_id === st.sel) : null;
-    const kvU = (x) => glKv([[o.ult ? "Ventas medidas" : "Unidades", num(o.ult ? x.medidas : x.unidades)], o.ult ? ["Desde", fch(x.desde_venta)] : null, ...cols.map(([c, t0]) => [t0, (() => { const v = pu(x[c], x.unidades); return v == null || !v ? "—" : `<span class="${signo(v)}">${pz0(v)}</span>`; })()]), ["<b>Ganancia</b>", `<b class="${signo(x.ganancia)}">${pz0(pu(x.ganancia, x.unidades) ?? 0)}</b>`], ["Margen", mg(x.margen)]]);
     const cel = x ? `<button type="button" class="btn lin chico" data-rtvol style="margin-bottom:10px">‹ Publicaciones</button>
         <div class="rt-cd-cab">${foto(x.thumbnail, "rt-foto")}<div><b>${esc(x.titulo)}</b><div class="peq mut">${sub(x)}</div></div></div>
         ${o.ult ? `<p class="mut peq" style="margin:0 0 6px">Montos por unidad vendida.</p>` : ""}
-        <div class="panel" style="padding:12px 14px">${kvU(x)}</div>
+        <div class="panel" style="padding:12px 14px">${glKv([[o.ult ? "Ventas medidas" : "Unidades", num(o.ult ? x.medidas : x.unidades)], o.ult ? ["Desde", fch(x.desde_venta)] : null])}
+          ${cuentaMargen((k) => k === "iva_pagar" && !o.ri ? 0 : pu(x[k], x.unidades) ?? 0, x.margen, { nota: !o.ult && x.unidades > 1 ? `Por unidad: ganancia ${pz0(Math.round(x.ganancia / x.unidades))} sobre una venta de ${pz0(Math.round(((Number(x.venta) || 0) + (Number(x.devoluciones) || 0)) / x.unidades))}.` : "" })}</div>
         <div class="fila" style="gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn lin chico" type="button" data-ra="det">Ver en detalle</button><button class="btn lin chico" type="button" data-ra="sim">Simular precio</button><button class="btn lin chico" type="button" data-ra="comp">Ver qué lleva</button></div>
         <div class="panel" style="padding:4px 12px">${detalleRent(x)}</div>`
       : `${T && D.length ? `<div class="rt-ctot"><div><b>${pzCorto(T.venta)}</b><span>vendido</span></div><div><b class="${signo(T.ganancia)}">${pzCorto(T.ganancia)}</b><span>ganancia</span></div><div><b>${pct(T.ganancia, (T.venta ?? 0) + (T.devoluciones ?? 0))}</b><span>margen</span></div></div>` : ""}
