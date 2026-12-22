@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221504";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221609";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2453,7 +2453,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612221504"></script>
+<script src="../chatbot/skins/skins.js?v=202612221609"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -9357,7 +9357,8 @@ VISTAS.fact_config = async () => {
       : `<div class="panel fact-propio"><h2>${esExento ? "Exento" : esc(e.condicion_iva ?? "Condición")}</h2><p class="peq mut" style="margin:0">Emite facturas C, sin IVA. No hay nada más para configurar por esta condición.</p></div>`}
       <div class="panel"><h2>Datos del emisor</h2>
         <div class="fila"><div><label class="et">Razón social</label><input value="${esc(e.razon_social)}" disabled></div><div><label class="et">CUIT</label><input value="${esc(cuitTxt(e.cuit))}" disabled></div></div>
-        <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
+        <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn lin chico" id="fCondRev" type="button">Revisar ahora en ARCA</button><span class="peq mut" id="fCondAt">${e.condicion_revisada_at ? `Última revisión: ${esc(fechaHoraAR(e.condicion_revisada_at).dia)} ${esc(fechaHoraAR(e.condicion_revisada_at).hora)}` : "Se revisa sola todos los días"}</span></div></div><div><label class="et" for="fDom">Domicilio comercial</label><input id="fDom" value="${esc(e.domicilio_comercial ?? "")}"></div></div>
         <div class="fila"><div><label class="et" for="fIb">Ingresos Brutos</label><input id="fIb" value="${esc(e.iibb ?? "")}"></div><div><label class="et" for="fIn">Inicio de actividades</label><input id="fIn" type="date" value="${esc(e.inicio_actividades ?? "")}"></div></div>
         <p class="peq mut">Ingresos Brutos e inicio de actividades no salen del padrón de ARCA: se cargan una vez.</p></div>
       <div class="panel"><h2>Contacto de la empresa</h2>
@@ -9426,6 +9427,13 @@ VISTAS.fact_config = async () => {
   $("#fDiseno").onclick = () => factDiseno();
   $("#fMpCon").onclick = () => ir("cuentas");
   if ($("#fIrMono")) $("#fIrMono").onclick = () => ir("fact_mono");
+  $("#fCondRev").onclick = async (ev) => {
+    const listo = botonEspera(ev.currentTarget, "Consultando ARCA");
+    const r = await seguro(() => api("fact_condicion_revisar", { cliente_id: S.clienteId || S.res?.clientes?.[0]?.id }, 60_000)); listo();
+    if (!r) return;
+    aviso(r.cambio ? `ARCA informa un cambio: figura como ${r.cambio.ahora}. La facturación quedó en pausa hasta que lo confirmes.` : `Sin cambios: ARCA informa ${String(r.condicion_iva ?? "").replace(/^IVA /, "")}`);
+    S.factEstado = null; VISTAS.fact_config();
+  };
   factInterruptorAcciones(d, () => VISTAS.fact_config());
   $("#fGuardar").onclick = async () => {
     const campos = { domicilio_comercial: $("#fDom").value, iibb: $("#fIb").value, inicio_actividades: $("#fIn").value,
