@@ -346,12 +346,30 @@
 [data-skin="ig"] .skin-glo .sg-c img{position:absolute;inset:0;width:100%;height:100%}
 [data-skin="ig"] .skin-glo svg.sg-im{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;stroke:none;fill:initial;stroke-width:initial}
 [data-skin="ig"] .skin-glo svg.sg-im *{vector-effect:none}
-/* Computadora: los globitos quedan a la vista también en Ventas y en el chat (la pantalla se achica para hacerles lugar) */
+/* Computadora: los globitos quedan retraídos en una pila, arriba de la columna de íconos. Al posarse (o al entrar con el
+   teclado) se despliegan en fila hacia la derecha, con rebote, por encima del contenido. Así la pantalla llega hasta arriba. */
+.skin-glo .sg-mas{display:none}
 @media (min-width:961px){
   [data-skin="ig"] body:has(.ver-chat) .skin-glo{display:flex}
-  [data-skin="ig"] .skin-glo{height:110px;box-sizing:border-box;flex:none}
-  [data-skin="ig"] .app:has(>.skin-glo) .msj,[data-skin="ig"] .app:has(>.skin-glo) .cht{height:calc(100vh - 110px)}
+  [data-skin="ig"] body:has(#skinGlo) .skin-riel{top:86px}
+  [data-skin="ig"] .skin-glo{position:fixed;left:11px;top:8px;z-index:62;width:auto;height:auto;max-width:calc(100vw - 24px);overflow:visible;gap:0;padding:6px;align-items:flex-start;background:transparent;border-radius:999px;
+    transition:background .25s,box-shadow .25s,border-radius .25s,padding .25s}
+  [data-skin="ig"] .skin-glo button{position:relative;width:auto;min-width:54px;gap:4px;font-size:11.5px}
+  [data-skin="ig"] .skin-glo .sg-c{width:46px;height:46px;margin:4px}
+  [data-skin="ig"] .skin-glo .sg-t{max-width:84px;max-height:0;opacity:0;transition:max-height .25s,opacity .2s}
+  [data-skin="ig"] .skin-glo .sg-mas{display:block;position:absolute;right:-9px;bottom:-6px;z-index:2;font-size:11px;font-weight:700;line-height:18px;min-width:18px;padding:0 5px;border-radius:999px;text-align:center;
+    background:var(--tinta);color:var(--papel);box-shadow:0 0 0 2px var(--papel);transition:opacity .15s}
+  [data-skin="ig"] .skin-glo button+button{margin-left:-50px;transform:scale(.86);opacity:0;pointer-events:none;
+    transition:margin .34s cubic-bezier(.3,1.7,.5,1),transform .34s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+  [data-skin="ig"] .skin-glo button:nth-child(2),[data-skin="ig"] .skin-glo button:nth-child(3){opacity:.55}
+  [data-skin="ig"] .skin-glo button:nth-child(1){z-index:4}[data-skin="ig"] .skin-glo button:nth-child(2){z-index:3}[data-skin="ig"] .skin-glo button:nth-child(3){z-index:2}
+  [data-skin="ig"] .skin-glo:hover,[data-skin="ig"] .skin-glo:focus-within{background:var(--sup);box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px var(--linea);border-radius:28px;padding:10px 14px 8px}
+  [data-skin="ig"] .skin-glo:hover button+button,[data-skin="ig"] .skin-glo:focus-within button+button{margin-left:12px;transform:none;opacity:1;pointer-events:auto;transition-delay:calc(var(--i,0)*70ms)}
+  [data-skin="ig"] .skin-glo:hover .sg-t,[data-skin="ig"] .skin-glo:focus-within .sg-t{max-height:18px;opacity:1}
+  [data-skin="ig"] .skin-glo:hover .sg-mas,[data-skin="ig"] .skin-glo:focus-within .sg-mas{opacity:0}
+  [data-skin="ig"] .skin-glo button:focus-visible .sg-c{outline:2px solid var(--cielo);outline-offset:5px}
 }
+@media (min-width:961px) and (prefers-reduced-motion:reduce){[data-skin="ig"] .skin-glo,[data-skin="ig"] .skin-glo *{transition-duration:.01s!important;transition-delay:0s!important}}
 /* Las fotos de las listas van redondas en todas las pantallas (Preguntas, Despacho, Posventa…) */
 [data-skin="ig"] .item-p img,[data-skin="ig"] .item-p .sinfoto,[data-skin="ig"] img.foto,[data-skin="ig"] .foto.mini,[data-skin="ig"] .rec-it img,[data-skin="ig"] .ds-c img{border-radius:50%;object-fit:cover}
 /* Chat del equipo: el botón «Nuevo chat» redondo y azul */
