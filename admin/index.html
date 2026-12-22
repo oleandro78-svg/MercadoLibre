@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221609";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612221823";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2453,7 +2453,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612221609"></script>
+<script src="../chatbot/skins/skins.js?v=202612221823"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -7508,10 +7508,10 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-fc
     <p style="margin:0 0 8px">Mostrador vuelve a consultar ARCA ahora. Si el cambio sigue, la empresa queda como <b>${esc(c.ahora ?? "la condición nueva")}</b>${c.emite ? ` y pasa a emitir ${esc(c.emite)}` : ""}.</p>
     <p class="mut peq" style="margin:0 0 6px">Antes de reanudar, revisá con tu contador:</p>
     <ul class="mut peq" style="margin:0 0 12px;padding-left:18px"><li>que el punto de venta esté habilitado en ARCA para los comprobantes nuevos;</li><li>las notas de crédito de facturas anteriores al cambio.</li></ul>
-    ${/inscripto/i.test(c.ahora ?? "") ? `<p style="margin:0 0 4px"><b>Completá lo propio de un Responsable Inscripto:</b></p>
+    ${c.sujeto?.config?.includes("clase_a") ? `<p style="margin:0 0 4px"><b>Completá lo propio de un ${esc(c.sujeto.nombre)}:</b></p>
       <label class="et" for="fcCla">Clase de factura A que te asignó ARCA</label><select id="fcCla"><option value="A">A común</option><option value="OSR">A con leyenda «Operación sujeta a retención»</option><option value="CBU">A con leyenda «Pago en CBU informada»</option></select>
       <label class="et" for="fcIva">IVA</label><select id="fcIva" style="margin-bottom:12px"><option value="21">21 % por defecto</option><option value="producto">Según cada producto</option></select>`
-    : /monotribut/i.test(c.ahora ?? "") ? `<p class="mut peq" style="margin:0 0 12px">Al reanudar aparece la solapa «Monotributo» con los escalones de arranque. Lo que tenías cargado como Responsable Inscripto queda guardado.</p>` : ""}
+    : c.sujeto?.solapas?.includes("fact_mono") ? `<p class="mut peq" style="margin:0 0 12px">Al reanudar aparece la solapa «Monotributo» con los escalones de arranque. Lo que tenías cargado como Responsable Inscripto queda guardado.</p>` : ""}
     <p class="err" id="fcErr"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn lin" data-cerrar type="button">Todavía no</button><button class="btn pri" id="fcOk" type="button">Reanudar</button></div>`, true);
   v.querySelector("#fcOk").onclick = async () => { const ok = v.querySelector("#fcOk"); ok.disabled = true; v.querySelector("#fcErr").textContent = "";
     try { const r = await api("fact_condicion", { cliente_id: b.dataset.emp || emp, ...(v.querySelector("#fcCla") ? { clase_a: v.querySelector("#fcCla").value, iva: v.querySelector("#fcIva").value } : {}) }); v.remove(); aviso(r.sin_cambio ? "ARCA ya no informa el cambio: sigue como estaba" : `Listo: la empresa quedó como ${String(r.condicion_iva ?? "").replace(/^IVA /, "")}`); (VISTAS[S.tab] ?? VISTAS.facturacion)?.(); }
@@ -7597,7 +7597,7 @@ async function factEstado(sinConteo = false) {
   if (d?.lote) S.factLote = d.lote; // comprobantes por lote al emitir (lo define el dueño de la app)
   if (d && !!d.prueba !== !!S.factPrueba) { S.factPrueba = d.prueba ?? null; pintarSubNav(); }
   // «Monotributo» en el menú de Facturación: solo si ARCA informa que la empresa es monotributista
-  if (d) { const mono = /monotribut/i.test(d.emisor?.condicion_iva ?? ""); if (mono !== !!S.factEsMono) { S.factEsMono = mono; pintarSubNav(); } }
+  if (d) { const mono = !!d.emisor?.sujeto?.solapas?.includes("fact_mono"); if (mono !== !!S.factEsMono) { S.factEsMono = mono; pintarSubNav(); } }
   if (d) { S.factAuto = d.automatica !== false; S.factAutoMP = d.automatica_mp !== false; S.factAutoML = d.automatica_ml === true; S.factAutoTN = d.automatica_tn === true; }
   if (d) {
     // Solapas por cuenta: solo cuando la empresa tiene dos o más cuentas del mismo canal (dos de MercadoLibre, dos tiendas…)
@@ -7648,7 +7648,7 @@ VISTAS.facturacion = async () => {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn lin" id="fBuscar" type="button">Buscar cobros sin facturar</button></div></div>
     ${factPruebas(d)}${factFranja(d)}
     <div class="fact-tj">${tj.map(([k, t, v, x]) => `<button type="button" class="panel fact-t${k === "fact_error" && v ? " err" : ""}" data-ir="${k}"><span class="t">${t}</span><span class="v">${f(v)}</span><span class="x">${x}</span></button>`).join("")}</div>
-    ${/monotribut/i.test(d.emisor.condicion_iva ?? "") ? `<div id="fMono" class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div>` : ""}
+    ${d.emisor.sujeto?.medidor ? `<div id="fMono" class="panel">${buscandoTxt("Calculando lo facturado en los últimos 12 meses")}</div>` : ""}
     <div class="panel" style="font-size:14px"><b>Cómo pasa un cobro de una lista a otra</b><p class="mut" style="margin:6px 0 0">Cada cobro de Mercado Pago entra en «Por emitir» y, al tener su CAE, pasa a «Emitidas». Si necesita una decisión (factura de crédito MiPyME, monto alto sin datos, transferencia nueva, nota de crédito con aprobación) va a «Para aprobar». Si ARCA la rechaza o se emitió con un dato mal, va a «Con error».</p></div>`;
   $("#main").querySelectorAll("[data-ir]").forEach((b) => b.onclick = () => ir(b.dataset.ir));
   const fb = $("#fBuscar");
@@ -8325,7 +8325,7 @@ async function fnDesde(id, presupuesto) {
 }
 async function factNuevo() {
   const d = await factEstado(true); if (!d || S.tab !== "fact_emitidas" || !S.factNuevo) return; if (!d.emisor) return factSinEmisor();
-  S.factEst = d; S.factNuevoRI = /responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
+  S.factEst = d; S.factNuevoRI = !!d.emisor.sujeto?.letras?.includes("A");
   const F = S.factNuevo, emp = S.clienteId || S.res?.clientes?.[0]?.id, R = F.receptor;
   // Si cambia la letra entre A y B, los precios se pasan para que el total no cambie
   const L0 = fnLetra(F);
@@ -8561,7 +8561,7 @@ async function factVista(k, op = {}) {
   if (!S.factPer || S.factPer === "inicio") S.factPer = "15";
   const [desde, hasta] = cobros ? [dia(Date.now() - 3 * 3600_000 - Math.max(1, Number(S.factPer) - 1) * 86400_000), hoyAR()] : [inicio, hoyAR()];
   const clave = `${k}|${desde}|${hasta}|${[...agregados].join(",")}`;
-  const emiteC = !/responsable inscripto/i.test(d.emisor.condicion_iva ?? "");
+  const emiteC = !d.emisor.sujeto?.letras?.includes("A");
   const st = { filas: [], mp: [0, 1], arca: [0, 0], cargando: true, t0: Date.now(), parado: false, aviso: null, leido: Date.now() };
   S.factFil ??= { q: "", estado: "", medio: "" };
   const estado = (f) => { const ant = inicio && String(f.fecha).slice(0, 10) < inicio; f._agregado = agregados.has(String(f.ref_externa)); f._estado = ant && !f._agregado ? "antes" : "sin";
@@ -9339,7 +9339,9 @@ VISTAS.fact_config = async () => {
   const d = await factEstado(true); if (!d || S.tab !== "fact_config") return; if (!d.emisor) return factSinEmisor();
   const e = d.emisor, o = d.opciones, a = d.arca, mp = d.mp?.[0], em = e.empresa ?? {};
   // La pantalla muestra lo común y, arriba, lo propio de la condición que informa ARCA (Responsable Inscripto, monotributista o exento)
-  const esRI = /inscripto/i.test(e.condicion_iva ?? ""), esMono = /monotribut/i.test(e.condicion_iva ?? ""), esExento = /exento/i.test(e.condicion_iva ?? "");
+  // Qué es la empresa y qué le corresponde lo manda el servidor (tabla única de sujetos): la app no lo deduce del texto
+  const su = e.sujeto ?? { nombre: e.condicion_iva ?? "Condición", emite: "", letras: [], config: [], solapas: [] };
+  const esRI = su.config.includes("clase_a") || su.config.includes("iva"), esMono = su.solapas.includes("fact_mono");
   const sel = (id, v, ops) => `<select id="${id}">${ops.map(([k, t]) => `<option value="${k}" ${String(v) === k ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   const radio = (n, v, ops) => ops.map(([k, t, x]) => `<label class="check fact-radio"><input type="radio" name="${n}" value="${k}" ${v === k ? "checked" : ""}><span><b>${t}</b><span class="peq mut" style="display:block">${x}</span></span></label>`).join("");
   const fecha = (f) => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}` : "";
@@ -9347,14 +9349,14 @@ VISTAS.fact_config = async () => {
     ${factInterruptor(d)}
     <div class="fact-cols">
     <div class="fact-col">
-      ${esRI ? `<div class="panel fact-propio"><h2>Facturas A y B</h2><p class="peq mut" style="margin:0 0 6px">Propio de un Responsable Inscripto: emite A y B con el IVA discriminado.</p>
+      ${esRI ? `<div class="panel fact-propio"><h2>Facturas A y B</h2><p class="peq mut" style="margin:0 0 6px">Propio de un ${esc(su.nombre)}: emite ${esc(su.emite)}.</p>
         <label class="et" for="fClaA">Clase de factura A que te asignó ARCA</label>${sel("fClaA", e.clase_a ?? "A", [["A", "A común"], ["OSR", "A con leyenda «Operación sujeta a retención»"], ["CBU", "A con leyenda «Pago en CBU informada»"]])}
         <p class="peq mut">ARCA la revisa cada cuatro meses (febrero, junio y octubre) y la avisa en tu domicilio fiscal electrónico. No se puede leer automáticamente: si te cambian de clase, cambiala acá. «Pago en CBU informada» usa el CBU cargado más abajo.</p>
         <label class="et" for="fIva">IVA</label>${sel("fIva", o.iva, [["21", "21 % por defecto"], ["producto", "Según cada producto"]])}</div>`
-      : esMono ? `<div class="panel fact-propio"><h2>Monotributo</h2><p class="peq mut" style="margin:0 0 6px">Propio de un monotributista: emite facturas C, sin IVA. La categoría y los topes se leen de ARCA.</p>
+      : esMono ? `<div class="panel fact-propio"><h2>Monotributo</h2><p class="peq mut" style="margin:0 0 6px">Propio de un ${esc(su.nombre.toLowerCase())}: emite ${esc(su.emite)}, sin IVA. La categoría y los topes se leen de ARCA.</p>
         <p class="peq mut" style="margin:0 0 8px">Una venta de productos no puede superar el precio máximo por unidad del monotributo: si lo supera, el cobro va a «Para aprobar».</p>
         <button class="btn lin chico" id="fIrMono" type="button">Ir al medidor y los escalones</button></div>`
-      : `<div class="panel fact-propio"><h2>${esExento ? "Exento" : esc(e.condicion_iva ?? "Condición")}</h2><p class="peq mut" style="margin:0">Emite facturas C, sin IVA. No hay nada más para configurar por esta condición.</p></div>`}
+      : `<div class="panel fact-propio"><h2>${esc(su.nombre)}</h2><p class="peq mut" style="margin:0">${su.emite ? `Emite ${esc(su.emite)}. ` : ""}No hay nada más para configurar por esta condición.</p></div>`}
       <div class="panel"><h2>Datos del emisor</h2>
         <div class="fila"><div><label class="et">Razón social</label><input value="${esc(e.razon_social)}" disabled></div><div><label class="et">CUIT</label><input value="${esc(cuitTxt(e.cuit))}" disabled></div></div>
         <div class="fila"><div><label class="et">Condición frente al IVA</label><input value="${esc(e.condicion_iva ?? "")} (según ARCA)" disabled>
