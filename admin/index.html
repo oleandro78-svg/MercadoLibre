@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612222005";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612222037";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2453,7 +2453,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612222005"></script>
+<script src="../chatbot/skins/skins.js?v=202612222037"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12068,7 +12068,7 @@ function accionesReclamo(pie, venta = {}) {
       : pie.dev_en_curso === "full" && pie.etapa_ml === "claim" ? "" : `<p class="mut" style="margin:0">Por ahora MercadoLibre no te pide nada en este reclamo.</p>`}</div>`;
 }
 // Bloque «Adjuntos» del cuadro «Escribirle a MercadoLibre». Los límites (tipos, peso, cantidad) los manda el servidor.
-function rcAdjuntos(v, id) {
+function rcAdjuntos(v, id, alMediador) {
   const box = v.querySelector("#rcAdj"), E = { propios: [], docs: new Map(), lista: null, lim: null, vista: "adj", tab: "pub", q: "" };
   const peso = (b) => b == null ? "" : b >= 1048576 ? `${(b / 1048576).toLocaleString("es-AR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
   const sigla = (m, n) => /pdf/i.test(m ?? "") ? "PDF" : /png/i.test(m ?? "") ? "PNG" : /jpe?g/i.test(m ?? "") ? "JPG" : (String(n ?? "").split(".").pop() || "?").slice(0, 4).toUpperCase();
@@ -12096,7 +12096,7 @@ function rcAdjuntos(v, id) {
       const l = [...E.propios.map((f, i) => ({ k: `p${i}`, n: f.name, s: sigla(f.type, f.name), o: "Subido por vos", b: f.size })), ...[...E.docs.values()].map((d) => ({ k: `d${d.id}`, n: d.titulo, s: sigla(d.mime, d.nombre), o: "De la documentación", b: d.bytes }))];
       box.innerHTML = `<b>Adjuntos${l.length ? ` (${l.length})` : ""}</b>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn lin chico" style="cursor:pointer">Subir un archivo<input type="file" id="rcAdjF" accept="image/jpeg,image/png,application/pdf" multiple hidden></label><button type="button" class="btn lin chico" data-rav="docs">Elegir de la documentación</button></div>
-        ${l.length ? l.map((x) => `<div class="rc-adj-f"><span class="ic">${x.s}</span><span style="min-width:0"><b>${esc(x.n)}</b><small>${x.o} · ${esc(peso(x.b))}</small></span><button type="button" class="btn lin chico" data-raq="${x.k}" aria-label="Quitar ${esc(x.n)}">Quitar</button></div>`).join("") + `<p class="rc-adj-av">Lo que adjuntes lo ve el mediador y puede verlo también el comprador. Revisá que no tenga datos que no quieras mostrar.</p>`
+        ${l.length ? l.map((x) => `<div class="rc-adj-f"><span class="ic">${x.s}</span><span style="min-width:0"><b>${esc(x.n)}</b><small>${x.o} · ${esc(peso(x.b))}</small></span><button type="button" class="btn lin chico" data-raq="${x.k}" aria-label="Quitar ${esc(x.n)}">Quitar</button></div>`).join("") + `<p class="rc-adj-av">${alMediador ? "Lo que adjuntes lo ve el mediador y puede verlo también el comprador." : "Lo que adjuntes lo ve el comprador y puede verlo también MercadoLibre."} Revisá que no tenga datos que no quieras mostrar.</p>`
           : `<p class="mut peq" style="margin:8px 0 0">Fotos o documentos (JPG, PNG o PDF), o los manuales y garantías que ya tenés cargados. En la computadora también se pueden arrastrar acá.</p>`}`;
       box.querySelector("#rcAdjF").onchange = async (ev) => { const fs = [...ev.target.files]; if (await cargar()) agregar(fs); };
     }
@@ -12135,10 +12135,10 @@ function enlazarAccionesReclamo(id, pie) {
       <p class="mut">${esc(TXT[1])}</p>
       ${msj ? `<textarea id="rcTx" rows="5" style="width:100%;font:inherit;padding:10px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--tinta)" placeholder="Escribí el mensaje"></textarea>
         <div style="margin-top:8px"><button type="button" class="btn lin chico" id="rcMej">${ICONO.varita} Mejorar redacción</button></div><div id="rcMejRes"></div>
-        ${k === "mensaje_mediador" ? `<div class="rc-adj" id="rcAdj"></div>` : ""}` : ""}
+        <div class="rc-adj" id="rcAdj"></div>` : ""}
       <div class="rc-acc-f"><button type="button" class="btn ${k === "reembolso" ? "peligro" : "osc"}" id="rcOk">${msj ? "Enviar" : k === "reembolso" ? `Sí, devolver ${monto}` : k === "devolucion" ? "Sí, aceptar la devolución" : "Sí, pedir que intervenga"}</button></div>`);
     // Adjuntos al mediador: archivos subidos en el momento y documentos de «Documentación para enviar»
-    const adj = k === "mensaje_mediador" ? rcAdjuntos(v, id) : null;
+    const adj = msj ? rcAdjuntos(v, id, k === "mensaje_mediador") : null;
     $("#rcOk").onclick = async () => {
       const texto = msj ? $("#rcTx").value.trim() : null;
       if (msj && !texto) return aviso("Escribí el mensaje");
@@ -18862,11 +18862,13 @@ VISTAS.rent_fiscal = async () => {
   const ids = fzEmpresas();
   $("#main").innerHTML = `<div class="cabecera"><div><h1>Configuración fiscal</h1><p>Los impuestos de cada empresa. Los usa Rentabilidad para saber qué impuestos se recuperan y cuáles son costo.</p></div></div><div id="fzFil"></div><div id="fzCaja">${buscandoTxt("Consultando ARCA")}</div>`;
   const rs = await Promise.all(ids.map((id) => seguro(() => fzApi("fiscal_ver", id)).then((r) => r?.empresa ?? null)));
+  FZ_COND = rs.find((x) => x?.condiciones)?.condiciones ?? FZ_COND;
   if (S.tab !== "rent_fiscal") return;
   S.fzList = rs.filter(Boolean);
   fzPintarTodo();
 };
-const FZ_COND = { ri: "Responsable Inscripto", monotributo: "Monotributo", exento: "Exento", no_inscripto: "No inscripto en IVA" };
+// Las condiciones las manda el servidor (tabla única de sujetos): acá no se repiten
+let FZ_COND = {};
 const fzCond = (v) => FZ_COND[v] ?? "—", fzGan = (v) => v === true ? "Inscripta" : v === false ? "No inscripta" : "—";
 const fzFecha = (iso) => { if (!iso) return ""; const d = new Date(iso); return `${fechaDMA(new Date(d.getTime() - 3 * 3600_000).toISOString().slice(0, 10))} a las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Buenos_Aires" })}`; };
 const fzAtencion = (e) => !!e.aviso?.cambios?.length || (fzConRent(e.cliente_id) && e.alicuota_iibb == null);
