@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231859";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231906";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1474,6 +1474,10 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .lt-h{font-size:14.5px;min-width:0}.lt-h b{display:block;font-weight:600}.lt-h p{margin:3px 0 0;font-size:14px;overflow-wrap:anywhere}.lt-cu{display:block;font-size:12.5px;color:var(--piz)}
 .lt-fts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lt-ft{all:unset;cursor:pointer;position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;border:1px solid var(--linea);background:var(--sup2);display:block}
 .lt-ft img{width:100%;height:100%;object-fit:cover;display:block}.lt-ft span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;padding:2px 6px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-ft[hidden]{display:none}.lt-ft img:not([src]){animation:pulso 1.2s ease-in-out infinite;background:var(--papel)}.lt-ft{background:#fff;flex:none}.lt-ft .lt-mas{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;font-size:19px;font-weight:700;font-style:normal}
+.lt-cuantas{display:block;font-size:12px;color:var(--piz);margin-top:4px}.b .lt-cuantas{opacity:.85;color:inherit}
+.lt-cita{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin-top:8px}.lt-cita>div{background:var(--sup2);border-radius:4px 14px 14px 14px;padding:8px 12px;min-width:0}.lt-cita b{display:block;font-size:12.5px;font-weight:600;color:var(--piz)}.lt-cita q{display:block;font-style:italic;quotes:"«" "»";overflow-wrap:anywhere}
+.vf-minis{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}.vf-minis button{all:unset;cursor:pointer;width:54px;height:54px;border-radius:8px;overflow:hidden;flex:none;border:2px solid transparent;opacity:.6}.vf-minis button[aria-current=true]{border-color:var(--pino);opacity:1}.vf-minis img{width:100%;height:100%;object-fit:cover;display:block}.vf-minis button:focus-visible{outline:2px solid var(--pino);outline-offset:2px}
 .lt-ft:focus-visible,.lt-seg button:focus-visible{outline:2px solid var(--pino);outline-offset:2px}
 .lt-seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.lt-seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid var(--linea);font-size:13px;font-weight:600;color:var(--piz);background:var(--sup)}
 .lt-seg button[aria-pressed=true]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
@@ -2465,7 +2469,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612231859"></script>
+<script src="../chatbot/skins/skins.js?v=202612231906"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12039,7 +12043,7 @@ async function cargarReclamo(id) {
   caja.onclick = async (e) => {
     const b = e.target.closest("[data-radj]"); if (!b) return;
     // Fotos: se ven dentro de la app (pasando de una a otra), sin salir de la pantalla del reclamo
-    if (b.querySelector("img[src]")) { const imgs = [...caja.querySelectorAll("[data-radj] img[src]")]; verFotos(imgs.map((x) => x.src), Math.max(0, imgs.indexOf(b.querySelector("img[src]")))); return; }
+    if (b.querySelector("img[src]")) { const imgs = [...(b.closest(".lt-fts") ?? caja).querySelectorAll("[data-radj] img[src]")]; verFotos(imgs.map((x) => x.src), Math.max(0, imgs.indexOf(b.querySelector("img[src]"))), { de: b.dataset.ltde }); return; }
     b.disabled = true; const a = await seguro(() => adjReclamo(id, b.dataset.rec, b.dataset.radj, b.dataset.nom)); b.disabled = false;
     if (a && /^image\//.test(a.tipo)) { verFotos([`data:${a.tipo};base64,${a.datos}`], 0); return; }
     if (a) abrirArchivo(a);
@@ -12191,8 +12195,10 @@ document.addEventListener("click", (e) => {
   const v = e.target.closest("[data-ltv]"), f = e.target.closest("[data-ltf]");
   if (v && v.tagName === "BUTTON") { const seg = v.parentElement, lt = seg.nextElementSibling; if (!lt?.classList.contains("rec-lt")) return;
     lt.dataset.ltv = v.dataset.ltv; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === v))); }
-  else if (f) { try { verFotos(JSON.parse(f.dataset.ltfs), Number(f.dataset.ltf)); } catch { /* sin visor */ } }
+  else if (f) { try { verFotos(JSON.parse(f.dataset.ltfs), Number(f.dataset.ltf), { de: f.dataset.ltde, nombres: JSON.parse(f.dataset.ltfn || "[]") }); } catch { /* sin visor */ } }
 });
+// Cuántas fotos de un grupo se ven en la tira antes de resumir el resto en «+N» (el carrete las muestra todas)
+const FOTOS_TIRA = 5;
 function fichaReclamo(x, r = {}) {
   if (x.error) return `<div class="rec-ficha"><b>Reclamo ${etqCp(x.id)}</b><p class="mut">${esc(x.error)}</p></div>`;
   const f = (v) => v ? `${new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} a las ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
@@ -12202,24 +12208,32 @@ function fichaReclamo(x, r = {}) {
   const urgente = x.abierto && x.acciones?.find((a) => a.obligatoria);
   // Línea de tiempo del reclamo: todo lo que pasó con la venta, en orden, con sus fotos (despacho, comprador, mensajes, revisión)
   const cuando = (v) => v ? `${new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} · ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
-  const fotosProp = (fotos, de) => fotos?.length ? `<div class="lt-fts">${fotos.filter((q) => q.url).map((q, i, l) => `<button type="button" class="lt-ft" data-ltf="${i}" data-ltfs="${esc(JSON.stringify(l.map((z) => z.url)))}" title="${esc(de)}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ""}"><img src="${esc(q.url)}" alt="${esc(de)}" loading="lazy">${q.etiqueta ? `<span>${esc(q.etiqueta)}</span>` : ""}</button>`).join("")}</div>` : "";
+  // Todas las fotos del reclamo se muestran igual: una tira de miniaturas parejas. Si son muchas, se ven las primeras y la
+  // última visible dice cuántas más hay; al tocar cualquiera se abre el carrete de ese grupo, con todas.
+  const tira = (celdas, n) => `<div class="lt-fts">${celdas.map((c, i) => c(i >= FOTOS_TIRA ? " hidden" : "", i === FOTOS_TIRA - 1 && n > FOTOS_TIRA ? `<i class="lt-mas" aria-label="y ${n - FOTOS_TIRA} más">+${n - FOTOS_TIRA + 1}</i>` : "")).join("")}</div>${n > 1 ? `<span class="lt-cuantas">${n} fotos</span>` : ""}`;
+  const fotosProp = (fotos, de) => { const l = (fotos ?? []).filter((q) => q.url); if (!l.length) return "";
+    const todas = esc(JSON.stringify(l.map((z) => z.url))), nombres = esc(JSON.stringify(l.map((z) => z.etiqueta ?? "")));
+    return tira(l.map((q, i) => (oc, mas) => `<button type="button" class="lt-ft" data-ltf="${i}" data-ltfs="${todas}" data-ltfn="${nombres}" data-ltde="${esc(de)}" title="${esc(de)}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ""}"${oc}><img src="${esc(q.url)}" alt="${esc(de)}" loading="lazy"><span>${esc(q.etiqueta || "Foto")}</span>${mas}</button>`), l.length); };
+  const cita = (quien, texto) => texto ? `<div class="lt-cita">${quien ? avatar(quien, "directo") : ""}<div>${quien ? `<b>${esc(quien)}</b>` : ""}<q>${esc(texto)}</q></div></div>` : "";
   const items = [];
   // Hitos de la venta y de este reclamo (los de otro reclamo de la misma venta no van)
   const ajeno = (e) => (e.codigos ?? []).some(([k, v]) => (k === "Reclamo" || k === "Mediación") && String(v) !== String(x.id));
   const rv = x.revision, hitoRev = rv ? (r.historia ?? []).find((e) => !ajeno(e) && /^(Tu reclamo: avisaste|Revisaste la devolución)/.test(e.titulo)) : null;
   for (const e of r.historia ?? []) { if (ajeno(e)) continue;
     const esRev = e === hitoRev;
-    items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${esRev ? `${rv.descripcion ? `<p>${rv.por_nombre ? `${esc(rv.por_nombre)}: ` : ""}«${esc(rv.descripcion)}»</p>` : ""}${fotosProp(rv.fotos, "Tu revisión")}` : ""}</div>` }); }
+    items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${esRev ? `${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}` : ""}</div>` }); }
   // La revisión, si MercadoLibre todavía no la tiene registrada como acción (borrador o sin enviar)
-  if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) items.push({ at: rv.at, f: rv.fotos?.length, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(rv.at))}</span><b>Tu revisión de la devolución${rv.resultado === "falla" ? ": llegó con un problema" : rv.resultado ? ": llegó bien" : ""}${rv.estado === "borrador" || rv.estado === "para_aprobar" ? " (sin enviar a MercadoLibre)" : ""}</b>${rv.descripcion ? `<p>${rv.por_nombre ? `${esc(rv.por_nombre)}: ` : ""}«${esc(rv.descripcion)}»</p>` : ""}${fotosProp(rv.fotos, "Tu revisión")}</div>` });
+  if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) items.push({ at: rv.at, f: rv.fotos?.length, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(rv.at))}</span><b>Tu revisión de la devolución${rv.resultado === "falla" ? ": llegó con un problema" : rv.resultado ? ": llegó bien" : ""}${rv.estado === "borrador" || rv.estado === "para_aprobar" ? " (sin enviar a MercadoLibre)" : ""}</b>${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}</div>` });
   // Fotos del despacho
-  for (const dp of r.despacho ?? []) items.push({ at: dp.at, f: true, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(dp.at))}</span><b>Fotos del despacho</b>${dp.por_nombre || dp.nota ? `<p>${esc([dp.por_nombre ? `Las sacó ${dp.por_nombre}` : "", dp.nota ?? ""].filter(Boolean).join(" · "))}</p>` : ""}${fotosProp(dp.fotos, "Despacho")}</div>` });
+  for (const dp of r.despacho ?? []) items.push({ at: dp.at, f: true, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(dp.at))}</span><b>Fotos del despacho</b>${dp.por_nombre || dp.nota ? `<p>${esc([dp.por_nombre ? `Las sacó ${dp.por_nombre}` : "", dp.nota ?? ""].filter(Boolean).join(" · "))}</p>` : ""}${fotosProp(dp.fotos, "Fotos del despacho")}</div>` });
   // Mensajes
   for (const m of x.mensajes ?? []) {
     const clase = m.de === "vendedor" ? "b-vend" : m.de === "mercadolibre" ? "b-ml" : "b-comp";
     const quien = m.de === "vendedor" ? `Vos${m.para === "mercadolibre" ? " a MercadoLibre" : m.para === "comprador" ? " al comprador" : ""}` : `${QUIEN_REC[m.de] ?? m.de}${m.de === "mercadolibre" && m.para === "comprador" ? " al comprador" : ""}`;
-    const adj = (m.adjuntos ?? []).map((a) => { const img = esImagen(a), k = `rec:${a.id}`;
-      return `<button type="button" class="adj ${img ? "adj-img" : ""}" data-radj="${esc(a.id)}" data-rec="${esc(x.id)}" data-nom="${esc(a.nombre)}">${img ? `<img class="adj-mini" data-rmini="${esc(a.id)}" data-rec="${esc(x.id)}" alt="" ${S.minis?.[k] ? `src="${S.minis[k]}"` : ""}>` : ICONO_M.clip}<span class="adj-t"><span>${esc(a.nombre)}</span>${a.bytes ? `<span class="mut">${pesoTxt(a.bytes)}</span>` : ""}</span></button>`; }).join("");
+    const deMsj = m.de === "vendedor" ? "Fotos de tu mensaje" : m.de === "mercadolibre" ? "Fotos de MercadoLibre" : "Fotos del comprador";
+    const imgs = (m.adjuntos ?? []).filter(esImagen), otros = (m.adjuntos ?? []).filter((a) => !esImagen(a));
+    const adj = (imgs.length ? tira(imgs.map((a) => (oc, mas) => `<button type="button" class="lt-ft" data-radj="${esc(a.id)}" data-rec="${esc(x.id)}" data-nom="${esc(a.nombre)}" data-ltde="${esc(deMsj)}" title="${esc(deMsj)}"${oc}><img data-rmini="${esc(a.id)}" data-rec="${esc(x.id)}" alt="${esc(deMsj)}" ${S.minis?.[`rec:${a.id}`] ? `src="${S.minis[`rec:${a.id}`]}"` : ""}><span>Foto</span>${mas}</button>`), imgs.length) : "")
+      + otros.map((a) => `<button type="button" class="adj" data-radj="${esc(a.id)}" data-rec="${esc(x.id)}" data-nom="${esc(a.nombre)}">${ICONO_M.clip}<span class="adj-t"><span>${esc(a.nombre)}</span>${a.bytes ? `<span class="mut">${pesoTxt(a.bytes)}</span>` : ""}</span></button>`).join("");
     items.push({ at: m.fecha, m: true, f: (m.adjuntos ?? []).length > 0, quien: m.de, html: `<div class="b ${clase}"><span class="quien">${esc(quien)}</span>${m.texto ? negritas(m.texto) : ""}${adj}${m.moderado ? `<div class="mod-x">${m.moderado === "rejected" ? "MercadoLibre no lo entregó" : "En revisión de MercadoLibre"}</div>` : ""}<small>${esc(cuando(m.fecha))}</small></div>` });
   }
   items.sort((p1, p2) => new Date(p1.at).getTime() - new Date(p2.at).getTime());
@@ -15014,14 +15028,19 @@ async function detalleDevolucion0(id) {
 }
 
 // Ver las fotos de la publicación en grande
-function verFotos(fotos, i) {
-  const v = cajon(`<div class="cajon-cab"><h2>Foto ${i + 1} de ${fotos.length}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
-    <img src="${esc(fotos[i])}" alt="" style="width:100%;max-height:70vh;object-fit:contain;background:#fff;border-radius:12px">
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn lin" data-p="-1" type="button" ${i ? "" : "disabled"} style="flex:1;justify-content:center">‹ Anterior</button><button class="btn lin" data-p="1" type="button" ${i < fotos.length - 1 ? "" : "disabled"} style="flex:1;justify-content:center">Siguiente ›</button></div>`, true);
-  const ir2 = (d) => { const j = i + d; if (j < 0 || j >= fotos.length) return; v.remove(); verFotos(fotos, j); };
+function verFotos(fotos, i, op = {}) {
+  const nom = op.nombres?.[i];
+  const v = cajon(`<div class="cajon-cab"><h2>${op.de ? `${esc(op.de)} · ` : "Foto "}${i + 1} de ${fotos.length}</h2><button class="btn lin chico" data-cerrar type="button">Cerrar</button></div>
+    <img class="vf-g" src="${esc(fotos[i])}" alt="" style="width:100%;max-height:70vh;object-fit:contain;background:#fff;border-radius:12px">
+    ${nom ? `<p class="peq" style="margin:8px 0 0">${esc(nom)}</p>` : ""}
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn lin" data-p="-1" type="button" ${i ? "" : "disabled"} style="flex:1;justify-content:center">‹ Anterior</button><button class="btn lin" data-p="1" type="button" ${i < fotos.length - 1 ? "" : "disabled"} style="flex:1;justify-content:center">Siguiente ›</button></div>
+    ${fotos.length > 1 ? `<div class="vf-minis">${fotos.map((u, j) => `<button type="button" data-vf="${j}" aria-current="${j === i}" aria-label="Foto ${j + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`, true);
+  v.querySelectorAll("[data-vf]").forEach((b) => b.onclick = () => { const j = Number(b.dataset.vf); if (j !== i) { v.remove(); verFotos(fotos, j, op); } });
+  v.querySelector('[data-vf][aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  const ir2 = (d) => { const j = i + d; if (j < 0 || j >= fotos.length) return; v.remove(); verFotos(fotos, j, op); };
   v.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => ir2(Number(b.dataset.p)));
   // En el celular se pasa de foto deslizando con el dedo
-  let x0 = null; const img = v.querySelector("img");
+  let x0 = null; const img = v.querySelector("img.vf-g");
   img.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   img.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) ir2(dx < 0 ? 1 : -1); });
 }
