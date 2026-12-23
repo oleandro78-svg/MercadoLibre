@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231820";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231841";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1466,6 +1466,18 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .rec-ficha h4{margin:0;font-size:16px}.rec-ficha p{margin:0}.rec-ficha .dv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}.rec-ficha .dv>span:first-child{color:var(--piz)}.rec-ficha .dv>span:last-child{text-align:right}
 .rec-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rec-cab .mut{font-size:13px}
 .rec-msjs{display:flex;flex-direction:column;gap:10px}
+/* Línea de tiempo del reclamo: una sola línea con hitos, mensajes y fotos. Usa las variables del estilo, así vale para todos */
+.rec-lt{position:relative;padding-left:30px;gap:14px}.rec-lt::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--linea)}
+.lt-i{position:relative;display:flex;flex-direction:column;min-width:0}.lt-i::before{content:"";position:absolute;left:-26px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--sup);border:3px solid var(--piz);box-sizing:border-box}
+.lt-i.nos::before,.lt-i:has(>.lt-h.nos)::before,.lt-i:has(>.lt-h.ok)::before{border-color:var(--pino)}.lt-i.ml::before{border-color:var(--cielo,var(--piz))}.lt-i.co::before{border-color:var(--tinta)}
+.lt-i:has(>.lt-h.mal)::before{border-color:var(--ladrillo);background:var(--ladrillo)}
+.lt-h{font-size:14.5px;min-width:0}.lt-h b{display:block;font-weight:600}.lt-h p{margin:3px 0 0;font-size:14px;overflow-wrap:anywhere}.lt-cu{display:block;font-size:12.5px;color:var(--piz)}
+.lt-fts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lt-ft{all:unset;cursor:pointer;position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;border:1px solid var(--linea);background:var(--sup2);display:block}
+.lt-ft img{width:100%;height:100%;object-fit:cover;display:block}.lt-ft span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;padding:2px 6px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-ft:focus-visible,.lt-seg button:focus-visible{outline:2px solid var(--pino);outline-offset:2px}
+.lt-seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.lt-seg button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid var(--linea);font-size:13px;font-weight:600;color:var(--piz);background:var(--sup)}
+.lt-seg button[aria-pressed=true]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
+.rec-lt[data-ltv=fotos] .lt-i:not(.con-f),.rec-lt[data-ltv=msj] .lt-i:not(.es-m){display:none}.lt-nota{margin:8px 0 0 30px}
 .rec-msjs .b{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.45;box-shadow:var(--sombra);overflow-wrap:anywhere}
 .rec-msjs .b small{display:block;font-size:11.5px;color:var(--piz);margin-top:4px}
 .rec-msjs .quien{display:block;font-size:12px;font-weight:500;margin-bottom:2px;color:var(--piz)}
@@ -2453,7 +2465,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612231820"></script>
+<script src="../chatbot/skins/skins.js?v=202612231841"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12017,7 +12029,7 @@ async function cargarReclamo(id) {
   // Si se entró desde una notificación y la venta no estaba en la lista de reclamos, el encabezado se completa con la venta
   const v = r.venta, cab = $(".rc-det-venta");
   if (v && cab && !S.pvRecs?.[id]?.titulo) cab.innerHTML = `${foto(v.foto)}<div><b>${esc(v.titulo ?? "Venta")}</b><span class="mut peq">${esc(v.comprador ?? "")}${v.pack_id ? ` · Venta #${etqCp(String(v.pack_id))}` : ""}${v.total != null ? ` · ${esc(plata(v.total, v.moneda ?? "ARS"))}` : ""}${v.cancelada ? " · Cancelada" : ""}</span></div>`;
-  caja.innerHTML = lista.map((x) => fichaReclamo(x)).join("") || `<p class="mut">${v?.cancelada ? `La venta se canceló${v.devuelto ? ` y se le devolvieron ${esc(plata(v.devuelto, v.moneda ?? "ARS"))} al comprador` : ""}. MercadoLibre ya no muestra el pedido de cancelación.` : "MercadoLibre no informa reclamos para esta venta."}</p>`;
+  caja.innerHTML = lista.map((x) => fichaReclamo(x, r)).join("") || `<p class="mut">${v?.cancelada ? `La venta se canceló${v.devuelto ? ` y se le devolvieron ${esc(plata(v.devuelto, v.moneda ?? "ARS"))} al comprador` : ""}. MercadoLibre ya no muestra el pedido de cancelación.` : "MercadoLibre no informa reclamos para esta venta."}</p>`;
   const pie = lista.find((x) => x.abierto);
   $("#cpRec").querySelector(".rec-pie")?.remove();
   if (pie) $("#cpRec").insertAdjacentHTML("beforeend", accionesReclamo(pie, (S.pvRec === id ? S.pvRecConv : S.msjConv?.conversacion) ?? {}));
@@ -12174,23 +12186,46 @@ async function minisReclamo(id) {
     }));
   }
 }
-function fichaReclamo(x) {
+document.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-ltv]"), f = e.target.closest("[data-ltf]");
+  if (v && v.tagName === "BUTTON") { const seg = v.parentElement, lt = seg.nextElementSibling; if (!lt?.classList.contains("rec-lt")) return;
+    lt.dataset.ltv = v.dataset.ltv; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === v))); }
+  else if (f) { try { verFotos(JSON.parse(f.dataset.ltfs), Number(f.dataset.ltf)); } catch { /* sin visor */ } }
+});
+function fichaReclamo(x, r = {}) {
   if (x.error) return `<div class="rec-ficha"><b>Reclamo ${etqCp(x.id)}</b><p class="mut">${esc(x.error)}</p></div>`;
   const f = (v) => v ? `${new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} a las ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
   const fila = (k, v) => v ? `<div class="dv"><span>${k}</span><span>${v}</span></div>` : "";
   const res = x.resolucion, dev = x.devolucion;
   const favor = res?.a_favor?.length ? res.a_favor.map((q) => q === "vendedor" ? "vos" : q === "comprador" ? "el comprador" : q).join(" y ") : "";
   const urgente = x.abierto && x.acciones?.find((a) => a.obligatoria);
-  let dia = "";
-  const msjs = (x.mensajes ?? []).map((m) => {
-    const d = new Date(m.fecha).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
-    const sep = d !== dia ? `<div class="dia">${esc(d)}</div>` : ""; dia = d;
+  // Línea de tiempo del reclamo: todo lo que pasó con la venta, en orden, con sus fotos (despacho, comprador, mensajes, revisión)
+  const cuando = (v) => v ? `${new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} · ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
+  const fotosProp = (fotos, de) => fotos?.length ? `<div class="lt-fts">${fotos.filter((q) => q.url).map((q, i, l) => `<button type="button" class="lt-ft" data-ltf="${i}" data-ltfs="${esc(JSON.stringify(l.map((z) => z.url)))}" title="${esc(de)}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ""}"><img src="${esc(q.url)}" alt="${esc(de)}" loading="lazy">${q.etiqueta ? `<span>${esc(q.etiqueta)}</span>` : ""}</button>`).join("")}</div>` : "";
+  const items = [];
+  // Hitos de la venta y de este reclamo (los de otro reclamo de la misma venta no van)
+  const ajeno = (e) => (e.codigos ?? []).some(([k, v]) => (k === "Reclamo" || k === "Mediación") && String(v) !== String(x.id));
+  const rv = x.revision, hitoRev = rv ? (r.historia ?? []).find((e) => !ajeno(e) && /^(Tu reclamo: avisaste|Revisaste la devolución)/.test(e.titulo)) : null;
+  for (const e of r.historia ?? []) { if (ajeno(e)) continue;
+    const esRev = e === hitoRev;
+    items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${esRev ? `${rv.descripcion ? `<p>${rv.por_nombre ? `${esc(rv.por_nombre)}: ` : ""}«${esc(rv.descripcion)}»</p>` : ""}${fotosProp(rv.fotos, "Tu revisión")}` : ""}</div>` }); }
+  // La revisión, si MercadoLibre todavía no la tiene registrada como acción (borrador o sin enviar)
+  if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) items.push({ at: rv.at, f: rv.fotos?.length, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(rv.at))}</span><b>Tu revisión de la devolución${rv.resultado === "falla" ? ": llegó con un problema" : rv.resultado ? ": llegó bien" : ""}${rv.estado === "borrador" || rv.estado === "para_aprobar" ? " (sin enviar a MercadoLibre)" : ""}</b>${rv.descripcion ? `<p>${rv.por_nombre ? `${esc(rv.por_nombre)}: ` : ""}«${esc(rv.descripcion)}»</p>` : ""}${fotosProp(rv.fotos, "Tu revisión")}</div>` });
+  // Fotos del despacho
+  for (const dp of r.despacho ?? []) items.push({ at: dp.at, f: true, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(dp.at))}</span><b>Fotos del despacho</b>${dp.por_nombre || dp.nota ? `<p>${esc([dp.por_nombre ? `Las sacó ${dp.por_nombre}` : "", dp.nota ?? ""].filter(Boolean).join(" · "))}</p>` : ""}${fotosProp(dp.fotos, "Despacho")}</div>` });
+  // Mensajes
+  for (const m of x.mensajes ?? []) {
     const clase = m.de === "vendedor" ? "b-vend" : m.de === "mercadolibre" ? "b-ml" : "b-comp";
     const quien = m.de === "vendedor" ? `Vos${m.para === "mercadolibre" ? " a MercadoLibre" : m.para === "comprador" ? " al comprador" : ""}` : `${QUIEN_REC[m.de] ?? m.de}${m.de === "mercadolibre" && m.para === "comprador" ? " al comprador" : ""}`;
     const adj = (m.adjuntos ?? []).map((a) => { const img = esImagen(a), k = `rec:${a.id}`;
       return `<button type="button" class="adj ${img ? "adj-img" : ""}" data-radj="${esc(a.id)}" data-rec="${esc(x.id)}" data-nom="${esc(a.nombre)}">${img ? `<img class="adj-mini" data-rmini="${esc(a.id)}" data-rec="${esc(x.id)}" alt="" ${S.minis?.[k] ? `src="${S.minis[k]}"` : ""}>` : ICONO_M.clip}<span class="adj-t"><span>${esc(a.nombre)}</span>${a.bytes ? `<span class="mut">${pesoTxt(a.bytes)}</span>` : ""}</span></button>`; }).join("");
-    return `${sep}<div class="b ${clase}"><span class="quien">${esc(quien)}</span>${m.texto ? negritas(m.texto) : ""}${adj}${m.moderado ? `<div class="mod-x">${m.moderado === "rejected" ? "MercadoLibre no lo entregó" : "En revisión de MercadoLibre"}</div>` : ""}<small>${m.fecha ? `${new Date(m.fecha).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} · ${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : ""}</small></div>`;
-  }).join("");
+    items.push({ at: m.fecha, m: true, f: (m.adjuntos ?? []).length > 0, quien: m.de, html: `<div class="b ${clase}"><span class="quien">${esc(quien)}</span>${m.texto ? negritas(m.texto) : ""}${adj}${m.moderado ? `<div class="mod-x">${m.moderado === "rejected" ? "MercadoLibre no lo entregó" : "En revisión de MercadoLibre"}</div>` : ""}<small>${esc(cuando(m.fecha))}</small></div>` });
+  }
+  items.sort((p1, p2) => new Date(p1.at).getTime() - new Date(p2.at).getTime());
+  const hayFotos = items.some((i) => i.f), hayHitos = items.some((i) => !i.m);
+  const sinDesp = hayHitos && !(r.despacho ?? []).length ? `<p class="mut peq lt-nota">No hay fotos del despacho de esta venta.</p>` : "";
+  const msjs = items.length ? `${items.length > 3 ? `<div class="lt-seg" role="group" aria-label="Qué ver"><button type="button" data-ltv="todo" aria-pressed="true">Todo</button>${hayFotos ? `<button type="button" data-ltv="fotos" aria-pressed="false">Solo lo que tiene fotos</button>` : ""}${items.some((i) => i.m) ? `<button type="button" data-ltv="msj" aria-pressed="false">Solo mensajes</button>` : ""}</div>` : ""}
+    <div class="rec-msjs rec-lt" data-ltv="todo">${items.map((i) => `<div class="lt-i${i.m ? " es-m" : ""}${i.f ? " con-f" : ""}${i.m ? (i.quien === "vendedor" ? " nos" : i.quien === "mercadolibre" ? " ml" : " co") : ""}">${i.html}</div>`).join("")}</div>${sinDesp}` : "";
   return `<div class="rec-ficha">
       <div class="rec-cab"><h4>${esc(x.tipo)} n.º ${etqCp(x.id)}</h4><span class="chip ${x.abierto && !x.recontacto ? "c-urg" : "c-blo"}">${x.recontacto ? "Cerrado · lo revisa MercadoLibre" : x.abierto ? "Abierto" : "Cerrado"}</span></div>
       ${x.titulo ? `<p><b>${esc(x.titulo)}</b></p>` : ""}${x.descripcion ? `<p class="peq">${negritas(x.descripcion)}</p>` : ""}
@@ -12207,7 +12242,7 @@ function fichaReclamo(x) {
       ${dev?.envio_id ? fila("Envío de vuelta", `${esc(dev.envio_id)}${dev.envio_estado ? ` · ${esc(dev.envio_estado)}` : ""}`) : ""}
       ${dev?.revision_id && modsActuales().has("devoluciones") ? `<p class="peq"><button class="urg-marcar" style="padding:0" type="button" data-rdev="${esc(dev.revision_id)}">Ver la revisión de la devolución</button></p>` : ""}
     </div>
-    ${msjs ? `<div class="rec-msjs">${msjs}</div>` : `<p class="mut peq">No hay mensajes en este reclamo.</p>`}`;
+    ${msjs || `<p class="mut peq">No hay mensajes en este reclamo.</p>`}`;
 }
 function abrirArchivo(r) {
   const bin = atob(r.datos), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
