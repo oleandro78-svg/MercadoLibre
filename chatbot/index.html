@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232126";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232234";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612232126"></script>
+<script src="skins/skins.js?v=202612232234"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2721,6 +2721,7 @@ const comoDueno = () => !!S.yo?.usuario?.admin_app && (window.MOSTRADOR_LINK ===
 // en vez de mandarse otra vez
 const API_EN_CURSO = new Map();
 function api(accion, datos = {}, espera = 40_000) {
+  if (!FRESCO_LEE.test(accion)) frescoCorte();
   let k; try { k = accion + "|" + JSON.stringify(datos); } catch { return apiPedir(accion, datos, espera); }
   if (API_EN_CURSO.has(k)) return API_EN_CURSO.get(k);
   const p = apiPedir(accion, datos, espera).finally(() => API_EN_CURSO.delete(k));
@@ -2890,12 +2891,31 @@ async function entrarUsuario0() {
 // devuelve al instante lo de la última vez (de esta sesión o de la bóveda) y agenda repetir() para traer lo real; en cualquier
 // otro pedido (refrescos, después de una acción) va directo al servidor y guarda lo que trae. Mismas reglas que alInstante.
 const MEM_INST = new Map();
-async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir = (d) => d, vence = null } = {}) {
+// ---------- Listas sin novedades: no se vuelven a pedir ----------
+// Las novedades de MercadoLibre llegan solas (avisos al servidor, y del servidor a la app en vivo). Por eso, al volver a
+// entrar a una lista, si la app siguió conectada y no llegó ningún aviso de los temas de esa lista, se muestra la que ya
+// tenía (completa, en la memoria de esta sesión; no se guarda en el teléfono) y no se le pide nada al servidor.
+// Se pide igual si: llegó un aviso, se cortó la conexión en vivo, la app estuvo en segundo plano, la persona hizo un cambio,
+// o pasó el tiempo de seguridad que fija el dueño de la app (S.yo.lista_fresca_min; con 0 se pide siempre).
+const FRESCO = { mem: new Map(), nov: {}, corte: 0 };
+function frescoPoner(clave, dato) { if (dato == null) return; try { FRESCO.mem.set(clave, { at: Date.now(), dato: JSON.parse(JSON.stringify(dato)) }); } catch { return; } if (FRESCO.mem.size > 40) FRESCO.mem.delete(FRESCO.mem.keys().next().value); }
+function frescoSacar(clave, temas) {
+  const m = FRESCO.mem.get(clave), max = Number(S.yo?.lista_fresca_min ?? 10) * 60000;
+  if (!m || !temas?.length || !(max > 0) || !RT.ok || FRESCO.corte >= m.at || Date.now() - m.at > max || temas.some((t) => (FRESCO.nov[t] ?? 0) >= m.at)) return null;
+  return JSON.parse(JSON.stringify(m.dato));
+}
+const frescoNovedad = (tema) => { FRESCO.nov[tema] = Date.now(); };
+const frescoCorte = () => { FRESCO.corte = Date.now(); };
+// Pedidos que solo leen o que no cambian ninguna lista: los demás cuentan como un cambio hecho por la persona
+const FRESCO_LEE = /^(yo|sesion|resumen|avisos|pendientes|al_dia|visto|presencia|recarga_ver|error_cliente|busq_|push_|notif_|vistas_guardar|devolucion_abrir|devolucion$|devoluciones$|posventa_reclamos$|posventa_docs$|mensajes$|mensajes_conversacion$|preguntas$|pregunta$|despacho_lista$|despacho_datos$|flex_devolver$|full_retiros$|venta_factura|venta_entrega$|venta_reclamos$|venta_reclamo_adjunto$|mensaje_opciones$|mensaje_adjunto$|despachos$|entrega_seguimiento$|notas_lista$|chat_lista$|chat_mensajes$|chat_fotos$|rapidas$|etiquetas$|primeros_pasos$|salud|abono_|rent_|.*_contador$|.*_estado$|.*_lista$|.*_ver$)/;
+async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir = (d) => d, vence = null, temas = null } = {}) {
+  if (entrada && temas) { const f = frescoSacar(clave, temas); if (f != null) return f; }
   if (entrada && repetir) {
     const g = MEM_INST.get(clave) ?? await BOVEDA.sacar(clave);
     if (g != null) { setTimeout(repetir, 0); return JSON.parse(JSON.stringify(g)); }
   }
   const r = await pedir();
+  if (r != null && temas) frescoPoner(clave, r);
   if (r != null) { const x = resumir(r); MEM_INST.set(clave, x); if (MEM_INST.size > 60) MEM_INST.delete(MEM_INST.keys().next().value); BOVEDA.poner(clave, x, vence?.(r) ?? null); }
   return r;
 }
@@ -4177,8 +4197,8 @@ VISTAS.bandeja = async (real) => {
   let repetida = false; const repetir = () => { if (repetida) return; repetida = true; repetirLibre(() => { if (S.tab === "bandeja") VISTAS.bandeja(true); }); };
   const kB = (e) => BOVEDA.clave("preguntas", S.clienteId || "todos", "bandeja", e);
   const [pend, borr] = await Promise.all([
-    seguro(() => apiInst(kB("te_necesita"), () => api("preguntas", { estado: "pendiente_revision", limite: 100 }), { entrada, repetir })),
-    seguro(() => apiInst(kB("para_aprobar"), () => api("preguntas", { estado: "borrador", limite: 100 }), { entrada, repetir })),
+    seguro(() => apiInst(kB("te_necesita"), () => api("preguntas", { estado: "pendiente_revision", limite: 100 }), { entrada, repetir, temas: ["preguntas"] })),
+    seguro(() => apiInst(kB("para_aprobar"), () => api("preguntas", { estado: "borrador", limite: 100 }), { entrada, repetir, temas: ["preguntas"] })),
   ]);
   if (S.tab !== "bandeja") return;
   const todas = [...(pend?.filas ?? []), ...(borr?.filas ?? [])].sort((a, b) => new Date(a.fecha_pregunta ?? a.created_at) - new Date(b.fecha_pregunta ?? b.created_at));
@@ -11031,7 +11051,7 @@ async function cargarHilos(emp, mas = false, entrada = false) {
   // La primera página sin búsqueda queda guardada: al entrar a Ventas se ve al instante y enseguida se pone al día
   const { desde_iso: _d, hasta_iso: _h, ...fxClave } = S.msjFx ?? {};
   const r = await seguro(() => !mas && !av && !S.msjBus
-    ? apiInst(BOVEDA.clave("lista_ventas", emp, JSON.stringify([S.msjFil ?? "todas", fxClave])), pedirHilos, { entrada, repetir: () => repetirLibre(() => { if (S.tab === "mensajes") cargarHilos(emp); }) })
+    ? apiInst(BOVEDA.clave("lista_ventas", emp, JSON.stringify([S.msjFil ?? "todas", fxClave])), pedirHilos, { entrada, temas: ["ventas", "reclamo", "despacho", "devoluciones"], repetir: () => repetirLibre(() => { if (S.tab === "mensajes") cargarHilos(emp); }) })
     : pedirHilos());
   S.msjTrayendo = false;
   if (!r || S.tab !== "mensajes") return null;
@@ -13189,7 +13209,7 @@ function rtSincronizar() {
     try {
       const ch = sb.channel(k, { config: { private: true } }).on("broadcast", { event: "*" }, (m) => rtEvento(m.event, m.payload ?? {})).subscribe((st) => {
         if (st === "SUBSCRIBED") { const volvio = !RT.ok && RT.listo; RT.ok = true; RT.listo = true; if (volvio) rtPonerAlDia(); }
-        else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") RT.ok = false;
+        else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") { RT.ok = false; frescoCorte(); }
       });
       RT.canales.set(k, ch);
     } catch {}
@@ -13204,6 +13224,7 @@ setInterval(() => {
   cargarHilos(empMsj());
 }, 60000);
 function rtEvento(ev, p) {
+  frescoNovedad(ev);
   const yo = S.yo?.usuario?.id;
   if (ev === "notif_hist") { rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 600); return; }
   if (ev === "facturacion") { factEnVivo(p); return; }
@@ -13237,6 +13258,7 @@ function rtEvento(ev, p) {
     for (const c of convs) if (S.dinDatos) delete S.dinDatos[c]; // el dinero se vuelve a traer la próxima vez que se abra
     const abierto = $("#cRec")?.isConnected ? (S.tab === "devoluciones" ? S.pvRec : S.msjId) : null;
     if (abierto && convs.includes(abierto)) rtLuego("rec", () => { if ($("#cRec")) { $("#cRec").dataset.listo = ""; cargarReclamo(abierto); } }, 400);
+    if (S.tab === "devoluciones" && S.pvTab === "reclamos" && !S.devId && !S.pvRec && !document.querySelector(".velo")) rtLuego("recl", () => { if (S.tab === "devoluciones" && S.pvTab === "reclamos" && !S.devId && !S.pvRec) vistaReclamos(); }, 600);
   } else if (ev === "devoluciones") {
     if (S.tab === "devoluciones" && !S.devId && !S.pvRec) rtLuego("dev", () => VISTAS.devoluciones(), 400);
   } else if (ev === "notas") {
@@ -13255,16 +13277,17 @@ function rtRevisar(ponerAlDia) {
   let caidos = 0;
   for (const [k, ch] of RT.canales) if (ch.state && ch.state !== "joined" && ch.state !== "joining") { try { sb.removeChannel(ch); } catch {} RT.canales.delete(k); caidos++; }
   try { if (sb.realtime && !sb.realtime.isConnected()) { sb.realtime.connect(); caidos++; } } catch {}
-  if (caidos) { RT.ok = false; rtSincronizar(); }
+  if (caidos) { RT.ok = false; frescoCorte(); rtSincronizar(); }
   // Si la conexión en vivo estuvo cortada, pudo perderse un aviso de reclamo: lo guardado se descarta (se vuelve a
   // traer la próxima vez que se abra, no ahora: el reclamo que está en pantalla no se recarga)
   if (caidos) S.recDatos = Object.fromEntries(Object.entries(S.recDatos ?? {}).filter(([k]) => Number(k) === (S.tab === "devoluciones" ? S.pvRec : S.msjId)));
   if (ponerAlDia || caidos) rtPonerAlDia();
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S.rol) rtRevisar(true); });
+document.addEventListener("visibilitychange", () => { frescoCorte(); if (!document.hidden && S.rol) rtRevisar(true); });
 // Le pide al servidor que se fije en MercadoLibre si hubo algo nuevo (como mucho una vez por minuto)
 function ponerAlDiaML() { if (!S.rol || (S.rol === "admin" && !S.soporte)) return; api("al_dia", { cliente_id: S.soporte || null }).catch(() => {}); }
-window.addEventListener("online", () => { if (S.rol) rtRevisar(true); });
+window.addEventListener("online", () => { frescoCorte(); if (S.rol) rtRevisar(true); });
+window.addEventListener("offline", frescoCorte);
 window.addEventListener("pageshow", (e) => { if (e.persisted && S.rol) rtRevisar(true); });
 setInterval(() => { if (!document.hidden && S.rol) rtRevisar(false); }, 20000);
 function rtPonerAlDia() {
@@ -14679,19 +14702,20 @@ function posventaTabs() {
     <div class="pestanas pv-tabs" role="tablist" aria-label="Posventa">${t.map(([k, x, n, c]) => `<button type="button" role="tab" data-pv="${k}" class="${S.pvTab === k ? "on" : ""}" aria-selected="${S.pvTab === k}">${x}${n ? ` <span class="cuenta-n ${c}">${n}</span>` : ""}</button>`).join("")}</div>`;
 }
 function enlazarPvTabs() {
-  $("#main .pv-tabs").onclick = (e) => { const b = e.target.closest("[data-pv]"); if (b && b.dataset.pv !== S.pvTab) { S.pvTab = b.dataset.pv; S.pvRec = null; VISTAS.devoluciones(); } };
+  $("#main .pv-tabs").onclick = (e) => { const b = e.target.closest("[data-pv]"); if (b && b.dataset.pv !== S.pvTab) { S.pvTab = b.dataset.pv; S.pvRec = null; S.entrada = true; VISTAS.devoluciones(); } };
 }
 const fechaRec = (f) => f ? cuandoPlazo(f) : "";
 async function vistaReclamos(entrada = false) {
   const emp = empRec();
   const kRc = BOVEDA.clave("reclamos", emp);
-  const guardada = S.pvRec ? null : await listaGuardada(kRc, entrada);
-  if (!guardada) { $("#main").innerHTML = posventaTabs() + `<p class="mut">${buscandoTxt("Buscando reclamos")}</p>`; enlazarPvTabs(); }
+  const fresca = entrada && !S.pvRec ? frescoSacar(kRc, ["reclamo", "devoluciones", "ventas"]) : null;
+  const guardada = S.pvRec || fresca ? null : await listaGuardada(kRc, entrada);
+  if (!guardada && !fresca) { $("#main").innerHTML = posventaTabs() + `<p class="mut">${buscandoTxt("Buscando reclamos")}</p>`; enlazarPvTabs(); }
   if (S.pvRec) return detalleReclamoPV(S.pvRec);
-  const [r] = guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("posventa_reclamos", { cliente_id: emp })), etqCargar(emp)]);
+  const [r] = fresca ? [fresca, await etqCargar(emp)] : guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("posventa_reclamos", { cliente_id: emp })), etqCargar(emp)]);
   if (!r || S.tab !== "devoluciones" || S.pvTab !== "reclamos" || S.devId || S.pvRec) return;
   if (guardada) setTimeout(() => repetirLibre(() => { if (S.tab === "devoluciones" && S.pvTab === "reclamos" && !S.devId && !S.pvRec) vistaReclamos(); }), 0);
-  else listaGuardar(kRc, r);
+  else if (!fresca) { listaGuardar(kRc, r); frescoPoner(kRc, r); }
   S.pvRecs = Object.fromEntries([...r.abiertos, ...r.cerrados].map((x) => [x.conv, x]));
   S.rcFil ??= "abiertos";
   const resp = r.abiertos.filter((x) => x.responder);
@@ -14772,17 +14796,18 @@ VISTAS.devoluciones = async () => {
     if (!ok.includes(S.pvTab)) S.pvTab = ok[0] ?? "devoluciones"; }
   if (S.pvTab === "reclamos") return vistaReclamos(entrada);
   if (S.pvTab === "porpub") return vistaPorPub();
-  if (S.pvTab === "flex") return VISTAS.flex_dev();
+  if (S.pvTab === "flex") return VISTAS.flex_dev(entrada);
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Posventa</h1><p>Elegí un cliente.</p></div></div>`; return; }
   const per = perDevCerradas();
   S.frEmp = emp;
   // Al entrar se muestra la lista guardada en el teléfono y enseguida la real. Retiros de Full no se guarda (es stock).
   const kDev = BOVEDA.clave("devoluciones", emp, per.desde ?? "", per.hasta ?? "");
-  const guardada = S.pvTab === "full" ? null : await listaGuardada(kDev, entrada);
-  if (guardada) await etqCargar(emp);
-  const [r, fr] = guardada ? [guardada, null] : await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
-  if (!guardada) listaGuardar(kDev, r);
+  const fresca = entrada && S.pvTab !== "full" ? frescoSacar(kDev, ["devoluciones", "reclamo", "despacho"]) : null;
+  const guardada = S.pvTab === "full" || fresca ? null : await listaGuardada(kDev, entrada);
+  if (guardada || fresca) await etqCargar(emp);
+  const [r, fr] = fresca ? [fresca.r, fresca.fr] : guardada ? [guardada, null] : await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
+  if (!guardada && !fresca) { listaGuardar(kDev, r); if (S.pvTab !== "full") frescoPoner(kDev, { r, fr }); }
   if (fr) S.fullRet = fr;
   const lista = r.devoluciones.map((d) => ({ ...d, est: estadoDev(d) })).filter((d) => !S.recMio || d.es_mia);
   const n = (g) => lista.filter((d) => d.est.grupo === g).length;
@@ -16107,12 +16132,14 @@ const fdDiasTxt = (d) => d === 0 ? "hoy" : d === 1 ? "hace 1 día" : `hace ${d} 
 const fdClase = (d) => d >= 5 ? "fd-mal" : d >= 3 ? "fd-esp" : "fd-ok";
 const fdVenta = (f) => f.pack_id || (f.orden_ids ?? [])[0] || "";
 const fdQue = (f) => f.cancelada ? "La venta se canceló antes de la entrega" : f.estado === "not_delivered" ? "MercadoLibre la marcó «no entregada»" : "No se entregó";
-VISTAS.flex_dev = async () => {
+VISTAS.flex_dev = async (entrada = false) => {
   const emp = empMsj();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `${posventaTabs()}<div class="panel vacio">Elegí un cliente.</div>`; enlazarPvTabs(); return; }
-  $("#main").innerHTML = `${posventaTabs()}<p class="mut">${buscandoTxt("Buscando los paquetes")}</p>`; enlazarPvTabs();
-  const vista = S.fd.vista;
-  const r = await seguro(() => api("flex_devolver", { cliente_id: emp, devueltas: vista === "dev" }));
+  const vista = S.fd.vista, kFd = `flex|${emp}|${vista}`;
+  const fresca = entrada === true ? frescoSacar(kFd, ["despacho", "ventas", "devoluciones", "reclamo"]) : null;
+  if (!fresca) { $("#main").innerHTML = `${posventaTabs()}<p class="mut">${buscandoTxt("Buscando los paquetes")}</p>`; enlazarPvTabs(); }
+  const r = fresca ?? await seguro(() => api("flex_devolver", { cliente_id: emp, devueltas: vista === "dev" }));
+  if (r && !fresca) frescoPoner(kFd, r);
   if (!r || S.tab !== "devoluciones" || S.pvTab !== "flex" || S.devId) return;
   S.fd.filas = r.filas ?? [];
   if (vista === "pend") S.flexN = S.fd.filas.length;
@@ -16166,7 +16193,7 @@ function fdEnlazar(emp) {
   m.onchange = (e) => { const ck = e.target.closest("[data-fdck]"); if (!ck) return; const id = Number(ck.dataset.fdck); ck.checked ? S.fd.recibir.add(id) : S.fd.recibir.delete(id); S.fd.aviso = null; fdPintar(emp); };
   m.onclick = (e) => {
     if (e.target.closest("[data-fdck]")) return;
-    const v = e.target.closest("[data-fdv]"); if (v) { S.fd.vista = v.dataset.fdv; S.fd.sel = null; S.fd.aviso = null; VISTAS.flex_dev(); return; }
+    const v = e.target.closest("[data-fdv]"); if (v) { S.fd.vista = v.dataset.fdv; S.fd.sel = null; S.fd.aviso = null; VISTAS.flex_dev(true); return; }
     const q = e.target.closest("[data-fdq]"); if (q) { S.fd.recibir.delete(Number(q.dataset.fdq)); fdPintar(emp); return; }
     const su = e.target.closest("[data-fdsum]"); if (su) { S.fd.recibir.add(Number(su.dataset.fdsum)); fdPintar(emp); return; }
     const ab = e.target.closest("[data-fdabrir]"); if (ab) { S.msjId = Number(ab.dataset.fdabrir); S.msjBus = ""; ir("mensajes"); return; }
@@ -16210,14 +16237,15 @@ VISTAS.despacho = async (op = {}) => {
   // no se puede imprimir ni marcar nada: una venta pudo cancelarse o despacharse desde otro lado.
   const entrada = !!S.entrada && !op.rapido && !op.dePaso; S.entrada = false;
   const kDs = BOVEDA.clave("despacho", emp);
-  const guardada = await listaGuardada(kDs, entrada);
-  if (!op.rapido && !op.dePaso) { S.dsSel = new Set(); if (!guardada) $("#main").innerHTML = `<div class="cabecera"><div><h1>Despacho</h1><p>${buscandoTxt("Buscando lo que hay que despachar")}</p></div></div>`; }
+  const fresca = entrada ? frescoSacar(kDs, ["despacho", "ventas", "reclamo", "devoluciones"]) : null;
+  const guardada = fresca ? null : await listaGuardada(kDs, entrada);
+  if (!op.rapido && !op.dePaso) { S.dsSel = new Set(); if (!guardada && !fresca) $("#main").innerHTML = `<div class="cabecera"><div><h1>Despacho</h1><p>${buscandoTxt("Buscando lo que hay que despachar")}</p></div></div>`; }
   const scroll = window.scrollY, foco = document.activeElement?.id;
-  const [d] = guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("despacho_lista", { cliente_id: emp, rapido: !!op.rapido })), etqCargar(emp)]);
+  const [d] = fresca ? [fresca, await etqCargar(emp)] : guardada ? [guardada, await etqCargar(emp)] : await Promise.all([seguro(() => api("despacho_lista", { cliente_id: emp, rapido: !!op.rapido })), etqCargar(emp)]);
   if (!guardada) document.body.removeAttribute("data-ds-viejo");
   if (!d || S.tab !== "despacho") return;
   if (guardada) { document.body.setAttribute("data-ds-viejo", "1"); setTimeout(() => repetirLibre(() => { if (S.tab === "despacho") VISTAS.despacho({ dePaso: true }); else document.body.removeAttribute("data-ds-viejo"); }), 0); }
-  else if (!op.rapido) listaGuardar(kDs, { ...d, envios: (d.envios ?? []).map(({ destino, ...c }) => c) });
+  else if (!op.rapido && !fresca) { listaGuardar(kDs, { ...d, envios: (d.envios ?? []).map(({ destino, ...c }) => c) }); frescoPoner(kDs, d); }
   vigilarDespacho(emp);
   const imps = d.impresoras ?? [];
   let impId = (S.rol === "admin" ? impLocal(emp) : d.mia?.id) ?? null;
