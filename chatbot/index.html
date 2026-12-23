@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232307";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232315";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612232307"></script>
+<script src="skins/skins.js?v=202612232315"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2904,6 +2904,7 @@ function frescoSacar(clave, temas) {
   if (!m) { if (S.yo) frescoDiag(clave, "sin copia en memoria (recién abierta o recargada)"); return null; }
   const motivo = !(max > 0) ? "siempre" : !RT.ok ? "sin conexión en vivo" : FRESCO.corte >= m.at ? `corte: ${FRESCO.corteDe ?? "?"}` : Date.now() - m.at > max ? "tiempo" : temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at) ? `aviso: ${temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at)}` : null;
   if (motivo) { frescoDiag(clave, motivo); return null; }
+  frescoDiag(clave, "usó la copia (no pidió)");
   return JSON.parse(JSON.stringify(m.dato));
 }
 const frescoNovedad = (tema) => { FRESCO.nov[tema] = Date.now(); };
@@ -2912,8 +2913,10 @@ const frescoCorte = (de = "conexión") => { FRESCO.corte = Date.now(); FRESCO.co
 const FRESCO_CAMBIA = /(_guardar|_borrar|_enviar|_accion|_agregar|_quitar|_baja|_invitar|_cambiar|_reactivar|_devuelta|_paso|_firma|_despachar|_emitir|_nc|_decidir|_rehacer|_resolver|_cerrar|_ocultar|_listo|_urgente|_favorita|_conectar|_desconectar|_asignar|_elegir|_copiar|_cumplido|_agendar|_impresa|_revisar_pagos|_deshacer|_actualizar|_recibo|_despachar|_etiqueta|_foto)$|^(enviar|descartar|reprocesar|conectar|nota_agregar|despacho_guardar)$/;
 const FRESCO_NO = /^(vistas_guardar|busq_guardar|busq_borrar|mensaje_borrador|chat_enviar|chat_foto_guardar|devolucion_foto|devolucion_leer_etiqueta|venta_leer_etiqueta)$/;
 // Para saber por qué una lista se volvió a pedir (se manda al servidor, como mucho una vez por minuto por lista)
-const FRESCO_DIAG = {};
-function frescoDiag(clave, motivo) { const k = clave.split("|")[0]; if (Date.now() - (FRESCO_DIAG[k] ?? 0) < 60000) return; FRESCO_DIAG[k] = Date.now(); apiPedir("diag_lista", { lista: k, motivo }).catch(() => {}); }
+const FRESCO_DIAG = { min: 0, n: 0 };
+function frescoDiag(clave, motivo) { const min = Math.floor(Date.now() / 60000); if (FRESCO_DIAG.min !== min) { FRESCO_DIAG.min = min; FRESCO_DIAG.n = 0; } if (++FRESCO_DIAG.n > 20) return;
+  let canales = ""; try { canales = [...RT.canales].map(([k, ch]) => `${k.split(":")[1]}:${String(ch.state ?? "?")}`).join(","); } catch { canales = "?"; }
+  apiPedir("diag_lista", { lista: clave.split("|")[0], motivo: `${motivo} · vivo=${RT.ok ? "sí" : "no"} · canales ${canales} · pantalla ${S.tab ?? ""}` }).catch(() => {}); }
 async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir = (d) => d, vence = null, temas = null } = {}) {
   if (entrada && temas) { const f = frescoSacar(clave, temas); if (f != null) return f; }
   if (entrada && repetir) {
