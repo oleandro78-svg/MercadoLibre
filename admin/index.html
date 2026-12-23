@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232347";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232354";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612232347"></script>
+<script src="../chatbot/skins/skins.js?v=202612232354"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2904,13 +2904,17 @@ const FRESCO = { mem: new Map(), nov: {}, corte: 0, srvAt: 0, srvTema: {}, preg:
 function frescoPreguntar() {
   if (FRESCO.preg) return FRESCO.preg;
   const desde = FRESCO.srvAt, emps = [...new Set([...(S.yo?.clientes ?? []).map((e) => e.id), S.soporte, S.empSel, S.clienteId].filter(Boolean))];
-  FRESCO.preg = apiPedir("novedades", { desde: desde || null, clientes: emps }).then((r) => {
+  FRESCO.info = `desde=${desde || "nunca"}`;
+  // Recién vuelta del segundo plano, el celular a veces rechaza el primer pedido: se reintenta una vez
+  const pedir = () => apiPedir("novedades", { desde: desde || null, clientes: emps }, 15_000);
+  FRESCO.preg = pedir().catch((e) => { FRESCO.info += ` · 1.er intento: ${String(e?.message ?? e).slice(0, 60)}`; return new Promise((ok) => setTimeout(ok, 1200)).then(pedir); }).then((r) => {
+    FRESCO.info += ` · respuesta=${JSON.stringify(r ?? null).slice(0, 90)}`;
     if (!r?.ahora) return null;
     const cambiaron = Object.entries(r.temas ?? {}).filter(([t, at]) => Number(at) > (FRESCO.srvTema[t] ?? 0));
     for (const [t, at] of cambiaron) { FRESCO.srvTema[t] = Number(at); frescoNovedad(t); }
     FRESCO.srvAt = Number(r.ahora);
     return desde ? cambiaron.map(([t]) => t) : null;
-  }, () => null).finally(() => { FRESCO.preg = null; });
+  }, (e) => { FRESCO.info += ` · error=${String(e?.message ?? e).slice(0, 80)}`; return null; }).finally(() => { FRESCO.preg = null; });
   return FRESCO.preg;
 }
 function frescoPoner(clave, dato) { if (dato == null) return; try { FRESCO.mem.set(clave, { at: Date.now(), dato: JSON.parse(JSON.stringify(dato)) }); } catch { return; } if (FRESCO.mem.size > 40) FRESCO.mem.delete(FRESCO.mem.keys().next().value); }
@@ -13335,7 +13339,7 @@ function rtPonerAlDia() {
 function rtNovedades(por = "") {
   if (!S.rol) return;
   frescoPreguntar().then((temas) => {
-    frescoDiag("vuelta", `${por}: ${temas == null ? "no se pudo saber, actualiza todo" : temas.length ? `cambió ${temas.join(", ")}` : "no cambió nada"}`);
+    frescoDiag("vuelta", `${por}: ${temas == null ? `no se pudo saber, actualiza todo [${FRESCO.info ?? ""}]` : temas.length ? `cambió ${temas.join(", ")}` : "no cambió nada"}`);
     if (temas == null) { frescoCorte("no se pudo saber qué cambió"); return rtRepintarTodo(); }
     for (const t of temas) {
       if (t === "chat" || t === "chat_reac" || t === "cita") { if (S.tab === "chat") { if (S.chatTraer) S.chatTraer(); if (typeof cargarChats === "function") rtLuego("chatl", cargarChats, 300); } rtLuego("chatc", contarChat, 400); }
