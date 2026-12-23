@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612231918";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612231924";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1564,6 +1564,11 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .linea-t::before{content:"";position:absolute;left:4px;top:8px;bottom:14px;width:1px;background:var(--linea)}
 .resumen-movil{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:10px 14px 0;padding:8px 12px;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m);font-size:13px}
 .rc-item[hidden],.rc-g[hidden],.rc-vacio[hidden],.rec-it[hidden],.fr-pub[hidden],.ds-it[hidden]{display:none!important}.rec-it.urg{box-shadow:inset 4px 0 0 var(--ladrillo)}
+.bh{position:absolute;z-index:4000;background:var(--sup);border:1px solid var(--linea);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:6px;max-height:min(320px,50vh);overflow:auto;box-sizing:border-box;font-size:14.5px;color:var(--tinta)}
+.bh-t{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 4px;font-size:12.5px;color:var(--piz)}.bh-t button{font:inherit;border:0;background:none;color:var(--pino);cursor:pointer;padding:4px 6px;border-radius:6px}
+.bh-f{display:grid;grid-template-columns:18px minmax(0,1fr) auto 32px;align-items:center;gap:8px;border-radius:10px;padding:0 4px 0 10px}.bh-f[aria-selected=true],.bh-f:hover{background:var(--pino-2)}.bh-f svg{width:16px;height:16px;color:var(--piz)}
+.bh-q{all:unset;cursor:pointer;padding:9px 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bh-q b{font-weight:600}.bh-f small{color:var(--piz);font-size:12px;white-space:nowrap}
+.bh-x{border:0;background:none;color:var(--piz);font-size:15px;width:32px;height:32px;border-radius:50%;cursor:pointer}.bh-x:hover{background:var(--sup2);color:var(--tinta)}.bh button:focus-visible{outline:2px solid var(--pino);outline-offset:1px}
 .m-atras-rec{display:inline-flex;align-items:center;gap:4px;flex:none}.rc-det{max-width:760px}.rc-det-cab{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
 .rc-det-venta{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:var(--sup);margin-bottom:14px}.rc-det-venta>div{display:grid;gap:2px;min-width:0}
 .rc-det-venta .foto{width:52px;height:52px;border-radius:10px;object-fit:cover;font-size:10px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1px var(--linea)}
@@ -2469,7 +2474,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612231918"></script>
+<script src="skins/skins.js?v=202612231924"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12197,6 +12202,79 @@ document.addEventListener("click", (e) => {
     lt.dataset.ltv = v.dataset.ltv; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === v))); }
   else if (f) { try { verFotos(JSON.parse(f.dataset.ltfs), Number(f.dataset.ltf), { de: f.dataset.ltde, nombres: JSON.parse(f.dataset.ltfn || "[]") }); } catch { /* sin visor */ } }
 });
+// ---------- Historial de los buscadores ----------
+// Todo buscador de la app (input de tipo "search") recuerda lo último que buscó esa persona ahí. Es por persona y por
+// negocio, y se guarda en su cuenta (servidor): en el teléfono no queda nada, porque lo buscado puede ser un CUIT o un nombre.
+// Cuántas se ven, cuánto duran y la pausa que da una búsqueda por hecha las fija el dueño de la app (S.yo.busquedas).
+const BH = { datos: null, ambito: null, pide: null, inp: null, caja: null, sel: -1, pausa: null, aplicando: false,
+  cfg: () => ({ ver: Number(S.yo?.busquedas?.ver) || 8, pausa: Number(S.yo?.busquedas?.pausa) || 3 }),
+  ambitoAhora: () => String(S.clienteId ?? ""),
+  // Cada buscador tiene su lista: la pantalla donde está, más su nombre
+  clave: (i) => i.dataset.hist || `${S.tab ?? ""}:${i.id || i.name || i.placeholder || "buscador"}`.replace(/\s+/g, " ").slice(0, 120),
+  es: (e) => e instanceof HTMLInputElement && e.type === "search" && !e.dataset.sinHist && !e.readOnly && !e.disabled,
+  async cargar() {
+    const a = BH.ambitoAhora();
+    if (BH.datos && BH.ambito === a) return;
+    if (BH.pide?.a === a) return BH.pide.p;
+    const p = api("busq_hist", { cliente_id: a || undefined }).then((r) => { BH.datos = r?.historial ?? {}; BH.ambito = a; }, () => { BH.datos = BH.datos ?? {}; BH.ambito = a; }).finally(() => { BH.pide = null; });
+    BH.pide = { a, p }; return p;
+  },
+  cuando(at) { const d = new Date(at), m = Math.round((Date.now() - d.getTime()) / 60000);
+    if (m < 1) return "recién"; if (m < 60) return `hace ${m} min`;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const dias = Math.round((hoy.getTime() - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+    const hora = d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    return dias === 0 ? `hoy ${hora}` : dias === 1 ? "ayer" : d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", ...(d.getFullYear() !== hoy.getFullYear() ? { year: "numeric" } : {}) }); },
+  lista(i) { const q = i.value.trim().toLowerCase(), l = BH.datos?.[BH.clave(i)] ?? [];
+    return l.filter((x) => x.t.toLowerCase() !== q && (!q || x.t.toLowerCase().includes(q))).slice(0, BH.cfg().ver); },
+  cerrar() { BH.caja?.remove(); BH.caja = null; BH.sel = -1; if (BH.inp) BH.inp.removeAttribute("aria-expanded"); },
+  ubicar() { const i = BH.inp, c = BH.caja; if (!i || !c) return; if (!i.isConnected) return BH.cerrar();
+    const r = i.getBoundingClientRect(), ancho = Math.max(r.width, Math.min(260, innerWidth - 16)), izq = Math.max(8, Math.min(r.left, innerWidth - ancho - 8));
+    c.style.width = `${ancho}px`; c.style.left = `${izq + scrollX}px`; c.style.top = `${r.bottom + scrollY + 6}px`; },
+  pintar() { const i = BH.inp; if (!i || !i.isConnected || document.activeElement !== i || !BH.datos) return BH.cerrar();
+    const l = BH.lista(i), q = i.value.trim();
+    if (!l.length) return BH.cerrar();
+    if (!BH.caja) { BH.caja = document.createElement("div"); BH.caja.className = "bh"; BH.caja.setAttribute("role", "listbox"); BH.caja.setAttribute("aria-label", "Búsquedas recientes"); document.body.append(BH.caja); }
+    if (BH.sel >= l.length) BH.sel = -1;
+    const marca = (t) => { const k = q ? t.toLowerCase().indexOf(q.toLowerCase()) : -1; return k < 0 ? esc(t) : `${esc(t.slice(0, k))}<b>${esc(t.slice(k, k + q.length))}</b>${esc(t.slice(k + q.length))}`; };
+    BH.caja.innerHTML = `<div class="bh-t"><span>Búsquedas recientes</span>${q ? "" : `<button type="button" data-bh-todo tabindex="-1">Borrar todo</button>`}</div>` + l.map((x, n) => `<div class="bh-f" role="option" aria-selected="${n === BH.sel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><button type="button" class="bh-q" data-bh-q="${esc(x.t)}" tabindex="-1">${marca(x.t)}</button><small>${esc(BH.cuando(x.at))}</small><button type="button" class="bh-x" data-bh-x="${esc(x.t)}" aria-label="Quitar «${esc(x.t)}» del historial" tabindex="-1">✕</button></div>`).join("");
+    i.setAttribute("aria-expanded", "true"); BH.ubicar();
+    BH.caja.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" }); },
+  // Entra al historial lo que se buscó de verdad: Enter, salir del buscador o dejar de escribir un rato
+  anotar(i, clave = BH.clave(i)) { const t = i.value.replace(/\s+/g, " ").trim().slice(0, 120); if (t.length < 2 || !BH.datos) return;
+    const l = BH.datos[clave] ?? [], ya = l[0]?.t.toLowerCase() === t.toLowerCase() && Date.now() - new Date(l[0].at).getTime() < 60000;
+    BH.datos[clave] = [{ t, at: new Date().toISOString() }, ...l.filter((x) => x.t.toLowerCase() !== t.toLowerCase())];
+    if (!ya) api("busq_guardar", { cliente_id: BH.ambito || undefined, buscador: clave, texto: t }).catch(() => {}); },
+  elegir(t) { const i = BH.inp; if (!i) return;
+    BH.aplicando = true; i.value = t; BH.anotar(i);
+    i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("search", { bubbles: true }));
+    // Los buscadores que piden Enter para buscar lo reciben
+    if (/enter/i.test(i.placeholder ?? "")) i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    BH.aplicando = false; BH.cerrar(); },
+  quitar(t) { const i = BH.inp; if (!i) return; const clave = BH.clave(i);
+    BH.datos[clave] = t == null ? [] : (BH.datos[clave] ?? []).filter((x) => x.t !== t);
+    api("busq_borrar", { cliente_id: BH.ambito || undefined, buscador: clave, ...(t == null ? {} : { texto: t }) }).catch(() => {}); BH.pintar(); },
+};
+document.addEventListener("focusin", async (e) => { const i = e.target; if (!BH.es(i)) return;
+  BH.inp = i; BH.sel = -1; i.autocomplete = "off"; await BH.cargar(); if (document.activeElement === i) BH.pintar(); });
+document.addEventListener("focusout", (e) => { const i = e.target; if (!BH.es(i)) return; clearTimeout(BH.pausa);
+  const clave = BH.clave(i); if (i.dataset.bhTipeo) { delete i.dataset.bhTipeo; BH.anotar(i, clave); }
+  setTimeout(() => { if (document.activeElement !== BH.inp) BH.cerrar(); }, 120); });
+document.addEventListener("input", (e) => { const i = e.target; if (!BH.es(i) || BH.aplicando) return;
+  BH.inp = i; BH.sel = -1; i.dataset.bhTipeo = "1"; clearTimeout(BH.pausa);
+  const clave = BH.clave(i); BH.pausa = setTimeout(() => { if (i.isConnected && i.dataset.bhTipeo) { delete i.dataset.bhTipeo; BH.anotar(i, clave); } }, BH.cfg().pausa * 1000);
+  if (BH.datos) BH.pintar(); });
+// En captura: con la lista abierta, las flechas, Enter y Escape son de la lista antes que de la pantalla
+document.addEventListener("keydown", (e) => { const i = e.target; if (!BH.es(i)) return;
+  const filas = BH.caja ? [...BH.caja.querySelectorAll("[data-bh-q]")] : [];
+  if (filas.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); e.stopPropagation(); BH.sel = e.key === "ArrowDown" ? (BH.sel + 1) % filas.length : (BH.sel - 1 + filas.length) % filas.length; BH.pintar(); }
+  else if (e.key === "Enter" && e.isTrusted) { if (BH.sel >= 0 && filas[BH.sel]) { e.preventDefault(); e.stopPropagation(); BH.elegir(filas[BH.sel].dataset.bhQ); } else { clearTimeout(BH.pausa); delete i.dataset.bhTipeo; BH.anotar(i); BH.cerrar(); } }
+  else if (e.key === "Escape" && BH.caja) { e.preventDefault(); e.stopPropagation(); BH.cerrar(); } }, true);
+document.addEventListener("pointerdown", (e) => { if (BH.caja?.contains(e.target)) e.preventDefault(); else if (BH.caja && e.target !== BH.inp) BH.cerrar(); }, true);
+document.addEventListener("mousedown", (e) => { if (BH.caja?.contains(e.target)) e.preventDefault(); }, true);
+document.addEventListener("click", (e) => { if (!BH.caja?.contains(e.target)) return; e.stopPropagation();
+  const q = e.target.closest("[data-bh-q]"), x = e.target.closest("[data-bh-x]");
+  if (x) BH.quitar(x.dataset.bhX); else if (q) BH.elegir(q.dataset.bhQ); else if (e.target.closest("[data-bh-todo]")) BH.quitar(null); }, true);
+addEventListener("resize", () => BH.ubicar()); addEventListener("scroll", () => BH.ubicar(), true);
 // Cuántas fotos de un grupo se ven en la tira antes de resumir el resto en «+N» (el carrete las muestra todas)
 const FOTOS_TIRA = 5;
 function fichaReclamo(x, r = {}) {
