@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232338";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232347";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612232338"></script>
+<script src="../chatbot/skins/skins.js?v=202612232347"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -10758,7 +10758,8 @@ document.addEventListener("visibilitychange", async () => {
   let cambio = false;
   for (const k of Object.keys(S.etq)) {
     const r = await api("etiquetas", { cliente_id: k }).catch(() => null);
-    if (r && JSON.stringify(r.etiquetas ?? {}) !== JSON.stringify(S.etq[k]?.etiquetas ?? {})) { S.etq[k] = r; cambio = true; }
+    const orden = (x) => JSON.stringify(x, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((q) => [q, v[q]])) : v);
+    if (r && orden(r.etiquetas ?? {}) !== orden(S.etq[k]?.etiquetas ?? {})) { S.etq[k] = r; cambio = true; frescoDiag("vuelta", "cambió el diseño de las listas: se redibuja"); }
   }
   if (cambio) etqRepintar();
 });
@@ -13235,7 +13236,7 @@ function rtSincronizar() {
   for (const k of quiero) if (!RT.canales.has(k)) {
     try {
       const ch = sb.channel(k, { config: { private: true } }).on("broadcast", { event: "*" }, (m) => rtEvento(m.event, m.payload ?? {})).subscribe((st) => {
-        if (st === "SUBSCRIBED") { const volvio = !RT.ok && RT.listo, primera = !RT.listo; RT.ok = true; RT.listo = true; if (volvio) rtPonerAlDia(); else if (primera || !FRESCO.srvAt) frescoPreguntar(); }
+        if (st === "SUBSCRIBED") { const volvio = !RT.ok && RT.listo, primera = !RT.listo; RT.ok = true; RT.listo = true; if (volvio) rtNovedades("conexión recuperada"); else if (primera || !FRESCO.srvAt) frescoPreguntar(); }
         else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") RT.ok = false;
       });
       RT.canales.set(k, ch);
@@ -13308,7 +13309,7 @@ function rtRevisar(ponerAlDia) {
   // Si la conexión en vivo estuvo cortada, pudo perderse un aviso de reclamo: lo guardado se descarta (se vuelve a
   // traer la próxima vez que se abra, no ahora: el reclamo que está en pantalla no se recarga)
   if (caidos) S.recDatos = Object.fromEntries(Object.entries(S.recDatos ?? {}).filter(([k]) => Number(k) === (S.tab === "devoluciones" ? S.pvRec : S.msjId)));
-  if (ponerAlDia || caidos) rtPonerAlDia();
+  if (ponerAlDia) rtPonerAlDia(); else if (caidos) frescoDiag("vuelta", `conexión en vivo caída (${caidos}): se rearma`);
 }
 // Salir un momento de la app (mirar otra aplicación y volver) no corta la conexión en vivo: las listas quedan como estaban.
 // Si la salida fue más larga que lo que fija el dueño de la app (S.yo.segundo_plano_seg), al volver se pone todo al día.
@@ -13318,7 +13319,7 @@ document.addEventListener("visibilitychange", () => {
   const seg = Number(S.yo?.segundo_plano_seg ?? 20), fuera = ocultaDesde ? (Date.now() - ocultaDesde) / 1000 : 0; ocultaDesde = 0;
   const larga = !(seg > 0) || fuera >= seg;
   // Salida larga: se pone al día (avisos, contadores y qué cambió). Salida corta: solo se pregunta qué cambió.
-  if (S.rol) { rtRevisar(larga); if (!larga) rtNovedades(); }
+  if (S.rol) { rtRevisar(larga); if (!larga) rtNovedades(`salida corta ${Math.round(fuera)} s`); else frescoDiag("vuelta", `salida larga ${Math.round(fuera)} s: se pone al día`); }
 });
 // Le pide al servidor que se fije en MercadoLibre si hubo algo nuevo (como mucho una vez por minuto)
 function ponerAlDiaML() { if (!S.rol || (S.rol === "admin" && !S.soporte)) return; api("al_dia", { cliente_id: S.soporte || null }).catch(() => {}); }
@@ -13328,12 +13329,13 @@ setInterval(() => { if (!document.hidden && S.rol) rtRevisar(false); }, 20000);
 function rtPonerAlDia() {
   ponerAlDiaML(); S.contDevAt = 0;
   revisarAvisos(); contarChat();
-  rtNovedades();
+  rtNovedades("puesta al día");
 }
 // Pregunta qué cambió mientras la app no escuchaba y actualiza solo eso. Si no se puede saber, actualiza todo (como antes).
-function rtNovedades() {
+function rtNovedades(por = "") {
   if (!S.rol) return;
   frescoPreguntar().then((temas) => {
+    frescoDiag("vuelta", `${por}: ${temas == null ? "no se pudo saber, actualiza todo" : temas.length ? `cambió ${temas.join(", ")}` : "no cambió nada"}`);
     if (temas == null) { frescoCorte("no se pudo saber qué cambió"); return rtRepintarTodo(); }
     for (const t of temas) {
       if (t === "chat" || t === "chat_reac" || t === "cita") { if (S.tab === "chat") { if (S.chatTraer) S.chatTraer(); if (typeof cargarChats === "function") rtLuego("chatl", cargarChats, 300); } rtLuego("chatc", contarChat, 400); }
