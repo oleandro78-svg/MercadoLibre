@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232323";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232338";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612232323"></script>
+<script src="../chatbot/skins/skins.js?v=202612232338"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2897,7 +2897,22 @@ const MEM_INST = new Map();
 // tenía (completa, en la memoria de esta sesión; no se guarda en el teléfono) y no se le pide nada al servidor.
 // Se pide igual si: llegó un aviso, se cortó la conexión en vivo, la app estuvo en segundo plano, la persona hizo un cambio,
 // o pasó el tiempo de seguridad que fija el dueño de la app (S.yo.lista_fresca_min; con 0 se pide siempre).
-const FRESCO = { mem: new Map(), nov: {}, corte: 0 };
+const FRESCO = { mem: new Map(), nov: {}, corte: 0, srvAt: 0, srvTema: {}, preg: null };
+// Al volver de un corte (la app estuvo en segundo plano, se cayó la conexión en vivo), en vez de recargar todo se le pregunta
+// al servidor qué temas cambiaron desde la última vez que la app estuvo al día. Devuelve la lista de temas que cambiaron
+// (vacía si no cambió nada) o null si no se pudo saber (sin punto de partida o sin respuesta): ahí se actualiza todo.
+function frescoPreguntar() {
+  if (FRESCO.preg) return FRESCO.preg;
+  const desde = FRESCO.srvAt, emps = [...new Set([...(S.yo?.clientes ?? []).map((e) => e.id), S.soporte, S.empSel, S.clienteId].filter(Boolean))];
+  FRESCO.preg = apiPedir("novedades", { desde: desde || null, clientes: emps }).then((r) => {
+    if (!r?.ahora) return null;
+    const cambiaron = Object.entries(r.temas ?? {}).filter(([t, at]) => Number(at) > (FRESCO.srvTema[t] ?? 0));
+    for (const [t, at] of cambiaron) { FRESCO.srvTema[t] = Number(at); frescoNovedad(t); }
+    FRESCO.srvAt = Number(r.ahora);
+    return desde ? cambiaron.map(([t]) => t) : null;
+  }, () => null).finally(() => { FRESCO.preg = null; });
+  return FRESCO.preg;
+}
 function frescoPoner(clave, dato) { if (dato == null) return; try { FRESCO.mem.set(clave, { at: Date.now(), dato: JSON.parse(JSON.stringify(dato)) }); } catch { return; } if (FRESCO.mem.size > 40) FRESCO.mem.delete(FRESCO.mem.keys().next().value); }
 function frescoSacar(clave, temas) {
   const m = FRESCO.mem.get(clave), max = Number(S.yo?.lista_fresca_min ?? 10) * 60000;
@@ -13220,8 +13235,8 @@ function rtSincronizar() {
   for (const k of quiero) if (!RT.canales.has(k)) {
     try {
       const ch = sb.channel(k, { config: { private: true } }).on("broadcast", { event: "*" }, (m) => rtEvento(m.event, m.payload ?? {})).subscribe((st) => {
-        if (st === "SUBSCRIBED") { const volvio = !RT.ok && RT.listo; RT.ok = true; RT.listo = true; if (volvio) rtPonerAlDia(); }
-        else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") { RT.ok = false; frescoCorte(); }
+        if (st === "SUBSCRIBED") { const volvio = !RT.ok && RT.listo, primera = !RT.listo; RT.ok = true; RT.listo = true; if (volvio) rtPonerAlDia(); else if (primera || !FRESCO.srvAt) frescoPreguntar(); }
+        else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") RT.ok = false;
       });
       RT.canales.set(k, ch);
     } catch {}
@@ -13236,7 +13251,7 @@ setInterval(() => {
   cargarHilos(empMsj());
 }, 60000);
 function rtEvento(ev, p) {
-  frescoNovedad(ev);
+  frescoNovedad(ev); if (p?._at) FRESCO.srvTema[ev] = Math.max(FRESCO.srvTema[ev] ?? 0, Number(p._at));
   const yo = S.yo?.usuario?.id;
   if (ev === "notif_hist") { rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 600); return; }
   if (ev === "facturacion") { factEnVivo(p); return; }
@@ -13289,7 +13304,7 @@ function rtRevisar(ponerAlDia) {
   let caidos = 0;
   for (const [k, ch] of RT.canales) if (ch.state && ch.state !== "joined" && ch.state !== "joining") { try { sb.removeChannel(ch); } catch {} RT.canales.delete(k); caidos++; }
   try { if (sb.realtime && !sb.realtime.isConnected()) { sb.realtime.connect(); caidos++; } } catch {}
-  if (caidos) { RT.ok = false; frescoCorte(); rtSincronizar(); }
+  if (caidos) { RT.ok = false; rtSincronizar(); }
   // Si la conexión en vivo estuvo cortada, pudo perderse un aviso de reclamo: lo guardado se descarta (se vuelve a
   // traer la próxima vez que se abra, no ahora: el reclamo que está en pantalla no se recarga)
   if (caidos) S.recDatos = Object.fromEntries(Object.entries(S.recDatos ?? {}).filter(([k]) => Number(k) === (S.tab === "devoluciones" ? S.pvRec : S.msjId)));
@@ -13302,18 +13317,33 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { ocultaDesde = Date.now(); return; }
   const seg = Number(S.yo?.segundo_plano_seg ?? 20), fuera = ocultaDesde ? (Date.now() - ocultaDesde) / 1000 : 0; ocultaDesde = 0;
   const larga = !(seg > 0) || fuera >= seg;
-  if (larga) frescoCorte(`segundo plano ${Math.round(fuera)} s`);
-  if (S.rol) rtRevisar(larga);
+  // Salida larga: se pone al día (avisos, contadores y qué cambió). Salida corta: solo se pregunta qué cambió.
+  if (S.rol) { rtRevisar(larga); if (!larga) rtNovedades(); }
 });
 // Le pide al servidor que se fije en MercadoLibre si hubo algo nuevo (como mucho una vez por minuto)
 function ponerAlDiaML() { if (!S.rol || (S.rol === "admin" && !S.soporte)) return; api("al_dia", { cliente_id: S.soporte || null }).catch(() => {}); }
-window.addEventListener("online", () => { frescoCorte(); if (S.rol) rtRevisar(true); });
-window.addEventListener("offline", () => frescoCorte("sin internet"));
+window.addEventListener("online", () => { if (S.rol) rtRevisar(true); });
 window.addEventListener("pageshow", (e) => { if (e.persisted && S.rol) rtRevisar(true); });
 setInterval(() => { if (!document.hidden && S.rol) rtRevisar(false); }, 20000);
 function rtPonerAlDia() {
   ponerAlDiaML(); S.contDevAt = 0;
   revisarAvisos(); contarChat();
+  rtNovedades();
+}
+// Pregunta qué cambió mientras la app no escuchaba y actualiza solo eso. Si no se puede saber, actualiza todo (como antes).
+function rtNovedades() {
+  if (!S.rol) return;
+  frescoPreguntar().then((temas) => {
+    if (temas == null) { frescoCorte("no se pudo saber qué cambió"); return rtRepintarTodo(); }
+    for (const t of temas) {
+      if (t === "chat" || t === "chat_reac" || t === "cita") { if (S.tab === "chat") { if (S.chatTraer) S.chatTraer(); if (typeof cargarChats === "function") rtLuego("chatl", cargarChats, 300); } rtLuego("chatc", contarChat, 400); }
+      else if (["ventas", "despacho", "reclamo", "devoluciones", "preguntas", "calendario", "notas", "notif_hist"].includes(t)) rtEvento(t, {});
+    }
+    // Inicio y las bandejas de preguntas resumen varios temas: se vuelven a armar solo si cambió alguno
+    if (temas.some((t) => ["ventas", "despacho", "reclamo", "devoluciones", "preguntas"].includes(t)) && ["hoy", "inicio", "bandeja", "preguntas"].includes(S.tab) && VISTAS[S.tab] && !document.querySelector(".velo, .mi-velo, .hoja-v")) VISTAS[S.tab]();
+  });
+}
+function rtRepintarTodo() {
   // Las demás pantallas se vuelven a pintar si no hay nada abierto encima (una hoja, un formulario)
   if (!document.querySelector(".velo, .mi-velo, .hoja-v") && ["hoy", "devoluciones", "calendario", "preguntas", "bandeja", "rendimiento", "inicio"].includes(S.tab) && !(S.tab === "devoluciones" && (S.devId || S.pvRec)) && VISTAS[S.tab]) VISTAS[S.tab]();
   if (S.tab === "chat" && S.chatTraer) S.chatTraer();
