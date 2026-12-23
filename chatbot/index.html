@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232234";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612232256";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612232234"></script>
+<script src="skins/skins.js?v=202612232256"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2721,7 +2721,7 @@ const comoDueno = () => !!S.yo?.usuario?.admin_app && (window.MOSTRADOR_LINK ===
 // en vez de mandarse otra vez
 const API_EN_CURSO = new Map();
 function api(accion, datos = {}, espera = 40_000) {
-  if (!FRESCO_LEE.test(accion)) frescoCorte();
+  if (FRESCO_CAMBIA.test(accion) && !FRESCO_NO.test(accion)) frescoCorte(`cambio ${accion}`);
   let k; try { k = accion + "|" + JSON.stringify(datos); } catch { return apiPedir(accion, datos, espera); }
   if (API_EN_CURSO.has(k)) return API_EN_CURSO.get(k);
   const p = apiPedir(accion, datos, espera).finally(() => API_EN_CURSO.delete(k));
@@ -2901,13 +2901,19 @@ const FRESCO = { mem: new Map(), nov: {}, corte: 0 };
 function frescoPoner(clave, dato) { if (dato == null) return; try { FRESCO.mem.set(clave, { at: Date.now(), dato: JSON.parse(JSON.stringify(dato)) }); } catch { return; } if (FRESCO.mem.size > 40) FRESCO.mem.delete(FRESCO.mem.keys().next().value); }
 function frescoSacar(clave, temas) {
   const m = FRESCO.mem.get(clave), max = Number(S.yo?.lista_fresca_min ?? 10) * 60000;
-  if (!m || !temas?.length || !(max > 0) || !RT.ok || FRESCO.corte >= m.at || Date.now() - m.at > max || temas.some((t) => (FRESCO.nov[t] ?? 0) >= m.at)) return null;
+  if (!m) return null;
+  const motivo = !(max > 0) ? "siempre" : !RT.ok ? "sin conexión en vivo" : FRESCO.corte >= m.at ? `corte: ${FRESCO.corteDe ?? "?"}` : Date.now() - m.at > max ? "tiempo" : temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at) ? `aviso: ${temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at)}` : null;
+  if (motivo) { frescoDiag(clave, motivo); return null; }
   return JSON.parse(JSON.stringify(m.dato));
 }
 const frescoNovedad = (tema) => { FRESCO.nov[tema] = Date.now(); };
-const frescoCorte = () => { FRESCO.corte = Date.now(); };
-// Pedidos que solo leen o que no cambian ninguna lista: los demás cuentan como un cambio hecho por la persona
-const FRESCO_LEE = /^(yo|sesion|resumen|avisos|pendientes|al_dia|visto|presencia|recarga_ver|error_cliente|busq_|push_|notif_|vistas_guardar|devolucion_abrir|devolucion$|devoluciones$|posventa_reclamos$|posventa_docs$|mensajes$|mensajes_conversacion$|preguntas$|pregunta$|despacho_lista$|despacho_datos$|flex_devolver$|full_retiros$|venta_factura|venta_entrega$|venta_reclamos$|venta_reclamo_adjunto$|mensaje_opciones$|mensaje_adjunto$|despachos$|entrega_seguimiento$|notas_lista$|chat_lista$|chat_mensajes$|chat_fotos$|rapidas$|etiquetas$|primeros_pasos$|salud|abono_|rent_|.*_contador$|.*_estado$|.*_lista$|.*_ver$)/;
+const frescoCorte = (de = "conexión") => { FRESCO.corte = Date.now(); FRESCO.corteDe = typeof de === "string" ? de : "conexión"; };
+// Pedidos con los que la persona cambia algo (guardar, enviar, borrar, marcar…): después de uno, las listas se piden de nuevo
+const FRESCO_CAMBIA = /(_guardar|_borrar|_enviar|_accion|_agregar|_quitar|_baja|_invitar|_cambiar|_reactivar|_devuelta|_paso|_firma|_despachar|_emitir|_nc|_decidir|_rehacer|_resolver|_cerrar|_ocultar|_listo|_urgente|_favorita|_conectar|_desconectar|_asignar|_elegir|_copiar|_cumplido|_agendar|_impresa|_revisar_pagos|_deshacer|_actualizar|_recibo|_despachar|_etiqueta|_foto)$|^(enviar|descartar|reprocesar|conectar|nota_agregar|despacho_guardar)$/;
+const FRESCO_NO = /^(vistas_guardar|busq_guardar|busq_borrar|mensaje_borrador|chat_enviar|chat_foto_guardar|devolucion_foto|devolucion_leer_etiqueta|venta_leer_etiqueta)$/;
+// Para saber por qué una lista se volvió a pedir (se manda al servidor, como mucho una vez por minuto por lista)
+const FRESCO_DIAG = {};
+function frescoDiag(clave, motivo) { const k = clave.split("|")[0]; if (Date.now() - (FRESCO_DIAG[k] ?? 0) < 60000) return; FRESCO_DIAG[k] = Date.now(); apiPedir("diag_lista", { lista: k, motivo }).catch(() => {}); }
 async function apiInst(clave, pedir, { entrada = false, repetir = null, resumir = (d) => d, vence = null, temas = null } = {}) {
   if (entrada && temas) { const f = frescoSacar(clave, temas); if (f != null) return f; }
   if (entrada && repetir) {
@@ -13283,11 +13289,11 @@ function rtRevisar(ponerAlDia) {
   if (caidos) S.recDatos = Object.fromEntries(Object.entries(S.recDatos ?? {}).filter(([k]) => Number(k) === (S.tab === "devoluciones" ? S.pvRec : S.msjId)));
   if (ponerAlDia || caidos) rtPonerAlDia();
 }
-document.addEventListener("visibilitychange", () => { frescoCorte(); if (!document.hidden && S.rol) rtRevisar(true); });
+document.addEventListener("visibilitychange", () => { frescoCorte("segundo plano"); if (!document.hidden && S.rol) rtRevisar(true); });
 // Le pide al servidor que se fije en MercadoLibre si hubo algo nuevo (como mucho una vez por minuto)
 function ponerAlDiaML() { if (!S.rol || (S.rol === "admin" && !S.soporte)) return; api("al_dia", { cliente_id: S.soporte || null }).catch(() => {}); }
 window.addEventListener("online", () => { frescoCorte(); if (S.rol) rtRevisar(true); });
-window.addEventListener("offline", frescoCorte);
+window.addEventListener("offline", () => frescoCorte("sin internet"));
 window.addEventListener("pageshow", (e) => { if (e.persisted && S.rol) rtRevisar(true); });
 setInterval(() => { if (!document.hidden && S.rol) rtRevisar(false); }, 20000);
 function rtPonerAlDia() {
@@ -14708,7 +14714,7 @@ const fechaRec = (f) => f ? cuandoPlazo(f) : "";
 async function vistaReclamos(entrada = false) {
   const emp = empRec();
   const kRc = BOVEDA.clave("reclamos", emp);
-  const fresca = entrada && !S.pvRec ? frescoSacar(kRc, ["reclamo", "devoluciones", "ventas"]) : null;
+  const fresca = entrada && !S.pvRec ? frescoSacar(kRc, ["reclamo", "devoluciones"]) : null;
   const guardada = S.pvRec || fresca ? null : await listaGuardada(kRc, entrada);
   if (!guardada && !fresca) { $("#main").innerHTML = posventaTabs() + `<p class="mut">${buscandoTxt("Buscando reclamos")}</p>`; enlazarPvTabs(); }
   if (S.pvRec) return detalleReclamoPV(S.pvRec);
@@ -14722,7 +14728,8 @@ async function vistaReclamos(entrada = false) {
   if ((S.cont ?? {}).reclamos !== resp.length) { S.cont = { ...(S.cont ?? {}), reclamos: resp.length }; armarNav(); }
   // Cada fila muestra lo que eligió el administrador en Configuración → Listas → Reclamos
   const grupoRec = (x) => !x.abierto ? "cerrado" : x.responder ? "responder" : x.responsable === "mediator" ? "espera_ml" : "espera";
-  const fila = (x) => `<button type="button" class="rec-it ${x.responder ? "urg" : ""}" data-conv="${x.conv}" data-g="${grupoRec(x)}" ${busAttr(x.titulo, x.comprador, x.nick, x.tipo, x.pack_id, x.orden_ids, x.envio_id, x.reclamo)}>${etqFilaHTML(etqPartes("reclamos", x, etqConfig("reclamos", emp)))}</button>`;
+  const diasDe = (v) => v ? Math.round((new Date(v).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000) : "";
+  const fila = (x) => `<button type="button" class="rec-it ${x.responder ? "urg" : ""}" data-conv="${x.conv}" data-g="${grupoRec(x)}" data-tipo="${esc(x.tipo ?? "")}" data-vence="${x.abierto ? diasDe(x.vence) : ""}" data-abrio="${x.abierto_at ? -diasDe(x.abierto_at) : ""}" ${busAttr(x.titulo, x.comprador, x.nick, x.tipo, x.pack_id, x.orden_ids, x.envio_id, x.reclamo)}>${etqFilaHTML(etqPartes("reclamos", x, etqConfig("reclamos", emp)))}</button>`;
   const esperan = r.abiertos.filter((x) => grupoRec(x) === "espera"), esperanML = r.abiertos.filter((x) => grupoRec(x) === "espera_ml");
   // Están todos en la lista; se muestran según el filtro, o los que coinciden con lo que se busca (abiertos y cerrados)
   const cuerpo = (resp.length ? `<div class="rc-g" data-gg="responder">Te toca responder</div>${resp.map(fila).join("")}` : "")
@@ -14731,13 +14738,20 @@ async function vistaReclamos(entrada = false) {
     + r.cerrados.map(fila).join("");
   $("#main").innerHTML = posventaTabs() + `
     ${busModHTML("reclamos")}<div class="m-fil subr" id="rcFil" role="group" aria-label="Mostrar" style="margin:4px 0 12px">${[["abiertos", "Abiertos", r.abiertos.length], ["responder", "Te toca responder", resp.length], ["cerrados", "Cerrados", 0]].map(([k, t, n]) => `<button type="button" data-f="${k}" class="${S.rcFil === k ? "on" : ""}">${t}${n ? ` <b>${n}</b>` : ""}</button>`).join("")}</div>
+    ${recFiltrosHTML([...r.abiertos, ...r.cerrados])}
     <div class="rc-lista">${cuerpo}<div class="panel vacio rc-vacio" hidden></div></div>`;
+  $("#recFiltros").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const F = recFil();
+    if (b.id === "recFilAbrir") F.abierto = !F.abierto; else if (b.id === "recFilQuitar") { F.tipo = F.espera = F.vence = F.abrio = null; } else if (b.dataset.fk) F[b.dataset.fk] = F[b.dataset.fk] === b.dataset.fv ? null : b.dataset.fv; else return;
+    recFilGuardar(F); S.entrada = true; vistaReclamos(true); };
   const mostrar = (q) => {
     const ver = { abiertos: ["responder", "espera", "espera_ml"], responder: ["responder"], cerrados: ["cerrado"] }[S.rcFil] ?? ["responder", "espera", "espera_ml"];
     let n = 0;
-    $("#main").querySelectorAll(".rc-lista .rec-it").forEach((b) => { const si = q ? coincideBus(q, b.dataset.bus) : ver.includes(b.dataset.g); b.hidden = !si; if (si) n++; });
-    $("#main").querySelectorAll(".rc-g").forEach((g) => { g.hidden = !!q || S.rcFil !== "abiertos" || !$(`#main .rc-lista .rec-it[data-g="${g.dataset.gg}"]`); });
-    const v = $("#main .rc-vacio"); v.hidden = !!q || n > 0;
+    const F = recFil(), hayF = !!(F.tipo || F.espera || F.vence || F.abrio); let total = 0;
+    const pasa = (b) => (!F.tipo || b.dataset.tipo === F.tipo) && (!F.espera || b.dataset.g === F.espera) && (!F.vence || (b.dataset.vence !== "" && Number(b.dataset.vence) <= Number(F.vence))) && (!F.abrio || (b.dataset.abrio !== "" && Number(b.dataset.abrio) <= Number(F.abrio)));
+    $("#main").querySelectorAll(".rc-lista .rec-it").forEach((b) => { const base = q ? coincideBus(q, b.dataset.bus) : ver.includes(b.dataset.g), si = base && pasa(b); if (base) total++; b.hidden = !si; if (si) n++; });
+    $("#main").querySelectorAll(".rc-g").forEach((g) => { g.hidden = !!q || S.rcFil !== "abiertos" || !$(`#main .rc-lista .rec-it[data-g="${g.dataset.gg}"]:not([hidden])`); });
+    const v = $("#main .rc-vacio"); v.hidden = !!q || n > 0 || hayF;
+    const c = $("#recFilCuenta"); if (c) { c.hidden = !hayF; c.querySelector("span").textContent = `${n} de ${total} ${total === 1 ? "reclamo" : "reclamos"}${n ? "" : ". Probá quitar algún filtro."}`; }
     v.innerHTML = `<b>${S.rcFil === "cerrados" ? "No hay reclamos cerrados en los últimos 3 meses" : S.rcFil === "responder" ? "No hay reclamos para responder" : "No hay reclamos abiertos"}</b>${S.rcFil === "cerrados" ? "" : "Cuando se abra uno, te avisamos al celular."}`;
     return n;
   };
@@ -14803,7 +14817,7 @@ VISTAS.devoluciones = async () => {
   S.frEmp = emp;
   // Al entrar se muestra la lista guardada en el teléfono y enseguida la real. Retiros de Full no se guarda (es stock).
   const kDev = BOVEDA.clave("devoluciones", emp, per.desde ?? "", per.hasta ?? "");
-  const fresca = entrada && S.pvTab !== "full" ? frescoSacar(kDev, ["devoluciones", "reclamo", "despacho"]) : null;
+  const fresca = entrada && S.pvTab !== "full" ? frescoSacar(kDev, ["devoluciones", "reclamo"]) : null;
   const guardada = S.pvTab === "full" || fresca ? null : await listaGuardada(kDev, entrada);
   if (guardada || fresca) await etqCargar(emp);
   const [r, fr] = fresca ? [fresca.r, fresca.fr] : guardada ? [guardada, null] : await Promise.all([seguro(() => api("devoluciones", { cliente_id: emp, cerradas_desde: per.desde, cerradas_hasta: per.hasta })), api("full_retiros", { cliente_id: emp }).catch(() => null), etqCargar(emp)]); if (!r || S.tab !== "devoluciones" || S.devId) return;
@@ -14857,6 +14871,16 @@ VISTAS.devoluciones = async () => {
     const b = e.target.closest("[data-id]"); if (b) { pasoAtras(); S.devId = Number(b.dataset.id); ir("devoluciones"); }
   };
 };
+// Filtros extra de la lista de Reclamos: mismos criterios que en Devoluciones (se combinan con el grupo y con el buscador)
+function recFil() { if (!S.recFilX) { try { S.recFilX = JSON.parse(localStorage.getItem("recFiltros") || "null"); } catch { S.recFilX = null; } S.recFilX = { tipo: null, espera: null, vence: null, abrio: null, abierto: false, ...(S.recFilX ?? {}) }; } return S.recFilX; }
+function recFilGuardar(F) { S.recFilX = F; try { localStorage.setItem("recFiltros", JSON.stringify(F)); } catch { /* sin guardar */ } }
+function recFiltrosHTML(lista) {
+  const F = recFil(), n = [F.tipo, F.espera, F.vence, F.abrio].filter(Boolean).length;
+  const tipos = [...new Set(lista.map((x) => x.tipo).filter(Boolean))]; if (F.tipo && !tipos.includes(F.tipo)) tipos.push(F.tipo);
+  const fila = (k, t, ops) => ops.length ? `<div class="dvf-f"><span>${t}</span>${ops.map(([v, x]) => `<button type="button" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${F[k] === v}">${esc(x)}</button>`).join("")}</div>` : "";
+  return `<div class="dvf" id="recFiltros"><div class="dvf-c"><button type="button" class="btn lin chico" id="recFilAbrir" aria-expanded="${!!F.abierto}">Filtros${n ? ` · ${n}` : ""}</button>${n ? `<button type="button" class="lnk" id="recFilQuitar">Quitar filtros</button>` : ""}<span class="mut peq" id="recFilCuenta" hidden><span></span></span></div>
+    ${F.abierto ? fila("tipo", "Tipo", tipos.length > 1 || F.tipo ? tipos.map((t) => [t, t]) : []) + fila("espera", "Le toca a", [["responder", "Vos"], ["espera", "El comprador"], ["espera_ml", "MercadoLibre"]]) + fila("vence", "Vence", [["0", "Hoy"], ["1", "Hasta mañana"], ["3", "En 3 días"]]) + fila("abrio", "Se abrió", [["0", "Hoy"], ["7", "Últimos 7 días"], ["30", "Últimos 30 días"]]) : ""}</div>`;
+}
 // Filtros extra de la lista de Devoluciones. Se combinan con el grupo elegido y con el buscador, y se recuerdan en este equipo
 // (solo la elección: ningún dato de compradores).
 function devFil() { if (!S.devFil) { try { S.devFil = JSON.parse(localStorage.getItem("devFiltros") || "null"); } catch { S.devFil = null; } S.devFil = { quien: null, como: null, cuando: null, abierto: false, ...(S.devFil ?? {}) }; } return S.devFil; }
@@ -16136,7 +16160,7 @@ VISTAS.flex_dev = async (entrada = false) => {
   const emp = empMsj();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `${posventaTabs()}<div class="panel vacio">Elegí un cliente.</div>`; enlazarPvTabs(); return; }
   const vista = S.fd.vista, kFd = `flex|${emp}|${vista}`;
-  const fresca = entrada === true ? frescoSacar(kFd, ["despacho", "ventas", "devoluciones", "reclamo"]) : null;
+  const fresca = entrada === true ? frescoSacar(kFd, ["despacho", "devoluciones"]) : null;
   if (!fresca) { $("#main").innerHTML = `${posventaTabs()}<p class="mut">${buscandoTxt("Buscando los paquetes")}</p>`; enlazarPvTabs(); }
   const r = fresca ?? await seguro(() => api("flex_devolver", { cliente_id: emp, devueltas: vista === "dev" }));
   if (r && !fresca) frescoPoner(kFd, r);
