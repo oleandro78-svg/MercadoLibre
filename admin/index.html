@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232315";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232323";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612232315"></script>
+<script src="../chatbot/skins/skins.js?v=202612232323"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -13295,7 +13295,16 @@ function rtRevisar(ponerAlDia) {
   if (caidos) S.recDatos = Object.fromEntries(Object.entries(S.recDatos ?? {}).filter(([k]) => Number(k) === (S.tab === "devoluciones" ? S.pvRec : S.msjId)));
   if (ponerAlDia || caidos) rtPonerAlDia();
 }
-document.addEventListener("visibilitychange", () => { frescoCorte("segundo plano"); if (!document.hidden && S.rol) rtRevisar(true); });
+// Salir un momento de la app (mirar otra aplicación y volver) no corta la conexión en vivo: las listas quedan como estaban.
+// Si la salida fue más larga que lo que fija el dueño de la app (S.yo.segundo_plano_seg), al volver se pone todo al día.
+let ocultaDesde = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { ocultaDesde = Date.now(); return; }
+  const seg = Number(S.yo?.segundo_plano_seg ?? 20), fuera = ocultaDesde ? (Date.now() - ocultaDesde) / 1000 : 0; ocultaDesde = 0;
+  const larga = !(seg > 0) || fuera >= seg;
+  if (larga) frescoCorte(`segundo plano ${Math.round(fuera)} s`);
+  if (S.rol) rtRevisar(larga);
+});
 // Le pide al servidor que se fije en MercadoLibre si hubo algo nuevo (como mucho una vez por minuto)
 function ponerAlDiaML() { if (!S.rol || (S.rol === "admin" && !S.soporte)) return; api("al_dia", { cliente_id: S.soporte || null }).catch(() => {}); }
 window.addEventListener("online", () => { frescoCorte(); if (S.rol) rtRevisar(true); });
