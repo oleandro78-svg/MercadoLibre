@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231841";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231859";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1560,7 +1560,7 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .linea-t::before{content:"";position:absolute;left:4px;top:8px;bottom:14px;width:1px;background:var(--linea)}
 .resumen-movil{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:10px 14px 0;padding:8px 12px;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m);font-size:13px}
 .rc-item[hidden],.rc-g[hidden],.rc-vacio[hidden],.rec-it[hidden],.fr-pub[hidden],.ds-it[hidden]{display:none!important}.rec-it.urg{box-shadow:inset 4px 0 0 var(--ladrillo)}
-.rc-det{max-width:760px}.rc-det-cab{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.m-atras-rec{display:inline-flex;align-items:center;gap:4px;flex:none}.rc-det{max-width:760px}.rc-det-cab{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
 .rc-det-venta{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:var(--sup);margin-bottom:14px}.rc-det-venta>div{display:grid;gap:2px;min-width:0}
 .rc-det-venta .foto{width:52px;height:52px;border-radius:10px;object-fit:cover;font-size:10px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1px var(--linea)}
 .rc-det-p{display:block}.rc-det-p .rec-pie{position:static;margin-top:14px;padding:0;background:none;border:0;box-shadow:none}
@@ -2465,7 +2465,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612231841"></script>
+<script src="../chatbot/skins/skins.js?v=202612231859"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -3938,7 +3938,7 @@ function ir(t) {
   $("#main").onclick = null; $("#main").onchange = null; $("#main").classList.remove("lleno", "rt-viejo");
   $("#main").classList.toggle("ancho", t === "rentabilidad" || t.startsWith("rent_"));
   setTimeout(pintarVolver, 0);
-  if (t !== "mensajes") S.msjId = null;
+  if (t !== "mensajes") { S.msjId = null; S.msjDesde = null; }
   if (t !== "fact_emitidas") { S.factNuevo = null; S.factNuevoDe = null; }
   if (t !== "devoluciones") { S.devId = null; S.pvRec = null; }
   if (t !== "chat") { S.chatId = null; S.chatCitas = false; clearTimeout(S.chatTimer); }
@@ -11176,6 +11176,7 @@ function rescatarVen() {
 }
 async function abrirConv(id) {
   if (S.tab === "mensajes" && S.msjId !== id) pasoAtras();
+  if (S.msjDesde && S.msjDesde.id !== id) S.msjDesde = null;
   S.msjId = id; S.convAbiertaAt = Date.now();
   try { history.replaceState(history.state, "", "#mensajes/" + id); } catch {}
   const caja = $(".msj"); if (!caja) return;
@@ -11671,7 +11672,7 @@ function pintarChat(d) {
   const env = c.envio ?? {};
   const conRec = !!(c.mediacion || c.reclamo_ids?.length);
   $("#mChat").innerHTML = `
-    <div class="chat-cab">${movil ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver a la lista">${ICONO_M.atras}</button>` : ""}
+    <div class="chat-cab">${S.msjDesde?.id === c.id ? `<button class="btn lin chico m-atras m-atras-rec" type="button" aria-label="Volver a Reclamos">${ICONO_M.atras}<span>Reclamos</span></button>` : movil ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver a la lista">${ICONO_M.atras}</button>` : ""}
       ${foto(c.item_thumbnail)}<div class="t"><b>${esc(nombreComp(c))}</b><span class="mut peq">${esc(c.item_titulo ?? "")}</span></div>
       <div class="venta-cab"><b>${pagoTxt(c)}</b><span class="peq">${c.envio_logistica ? tipoEnvio(c) : esc(c.envio_id ? "Envío" : "Sin envío")}${recibida(c) ? `: recibido el ${esc(diaMes(recibida(c)))}` : c.envio_estado ? `: ${esc(ENVIO_E[c.envio_estado] ?? c.envio_estado)}` : ""}${env.estimada && c.envio_estado !== "delivered" && c.envio_estado !== "cancelled" ? ` · llega ${fechaCorta(env.estimada)}` : ""}</span></div>
       <div class="n acc-cab">
@@ -11710,7 +11711,7 @@ function pintarChat(d) {
   });
   cargarMinis(c.id).then(() => chatAlFinal());
   if (movil) requestAnimationFrame(() => chatAlFinal());
-  if ($(".m-atras")) $(".m-atras").onclick = volverLista;
+  if ($(".m-atras")) $(".m-atras").onclick = S.msjDesde?.id === c.id ? volverAReclamos : volverLista;
   if ($(".chat-alertas")) $(".chat-alertas").onclick = (e) => { if (!e.target.closest("a")) e.currentTarget.classList.toggle("abierta"); };
   const favCab = document.querySelector("#mChat .acc-fav"); if (favCab) favCab.onclick = () => cambiarFavorita(c.id);
   $("#mUrg").onclick = async () => { if (await seguro(() => api("mensaje_urgente", { id: c.id, urgente: !c.urgente }))) { aviso(c.urgente ? "Ya no figura como urgente" : "Marcada como urgente"); abrirConv(c.id); cargarHilos(empMsj()); } };
@@ -14608,13 +14609,28 @@ async function vistaReclamos(entrada = false) {
   enlazarBusMod("reclamos", emp, mostrar, "Reclamos");
   enlazarPvTabs();
   $("#rcFil").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; S.rcFil = b.dataset.f; $("#rcFil").querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); ponerBus("reclamos", ""); mostrar(""); };
-  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; pasoAtras(); S.pvRec = Number(b.dataset.conv); detalleReclamoPV(S.pvRec); };
+  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; const id = Number(b.dataset.conv); if (ventaDesdeReclamos(id)) return; pasoAtras(); S.pvRec = id; detalleReclamoPV(id); };
   escucharClientes(() => { if (S.pvTab === "reclamos") vistaReclamos(); });
 }
 // A quién espera un reclamo abierto (según MercadoLibre)
 const esperaDe = (x) => x.responsable === "mediator" ? "Esperando a MercadoLibre" : x.responsable === "complainant" ? "Esperando al comprador" : "Esperando al comprador o a MercadoLibre";
 // Un reclamo abierto dentro de Posventa: la venta arriba, el reclamo con sus mensajes y las acciones abajo
+// Un reclamo se ve en un solo lugar: la pantalla de la venta, en su pestaña «Reclamo». Desde Posventa se abre esa misma
+// pantalla y se recuerda de dónde se vino, para volver a la lista de reclamos. Quien no tiene Ventas sigue con la ficha de acá.
+function ventaDesdeReclamos(id) {
+  if (!modsActuales().has("mensajes")) return false;
+  S.pvRec = null; S.pvTab = "reclamos"; S.msjId = id; S.msjBus = ""; S.msjDesde = { id, de: "reclamos" };
+  S.convTab = { ...(S.convTab ?? {}), [id]: "reclamo" };
+  ir("mensajes"); return true;
+}
+function volverAReclamos() {
+  S.msjDesde = null;
+  const l = S.pila.at(-1);
+  if (l?.auto && l.tab === "devoluciones" && !l.devId && history.state?.nav) { S.pvTab = "reclamos"; history.back(); return; }
+  S.msjId = null; S.pvRec = null; S.pvTab = "reclamos"; ir("devoluciones");
+}
 async function detalleReclamoPV(id) {
+  if (ventaDesdeReclamos(id)) return;
   // Desde una notificación todavía no está la lista: se trae para mostrar la venta arriba
   if (!S.pvRecs?.[id]) {
     $("#main").innerHTML = `<p class="mut">${buscandoTxt("Trayendo el reclamo")}</p>`;
