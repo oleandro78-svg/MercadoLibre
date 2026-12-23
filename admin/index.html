@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232256";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612232307";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2481,7 +2481,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612232256"></script>
+<script src="../chatbot/skins/skins.js?v=202612232307"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2901,7 +2901,7 @@ const FRESCO = { mem: new Map(), nov: {}, corte: 0 };
 function frescoPoner(clave, dato) { if (dato == null) return; try { FRESCO.mem.set(clave, { at: Date.now(), dato: JSON.parse(JSON.stringify(dato)) }); } catch { return; } if (FRESCO.mem.size > 40) FRESCO.mem.delete(FRESCO.mem.keys().next().value); }
 function frescoSacar(clave, temas) {
   const m = FRESCO.mem.get(clave), max = Number(S.yo?.lista_fresca_min ?? 10) * 60000;
-  if (!m) return null;
+  if (!m) { if (S.yo) frescoDiag(clave, "sin copia en memoria (recién abierta o recargada)"); return null; }
   const motivo = !(max > 0) ? "siempre" : !RT.ok ? "sin conexión en vivo" : FRESCO.corte >= m.at ? `corte: ${FRESCO.corteDe ?? "?"}` : Date.now() - m.at > max ? "tiempo" : temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at) ? `aviso: ${temas.find((t) => (FRESCO.nov[t] ?? 0) >= m.at)}` : null;
   if (motivo) { frescoDiag(clave, motivo); return null; }
   return JSON.parse(JSON.stringify(m.dato));
@@ -3169,7 +3169,9 @@ const BOVEDA = (() => {
 //   vence    (dato) => fecha propia de vencimiento, con BOVEDA.venceDesde("ventas", fechaDeEntrega); sin ella, los días del sector
 // Devuelve { dato, error, mostroGuardado }. Si el servidor rechaza el pedido, descarta lo guardado de esa pantalla.
 // No usar con importes, stock ni datos fiscales: ahí un dato viejo a la vista puede llevar a un error.
-async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false, vence = null }) {
+async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir = (d) => d, marca = null, saltear = false, vence = null, temas = null, entrada = false }) {
+  // Sin novedades desde la última vez (ver FRESCO): se muestra lo que ya se tenía y no se pide nada
+  if (temas && entrada) { const f = frescoSacar(clave, temas); if (f != null && sigue()) { mostrar(f, { guardado: false }); return { dato: f, mostroGuardado: false, fresco: true }; } }
   let llego = false, mostroGuardado = false;
   const pedido = Promise.resolve().then(pedir).then((dato) => ({ dato }), (e) => ({ error: e?.message ?? String(e) })).finally(() => { llego = true; });
   if (!saltear) {
@@ -3183,6 +3185,7 @@ async function alInstante({ clave, pedir, mostrar, sigue = () => true, resumir =
   // Si lo que venció es la sesión, la app cierra sesión por su cuenta y ahí sí se borra todo.
   if (r.error) { if (BOVEDA.rechazo(r.error)) BOVEDA.quitar(clave); return { error: r.error, mostroGuardado }; }
   BOVEDA.poner(clave, resumir(r.dato), vence?.(r.dato) ?? null);
+  if (temas) frescoPoner(clave, r.dato);
   mostrar(r.dato, { guardado: false });
   return { dato: r.dato, mostroGuardado };
 }
@@ -4022,7 +4025,7 @@ VISTAS.hoy = async () => {
   // No se guarda lo que depende de precios o stock («Para ganar más»): eso aparece cuando llega lo nuevo.
   const neg = negClave(), sigue = () => S.tab === "hoy" && negClave() === neg;
   const r = await alInstante({
-    clave: BOVEDA.clave("inicio", neg), saltear: !S.entrada, sigue, marca: () => $("#main .portada"),
+    clave: BOVEDA.clave("inicio", neg), saltear: !S.entrada, sigue, marca: () => $("#main .portada"), entrada: !!S.entrada, temas: ["ventas", "preguntas", "despacho", "reclamo", "devoluciones"],
     resumir: (d) => ({ ...d, pd: d.pd ? { ...d.pd, precios: null, reposicion: null, sin_promo: null } : d.pd }),
     pedir: async () => {
       await recargar(); armarNav();
@@ -13602,6 +13605,7 @@ async function cargarChats() {
     pedir: () => api("chat_lista", { cliente_id: emp }),
     sigue: () => S.tab === "chat" && !!$("#chLista"),
     saltear: S.chatListaEmp === emp,   // ya hay una lista de esta sesión a la vista
+    entrada: S.chatListaEmp !== emp, temas: ["chat", "cita"],
     mostrar: (d) => { S.chatEq = d.equipo; S.chatYo = d.yo; S.chatListaDatos = d; S.chatListaEmp = emp; pintarListaChats(); enlazarListaChats(); },
   });
   if (S.tab !== "chat" || !$("#chLista")) return;
