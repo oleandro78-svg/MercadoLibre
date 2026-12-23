@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231924";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612231931";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1474,6 +1474,8 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .lt-h{font-size:14.5px;min-width:0}.lt-h b{display:block;font-weight:600}.lt-h p{margin:3px 0 0;font-size:14px;overflow-wrap:anywhere}.lt-cu{display:block;font-size:12.5px;color:var(--piz)}
 .lt-fts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lt-ft{all:unset;cursor:pointer;position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;border:1px solid var(--linea);background:var(--sup2);display:block}
 .lt-ft img{width:100%;height:100%;object-fit:cover;display:block}.lt-ft span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;padding:2px 6px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-h.lt-int{border:1.5px dashed var(--ambar-t,#8a5a00);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--ambar-2,#fff4d9) 45%,transparent)}.lt-chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--ambar-2,#fff4d9);color:var(--ambar-t,#8a5a00);vertical-align:middle;white-space:nowrap}
+.lt-i.es-int::before{border-color:var(--ambar-t,#8a5a00);border-style:dashed}.lt-chicas .lt-ft{width:56px;height:56px;border-radius:8px}.lt-chicas .lt-ft span{display:none}
 .lt-ft[hidden]{display:none}.lt-ft img:not([src]){animation:pulso 1.2s ease-in-out infinite;background:var(--papel)}.lt-ft{background:#fff;flex:none}.lt-ft .lt-mas{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;font-size:19px;font-weight:700;font-style:normal}
 .lt-cuantas{display:block;font-size:12px;color:var(--piz);margin-top:4px}.b .lt-cuantas{opacity:.85;color:inherit}
 .lt-cita{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin-top:8px}.lt-cita>div{background:var(--sup2);border-radius:4px 14px 14px 14px;padding:8px 12px;min-width:0}.lt-cita b{display:block;font-size:12.5px;font-weight:600;color:var(--piz)}.lt-cita q{display:block;font-style:italic;quotes:"«" "»";overflow-wrap:anywhere}
@@ -2474,7 +2476,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612231924"></script>
+<script src="../chatbot/skins/skins.js?v=202612231931"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12288,20 +12290,23 @@ function fichaReclamo(x, r = {}) {
   const cuando = (v) => v ? `${new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })} · ${new Date(v).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : "";
   // Todas las fotos del reclamo se muestran igual: una tira de miniaturas parejas. Si son muchas, se ven las primeras y la
   // última visible dice cuántas más hay; al tocar cualquiera se abre el carrete de ese grupo, con todas.
-  const tira = (celdas, n) => `<div class="lt-fts">${celdas.map((c, i) => c(i >= FOTOS_TIRA ? " hidden" : "", i === FOTOS_TIRA - 1 && n > FOTOS_TIRA ? `<i class="lt-mas" aria-label="y ${n - FOTOS_TIRA} más">+${n - FOTOS_TIRA + 1}</i>` : "")).join("")}</div>${n > 1 ? `<span class="lt-cuantas">${n} fotos</span>` : ""}`;
-  const fotosProp = (fotos, de) => { const l = (fotos ?? []).filter((q) => q.url); if (!l.length) return "";
+  const tira = (celdas, n, chicas = false) => `<div class="lt-fts${chicas ? " lt-chicas" : ""}">${celdas.map((c, i) => c(!chicas && i >= FOTOS_TIRA ? " hidden" : "", !chicas && i === FOTOS_TIRA - 1 && n > FOTOS_TIRA ? `<i class="lt-mas" aria-label="y ${n - FOTOS_TIRA} más">+${n - FOTOS_TIRA + 1}</i>` : "")).join("")}</div>${n > 1 ? `<span class="lt-cuantas">${n} fotos</span>` : ""}`;
+  const fotosProp = (fotos, de, chicas = false) => { const l = (fotos ?? []).filter((q) => q.url); if (!l.length) return "";
     const todas = esc(JSON.stringify(l.map((z) => z.url))), nombres = esc(JSON.stringify(l.map((z) => z.etiqueta ?? "")));
-    return tira(l.map((q, i) => (oc, mas) => `<button type="button" class="lt-ft" data-ltf="${i}" data-ltfs="${todas}" data-ltfn="${nombres}" data-ltde="${esc(de)}" title="${esc(de)}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ""}"${oc}><img src="${esc(q.url)}" alt="${esc(de)}" loading="lazy"><span>${esc(q.etiqueta || "Foto")}</span>${mas}</button>`), l.length); };
+    return tira(l.map((q, i) => (oc, mas) => `<button type="button" class="lt-ft" data-ltf="${i}" data-ltfs="${todas}" data-ltfn="${nombres}" data-ltde="${esc(de)}" title="${esc(de)}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ""}"${oc}><img src="${esc(q.url)}" alt="${esc(de)}" loading="lazy"><span>${esc(q.etiqueta || "Foto")}</span>${mas}</button>`), l.length, chicas); };
   const cita = (quien, texto) => texto ? `<div class="lt-cita">${quien ? avatar(quien, "directo") : ""}<div>${quien ? `<b>${esc(quien)}</b>` : ""}<q>${esc(texto)}</q></div></div>` : "";
   const items = [];
   // Hitos de la venta y de este reclamo (los de otro reclamo de la misma venta no van)
   const ajeno = (e) => (e.codigos ?? []).some(([k, v]) => (k === "Reclamo" || k === "Mediación") && String(v) !== String(x.id));
-  const rv = x.revision, hitoRev = rv ? (r.historia ?? []).find((e) => !ajeno(e) && /^(Tu reclamo: avisaste|Revisaste la devolución)/.test(e.titulo)) : null;
+  const rv = x.revision, rvEnviada = rv?.estado === "enviada", hitoRev = rvEnviada ? (r.historia ?? []).find((e) => !ajeno(e) && /^(Tu reclamo: avisaste|Revisaste la devolución)/.test(e.titulo)) : null;
   for (const e of r.historia ?? []) { if (ajeno(e)) continue;
     const esRev = e === hitoRev;
     items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${esRev ? `${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}` : ""}</div>` }); }
-  // La revisión, si MercadoLibre todavía no la tiene registrada como acción (borrador o sin enviar)
-  if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) items.push({ at: rv.at, f: rv.fotos?.length, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(rv.at))}</span><b>Tu revisión de la devolución${rv.resultado === "falla" ? ": llegó con un problema" : rv.resultado ? ": llegó bien" : ""}${rv.estado === "borrador" || rv.estado === "para_aprobar" ? " (sin enviar a MercadoLibre)" : ""}</b>${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}</div>` });
+  // La revisión que no se envió a MercadoLibre (borrador, esperando aprobación o solo registrada) va aparte y se ve distinta:
+  // borde punteado, fotos más chicas y un cartel. Así no se confunde con lo que MercadoLibre recibió.
+  if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) { const interna = !rvEnviada, at = interna ? rv.creada_at ?? rv.at : rv.at;
+    const cartel = rv.estado === "para_aprobar" ? "Espera aprobación · todavía no se envió" : "No se envió a MercadoLibre";
+    items.push({ at, f: rv.fotos?.length, html: `<div class="lt-h ${interna ? "lt-int" : "nos"}"><span class="lt-cu">${esc(cuando(at))}</span><b>${interna ? "Revisión cargada en Mostrador" : "Tu revisión de la devolución"}${rv.resultado === "falla" ? ": llegó con un problema" : rv.resultado ? ": llegó bien" : ""}${interna ? ` <span class="lt-chip">${cartel}</span>` : ""}</b>${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, interna ? "Fotos de la revisión (no enviadas)" : "Fotos de tu revisión", interna)}</div>`, interno: interna }); }
   // Fotos del despacho
   for (const dp of r.despacho ?? []) items.push({ at: dp.at, f: true, html: `<div class="lt-h nos"><span class="lt-cu">${esc(cuando(dp.at))}</span><b>Fotos del despacho</b>${dp.por_nombre || dp.nota ? `<p>${esc([dp.por_nombre ? `Las sacó ${dp.por_nombre}` : "", dp.nota ?? ""].filter(Boolean).join(" · "))}</p>` : ""}${fotosProp(dp.fotos, "Fotos del despacho")}</div>` });
   // Mensajes
@@ -12318,7 +12323,7 @@ function fichaReclamo(x, r = {}) {
   const hayFotos = items.some((i) => i.f), hayHitos = items.some((i) => !i.m);
   const sinDesp = hayHitos && !(r.despacho ?? []).length ? `<p class="mut peq lt-nota">No hay fotos del despacho de esta venta.</p>` : "";
   const msjs = items.length ? `${items.length > 3 ? `<div class="lt-seg" role="group" aria-label="Qué ver"><button type="button" data-ltv="todo" aria-pressed="true">Todo</button>${hayFotos ? `<button type="button" data-ltv="fotos" aria-pressed="false">Solo lo que tiene fotos</button>` : ""}${items.some((i) => i.m) ? `<button type="button" data-ltv="msj" aria-pressed="false">Solo mensajes</button>` : ""}</div>` : ""}
-    <div class="rec-msjs rec-lt" data-ltv="todo">${items.map((i) => `<div class="lt-i${i.m ? " es-m" : ""}${i.f ? " con-f" : ""}${i.m ? (i.quien === "vendedor" ? " nos" : i.quien === "mercadolibre" ? " ml" : " co") : ""}">${i.html}</div>`).join("")}</div>${sinDesp}` : "";
+    <div class="rec-msjs rec-lt" data-ltv="todo">${items.map((i) => `<div class="lt-i${i.interno ? " es-int" : ""}${i.m ? " es-m" : ""}${i.f ? " con-f" : ""}${i.m ? (i.quien === "vendedor" ? " nos" : i.quien === "mercadolibre" ? " ml" : " co") : ""}">${i.html}</div>`).join("")}</div>${sinDesp}` : "";
   return `<div class="rec-ficha">
       <div class="rec-cab"><h4>${esc(x.tipo)} n.º ${etqCp(x.id)}</h4><span class="chip ${x.abierto && !x.recontacto ? "c-urg" : "c-blo"}">${x.recontacto ? "Cerrado · lo revisa MercadoLibre" : x.abierto ? "Abierto" : "Cerrado"}</span></div>
       ${x.titulo ? `<p><b>${esc(x.titulo)}</b></p>` : ""}${x.descripcion ? `<p class="peq">${negritas(x.descripcion)}</p>` : ""}
