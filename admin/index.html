@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612241706";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612251833";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2484,7 +2484,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612241706"></script>
+<script src="../chatbot/skins/skins.js?v=202612251833"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -6866,6 +6866,22 @@ VISTAS.bot_pub = () => vistaBotPub();
 
 // ---------- Cotización (Preguntas): cómo cotiza el bot el envío de cada publicación a acordar (Correo Argentino o Flex) ----------
 const EC_FRASES = ["Son precios aproximados.", "El costo del envío se paga aparte del producto.", "Despachamos al día hábil siguiente a la compra.", "El precio puede cambiar sin aviso."];
+// Campos de monto con separador de miles (1.234.567,50), como se escribe en Argentina. El valor que se guarda es el número.
+const milesPoner = (n) => n == null || n === "" || !Number.isFinite(Number(n)) ? "" : Number(n).toLocaleString("es-AR", { maximumFractionDigits: 2 });
+const milesLeer = (t) => { const x = String(t ?? "").replace(/[^\d,]/g, "").replace(",", "."); if (x === "" || x === ".") return null; const n = Number(x); return Number.isFinite(n) ? n : null; };
+// Mientras se escribe: deja solo números y una coma, pone los puntos y mantiene el cursor en su lugar
+const milesEscribir = (x) => {
+  const antes = x.value.slice(0, x.selectionStart ?? x.value.length).replace(/[^\d,]/g, "").length;
+  let lim = x.value.replace(/[^\d,]/g, ""); const c = lim.indexOf(",");
+  if (c >= 0) lim = lim.slice(0, c + 1) + lim.slice(c + 1).replace(/,/g, "").slice(0, 2);
+  const [ent, dec] = lim.split(","); const e = ent.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const nuevo = c >= 0 ? `${e || "0"},${dec ?? ""}` : e;
+  if (nuevo === x.value) return;
+  x.value = nuevo;
+  let pos = 0, vistos = 0; while (pos < nuevo.length && vistos < antes) { if (/[\d,]/.test(nuevo[pos])) vistos++; pos++; }
+  try { x.setSelectionRange(pos, pos); } catch { /* sin cursor */ }
+};
+
 VISTAS.envios_correo = async () => {
   const emp = S.clienteId || S.empSel || S.soporte || S.yo?.clientes?.[0]?.id;
   const d = await seguro(() => api("correo_venta_ver", { cliente_id: emp }));
@@ -6942,14 +6958,14 @@ VISTAS.envios_correo = async () => {
       const k = st.tarSel = Math.min(st.tarSel ?? 0, st.tarifas.length - 1), t = st.tarifas[k];
       $("#ecTb").innerHTML = `<div class="ec-seg ec-tsel">${st.tarifas.map((x, i) => `<button type="button" data-tsel="${i}" class="${i === k ? "on" : ""}">${esc(x.nombre)}</button>`).join("")}</div>
         <div class="ec-tnom"><label class="peq mut" for="ecTnI">Nombre</label><input id="ecTnI" class="ec-tn" data-tk="${k}" value="${esc(t.nombre)}" maxlength="40">${st.tarifas.length > 1 ? `<button type="button" class="btn lin chico" data-tq="${k}">Quitar</button>` : ""}</div>
-        ${grupos().map((g) => { const n = g.zonas.filter((z) => z.activa).length; return `<div class="ec-tg"><span><b>${esc(g.n)}</b><small class="mut">${n} ${n === 1 ? "zona" : "zonas"}${g.ref ? ` · MercadoLibre cobra ${fmt(g.ref)}` : ""}</small></span><input type="number" inputmode="decimal" min="0" data-tp="${k}" data-z="${esc(g.k)}" value="${t.precios?.[g.k] ?? ""}" placeholder="No llega" aria-label="${esc(t.nombre)} en ${esc(g.n)}"></div>`; }).join("")}`;
+        ${grupos().map((g) => { const n = g.zonas.filter((z) => z.activa).length; return `<div class="ec-tg"><span><b>${esc(g.n)}</b><small class="mut">${n} ${n === 1 ? "zona" : "zonas"}${g.ref ? ` · MercadoLibre cobra ${fmt(g.ref)}` : ""}</small></span><input type="text" inputmode="decimal" autocomplete="off" data-miles data-tp="${k}" data-z="${esc(g.k)}" value="${milesPoner(t.precios?.[g.k])}" placeholder="No llega" aria-label="${esc(t.nombre)} en ${esc(g.n)}"></div>`; }).join("")}`;
       return;
     }
     $("#ecTb").innerHTML = `<table class="tabla ec-tt"><thead><tr><th>Grupo de zonas</th><th>Referencia de MercadoLibre</th>${st.tarifas.map((t, k) => `<th><input class="ec-tn" data-tk="${k}" value="${esc(t.nombre)}" aria-label="Nombre de la tarifa" maxlength="40">${st.tarifas.length > 1 ? `<button type="button" class="ec-x" data-tq="${k}" aria-label="Quitar la tarifa ${esc(t.nombre)}">×</button>` : ""}</th>`).join("")}</tr></thead>
-      <tbody>${grupos().map((g) => { const n = g.zonas.filter((z) => z.activa).length; return `<tr><td><b>${esc(g.n)}</b><small class="mut" style="display:block">${n} ${n === 1 ? "zona" : "zonas"}</small></td><td class="mut">${g.ref ? fmt(g.ref) : "—"}</td>${st.tarifas.map((t, k) => `<td><input type="number" inputmode="decimal" min="0" data-tp="${k}" data-z="${esc(g.k)}" value="${t.precios?.[g.k] ?? ""}" placeholder="No llega" aria-label="${esc(t.nombre)} en ${esc(g.n)}"></td>`).join("")}</tr>`; }).join("")}</tbody></table>`;
+      <tbody>${grupos().map((g) => { const n = g.zonas.filter((z) => z.activa).length; return `<tr><td><b>${esc(g.n)}</b><small class="mut" style="display:block">${n} ${n === 1 ? "zona" : "zonas"}</small></td><td class="mut">${g.ref ? fmt(g.ref) : "—"}</td>${st.tarifas.map((t, k) => `<td><input type="text" inputmode="decimal" autocomplete="off" data-miles data-tp="${k}" data-z="${esc(g.k)}" value="${milesPoner(t.precios?.[g.k])}" placeholder="No llega" aria-label="${esc(t.nombre)} en ${esc(g.n)}"></td>`).join("")}</tr>`; }).join("")}</tbody></table>`;
   };
   pintarTar();
-  $("#ecTb").oninput = (ev) => { const x = ev.target; if (x.dataset.tk) st.tarifas[x.dataset.tk].nombre = x.value; if (x.dataset.tp) { const t = st.tarifas[x.dataset.tp]; t.precios ??= {}; if (x.value === "") delete t.precios[x.dataset.z]; else t.precios[x.dataset.z] = Number(x.value); } };
+  $("#ecTb").oninput = (ev) => { const x = ev.target; if (x.dataset.tk) st.tarifas[x.dataset.tk].nombre = x.value; if (x.dataset.tp) { milesEscribir(x); const t = st.tarifas[x.dataset.tp], v = milesLeer(x.value); t.precios ??= {}; if (v == null) delete t.precios[x.dataset.z]; else t.precios[x.dataset.z] = v; } };
   $("#ecTb").addEventListener("change", (ev) => { if (ev.target.dataset.tk && anchoMovil()) pintarTar(); });
   $("#ecTb").onclick = (ev) => { const ts = ev.target.closest("[data-tsel]"); if (ts) { st.tarSel = Number(ts.dataset.tsel); pintarTar(); return; } const b = ev.target.closest("[data-tq]"); if (!b) return; const t = st.tarifas[b.dataset.tq]; if (!confirm(`¿Quitar la tarifa «${t.nombre}»? Las publicaciones que la usan pasan a la primera tarifa.`)) return; st.tarifas.splice(Number(b.dataset.tq), 1); pintarTar(); };
   $("#ecTn").onclick = () => { st.tarifas.push({ id: "t" + Date.now().toString(36), nombre: `Tarifa ${st.tarifas.length + 1}`, precios: {} }); st.tarSel = st.tarifas.length - 1; pintarTar(); };
