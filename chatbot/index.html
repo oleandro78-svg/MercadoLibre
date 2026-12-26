@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612260401";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612260447";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2486,7 +2486,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612260401"></script>
+<script src="skins/skins.js?v=202612260447"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12388,7 +12388,7 @@ function fichaReclamo(x, r = {}) {
   const rv = x.revision, rvEnviada = rv?.estado === "enviada", hitoRev = rvEnviada ? (r.historia ?? []).find((e) => !ajeno(e) && /^(Tu reclamo: avisaste|Revisaste la devolución)/.test(e.titulo)) : null;
   for (const e of r.historia ?? []) { if (ajeno(e)) continue;
     const esRev = e === hitoRev;
-    items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${esRev ? `${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}` : ""}</div>` }); }
+    items.push({ at: e.fecha, f: esRev && rv.fotos?.length, html: `<div class="lt-h ${e.tono === "mal" ? "mal" : e.tono === "ok" ? "ok" : ""}"><span class="lt-cu">${esc(cuando(e.fecha))}</span><b>${esc(e.titulo)}</b>${e.detalle ? `<p>${esc(e.detalle)}</p>` : ""}${e.operacion ? `<p>Operación de Mercado Pago ${etqCp(e.operacion)}</p>` : ""}${esRev ? `${cita(rv.por_nombre, rv.descripcion)}${fotosProp(rv.fotos, "Fotos de tu revisión")}` : ""}</div>` }); }
   // La revisión que no se envió a MercadoLibre (borrador, esperando aprobación o solo registrada) va aparte y se ve distinta:
   // borde punteado, fotos más chicas y un cartel. Así no se confunde con lo que MercadoLibre recibió.
   if (rv && !hitoRev && (rv.fotos?.length || rv.descripcion)) { const interna = !rvEnviada, at = interna ? rv.creada_at ?? rv.at : rv.at;
@@ -12414,7 +12414,7 @@ function fichaReclamo(x, r = {}) {
   // Lo que pasó con la plata de este caso (viene de «Dinero a recuperar»)
   const recu = (r.recuperos ?? []).find((q) => String(q.claim_id) === String(x.id)) ?? ((r.recuperos ?? []).length === 1 && (lista1 || !(r.recuperos[0].de_reclamo)) ? r.recuperos[0] : null);
   const dmR = (v) => v ? new Date(v).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }) : "";
-  const recuTxt = !recu ? "" : recu.estado === "recuperado" ? `<b style="color:var(--pino-t)">Recuperaste ${plata(recu.recuperado ?? recu.monto)}</b>${recu.manual ? " · marcado a mano como pagado" : ` · entró en Mercado Pago el ${dmR(recu.recuperado_at)}`}`
+  const recuTxt = !recu ? "" : recu.estado === "recuperado" ? `<b style="color:var(--pino-t)">Recuperaste ${plata(recu.recuperado ?? recu.monto)}</b>${recu.manual ? " · marcado a mano como pagado" : ` · entró en Mercado Pago el ${dmR(recu.recuperado_at)}`}${recu.operacion ? `<br>Operación de Mercado Pago ${etqCp(recu.operacion)}` : ""}`
     : recu.estado === "responder" ? `Reclamaste ${plata(recu.monto)} el ${dmR(recu.reclamado_at)} · MercadoLibre espera tu respuesta`
     : recu.estado === "esperando" ? `Reclamaste ${plata(recu.monto)} el ${dmR(recu.reclamado_at)} · esperando respuesta de MercadoLibre`
     : recu.estado === "rechazado" ? `Sin recuperar (${plata(recu.monto)}) · ${recu.manual ? "no se puede reclamar" : recu.via === "ayuda" ? "MercadoLibre lo rechazó" : "MercadoLibre lo cerró a favor del comprador"}`
