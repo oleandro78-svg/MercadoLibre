@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612261703";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612262141";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2508,7 +2508,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612261703"></script>
+<script src="skins/skins.js?v=202612262141"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -6167,11 +6167,21 @@ function editarDoc(d) {
     ${aplicaAHtml(d.aplica_a ?? (d.cuenta_id ? [d.cuenta_id] : []))}
     ${d.propio === false ? `<p class="estado e-mot" style="padding:8px 12px;border-radius:8px">Este documento es de ${esc(d.empresa)}. Para cambiarlo, elegí esa empresa arriba.</p>` : ""}
     <label class="et" for="xX">Contenido <span id="xC"></span></label><textarea id="xX" class="grande">${esc(d.contenido ?? "")}</textarea>
+    <p class="peq" id="xTope" style="margin:6px 0 0" hidden></p>
     <div class="fila" style="margin-top:14px"><div class="n"><button class="btn pri" id="xG">Guardar documento</button></div>${d.id ? `<div class="n"><button class="btn lin" id="xV">Versiones anteriores</button></div><div class="n"><button class="btn pel" id="xB">Borrar</button></div>` : ""}</div><div id="xVer"></div>`);
-  const tx = $("#xX", v), cnt = () => $("#xC", v).textContent = `(${num(tx.value.length)} caracteres)`; tx.oninput = cnt; cnt();
+  // Instrucciones: el editor no deja pasar del tope que fija el dueño de la app (S.yo.instr_max), porque el bot las recibe
+  // enteras. Si un documento viejo ya lo supera, se avisa y no se puede guardar hasta acortarlo.
+  const tx = $("#xX", v), topeI = Number(S.yo?.instr_max) || 0;
+  const cnt = () => { const inst = $("#xY", v).value === "instrucciones" && topeI > 0, n = tx.value.length, pasa = inst && n > topeI, aviso2 = $("#xTope", v);
+    if (inst) tx.maxLength = Math.max(topeI, pasa ? n : 0); else tx.removeAttribute("maxlength");
+    $("#xC", v).textContent = inst ? `(${num(n)} de ${num(topeI)} caracteres)` : `(${num(n)} caracteres)`;
+    aviso2.hidden = !inst; aviso2.style.color = pasa ? "var(--rojo-t, #b3261e)" : "";
+    aviso2.textContent = !inst ? "" : pasa ? `Sobran ${num(n - topeI)} caracteres: acortá el texto para poder guardar. El bot recibe las instrucciones enteras y no admite más de ${num(topeI)}.` : n >= topeI ? "Llegaste al máximo: no se puede escribir más. Todo lo que está acá se le pasa completo al bot." : "Todo lo que escribas acá se le pasa completo al bot."; };
+  tx.oninput = cnt; $("#xY", v).onchange = cnt; cnt();
   $("#xG", v).onclick = async () => {
     const doc = { id: d.id, cuenta_id: d.cuenta_id || null, cliente_id: d.cliente_id ?? (S.empSel || null), titulo: $("#xT", v).value, tipo: $("#xY", v).value, orden: Number($("#xO", v).value), activo: $("#xA", v).checked, contenido: tx.value, aplica_a: aplicaALeer(v) };
     if (doc.aplica_a === false) { aviso("Elegí al menos una cuenta o «Todas las cuentas»"); return; }
+    if (doc.tipo === "instrucciones" && topeI > 0 && doc.contenido.length > topeI) { aviso(`Sobran ${num(doc.contenido.length - topeI)} caracteres: acortá las instrucciones para guardar`); return; }
     if (await seguro(() => api("documento_guardar", { documento: doc }))) { aviso("Documento guardado"); v.remove(); VISTAS.conocimiento(); }
   };
   if (d.id) {
