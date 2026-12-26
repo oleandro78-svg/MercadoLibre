@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612251833";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612260315";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2174,6 +2174,8 @@ body.ay-modo #main *{cursor:help}
 .nh-me{display:flex;gap:5px;align-items:center;margin-top:5px;font-size:12px;color:var(--piz);font-weight:500}
 .nh-me i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .nh-ret{font-size:12px;color:var(--ambar-t);margin-top:4px}
+.nh-res{display:block;font-size:12px;color:var(--pino-t);margin-top:4px;font-weight:600}
+.nh-it.res>span:not(.nh-hr):not(.nh-der)>b,.nh-it.res .nh-cu,.nh-it.res .nh-sub,.nh-it.res .nh-ic,.nh-ev.res>b,.nh-ev.res>span:not(.nh-res){opacity:.55}
 .nh-hr{font-size:12px;color:var(--piz);white-space:nowrap}
 .nh-vacia{padding:40px 24px;text-align:center;color:var(--piz)}
 .nh-p{border-top:1px solid var(--linea);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--piz);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -2484,7 +2486,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612251833"></script>
+<script src="../chatbot/skins/skins.js?v=202612260315"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -13286,6 +13288,7 @@ function rtEvento(ev, p) {
   frescoNovedad(ev); if (p?._at) FRESCO.srvTema[ev] = Math.max(FRESCO.srvTema[ev] ?? 0, Number(p._at));
   const yo = S.yo?.usuario?.id;
   if (ev === "notif_hist") { rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 600); return; }
+  if (ev === "preguntas") rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 1500);
   if (ev === "facturacion") { factEnVivo(p); return; }
   if (ev === "chat") {
     if (S.tab === "chat") { if (S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(true), 30); rtLuego("chatl", cargarChats, 300); }
@@ -16834,6 +16837,14 @@ function nhTit(x) {
   const av = new Date(x.at), d = new Date(av.getTime() - Number(m[1]) * 60_000), dd = (z) => `${String(z.getDate()).padStart(2, "0")}/${String(z.getMonth() + 1).padStart(2, "0")}`;
   return t.replace(m[0], `Sin responder desde las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}${dd(d) === dd(av) ? "" : ` del ${dd(d)}`}`);
 }
+// Aviso de algo que ya se resolvió (pregunta respondida o descartada): «Respondida a las 14:25 por el bot»
+function nhRes(x) {
+  const r = x?.resuelta; if (!r?.at) return "";
+  const d = new Date(r.at), dd = (z) => `${String(z.getDate()).padStart(2, "0")}/${String(z.getMonth() + 1).padStart(2, "0")}`;
+  const cuando = `${dd(d) === dd(new Date(x.at)) ? "" : `el ${dd(d)} `}a las ${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`;
+  const quien = r.como === "descartada" ? (r.nombre ? ` por ${r.nombre}` : "") : r.por === "bot" ? " por el bot" : r.por === "mercadolibre" ? " en MercadoLibre" : r.nombre ? ` por ${r.nombre}` : "";
+  return `<span class="nh-res">${r.como === "descartada" ? "Descartada" : "Respondida"} ${esc(cuando + quien)}</span>`;
+}
 function nhPintar() {
   const caja = $("#nhPanel"); if (!caja) return;
   const st = S.nh, items = st.items ?? [], n = items.filter((x) => !x.leida).length;
@@ -16852,6 +16863,9 @@ function nhPintar() {
   if (st.items == null) return;
   if (!l.length) { $("#nhLista").innerHTML = `<div class="nh-vacia">${!items.length ? "Todavía no hay notificaciones. Acá van a quedar todas las que te mande la app, de todas tus cuentas." : st.v === "nl" ? "Leíste todo. Las anteriores siguen en «Todas»." : "No hay notificaciones con estos filtros."}</div>`; return; }
   // Agrupadas: todo lo de una venta, de una publicación, de un cobro o de un chat en una sola línea; se abre como un árbol
+  // Dentro de cada día: primero lo que sigue pendiente, debajo lo ya resuelto (atenuado)
+  const diaK = (at) => { const d = new Date(at); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  l.sort((p, q) => diaK(q.at) - diaK(p.at) || (p.resuelta ? 1 : 0) - (q.resuelta ? 1 : 0) || new Date(q.at) - new Date(p.at));
   const grupos = new Map();
   for (const x of l) { const k = x.grupo || `id:${x.id}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); }
   let h = "", dia = "";
@@ -16863,16 +16877,16 @@ function nhPintar() {
     const x = g[0], c = NH_TIPO[x.tipo] ?? "chat";
     const d = nhDia(x.at); if (d !== dia) { dia = d; h += `<div class="nh-dia">${d}</div>`; }
     if (g.length === 1) {
-      h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}" data-nhid="${x.id}"><span class="nh-ic nh-${c}">${icono(c)}</span>
-        <span style="min-width:0">${x.asunto ? `<b>${esc(nhTit(x))}</b><span class="nh-sub">${esc([x.asunto, x.asunto_sub].filter(Boolean).join(" · "))}</span>` : `<b>${esc(nhTit(x))}</b>`}${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${empresa(x)}${ret(x)}</span>
+      h += `<button type="button" class="nh-it${x.leida ? "" : " nl"}${x.resuelta ? " res" : ""}" data-nhid="${x.id}"><span class="nh-ic nh-${c}">${icono(c)}</span>
+        <span style="min-width:0">${x.asunto ? `<b>${esc(nhTit(x))}</b><span class="nh-sub">${esc([x.asunto, x.asunto_sub].filter(Boolean).join(" · "))}</span>` : `<b>${esc(nhTit(x))}</b>`}${x.cuerpo ? `<span class="nh-cu">${esc(x.cuerpo)}</span>` : ""}${nhRes(x)}${empresa(x)}${ret(x)}</span>
         <span class="nh-hr">${hora(x.at)}</span></button>`;
       continue;
     }
-    const ab = S.nh.abierto === k, nl = g.some((y) => !y.leida);
-    h += `<div class="nh-g${nl ? " nl" : ""}${ab ? " ab" : ""}"><button type="button" class="nh-it nh-gh" data-nhg="${esc(k)}" aria-expanded="${ab}"><span class="nh-ic nh-${c}">${icono(c)}<span class="nh-nro">${g.length}</span></span>
-        <span style="min-width:0"><b>${esc(x.asunto ?? nhTit(x))}</b>${x.asunto_sub ? `<span class="nh-sub">${esc(x.asunto_sub)}</span>` : ""}<span class="nh-cu"><i>${esc(nhTit(x))}${x.cuerpo ? ":" : ""}</i> ${esc(x.cuerpo ?? "")}</span>${empresa(x)}</span>
+    const ab = S.nh.abierto === k, nl = g.some((y) => !y.leida), tr = g.every((y) => y.resuelta);
+    h += `<div class="nh-g${nl ? " nl" : ""}${ab ? " ab" : ""}"><button type="button" class="nh-it nh-gh${tr ? " res" : ""}" data-nhg="${esc(k)}" aria-expanded="${ab}"><span class="nh-ic nh-${c}">${icono(c)}<span class="nh-nro">${g.length}</span></span>
+        <span style="min-width:0"><b>${esc(x.asunto ?? nhTit(x))}</b>${x.asunto_sub ? `<span class="nh-sub">${esc(x.asunto_sub)}</span>` : ""}<span class="nh-cu"><i>${esc(nhTit(x))}${x.cuerpo ? ":" : ""}</i> ${esc(x.cuerpo ?? "")}</span>${tr ? nhRes(x) : ""}${empresa(x)}</span>
         <span class="nh-der"><span class="nh-hr">${hora(x.at)}</span><span class="nh-fl"></span></span></button>
-      ${ab ? `<div class="nh-rama">${g.map((y) => { const dy = nhDia(y.at); return `<div class="nh-ev${y.leida ? "" : " nl"}${/reclamo|devoluci|no salió|no se sabe|cancelada|problema/i.test(y.titulo) ? " r" : ""}"><b>${esc(nhTit(y))}</b>${y.cuerpo ? `<span>${esc(y.cuerpo)}</span>` : ""}<small>${dy === dia ? "" : `${esc(dy)} · `}${hora(y.at)}</small>${ret(y)}<button type="button" class="nh-abrir" data-nhid="${y.id}">Ver</button></div>`; }).join("")}
+      ${ab ? `<div class="nh-rama">${g.map((y) => { const dy = nhDia(y.at); return `<div class="nh-ev${y.leida ? "" : " nl"}${y.resuelta ? " res" : ""}${/reclamo|devoluci|no salió|no se sabe|cancelada|problema/i.test(y.titulo) ? " r" : ""}"><b>${esc(nhTit(y))}</b>${y.cuerpo ? `<span>${esc(y.cuerpo)}</span>` : ""}<small>${dy === dia ? "" : `${esc(dy)} · `}${hora(y.at)}</small>${nhRes(y)}${ret(y)}<button type="button" class="nh-abrir" data-nhid="${y.id}">Ver</button></div>`; }).join("")}
         <button type="button" class="nh-ir" data-nhid="${x.id}">${/^conv:|^orden:/.test(k) ? "Abrir la venta" : /^item:/.test(k) ? "Ver las preguntas" : /^fact:/.test(k) ? "Ver en «Con error»" : /^chat:/.test(k) ? "Abrir el chat" : "Abrir"}</button></div>` : ""}</div>`;
   }
   $("#nhLista").innerHTML = h;
