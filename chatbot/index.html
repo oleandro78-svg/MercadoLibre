@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291514";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291539";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1572,8 +1572,8 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-c{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.mp-c.salir,.mp-pt.salir{background:var(--pino)}.mp-c.rep,.mp-pt.rep{background:var(--cielo,#2E5BD0)}.mp-c.dem,.mp-pt.dem{background:var(--ladrillo)}.mp-c.rpg,.mp-pt.rpg{background:var(--ambar)}
 .mp-pt{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;transition:background-color .6s ease,transform .15s ease}
 .mp-pt:hover{transform:scale(1.12)}.mp-pt.sel{outline:3px solid var(--tinta);outline-offset:1px;transform:scale(1.15)}
-.mp-pt.cae{animation:mpCae .45s cubic-bezier(.2,1.4,.4,1) backwards}
-@keyframes mpCae{from{opacity:0;transform:translateY(-26px) scale(.4)}to{opacity:1;transform:none}}
+.mp-pt.cae{animation:mpCae .42s cubic-bezier(.55,0,1,.45) backwards}
+@keyframes mpCae{0%{opacity:0;transform:translateY(-70vh) scale(1.5)}12%{opacity:1}62%{transform:translateY(0) scale(1.35,.6)}78%{transform:translateY(-9px) scale(.92,1.12)}90%{transform:translateY(0) scale(1.1,.9)}100%{opacity:1;transform:none}}
 .mp-pt.dem::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ladrillo);animation:mpPulso 1.8s ease-out infinite;pointer-events:none}
 @keyframes mpPulso{from{opacity:.85;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
 .mp-linea{stroke:var(--tinta);animation:mpLinea 1s linear infinite}
@@ -2558,7 +2558,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612291514"></script>
+<script src="skins/skins.js?v=202612291539"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16459,9 +16459,8 @@ async function mapaEntregas(emp, v) {
     quitarLinea();
     if (E.deposito) E.linea = E.L.polyline([[E.deposito.lat, E.deposito.lng], ll], { className: "mp-linea", weight: 2.5, dashArray: "6 9", interactive: false }).addTo(E.mapa);
     E.L.popup({ className: "mp-pop", maxWidth: 290, minWidth: 240, offset: [0, -8], autoPanPaddingTopLeft: [12, q("#mpFil").offsetHeight + 18], autoPanPaddingBottomRight: [12, 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa); };
-  const elegir = (k) => { E.sel = k; E.idx = 0; pintar(); const l = visibles().filter((p) => clave(p) === k); if (!l.length) return;
+  const elegir = (k) => { E.sel = null; E.mapa.closePopup(); E.sel = k; E.idx = 0; pintar(); const l = visibles().filter((p) => clave(p) === k); if (!l.length) return;
     const ll = [l[0].lat, l[0].lng], z = Math.max(E.mapa.getZoom(), 14);
-    E.mapa.closePopup();
     if (quieto) { E.mapa.setView(ll, z); abrirMenu(); } else { E.mapa.once("moveend", abrirMenu); E.mapa.flyTo(ll, z, { duration: 0.7 }); } };
   const pintar = () => {
     const P = E.puntos, nSit = (k) => P.filter((p) => pasaTipo(p) && (k === "todas" || p.sit === k)).length, nTipo = (t) => P.filter((p) => pasaSit(p) && p.tipo === t).length;
@@ -16485,11 +16484,11 @@ async function mapaEntregas(emp, v) {
       const cls = `mp-pt ${peor(l)}${E.sel === k ? " sel" : ""}`, txt = l.length > 1 ? String(l.length) : "", tit = l.map((p) => p.titulo).join(" · ");
       const ya = E.marc.get(k), el = ya?.getElement()?.firstElementChild;
       if (el) { el.className = cls; el.textContent = txt; ya.getElement().title = tit; continue; }
-      const m = E.L.marker([l[0].lat, l[0].lng], { icon: E.L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<span class="${cls}${E.primera && !quieto ? " cae" : ""}" style="animation-delay:${Math.min(n * 35, 1200)}ms">${txt}</span>` }), keyboard: true, title: tit });
+      const m = E.L.marker([l[0].lat, l[0].lng], { icon: E.L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<span class="${cls}${E.primera && !quieto ? " cae" : ""}" style="animation-delay:${Math.min(n * 28, 900)}ms">${txt}</span>` }), keyboard: true, title: tit });
       m.on("click", () => elegir(k)); m.addTo(E.mapa); E.marc.set(k, m); n++;
     }
     E.primera = false;
-    if (E.deposito && !E.dep) E.dep = E.L.marker([E.deposito.lat, E.deposito.lng], { interactive: false, icon: E.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<span class="mp-dep" title="Tu depósito"></span>` }) }).addTo(E.mapa);
+    if (E.deposito && !E.dep) E.dep = E.L.marker([E.deposito.lat, E.deposito.lng], { interactive: false, icon: E.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<span class="mp-dep" title="${esc(E.deposito.direccion ? `Tu depósito · ${E.deposito.direccion}` : "Tu depósito")}"></span>` }) }).addTo(E.mapa);
     // Encuadre: todas las entregas a la vista y lo más cerca que se pueda (el depósito no cuenta para el encuadre)
     if (!E.encuadrado && (vis.length || E.deposito)) { E.encuadrado = true;
       if (vis.length) E.mapa.fitBounds(vis.map((p) => [p.lat, p.lng]), { paddingTopLeft: [26, q("#mpFil").offsetHeight + 28], paddingBottomRight: [26, q("#mpTot").offsetHeight + 40], maxZoom: 17, animate: !!E.yaAbierto && !quieto });
@@ -16501,6 +16500,13 @@ async function mapaEntregas(emp, v) {
     if (!v.isConnected) return;
     if (r.error) { q("#mpTot").innerHTML = `<span>No se pudieron traer las entregas: ${esc(r.error)}</span>`; return; }
     E.puntos = (r.puntos ?? []).map((p) => ({ ...p, sit: mapaSit(p) })); E.deposito = r.deposito?.lat ? r.deposito : null;
+    // MercadoLibre da el domicilio del depósito pero no dónde queda: se ubica la calle y altura una sola vez y se guarda
+    if (!E.deposito && r.deposito_buscar?.calle && !E.buscado) { E.buscado = true;
+      try { const u = new URL("https://nominatim.openstreetmap.org/search"), d = r.deposito_buscar; u.searchParams.set("format", "jsonv2"); u.searchParams.set("limit", "1"); u.searchParams.set("countrycodes", d.pais || "ar");
+        u.searchParams.set("street", d.calle); if (d.ciudad) u.searchParams.set("city", d.ciudad); if (d.provincia) u.searchParams.set("state", d.provincia);
+        const g = await fetch(u, { headers: { accept: "application/json" } }).then((x) => x.json()), la = Number(g?.[0]?.lat), ln = Number(g?.[0]?.lon);
+        if (la && ln) { const r2 = await api("entregas_mapa", { cliente_id: emp, deposito: { lat: la, lng: ln } }); if (r2?.deposito?.lat) E.deposito = r2.deposito; }
+      } catch { /* sin depósito en el mapa */ } if (!v.isConnected) return; }
     if (!E.yaAbierto) E.encuadrado = false;
     pintar();
   };
@@ -16514,9 +16520,12 @@ async function mapaEntregas(emp, v) {
   E.mapa = L.map(q("#mpMapa"), { zoomControl: false, attributionControl: true }).setView([-34.61, -58.44], 11);
   L.control.zoom({ position: "bottomright" }).addTo(E.mapa);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(E.mapa);
-  E.mapa.on("popupclose", () => { quitarLinea(); if (E.sel) { E.sel = null; pintar(); } });
+  const encuadrar = () => { const vis = visibles(); if (!vis.length) return;
+    const b = E.L.latLngBounds(vis.map((p) => [p.lat, p.lng])), o = { paddingTopLeft: [26, q("#mpFil").offsetHeight + 28], paddingBottomRight: [26, q("#mpTot").offsetHeight + 40], maxZoom: 17 };
+    quieto ? E.mapa.fitBounds(b, o) : E.mapa.flyToBounds(b, { ...o, duration: 0.7 }); };
+  E.mapa.on("popupclose", () => { quitarLinea(); if (!E.sel || E.saliendo) return; E.sel = null; pintar(); encuadrar(); });
   E.mapa.on("popupopen", (ev) => { const c = ev.popup.getElement(); if (!c) return;
-    c.querySelectorAll("[data-mpv]").forEach((b) => b.onclick = () => { const id = Number(b.dataset.mpv); if (b.dataset.mpt) { S.convTab = S.convTab ?? {}; S.convTab[id] = b.dataset.mpt; } try { E.mapa.remove(); } catch { /* ya no está */ } S.msjId = id; S.msjBus = ""; ir("mensajes"); });
+    c.querySelectorAll("[data-mpv]").forEach((b) => b.onclick = () => { const id = Number(b.dataset.mpv); if (b.dataset.mpt) { S.convTab = S.convTab ?? {}; S.convTab[id] = b.dataset.mpt; } E.saliendo = true; try { E.mapa.remove(); } catch { /* ya no está */ } S.msjId = id; S.msjBus = ""; ir("mensajes"); });
     const sig = c.querySelector("[data-mpsig]"); if (sig) sig.onclick = () => { E.idx++; const k = E.sel; E.sel = null; E.mapa.closePopup(); E.sel = k; pintar(); abrirMenu(); }; });
   setTimeout(() => { ajustar(); pintar(); }, 250);
 }
