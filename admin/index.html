@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291356";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291412";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1558,6 +1558,26 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .et-tl b{font-size:15px}.et-tl small{display:block;color:var(--piz);font-size:13px}.et-tl .q{font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--cielo-2);color:var(--cielo);margin-left:6px;vertical-align:1px}.et-tl .q.n{background:var(--pino-2);color:var(--pino-t)}.ent{display:grid;gap:2px}.ent-dir{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:var(--sup2,#F1F3F5);font-size:14px}.ent-dir b{font-size:15.5px}.ent-cto{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)}.ent-cto a{font-weight:500}
 .ent-aviso{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--ambar-2,#FFF4DB);color:var(--ambar-t,#7A5200);font-size:13px}.ent-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ent-acc a{text-decoration:none}
 .dv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--linea)}.dv span:first-child{color:var(--piz)}
+/* Circulitos de las líneas de tiempo: lleno = hecho, hueco = falta; rojo = demora o problema a tu cargo; ámbar = no depende de vos */
+.rc{list-style:none;margin:0 0 16px;padding:0}
+.rc li{position:relative;padding:0 0 15px 30px}.rc li:last-child{padding-bottom:0}
+.rc li::before{content:"";position:absolute;left:8px;top:16px;bottom:-2px;width:2px;background:var(--linea)}.rc li:last-child::before{display:none}
+.rc li>i{position:absolute;left:1px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--pino);border:3px solid var(--sup);box-shadow:0 0 0 1.5px var(--pino)}
+.rc li.mal>i{background:var(--ladrillo);box-shadow:0 0 0 1.5px var(--ladrillo)}.rc li.nd>i{background:var(--ambar);box-shadow:0 0 0 1.5px var(--ambar)}
+.rc li.fut>i{background:var(--sup);box-shadow:0 0 0 1.5px var(--linea)}.rc li.hito>i{background:var(--sup);box-shadow:0 0 0 1.5px var(--tinta)}
+.rc li b{display:block;font-weight:600;font-size:14.5px}.rc li small{display:block;color:var(--piz);font-size:13px;font-variant-numeric:tabular-nums}
+.rc li p{margin:3px 0 0;font-size:13.5px}.rc li.mal p{color:var(--ladrillo)}.rc li.nd p{color:var(--ambar-t)}.rc li.fut b,.rc li.fut small{color:var(--piz)}
+.rc-res{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--sup2);color:var(--tinta)}.rc-res b{display:block;font-size:16px}.rc-res span{display:block;font-size:14px;margin-top:2px}
+.rc-res.ok{background:var(--pino-2);color:var(--pino-t)}.rc-res.mal{background:var(--ladrillo-2);color:var(--ladrillo)}.rc-res.nd{background:var(--ambar-2);color:var(--ambar-t)}
+.rc-h{font-size:13px;font-weight:600;color:var(--piz);margin:0 0 10px}
+.vt .vt-i{left:-28px;top:2px;width:16px;height:16px;border:3px solid var(--sup);background:var(--sup);box-shadow:0 0 0 1.5px var(--linea);font-size:0}
+.vt .vt-p.ok .vt-i{background:var(--pino);border-color:var(--sup);box-shadow:0 0 0 1.5px var(--pino)}
+.vt .vt-p.falta .vt-i{border:3px solid var(--sup);background:var(--sup);box-shadow:0 0 0 1.5px var(--ladrillo)}
+.vt .vt-p.mal .vt-i{border:3px solid var(--sup);background:var(--ladrillo);box-shadow:0 0 0 1.5px var(--ladrillo)}
+.vt .vt-p.nd .vt-i{border:3px solid var(--sup);background:var(--ambar);box-shadow:0 0 0 1.5px var(--ambar)}.vt .vt-p.nd b{color:var(--ambar-t)}
+.vt .vt-p.opc .vt-i{border:3px solid var(--sup);box-shadow:none;outline:1.5px dashed var(--linea)}
+.linea-t{padding-left:26px!important}.linea-t div::before{left:-25px!important;top:3px!important;width:10px!important;height:10px!important;border:3px solid var(--sup);box-shadow:0 0 0 1.5px var(--linea);box-sizing:content-box}
+.linea-t div.si::before{box-shadow:0 0 0 1.5px var(--pino)}.linea-t div.lt-mal::before{box-shadow:0 0 0 1.5px var(--ladrillo)}
 .linea-t{position:relative;padding-left:18px;font-size:13.5px}
 .linea-t div{position:relative;padding:0 0 12px}
 .linea-t div::before{content:"";position:absolute;left:-18px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--linea)}
@@ -2508,7 +2528,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291356"></script>
+<script src="../chatbot/skins/skins.js?v=202612291412"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12720,6 +12740,38 @@ const entTipo = (t, extra) => { const [cls, ico, tit, txt] = ENT_TIPOS[t] ?? ENT
 const entSeg = (u, fuente) => u ? `<section class="et-seg"><h3>Seguimiento</h3><div class="et-ult"><span class="et-pt"></span><div><b>${esc(u.texto)}</b>${u.fecha || u.lugar ? `<small>${[u.fecha ? fecha(u.fecha) : "", u.lugar ?? ""].filter(Boolean).map(esc).join(" · ")}</small>` : ""}</div></div>
   <div class="et-segp"><span class="mut">Datos de ${esc(fuente ?? u.fuente ?? "MercadoLibre")}</span></div></section>` : "";
 
+// Solapa Entrega: resumen de cómo está el envío y el recorrido del paquete desde que salió (lo anterior está en la línea de
+// tiempo de la venta). Los pasos los informa MercadoLibre; la fecha prometida va en su lugar dentro del recorrido.
+function recorridoHTML(e, c) {
+  const st = e.estado ?? c?.envio_estado; if (!st || st === "cancelled") return "";
+  const pasos = e.recorrido ?? [], prom = e.prometida ?? c?.estimada ?? c?.envio?.estimada ?? null;
+  const x = { ...(c ?? {}), envio_estado: st, envio_subestado: e.subestado ?? c?.envio_subestado, estimada: prom, entregada: st === "delivered" };
+  const dia = (f) => new Date(f).toLocaleDateString("es-AR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(",", "");
+  const diaHora = (f) => `${dia(f)} · ${new Date(f).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`;
+  const finProm = prom ? (() => { const d = new Date(prom); d.setHours(23, 59, 59, 999); return d; })() : null;
+  const propio = ["flex", "turbo"].includes(e.tipo_envio);
+  // Resumen
+  let res;
+  if (st === "delivered") { const ent = e.entregado ?? pasos.at(-1)?.fecha, tarde = ent && finProm && new Date(ent) > finProm;
+    res = [tarde ? "nd" : "ok", "Entregado", ent ? `Llegó el ${diaHora(ent)}${prom ? (tarde ? `. Estaba prometido para el ${dia(prom)}.` : ", en la fecha prometida.") : "."}` : ""]; }
+  else if (st === "not_delivered") res = ["mal", pasos.at(-1)?.texto ?? "No se pudo entregar", prom ? `Estaba prometido para el ${dia(prom)}.` : ""];
+  else if (st !== "shipped") res = ["", estadoEnvioML(x), prom ? `Prometido al comprador para el ${dia(prom)}.` : ""];
+  else if (envioNoEsDemora(x)) res = ["nd", estadoEnvioML(x), x.envio_subestado === "buyer_rescheduled" ? `${prom ? `Era para el ${dia(prom)}. ` : ""}MercadoLibre no informa la nueva fecha.` : "Ya está en la sucursal: falta que el comprador lo retire."];
+  else if (envioDemorado(x)) res = ["mal", `Demorado${pasos.at(-1)?.tono === "mal" || pasos.at(-1)?.tono === "nd" ? `: ${pasos.at(-1).texto.toLowerCase()}` : ""}`, `Tenía que llegar el ${dia(prom)}.${propio ? " Es un envío a tu cargo." : ""}`];
+  else res = [pasos.at(-1)?.tono === "mal" ? "mal" : "ok", pasos.at(-1)?.texto ?? estadoEnvioML(x), prom ? etqLlega(x) || `Prometido para el ${dia(prom)}.` : ""];
+  const resumen = `<div class="rc-res ${res[0]}"><b>${esc(res[1])}</b>${res[2] ? `<span>${esc(res[2])}</span>` : ""}</div>`;
+  if (!pasos.length) return resumen + (["shipped", "delivered", "not_delivered"].includes(st) ? "" : `<p class="peq mut" style="margin:-6px 0 12px">Todavía no salió. Los pasos anteriores están en la línea de tiempo de la venta.</p>`);
+  // Recorrido, con la fecha prometida en su lugar: lo que queda debajo pasó después de lo prometido
+  const lis = [], hito = () => `<li class="hito"><i></i><b>Fecha prometida al comprador</b><small>${esc(dia(prom))}</small></li>`;
+  let puesto = !finProm;
+  for (const p of pasos) {
+    if (!puesto && p.fecha && new Date(p.fecha) > finProm) { lis.push(hito()); puesto = true; }
+    lis.push(`<li class="${p.tono === "ok" ? "" : p.tono}"><i></i><b>${esc(p.texto)}</b>${p.fecha ? `<small>${esc(diaHora(p.fecha))}</small>` : ""}${p.detalle ? `<p>${esc(p.detalle)}</p>` : ""}</li>`);
+  }
+  if (!puesto) lis.push(hito());
+  if (st === "shipped") lis.push(`<li class="fut"><i></i><b>Entrega</b><small>${x.envio_subestado === "buyer_rescheduled" ? "Falta entregarlo en la nueva fecha" : x.envio_subestado === "waiting_for_withdrawal" ? "Falta que el comprador lo retire" : envioDemorado(x) ? "Todavía sin entregar" : "Todavía en camino"}</small></li>`);
+  return `${resumen}<h3 class="rc-h">Recorrido del envío</h3><ol class="rc">${lis.join("")}</ol>`;
+}
 function pintarEntrega(e, c) {
   const caja = $("#mEnt"); if (!caja) return;
   c ??= S.msjConv?.conversacion;
@@ -12733,14 +12785,14 @@ function pintarEntrega(e, c) {
   const desp = ["turbo", "colecta", "punto"].includes(t) && e.plazo && modsActuales().has("despacho");
   caja.innerHTML = `<div class="et">
       ${entTipo(t)}
-      ${c?.envio_estado && !["delivered", "cancelled"].includes(c.envio_estado) ? ((x) => `<div class="et-lim"><span>Estado del envío</span><b>${esc(estadoEnvioTxt(x))}</b></div>${envioDemorado(x) ? `<p class="peq mut" style="margin:4px 0 0">${esc(etqLlega(x))}</p>` : ""}`)({ ...c, estimada: c.estimada ?? c.envio?.estimada }) : ""}
+      ${recorridoHTML(e, c)}
       ${e.plazo ? `<div class="et-lim"><span>${esc(e.plazo.texto)}</span><b>${esc(cuandoPlazo(e.plazo.fecha))}</b></div>` : ""}
       ${e.calle ? `<section><h3>Domicilio de entrega</h3><div class="ent-dir"><b>${esc(linea1)}</b>${e.indicaciones ? `<span>${esc(e.indicaciones)}</span>` : ""}<span>${esc(zona)}${e.provincia ? `, ${esc(e.provincia)}` : ""}</span>${e.entre ? `<span class="mut">Entre ${esc(e.entre)}</span>` : ""}${e.recibe || e.telefono ? `<span class="ent-cto">${e.recibe ? `Recibe ${esc(e.recibe)}` : ""}${e.recibe && e.telefono ? " · " : ""}${e.telefono ? `<a href="tel:${esc(e.telefono.replace(/[^\d+]/g, ""))}">${esc(e.telefono)}</a>` : ""}</span>` : ""}</div>
         ${t === "flex" && e.tipo ? `<div class="dv"><span>Tipo de domicilio</span><span>${e.tipo === "business" ? "Comercio" : "Casa"}</span></div>` : ""}
         ${e.distinto_fiscal ? `<p class="ent-aviso">Es distinto del domicilio fiscal del comprador. El fiscal está en la solapa Factura.</p>` : ""}</section>` : `<p class="mut" style="margin:0">MercadoLibre no informa el domicilio de entrega de esta venta.</p>`}
       ${e.calle ? dirAcciones(completa, e.lat, e.lng) : ""}
       ${desp ? `<div class="et-acc"><button type="button" class="btn osc" data-et-desp>Ir a Despacho</button></div>` : ""}
-      ${entSeg(e.ultimo)}
+      ${(e.recorrido ?? []).length ? "" : entSeg(e.ultimo)}
     </div>`;
   enlazarEntrega(caja);
 }
@@ -12973,7 +13025,10 @@ async function lineaCircuito(c) {
     items.push(`<div class="vt-p ${p.est}"><span class="vt-i">${p.est === "ok" ? "✓" : ""}</span><b>${NOM[p.k]}</b><span class="q">${esc(det)}</span>${boton}</div>`);
   }
   if (!retiro) {
-    items.push(`<div class="vt-p ${env.despachado ? "ok" : ""} ml"><span class="vt-i">${env.despachado ? "✓" : ""}</span><b>En camino</b><span class="q">${env.despachado ? cuando(env.despachado) : "Lo informa MercadoLibre"}</span></div>`);
+    // Dice el estado actual del reparto (el detalle, paso a paso, está en la solapa Entrega)
+    const cE = { ...c, estimada: c.estimada ?? env.estimada }, enViaje = c.envio_estado === "shipped";
+    const tonoE = !enViaje ? (env.despachado ? "ok" : "") : envioNoEsDemora(cE) ? "nd" : envioDemorado(cE) || ["not_visited", "stale"].includes(c.envio_subestado) ? "mal" : "ok";
+    items.push(`<div class="vt-p ${tonoE} ml"><span class="vt-i"></span><b>${enViaje ? esc(estadoEnvioTxt(cE)) : "En camino"}</b><span class="q">${env.despachado ? `Salió ${cuando(env.despachado)}` : "Lo informa MercadoLibre"}</span></div>`);
     const ent = env.entregado || c.envio_entregado_at;
     items.push(`<div class="vt-p ${ent ? "ok" : ""} ml"><span class="vt-i">${ent ? "✓" : ""}</span><b>${c.envio_estado === "not_delivered" ? "No entregado" : "Recibido por el comprador"}</b><span class="q">${ent ? cuando(ent) : env.estimada ? `Llega ${fechaCorta(env.estimada)}` : ""}</span></div>`);
   }
