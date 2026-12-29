@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291851";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291913";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2584,7 +2584,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612291851"></script>
+<script src="skins/skins.js?v=202612291913"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -7476,8 +7476,8 @@ function factFiltrosHTML(k, l, v) {
       ${dims.map((dim) => `<div class="ff-f${ab === dim ? " abierto" : ""}" data-ffdim="${dim}"><button type="button" class="ff-b${enUso(dim) ? " on" : ""}" aria-expanded="${ab === dim}">${FF_T[dim]}${etq(dim)} ▾</button><div class="ff-menu">${grupo(dim)}</div></div>`).join("")}
       <button type="button" class="ff-b ff-cel${act.length ? " on" : ""}" data-ffhoja>Filtros${act.length ? ` <small>(${act.length})</small>` : ""}</button></div>
     ${act.length ? `<div class="ff-act">${act.map(([dim, val, t]) => `<span class="ff-ch">${esc(t)}<button type="button" data-ffx="${dim}" data-v="${esc(val)}" aria-label="Quitar ${esc(t)}">×</button></span>`).join("")}${act.length > 1 ? `<button type="button" class="ff-limpiar" data-fflimpiar>Limpiar todo</button>` : ""}</div>` : ""}
-    <div class="ff-res"><span><b>${num(v.length)}</b> ${v.length === 1 ? nom[0] : nom[1]}${v.length !== l.length ? ` de ${num(l.length)}` : ""} · <b>${factPesos(suma)}</b></span><span class="ff-der"><span class="ff-vivo" hidden></span>${k === "fact_emitidas" && v.length ? `<span class="ff-desc"><button type="button" class="btn lin chico" data-ffzip>Descargar los PDF de estos</button><button type="button" class="btn lin chico" data-ffxls>Excel de estos</button></span>
-      <details class="ff-mas"><summary aria-label="Más opciones">⋯</summary><div><button type="button" data-ffzip>Descargar los PDF de estos ${num(v.length)}</button><button type="button" data-ffxls>Excel de estos ${num(v.length)}</button></div></details>` : ""}</span></div>
+    <div class="ff-res"><span><b>${num(v.length)}</b> ${v.length === 1 ? nom[0] : nom[1]}${v.length !== l.length ? ` de ${num(l.length)}` : ""} · <b>${factPesos(suma)}</b></span><span class="ff-der"><span class="ff-vivo" hidden></span>${k === "fact_emitidas" && v.length ? `<span class="ff-desc"><button type="button" class="btn lin chico" data-ffzip>${v.length === 1 ? "PDF del listado" : `PDF de los ${num(v.length)} listados`}</button><button type="button" class="btn lin chico" data-ffxls>${v.length === 1 ? "Excel del listado" : `Excel de los ${num(v.length)} listados`}</button></span>
+      <details class="ff-mas"><summary aria-label="Más opciones">⋯</summary><div><button type="button" data-ffzip>${v.length === 1 ? "PDF del listado" : `PDF de los ${num(v.length)} listados`}</button><button type="button" data-ffxls>${v.length === 1 ? "Excel del listado" : `Excel de los ${num(v.length)} listados`}</button></div></details>` : ""}</span></div>
     <div class="ff-hoja"${S.factFFHoja === k ? "" : " hidden"}><div class="h"><h3>Filtros</h3>${dims.map((dim) => `<div class="g"><b>${FF_T[dim]}</b>${grupo(dim)}</div>`).join("")}<div class="pie"><button type="button" class="btn lin" data-fflimpiar>Limpiar</button><button type="button" class="btn pri" data-ffhojax>Ver ${num(v.length)}</button></div></div></div>
   </div>`;
 }
@@ -7514,9 +7514,10 @@ document.addEventListener("click", (e) => {
   const fv = t.closest("[data-ffv]"); if (fv) { const dim = fv.dataset.ffv, v = fv.dataset.v; F.sel[dim] ??= []; F.sel[dim] = F.sel[dim].includes(v) ? F.sel[dim].filter((x) => x !== v) : [...F.sel[dim], v]; return ffRepintar(k); }
   const x = t.closest("[data-ffx]"); if (x) { const dim = x.dataset.ffx; if (dim === "fecha") F.fecha = "todo"; else if (dim === "rango") F.desde = F.hasta = ""; else if (dim === "importe") F.imin = F.imax = ""; else F.sel[dim] = (F.sel[dim] ?? []).filter((y) => y !== x.dataset.v); return ffRepintar(k); }
   if (t.closest("[data-fflimpiar]")) { Object.assign(F, { q: "", fecha: "todo", desde: "", hasta: "", imin: "", imax: "", sel: {} }); return ffRepintar(k); }
-  if (t.closest("[data-ffzip]") || t.closest("[data-ffxls]")) { const v = S.factFFVis?.[k] ?? []; S.factSel = new Set(v.map((r) => r.id).filter(Boolean));
-    if (t.closest("[data-ffzip]")) return factDescargar([...S.factSel]);
-    const prev = S.factUlt; S.factUlt = { k, l: v }; const a = document.createElement("button"); a.setAttribute("data-fxls", ""); a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); S.factUlt = prev; return; }
+  // Bajan todo lo listado con los filtros puestos, sin tildar nada: la barra de selección es solo para lo tildado a mano
+  if (t.closest("[data-ffzip]") || t.closest("[data-ffxls]")) { const v = S.factFFVis?.[k] ?? [];
+    if (t.closest("[data-ffzip]")) return factDescargar(v.map((r) => r.id).filter(Boolean));
+    return factExcel(v); }
 });
 document.addEventListener("input", (e) => {
   const k = S.tab; if (!FACT_FF[k] || !e.target.closest?.("#fFilt")) return;
@@ -8399,7 +8400,7 @@ document.addEventListener("click", (e) => {
 });
 function factSelBarra() {
   const n = S.factSel?.size ?? 0;
-  return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "Descargar el PDF" : "Descargar los PDF (un archivo .zip)"}</button><button type="button" class="btn lin chico" data-fxls>Descargar en Excel</button><button type="button" class="btn lin chico" data-fqrsel>${n === 1 ? "QR para bajarlo" : `QR para bajar los ${n}`}</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
+  return `<div id="fSelBar" class="fact-selbar"${n ? "" : " hidden"}><span><b>${n} ${n === 1 ? "comprobante seleccionado" : "comprobantes seleccionados"}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri chico" data-fzip>${n === 1 ? "PDF del seleccionado" : `PDF de los ${num(n)} seleccionados`}</button><button type="button" class="btn lin chico" data-fxls>${n === 1 ? "Excel del seleccionado" : `Excel de los ${num(n)} seleccionados`}</button><button type="button" class="btn lin chico" data-fqrsel>${n === 1 ? "QR para bajarlo" : `QR para bajar los ${n}`}</button><button type="button" class="btn lin chico" data-fselx>Quitar selección</button></span></div>`;
 }
 // Ver el comprobante en la misma app (sin descargarlo)
 // Hoja «Comprobantes de [comprador]»: todo lo emitido a esa persona en esta empresa, con el total. Se pide al servidor cada vez
@@ -8465,13 +8466,14 @@ document.addEventListener("click", (e) => {
   const fo = e.target.closest?.("[data-fotra],[data-fpres]"); if (fo) return fnDesde(fo.dataset.fotra ?? fo.dataset.fpres, fo.dataset.fpres !== undefined);
   if (e.target.closest?.("[data-fzip]")) return factDescargar([...(S.factSel ?? [])]);
   if (e.target.closest?.("[data-fselx]")) { S.factSel = new Set(); document.querySelectorAll("#main [data-fsel],#main [data-fselall]").forEach((x) => x.checked = false); const b = document.getElementById("fSelBar"); if (b) b.outerHTML = factSelBarra(); return; }
-  if (e.target.closest?.("[data-fxls]")) {
-    const l = (S.factUlt?.l ?? []).filter((r) => S.factSel?.has(r.id));
+  if (e.target.closest?.("[data-fxls]")) factExcel((S.factUlt?.l ?? []).filter((r) => S.factSel?.has(r.id)));
+});
+// El listado de comprobantes en Excel (el mismo archivo para «los listados» y para «los seleccionados»)
+function factExcel(l) {
     const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = ["Comprobante;Número;Fecha;Comprador;Documento;CAE;Importe", ...l.map((r) => [r.tipo_nombre ?? r.tipo, `${String(r.punto_venta ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, String(r.fecha ?? "").slice(0, 10).split("-").reverse().join("/"), r.receptor?.nombre ?? "", r.receptor?.doc_nro ?? r.receptor?.cuit ?? r.receptor?.documento ?? "", r.cae ?? "", Number(r.total ?? 0).toFixed(2).replace(".", ",")].map(cel).join(";"))].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = `comprobantes_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
-  }
-});
+}
 // ---------- Comprobante a mano (como en Facturante): factura, notas, FCE o presupuesto ----------
 const FN_CLASES = [["factura", "Factura"], ["nc", "Nota de crédito"], ["nd", "Nota de débito"], ["fce", "Factura de Crédito Electrónica"], ["presupuesto", "Presupuesto (no va a ARCA)"]];
 const FN_COND = [["responsable_inscripto", "IVA Responsable Inscripto"], ["monotributo", "Responsable Monotributo"], ["exento", "IVA Sujeto Exento"], ["consumidor_final", "Consumidor Final"]];
