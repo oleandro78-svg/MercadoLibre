@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612292337";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612292344";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1607,7 +1607,7 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-vta{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:13.5px}.mp-vta i{font-style:normal;color:var(--piz)}.mp-vta b{font-variant-numeric:tabular-nums;letter-spacing:.01em}.mp-vta .cp-b{margin-left:0;vertical-align:0}
 .mp-dat{display:flex;flex-direction:column;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--linea)}
 .mp-f{display:flex;align-items:flex-start;gap:8px;font-size:14px}.mp-f svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--piz);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mp-f.dir small{display:block;color:var(--piz);font-size:13px}
+.mp-f.dir small{display:block;color:var(--piz);font-size:13px}.mp-f.dir .cp-b{margin-left:6px;vertical-align:-3px}
 .mp-cu{--k:var(--ms);display:inline-flex;align-items:center;gap:6px;margin-left:-2px;padding:2px 9px 2px 6px;border-radius:999px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--k) 16%,transparent);color:color-mix(in srgb,var(--k) 72%,var(--tinta))}.mp-cu svg{margin:0;width:14px;height:14px;stroke:currentColor}
 .mp-cu.rep{--k:var(--mr)}.mp-cu.dem{--k:var(--md)}.mp-cu.rpg{--k:var(--mg);color:var(--tinta)}
 .mp-ops{margin:9px -12px 0;border-top:1px solid var(--linea);display:flex;flex-direction:column}
@@ -2584,7 +2584,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612292337"></script>
+<script src="skins/skins.js?v=202612292344"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16516,9 +16516,9 @@ async function mapaEntregas(emp, v) {
       ${p.venta ? `<span class="mp-vta"><i>Venta</i><b>${esc(String(p.venta))}</b>${etqCopiar(String(p.venta))}</span>` : ""}
       <div class="mp-dat">${p.comprador ? `<span class="mp-f per">${IC.per}<b>${esc(p.comprador)}</b></span>` : ""}
         ${cu ? `<span class="mp-f"><span class="mp-cu ${p.sit}">${IC.rel}${esc(cu)}</span></span>` : ""}
-        <span class="mp-f dir">${IC.pin}<span>${esc(p.direccion ?? "Sin domicilio")}${p.zona || p.cp ? `<small>${esc([p.zona, p.cp ? `CP ${p.cp}` : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></span></div></div>
+        <span class="mp-f dir">${IC.pin}<span>${esc(p.direccion ?? "Sin domicilio")}${dir ? etqCopiar(dir) : ""}${p.zona || p.cp ? `<small>${esc([p.zona, p.cp ? `CP ${p.cp}` : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></span></div></div>
       <div class="mp-ops">${modsActuales().has("mensajes") ? `<button type="button" data-mpv="${p.id}">Abrir la venta</button><button type="button" data-mpv="${p.id}" data-mpt="entrega">Historial de entrega</button><button type="button" data-mpv="${p.id}" data-mpt="chat">Escribirle al comprador</button>` : ""}
-        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Abrir en Google Maps</a><button type="button" data-copiar="${esc(dir)}">Copiar domicilio</button></div>
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Abrir en Google Maps</a></div>
       ${l.length > 1 ? `<div class="mp-otra">Entrega ${(E.idx % l.length) + 1} de ${l.length} en este domicilio · <button type="button" data-mpsig>Ver la siguiente ›</button></div>` : ""}`; };
   const abrirMenu = () => { const l = visibles().filter((p) => clave(p) === E.sel); if (!l.length || !E.mapa) return; const ll = [l[0].lat, l[0].lng];
     quitarLinea();
