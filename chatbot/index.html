@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612262141";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291324";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2508,7 +2508,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612262141"></script>
+<script src="skins/skins.js?v=202612291324"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -4123,6 +4123,8 @@ function pintarHoy({ pend, borr, pd, dv }, { guardado } = {}) {
   $("#main").querySelectorAll("[data-ini]").forEach((b) => b.onclick = () => {
     const [v, sub] = b.dataset.ini.split(":");
     if (v === "lista") { b.closest(".ini-t").querySelector(".ini-det")?.classList.toggle("oculto"); return; }
+    // Envíos demorados: abre Ventas con ese filtro puesto y el período más amplio, para que no se esconda ninguno viejo
+    if (v === "mensajes" && sub === "demorado") { S.msjFil = "todas"; S.msjBus = ""; S.msjId = null; S.msjFx = { envio: "demorado", dias: "365" }; ir("mensajes"); return; }
     if (sub) S.pvTab = sub;
     ir(v);
   });
@@ -4136,6 +4138,13 @@ function tareasInicio(pd, dv, preguntas) {
   const plazoTxt = (f) => { const ms = new Date(f) - Date.now(); return ms < 0 ? `venció ${hace(f)}` : ms < 3600_000 ? `vence en ${Math.max(1, Math.round(ms / 60000))} min` : ms < 86400_000 ? `vence en ${Math.round(ms / 3600_000)} h` : `vence ${cuandoPlazo(f).toLowerCase()}`; };
   if (p.despacho?.n && iniVe("despacho")) t.push({ g: "u", orden: p.despacho.hasta ?? "9", titulo: "Despachar ventas", por: "Si salen tarde, cuenta como demora en tu reputación.",
     chips: p.despacho.por_logistica.map((x) => [`${x.nombre}: ${num(x.n)}${x.hasta ? ` · hasta ${cuandoPlazo(x.hasta).toLowerCase()}` : ""}`, "r"]), n: p.despacho.n, u: ["venta", "ventas"], boton: ["Ir a Despacho", "despacho"] });
+  // Envíos demorados: urgente si alguno depende del negocio (Flex, Turbo o envío propio); si son todos de Full o esperan retiro, informativo
+  if (p.demorados?.n && iniVe("mensajes")) { const d = p.demorados;
+    t.push({ g: d.propios ? "u" : "s", orden: d.desde ?? "9", titulo: d.n === 1 ? "Envío demorado" : "Envíos demorados",
+      por: d.propios ? "Pasó el día prometido al comprador y no se entregaron. Los que entregás vos afectan tu reputación." : "Pasó el día prometido al comprador y no se entregaron. Ninguno depende de vos.",
+      chips: [d.propios ? [`A tu cargo (Flex, Turbo o envío propio): ${num(d.propios)}`, "r"] : null, d.full ? [`Full: ${num(d.full)}`, "a"] : null, d.retiro ? [`Esperan que el comprador retire: ${num(d.retiro)}`, "a"] : null,
+        d.desde ? [`El más viejo debía llegar el ${diaMes(d.desde)}`, d.propios ? "r" : "a"] : null].filter(Boolean),
+      n: d.n, u: ["envío", "envíos"], boton: ["Ver los demorados", "mensajes:demorado"] }); }
   if (p.reclamos?.n && iniVe("devoluciones")) t.push({ g: "u", orden: p.reclamos.vence ?? "9", titulo: p.reclamos.n === 1 ? "Reclamo esperando tu respuesta" : "Reclamos esperando tu respuesta", por: "MercadoLibre pide que respondas; si no, decide sin tu versión.",
     chips: p.reclamos.vence ? [[`El primero ${plazoTxt(p.reclamos.vence)}`, "r"]] : [], n: p.reclamos.n, u: ["reclamo", "reclamos"], boton: ["Ver los reclamos", "devoluciones:reclamos"] });
   const nPreg = p.preguntas?.n ?? preguntas.length;
