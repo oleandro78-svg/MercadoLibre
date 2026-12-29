@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291347";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291352";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2508,7 +2508,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291347"></script>
+<script src="../chatbot/skins/skins.js?v=202612291352"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -10485,7 +10485,7 @@ function estadoVenta(c) {
   if (c.estado_orden === "cancelled") return "Cancelada";
   if (recibida(c)) return `Recibida el ${diaMes(recibida(c))}`;
   if (c.entregada || c.envio_estado === "delivered") return "Entregada";
-  if (c.envio_estado) return `${estadoEnvioML(c)}${envioDemorado(c) ? " · demorado" : ""}`;
+  if (c.envio_estado) return `${estadoEnvioML(c)}${envioDemorado(c) && !envioNoEsDemora(c) ? " · demorado" : ""}`;
   return c.envio_id ? "Sin entregar" : "Sin envío de MercadoLibre";
 }
 // Estado del envío con los mismos nombres que usa MercadoLibre en su listado de ventas
@@ -10498,8 +10498,14 @@ function estadoEnvioML(c) {
     if (sub === "printed") return "Listo para despachar";
     if (sub === "buffered" || e === "pending") return "Etiqueta en procesamiento";
   }
+  // En camino: lo que MercadoLibre detalla del reparto
+  if (e === "shipped" && ENVIO_SUB[sub]) return ENVIO_SUB[sub];
   return ENVIO_E[e] ?? "Sin entregar";
 }
+const ENVIO_SUB = { out_for_delivery: "En reparto", not_visited: "En camino · no lo visitaron", buyer_rescheduled: "Reprogramado por el comprador",
+  waiting_for_withdrawal: "Esperando que el comprador lo retire", receiver_absent: "En camino · no había nadie para recibirlo", stale: "En camino · sin movimiento" };
+// La entrega pasó de fecha por algo que no depende del vendedor: se dice qué pasó en lugar de «demorado»
+const envioNoEsDemora = (c) => c.envio_estado === "shipped" && ["buyer_rescheduled", "waiting_for_withdrawal"].includes(c.envio_subestado);
 // Envío que no llegó en la fecha prometida (MercadoLibre lo muestra como demorado y afecta la reputación)
 function envioDemorado(c) {
   if (!c.estimada || c.entregada || !["pending", "handling", "ready_to_ship", "shipped"].includes(c.envio_estado) || c.estado_orden === "cancelled") return false;
@@ -10592,6 +10598,7 @@ function etqLlega(c) {
   if (c.envio_entregado_at) return `Llegó el ${diaMes(c.envio_entregado_at)}`;
   if (!c.estimada || ["delivered", "cancelled", "not_delivered"].includes(c.envio_estado)) return "";
   const d = new Date(c.estimada), hoy = new Date(), man = new Date(Date.now() + 86400_000);
+  if (envioDemorado(c) && envioNoEsDemora(c)) return c.envio_subestado === "buyer_rescheduled" ? `El comprador reprogramó la entrega (era para el ${diaMes(c.estimada)})` : `Está en la sucursal: falta que el comprador lo retire`;
   if (envioDemorado(c)) return `Demorado: tenía que llegar el ${diaMes(c.estimada)}`;
   if (d.toDateString() === hoy.toDateString()) return "Llega hoy";
   if (d.toDateString() === man.toDateString()) return "Llega mañana";
