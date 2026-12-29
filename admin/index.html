@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291701";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291851";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1577,14 +1577,17 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-fil button{flex:none;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--linea);background:transparent;color:var(--tinta);padding:5px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mp-fil button[aria-pressed="true"]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}.mp-sep{flex:none;width:1px;height:22px;background:var(--linea);margin:0 2px}
 .mp-tot{left:10px;bottom:24px;display:flex;gap:4px 14px;flex-wrap:wrap;padding:7px 12px;font-size:14px;color:var(--piz);max-width:calc(100% - 80px)}.mp-tot b{color:var(--tinta)}
-.mp-c{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.mp-c.salir,.mp-pt.salir{background:var(--pino)}.mp-c.rep,.mp-pt.rep{background:var(--cielo,#2E5BD0)}.mp-c.dem,.mp-pt.dem{background:var(--ladrillo)}.mp-c.rpg,.mp-pt.rpg{background:var(--ambar)}
+.mp-c{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}/* Colores propios de cada situación, fijos: no dependen de la apariencia elegida (en alguna, el verde y el azul de la
+   marca son el mismo color) y así dos filtros nunca comparten color. */
+.mp-wrap{--ms:#1E8E5A;--mr:#2E5BD0;--md:#C0392B;--mg:#D99A1C}
+.mp-c.salir,.mp-pt.salir{background:var(--ms)}.mp-c.rep,.mp-pt.rep{background:var(--mr)}.mp-c.dem,.mp-pt.dem{background:var(--md)}.mp-c.rpg,.mp-pt.rpg{background:var(--mg)}
 .mp-pt{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;transition:background-color .6s ease,transform .15s ease}
 .mp-pt:hover{transform:scale(1.12)}.mp-pt.sel{outline:3px solid var(--tinta);outline-offset:1px;transform:scale(1.15)}
 .mp-pt.cae{animation:mpCae .5s cubic-bezier(.3,0,.6,1) backwards}
 @keyframes mpCae{0%{opacity:0;transform:translateY(-60px) scale(.6)}60%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:1;transform:none}}
-.mp-pt.cae:not(.dem)::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--cielo,#2E5BD0);opacity:0;pointer-events:none;animation:mpOnda .7s ease-out backwards;animation-delay:inherit}
+.mp-pt.cae:not(.dem)::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--mr);opacity:0;pointer-events:none;animation:mpOnda .7s ease-out backwards;animation-delay:inherit}
 @keyframes mpOnda{0%{opacity:0}42%{opacity:0;transform:scale(.6)}43%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(3)}}
-.mp-pt.dem::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ladrillo);animation:mpPulso 1.8s ease-out infinite;pointer-events:none}
+.mp-pt.dem::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--md);animation:mpPulso 1.8s ease-out infinite;pointer-events:none}
 @keyframes mpPulso{from{opacity:.85;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
 .mp-linea{stroke:var(--tinta);animation:mpLinea 1s linear infinite}
 @keyframes mpLinea{to{stroke-dashoffset:-15}}
@@ -1605,9 +1608,8 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-dat{display:flex;flex-direction:column;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--linea)}
 .mp-f{display:flex;align-items:flex-start;gap:8px;font-size:14px}.mp-f svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--piz);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mp-f.dir small{display:block;color:var(--piz);font-size:13px}
-.mp-cu{display:inline-flex;align-items:center;gap:6px;margin-left:-2px;padding:2px 9px 2px 6px;border-radius:999px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--pino) 14%,transparent);color:var(--pino)}.mp-cu svg{margin:0;width:14px;height:14px;stroke:currentColor}
-.mp-km{margin-left:auto;padding-left:10px;font-weight:600;color:var(--piz);white-space:nowrap}
-.mp-cu.rep{background:color-mix(in srgb,var(--cielo,#2E5BD0) 14%,transparent);color:var(--cielo,#2E5BD0)}.mp-cu.dem{background:color-mix(in srgb,var(--ladrillo) 15%,transparent);color:var(--ladrillo)}.mp-cu.rpg{background:color-mix(in srgb,var(--ambar) 20%,transparent);color:var(--tinta)}
+.mp-cu{--k:var(--ms);display:inline-flex;align-items:center;gap:6px;margin-left:-2px;padding:2px 9px 2px 6px;border-radius:999px;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--k) 16%,transparent);color:color-mix(in srgb,var(--k) 72%,var(--tinta))}.mp-cu svg{margin:0;width:14px;height:14px;stroke:currentColor}
+.mp-cu.rep{--k:var(--mr)}.mp-cu.dem{--k:var(--md)}.mp-cu.rpg{--k:var(--mg);color:var(--tinta)}
 .mp-ops{margin:9px -12px 0;border-top:1px solid var(--linea);display:flex;flex-direction:column}
 .mp-ops button,.mp-ops a{font:inherit;font-weight:600;font-size:14.5px;text-align:left;border:0;background:transparent;color:var(--tinta)!important;padding:9px 14px;cursor:pointer;text-decoration:none;border-top:1px solid var(--linea)}
 .mp-ops>:first-child{border-top:0}.mp-ops button:hover,.mp-ops a:hover{background:var(--sup2)}
@@ -2582,7 +2584,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291701"></script>
+<script src="../chatbot/skins/skins.js?v=202612291851"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
