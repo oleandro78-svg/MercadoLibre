@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291619";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291626";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2578,7 +2578,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291619"></script>
+<script src="../chatbot/skins/skins.js?v=202612291626"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16537,7 +16537,14 @@ async function mapaEntregas(emp, v) {
     const r = await api("entregas_mapa", { cliente_id: emp }).catch((e) => ({ error: e.message }));
     if (!v.isConnected) return;
     if (r.error) { q("#mpTot").innerHTML = `<span>No se pudieron traer las entregas: ${esc(r.error)}</span>`; return; }
-    E.puntos = (r.puntos ?? []).map((p) => ({ ...p, sit: mapaSit(p) })); E.depositos = (r.depositos ?? (r.deposito?.lat ? [r.deposito] : [])).filter((d) => d?.lat && d?.lng);
+    E.puntos = (r.puntos ?? []).map((p) => ({ ...p, sit: mapaSit(p) })); E.depositos = (r.depositos ?? []).filter((d) => d?.lat && d?.lng);
+    // MercadoLibre da la calle y altura del depósito (el origen de Flex y Turbo) pero no dónde queda: se ubica una sola vez y se guarda
+    for (const d of (E.buscado ? [] : r.depositos_buscar ?? []).slice(0, 3)) { E.buscado = true;
+      try { const pedir = async (txt) => { const u = new URL("https://nominatim.openstreetmap.org/search"); u.searchParams.set("format", "jsonv2"); u.searchParams.set("limit", "1"); u.searchParams.set("countrycodes", "ar"); u.searchParams.set("q", txt);
+          const g = await fetch(u, { headers: { accept: "application/json" } }).then((x) => x.json()); return Number(g?.[0]?.lat) && Number(g?.[0]?.lon) ? { lat: Number(g[0].lat), lng: Number(g[0].lon) } : null; };
+        const c = await pedir([d.direccion, d.ciudad, d.cp].filter(Boolean).join(", ")) ?? await pedir([d.direccion, d.ciudad].filter(Boolean).join(", "));
+        if (c) { const r2 = await api("entregas_mapa", { cliente_id: emp, deposito: { id: d.id, ...c } }); if (r2?.depositos) E.depositos = r2.depositos.filter((x) => x?.lat && x?.lng); }
+      } catch { /* ese depósito queda sin marcar */ } if (!v.isConnected) return; }
     if (!E.yaAbierto) E.encuadrado = false;
     pintar();
   };
@@ -16552,7 +16559,7 @@ async function mapaEntregas(emp, v) {
   q("#mpMapa").innerHTML = ""; E.L = L; ajustar();
   E.mapa = L.map(q("#mpMapa"), { zoomControl: false, attributionControl: true }).setView(vu?.centro ?? [-34.61, -58.44], vu?.zoom ?? 11);
   L.control.zoom({ position: "bottomright" }).addTo(E.mapa);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(E.mapa);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(E.mapa);
   function encuadrar() { const vis = visibles(); if (!vis.length || !E.mapa) return;
     const b = E.L.latLngBounds(vis.map((p) => [p.lat, p.lng])), o = { paddingTopLeft: [26, q("#mpFil").offsetHeight + 28], paddingBottomRight: [26, q("#mpTot").offsetHeight + 40], maxZoom: 17 };
     quieto ? E.mapa.fitBounds(b, o) : E.mapa.flyToBounds(b, { ...o, duration: 0.7 }); }
