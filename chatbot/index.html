@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291913";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612292001";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2584,7 +2584,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612291913"></script>
+<script src="skins/skins.js?v=202612292001"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -8468,11 +8468,32 @@ document.addEventListener("click", (e) => {
   if (e.target.closest?.("[data-fselx]")) { S.factSel = new Set(); document.querySelectorAll("#main [data-fsel],#main [data-fselall]").forEach((x) => x.checked = false); const b = document.getElementById("fSelBar"); if (b) b.outerHTML = factSelBarra(); return; }
   if (e.target.closest?.("[data-fxls]")) factExcel((S.factUlt?.l ?? []).filter((r) => S.factSel?.has(r.id)));
 });
-// El listado de comprobantes en Excel (el mismo archivo para «los listados» y para «los seleccionados»)
+// El listado de comprobantes en Excel, como lo necesita el contador (formato de Libro IVA Ventas): una fila por
+// comprobante en orden de fecha, con el neto, el IVA separado por alícuota, exento, no gravado y otros tributos; las
+// notas de crédito en negativo, para que la suma dé lo del período, y una fila final de totales.
+// Es el mismo archivo para «los listados» y para «los seleccionados».
 function factExcel(l) {
-    const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const csv = ["Comprobante;Número;Fecha;Comprador;Documento;CAE;Importe", ...l.map((r) => [r.tipo_nombre ?? r.tipo, `${String(r.punto_venta ?? "").padStart(4, "0")}-${String(r.numero ?? "").padStart(8, "0")}`, String(r.fecha ?? "").slice(0, 10).split("-").reverse().join("/"), r.receptor?.nombre ?? "", r.receptor?.doc_nro ?? r.receptor?.cuit ?? r.receptor?.documento ?? "", r.cae ?? "", Number(r.total ?? 0).toFixed(2).replace(".", ",")].map(cel).join(";"))].join("\r\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = `comprobantes_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const imp = (n) => (Math.round(Number(n ?? 0) * 100) / 100).toFixed(2).replace(".", ",");
+  const fch = (f) => String(f ?? "").slice(0, 10).split("-").reverse().join("/");
+  const filas = [...l].sort((a, b) => String(a.fecha ?? "").localeCompare(String(b.fecha ?? "")) || Number(a.tipo ?? 0) - Number(b.tipo ?? 0) || Number(a.punto_venta ?? 0) - Number(b.punto_venta ?? 0) || Number(a.numero ?? 0) - Number(b.numero ?? 0));
+  // Alícuotas: 21 y 10,5 siempre; las demás, solo si algún comprobante las tiene
+  const alic = [...new Set(["21", "10.5", ...filas.flatMap((r) => Object.keys(r.iva_detalle ?? {}))])].sort((a, b) => Number(b) - Number(a));
+  const tot = { neto: 0, exento: 0, no_gravado: 0, tributos: 0, total: 0, iva: Object.fromEntries(alic.map((a) => [a, 0])) };
+  const cab = ["Fecha", "Comprobante", "Punto de venta", "Número", "Tipo de documento", "Número de documento", "Nombre o razón social", "Condición frente al IVA", "Neto gravado", ...alic.map((a) => `IVA ${a.replace(".", ",")} %`), "Exento", "No gravado", "Otros tributos", "Total", "CAE", "Vencimiento del CAE"];
+  const cuerpo = filas.map((r) => { const sg = FACT_NC.test(r.tipo_nombre ?? "") ? -1 : 1, x = r.receptor ?? {}, det = r.iva_detalle ?? {};
+    // Si el comprobante no trae el detalle por alícuota, todo su IVA va a la columna del 21 %
+    const ivas = alic.map((a) => sg * Number(det[a] ?? (a === "21" && !Object.keys(det).length ? r.iva ?? 0 : 0)));
+    const v = { neto: sg * Number(r.neto ?? 0), exento: sg * Number(r.exento ?? 0), no_gravado: sg * Number(r.no_gravado ?? 0), tributos: sg * Number(r.tributos ?? 0), total: sg * Math.abs(Number(r.total ?? 0)) };
+    for (const k of ["neto", "exento", "no_gravado", "tributos", "total"]) tot[k] += v[k]; alic.forEach((a, n) => tot.iva[a] += ivas[n]);
+    const doc = x.doc_nro ?? x.cuit ?? x.documento ?? "";
+    return [fch(r.fecha), r.tipo_nombre ?? r.tipo, String(r.punto_venta ?? "").padStart(5, "0"), String(r.numero ?? "").padStart(8, "0"), doc ? (x.doc_tipo ?? "") : "", doc, x.nombre ?? (doc ? "" : "Consumidor final"), x.condicion ?? "",
+      imp(v.neto), ...ivas.map(imp), imp(v.exento), imp(v.no_gravado), imp(v.tributos), imp(v.total), r.cae ?? "", fch(r.cae_vto)].map(cel).join(";"); });
+  const pie = ["", `Totales (${filas.length} ${filas.length === 1 ? "comprobante" : "comprobantes"})`, "", "", "", "", "", "", imp(tot.neto), ...alic.map((a) => imp(tot.iva[a])), imp(tot.exento), imp(tot.no_gravado), imp(tot.tributos), imp(tot.total), "", ""].map(cel).join(";");
+  const csv = [cab.map(cel).join(";"), ...cuerpo, pie].join("\r\n");
+  const d0 = String(filas[0]?.fecha ?? "").slice(0, 10), d1 = String(filas.at(-1)?.fecha ?? "").slice(0, 10);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `iva_ventas_${d0 && d1 ? (d0 === d1 ? d0 : `${d0}_a_${d1}`) : new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
 // ---------- Comprobante a mano (como en Facturante): factura, notas, FCE o presupuesto ----------
 const FN_CLASES = [["factura", "Factura"], ["nc", "Nota de crédito"], ["nd", "Nota de débito"], ["fce", "Factura de Crédito Electrónica"], ["presupuesto", "Presupuesto (no va a ARCA)"]];
