@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291626";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612291635";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1562,6 +1562,8 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-cabp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.mp-cabp h1{margin:0}
 .mp-wrap{position:relative;border:1px solid var(--linea);border-radius:16px;overflow:hidden;background:var(--sup2);min-height:260px}
 .mp-mapa{position:absolute;inset:0;z-index:0}
+/* Tono más claro y limpio para las calles, sin cambiar de proveedor de mapas */
+.mp-tejas{filter:saturate(.82) brightness(1.04) contrast(.96)}
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
   .mp-wrap{position:fixed;inset:0;height:auto!important;z-index:4500;border:0;border-radius:0}
   .mp-fil{left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));max-width:calc(100% - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}.mp-wrap .mp-fil{flex-direction:row;align-items:center}.mp-wrap .mp-fil .mp-sep{display:block}
@@ -2578,7 +2580,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612291626"></script>
+<script src="skins/skins.js?v=202612291635"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16559,7 +16561,7 @@ async function mapaEntregas(emp, v) {
   q("#mpMapa").innerHTML = ""; E.L = L; ajustar();
   E.mapa = L.map(q("#mpMapa"), { zoomControl: false, attributionControl: true }).setView(vu?.centro ?? [-34.61, -58.44], vu?.zoom ?? 11);
   L.control.zoom({ position: "bottomright" }).addTo(E.mapa);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 20, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(E.mapa);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "mp-tejas", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(E.mapa);
   function encuadrar() { const vis = visibles(); if (!vis.length || !E.mapa) return;
     const b = E.L.latLngBounds(vis.map((p) => [p.lat, p.lng])), o = { paddingTopLeft: [26, q("#mpFil").offsetHeight + 28], paddingBottomRight: [26, q("#mpTot").offsetHeight + 40], maxZoom: 17 };
     quieto ? E.mapa.fitBounds(b, o) : E.mapa.flyToBounds(b, { ...o, duration: 0.7 }); }
