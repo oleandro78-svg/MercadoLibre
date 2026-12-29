@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291451";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291514";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1558,19 +1558,36 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .et-tl b{font-size:15px}.et-tl small{display:block;color:var(--piz);font-size:13px}.et-tl .q{font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--cielo-2);color:var(--cielo);margin-left:6px;vertical-align:1px}.et-tl .q.n{background:var(--pino-2);color:var(--pino-t)}.ent{display:grid;gap:2px}.ent-dir{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:var(--sup2,#F1F3F5);font-size:14px}.ent-dir b{font-size:15.5px}.ent-cto{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08)}.ent-cto a{font-weight:500}
 .ent-aviso{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--ambar-2,#FFF4DB);color:var(--ambar-t,#7A5200);font-size:13px}.ent-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ent-acc a{text-decoration:none}
 .dv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--linea)}.dv span:first-child{color:var(--piz)}
-/* Mapa de entregas */
-.panel.mp{max-width:1100px}
-.mp-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--linea)}.mp-cab h3{margin:0;font-size:17px}
-.mp-fil{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;border-bottom:1px solid var(--linea)}
-.mp-fil button{flex:none;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--linea);background:transparent;color:var(--tinta);padding:6px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.mp-fil button[aria-pressed="true"]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
+/* Mapa de entregas: ocupa toda la pantalla, sin desplazarse */
+.mp-cabp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.mp-cabp h1{margin:0}
+.mp-wrap{position:relative;border:1px solid var(--linea);border-radius:16px;overflow:hidden;background:var(--sup2);min-height:260px}
+.mp-mapa{position:absolute;inset:0;z-index:0}
+.mp-flo{position:absolute;z-index:1001;background:color-mix(in srgb,var(--sup) 94%,transparent);border:1px solid var(--linea);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.mp-fil{left:10px;top:10px;display:flex;gap:6px;padding:7px;max-width:calc(100% - 20px);align-items:center}.mp-fg{display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}.mp-fg::-webkit-scrollbar{display:none}
+@media (max-width:960px){.mp-fil{flex-direction:column;align-items:stretch}.mp-fil .mp-sep{display:none}}
+.mp-actm{display:none;font:inherit;font-weight:600;border:0;background:transparent;color:var(--cielo,#2E5BD0);cursor:pointer;padding:0}.mp-actm:disabled{opacity:.5}@media (max-width:960px){.mp-actm{display:inline}}
+.mp-fil button{flex:none;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--linea);background:transparent;color:var(--tinta);padding:5px 10px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mp-fil button[aria-pressed="true"]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}.mp-sep{flex:none;width:1px;height:22px;background:var(--linea);margin:0 2px}
+.mp-tot{left:10px;bottom:24px;display:flex;gap:4px 14px;flex-wrap:wrap;padding:7px 12px;font-size:14px;color:var(--piz);max-width:calc(100% - 80px)}.mp-tot b{color:var(--tinta)}
 .mp-c{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.mp-c.salir,.mp-pt.salir{background:var(--pino)}.mp-c.rep,.mp-pt.rep{background:var(--cielo,#2E5BD0)}.mp-c.dem,.mp-pt.dem{background:var(--ladrillo)}.mp-c.rpg,.mp-pt.rpg{background:var(--ambar)}
-.mp-mapa{height:min(62vh,640px);min-height:320px;background:var(--sup2);z-index:0}
-.mp-pt{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer}.mp-pt.sel{outline:3px solid var(--tinta);outline-offset:1px}
+.mp-pt{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;transition:background-color .6s ease,transform .15s ease}
+.mp-pt:hover{transform:scale(1.12)}.mp-pt.sel{outline:3px solid var(--tinta);outline-offset:1px;transform:scale(1.15)}
+.mp-pt.cae{animation:mpCae .45s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes mpCae{from{opacity:0;transform:translateY(-26px) scale(.4)}to{opacity:1;transform:none}}
+.mp-pt.dem::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--ladrillo);animation:mpPulso 1.8s ease-out infinite;pointer-events:none}
+@keyframes mpPulso{from{opacity:.85;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}
+.mp-linea{stroke:var(--tinta);animation:mpLinea 1s linear infinite}
+@keyframes mpLinea{to{stroke-dashoffset:-15}}
+@media (prefers-reduced-motion:reduce){.mp-pt.cae,.mp-pt.dem::after,.mp-linea{animation:none}.mp-pt{transition:none}}
 .mp-dep{display:block;width:18px;height:18px;border-radius:4px;background:#16202A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
-.mp-tot{display:flex;gap:6px 14px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);font-size:14px;color:var(--piz)}.mp-tot b{color:var(--tinta)}
-.mp-ficha{padding:14px;min-height:110px}.mp-en{display:flex;flex-direction:column;gap:2px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px dashed var(--linea)}.mp-en:last-child{border:0;margin:0;padding:0}
-.mp-est{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.mp-en b{font-size:16px}.mp-dir{margin-top:4px;font-size:14.5px}.mp-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mp-acc a{text-decoration:none}
+.mp-pop .leaflet-popup-content-wrapper{background:var(--sup);color:var(--tinta);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.28);padding:0}.mp-pop .leaflet-popup-tip{background:var(--sup)}
+.mp-pop .leaflet-popup-content{margin:0;padding:12px 12px 6px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.35;display:flex;flex-direction:column;gap:1px}
+.leaflet-container .mp-pop a.leaflet-popup-close-button{color:var(--piz);font:400 24px/34px system-ui,sans-serif;width:34px;height:34px;top:2px;right:2px}
+.mp-est{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.mp-est{margin-right:26px}.mp-tt{font-size:15.5px;margin:3px 0 0}.mp-sub{color:var(--piz);font-size:13.5px}.mp-dir{margin-top:3px;font-size:13.5px}
+.mp-ops{margin:9px -12px 0;border-top:1px solid var(--linea);display:flex;flex-direction:column}
+.mp-ops button,.mp-ops a{font:inherit;font-weight:600;font-size:14.5px;text-align:left;border:0;background:transparent;color:var(--tinta)!important;padding:9px 14px;cursor:pointer;text-decoration:none;border-top:1px solid var(--linea)}
+.mp-ops>:first-child{border-top:0}.mp-ops button:hover,.mp-ops a:hover{background:var(--sup2)}
+.mp-otra{margin:0 -12px;padding:8px 14px 4px;border-top:1px dashed var(--linea);font-size:13px;color:var(--piz)}.mp-otra button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--cielo,#2E5BD0);cursor:pointer;padding:0}
 /* Circulitos de las líneas de tiempo: lleno = hecho, hueco = falta; rojo = demora o problema a tu cargo; ámbar = no depende de vos */
 .rc{list-style:none;margin:0 0 16px;padding:0}
 .rc li{position:relative;padding:0 0 15px 30px}.rc li:last-child{padding-bottom:0}
@@ -2541,7 +2558,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291451"></script>
+<script src="../chatbot/skins/skins.js?v=202612291514"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16398,7 +16415,8 @@ const fdVenta = (f) => f.pack_id || (f.orden_ids ?? [])[0] || "";
 const fdQue = (f) => f.cancelada ? "La venta se canceló antes de la entrega" : f.estado === "not_delivered" ? "MercadoLibre la marcó «no entregada»" : "No se entregó";
 // ---------- Mapa de entregas ----------
 // Las entregas a cargo del negocio (Flex y Turbo) sin entregar, cada una en su domicilio, sobre un mapa de calles de
-// OpenStreetMap (gratuito, sin clave). El color dice la situación, igual que los circulitos de las líneas de tiempo.
+// OpenStreetMap (gratuito, sin clave). El mapa ocupa toda la pantalla y no se desplaza: los filtros y los totales flotan
+// encima, y al tocar un punto se abre ahí mismo un menú con las opciones de esa entrega.
 const MAPA_SIT = { salir: "Por salir", rep: "En reparto", dem: "Demorado a tu cargo", rpg: "Reprogramó el comprador" };
 const mapaSit = (p) => { const c = { envio_estado: p.envio_estado, envio_subestado: p.envio_subestado, estimada: p.estimada, estado_orden: "paid" };
   return p.envio_subestado === "buyer_rescheduled" ? "rpg" : envioDemorado(c) ? "dem" : p.envio_estado === "shipped" ? "rep" : "salir"; };
@@ -16409,64 +16427,98 @@ async function leafletLib() {
 VISTAS.mapa_entregas = async () => {
   const emp = empRec();
   if (S.rol === "admin" && !emp) { $("#main").innerHTML = `<div class="cabecera"><div><h1>Mapa de entregas</h1><p>Elegí un cliente.</p></div></div>`; return; }
-  $("#main").innerHTML = `<div class="cabecera pv-cab"><div><h1>Mapa de entregas</h1><p>Las entregas a tu cargo (Flex y Turbo) que todavía no se entregaron, cada una en su domicilio.</p></div></div>${chipsClientes("despacho", emp)}<div class="panel mp" id="mpPag" style="padding:0;overflow:hidden"></div>`;
+  $("#main").innerHTML = `<div class="cabecera pv-cab mp-cabp"><div><h1>Mapa de entregas</h1></div><button class="btn lin" type="button" id="mpAct">Actualizar</button></div>${chipsClientes("despacho", emp)}
+    <div class="mp-wrap" id="mpPag"><div class="mp-mapa" id="mpMapa"><p class="mut" style="padding:70px 18px 18px;margin:0">${buscandoTxt("Buscando las entregas")}</p></div><div class="mp-flo mp-fil" id="mpFil"></div><div class="mp-flo mp-tot" id="mpTot"></div></div>`;
   await mapaEntregas(emp, $("#mpPag"));
 };
 async function mapaEntregas(emp, v) {
-  v.innerHTML = `<div class="mp-cab"><h3>Entregas pendientes</h3><span><button class="btn lin chico" type="button" id="mpAct">Actualizar</button></span></div>
-    <div class="mp-fil" id="mpFil"></div><div class="mp-mapa" id="mpMapa"><p class="mut" style="padding:18px;margin:0">${buscandoTxt("Buscando las entregas")}</p></div>
-    <div class="mp-tot" id="mpTot"></div><div class="mp-ficha" id="mpFicha"></div>`;
-  const E = { fil: "todas", sel: null, puntos: [], mapa: null, capa: null, L: null, deposito: null };
+  const E = { fil: "todas", tipos: new Set(), sel: null, idx: 0, puntos: [], mapa: null, L: null, deposito: null, marc: new Map(), linea: null, primera: true };
   const q = (sel) => v.querySelector(sel);
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clave = (p) => `${Number(p.lat).toFixed(5)},${Number(p.lng).toFixed(5)}`;
-  const cuando = (p) => { const c = { envio_estado: p.envio_estado, envio_subestado: p.envio_subestado, estimada: p.estimada, estado_orden: "paid" }; return etqLlega(c); };
+  const cuando = (p) => etqLlega({ envio_estado: p.envio_estado, envio_subestado: p.envio_subestado, estimada: p.estimada, estado_orden: "paid" });
+  const pasaTipo = (p) => !E.tipos.size || E.tipos.has(p.tipo), pasaSit = (p) => E.fil === "todas" || p.sit === E.fil;
+  const visibles = () => E.puntos.filter((p) => p.lat && p.lng && pasaTipo(p) && pasaSit(p));
+  // El mapa llena lo que queda de pantalla y la página no se desplaza
+  const ajustar = () => { if (!v.isConnected) { removeEventListener("resize", ajustar); return; }
+    const bi = document.querySelector(".barra-inf"), hb = bi && getComputedStyle(bi).display !== "none" ? bi.offsetHeight : 0;
+    let h = Math.max(260, innerHeight - v.getBoundingClientRect().top - hb - 10); v.style.height = h + "px";
+    const m = $("#main"), sobra = Math.max(document.documentElement.scrollHeight - innerHeight, m ? m.scrollHeight - m.clientHeight : 0);
+    if (sobra > 0 && h - sobra >= 260) v.style.height = (h - sobra) + "px";
+    try { E.mapa?.invalidateSize(); } catch { /* cerrado */ } };
+  addEventListener("resize", ajustar); setTimeout(ajustar, 0);
+  const quitarLinea = () => { if (E.linea) { try { E.linea.remove(); } catch { /* ya no está */ } E.linea = null; } };
+  // Menú de la entrega, sobre el punto
+  const menu = (l) => { const p = l[E.idx % l.length], dir = [p.direccion, p.zona].filter(Boolean).join(", ");
+    return `<span class="mp-est"><i class="mp-c ${p.sit}"></i>${esc(MAPA_SIT[p.sit])} · ${esc(p.tipo)}</span><b class="mp-tt">${esc(p.titulo ?? "Venta")}</b>
+      <span class="mp-sub">${[p.comprador, cuando(p)].filter(Boolean).map(esc).join(" · ")}</span><span class="mp-dir">${esc([p.direccion, p.zona, p.cp ? `CP ${p.cp}` : ""].filter(Boolean).join(" · "))}</span>
+      <div class="mp-ops">${modsActuales().has("mensajes") ? `<button type="button" data-mpv="${p.id}">Abrir la venta</button><button type="button" data-mpv="${p.id}" data-mpt="entrega">Ver el recorrido de la entrega</button><button type="button" data-mpv="${p.id}" data-mpt="chat">Escribirle al comprador</button>` : ""}
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Abrir en Google Maps</a><button type="button" data-copiar="${esc(dir)}">Copiar domicilio</button></div>
+      ${l.length > 1 ? `<div class="mp-otra">Entrega ${(E.idx % l.length) + 1} de ${l.length} en este domicilio · <button type="button" data-mpsig>Ver la siguiente ›</button></div>` : ""}`; };
+  const abrirMenu = () => { const l = visibles().filter((p) => clave(p) === E.sel); if (!l.length || !E.mapa) return; const ll = [l[0].lat, l[0].lng];
+    quitarLinea();
+    if (E.deposito) E.linea = E.L.polyline([[E.deposito.lat, E.deposito.lng], ll], { className: "mp-linea", weight: 2.5, dashArray: "6 9", interactive: false }).addTo(E.mapa);
+    E.L.popup({ className: "mp-pop", maxWidth: 290, minWidth: 240, offset: [0, -8], autoPanPaddingTopLeft: [12, q("#mpFil").offsetHeight + 18], autoPanPaddingBottomRight: [12, 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa); };
+  const elegir = (k) => { E.sel = k; E.idx = 0; pintar(); const l = visibles().filter((p) => clave(p) === k); if (!l.length) return;
+    const ll = [l[0].lat, l[0].lng], z = Math.max(E.mapa.getZoom(), 14);
+    E.mapa.closePopup();
+    if (quieto) { E.mapa.setView(ll, z); abrirMenu(); } else { E.mapa.once("moveend", abrirMenu); E.mapa.flyTo(ll, z, { duration: 0.7 }); } };
   const pintar = () => {
-    const P = E.puntos, n = (k) => P.filter((p) => k === "todas" || p.sit === k).length;
-    q("#mpFil").innerHTML = [["todas", "Todas"], ...Object.entries(MAPA_SIT)].map(([k, t]) => `<button type="button" data-mpf="${k}" aria-pressed="${E.fil === k}">${k === "todas" ? "" : `<i class="mp-c ${k}"></i>`}${esc(t)} · ${n(k)}</button>`).join("");
-    q("#mpFil").querySelectorAll("[data-mpf]").forEach((b) => b.onclick = () => { E.fil = b.dataset.mpf; E.sel = null; E.encuadrado = false; pintar(); });
-    const sin = P.filter((p) => !p.lat || !p.lng).length;
-    q("#mpTot").innerHTML = `<span><b>${num(P.length)}</b> ${P.length === 1 ? "entrega a tu cargo" : "entregas a tu cargo"}</span><span><b>${num(n("dem"))}</b> ${n("dem") === 1 ? "demorada" : "demoradas"}</span><span><b>${num(n("rep"))}</b> en reparto ahora</span>${sin ? `<span>${num(sin)} sin ubicar en el mapa (MercadoLibre no dio las coordenadas)</span>` : ""}`;
-    // puntos: uno por domicilio; si hay varias entregas en el mismo, lleva el número
-    if (E.mapa) {
-      E.capa.clearLayers();
-      const vis = P.filter((p) => p.lat && p.lng && (E.fil === "todas" || p.sit === E.fil)), porLugar = new Map();
-      for (const p of vis) { const k = clave(p); porLugar.set(k, [...(porLugar.get(k) ?? []), p]); }
-      const peor = (l) => ["dem", "rpg", "rep", "salir"].find((k) => l.some((p) => p.sit === k));
-      for (const [k, l] of porLugar) {
-        const m = E.L.marker([l[0].lat, l[0].lng], { icon: E.L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<span class="mp-pt ${peor(l)}${E.sel === k ? " sel" : ""}">${l.length > 1 ? l.length : ""}</span>` }), keyboard: true, title: l.map((p) => p.titulo).join(" · ") });
-        m.on("click", () => { E.sel = k; pintar(); }); m.addTo(E.capa);
-      }
-      if (E.deposito) E.L.marker([E.deposito.lat, E.deposito.lng], { interactive: false, icon: E.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<span class="mp-dep" title="Tu depósito"></span>` }) }).addTo(E.capa);
-      // Encuadre: todas las entregas a la vista y lo más cerca que se pueda (el depósito no cuenta para el encuadre)
-      if (!E.encuadrado && (vis.length || E.deposito)) { E.encuadrado = true;
-        if (vis.length) E.mapa.fitBounds(vis.map((p) => [p.lat, p.lng]), { padding: [26, 26], maxZoom: 17, animate: !!E.yaAbierto });
-        else E.mapa.setView([E.deposito.lat, E.deposito.lng], 13);
-        E.yaAbierto = true; }
+    const P = E.puntos, nSit = (k) => P.filter((p) => pasaTipo(p) && (k === "todas" || p.sit === k)).length, nTipo = (t) => P.filter((p) => pasaSit(p) && p.tipo === t).length;
+    const fSit = [["todas", "Todas"], ...Object.entries(MAPA_SIT)].map(([k, t]) => `<button type="button" data-mpf="${k}" aria-pressed="${E.fil === k}">${k === "todas" ? "" : `<i class="mp-c ${k}"></i>`}${esc(t)} · ${nSit(k)}</button>`).join("");
+    const fTip = ["Flex", "Turbo"].map((t) => `<button type="button" data-mpt2="${t}" aria-pressed="${E.tipos.has(t)}">${t} · ${nTipo(t)}</button>`).join("");
+    const izq = q("#mpFil .mp-fg")?.scrollLeft ?? 0;
+    q("#mpFil").innerHTML = `<div class="mp-fg">${fSit}</div><span class="mp-sep" aria-hidden="true"></span><div class="mp-fg" role="group" aria-label="Tipo de envío">${fTip}</div>`; q("#mpFil .mp-fg").scrollLeft = izq;
+    q("#mpFil").querySelectorAll("[data-mpf]").forEach((b) => b.onclick = () => { E.fil = b.dataset.mpf; E.sel = null; E.encuadrado = false; E.mapa?.closePopup(); pintar(); });
+    q("#mpFil").querySelectorAll("[data-mpt2]").forEach((b) => b.onclick = () => { const t = b.dataset.mpt2; E.tipos.has(t) ? E.tipos.delete(t) : E.tipos.add(t); if (E.tipos.size === 2) E.tipos.clear(); E.sel = null; E.encuadrado = false; E.mapa?.closePopup(); pintar(); });
+    const vis = visibles(), sin = P.filter((p) => (!p.lat || !p.lng) && pasaTipo(p) && pasaSit(p)).length, nd = vis.filter((p) => p.sit === "dem").length, nr = vis.filter((p) => p.sit === "rep").length;
+    q("#mpTot").innerHTML = `<span><b>${num(vis.length)}</b> ${vis.length === 1 ? "entrega" : "entregas"}</span><span><b>${num(nd)}</b> ${nd === 1 ? "demorada" : "demoradas"}</span><span><b>${num(nr)}</b> en reparto</span>${sin ? `<span>${num(sin)} sin ubicar</span>` : ""}${P.length ? "" : `<span>No hay entregas a tu cargo pendientes</span>`}<button type="button" class="mp-actm" id="mpActM">Actualizar</button>`;
+    q("#mpActM").onclick = actualizar;
+    if (!E.mapa) return;
+    // Un punto por domicilio; si hay varias entregas en el mismo, lleva el número. Los puntos se conservan entre
+    // actualizaciones para que el cambio de color se vea como una transición.
+    const porLugar = new Map(); for (const p of vis) { const k = clave(p); porLugar.set(k, [...(porLugar.get(k) ?? []), p]); }
+    const peor = (l) => ["dem", "rpg", "rep", "salir"].find((k) => l.some((p) => p.sit === k));
+    for (const [k, m] of E.marc) if (!porLugar.has(k)) { m.remove(); E.marc.delete(k); }
+    let n = 0;
+    for (const [k, l] of porLugar) {
+      const cls = `mp-pt ${peor(l)}${E.sel === k ? " sel" : ""}`, txt = l.length > 1 ? String(l.length) : "", tit = l.map((p) => p.titulo).join(" · ");
+      const ya = E.marc.get(k), el = ya?.getElement()?.firstElementChild;
+      if (el) { el.className = cls; el.textContent = txt; ya.getElement().title = tit; continue; }
+      const m = E.L.marker([l[0].lat, l[0].lng], { icon: E.L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<span class="${cls}${E.primera && !quieto ? " cae" : ""}" style="animation-delay:${Math.min(n * 35, 1200)}ms">${txt}</span>` }), keyboard: true, title: tit });
+      m.on("click", () => elegir(k)); m.addTo(E.mapa); E.marc.set(k, m); n++;
     }
-    const l = E.sel ? P.filter((p) => p.lat && p.lng && clave(p) === E.sel && (E.fil === "todas" || p.sit === E.fil)) : [];
-    q("#mpFicha").innerHTML = !l.length ? `<p class="mut" style="margin:0">${P.length ? "Tocá un punto del mapa para ver la entrega." : "No hay entregas a tu cargo pendientes."}</p>`
-      : `${l.length > 1 ? `<p class="peq mut" style="margin:0 0 8px">${l.length} entregas en este domicilio</p>` : ""}${l.map((p) => `<div class="mp-en"><span class="mp-est"><i class="mp-c ${p.sit}"></i>${esc(MAPA_SIT[p.sit])} · ${esc(p.tipo)}</span>
-          <b>${esc(p.titulo ?? "Venta")}</b><span class="mut peq">${[p.comprador, cuando(p), p.venta ? `Venta #${p.venta}` : ""].filter(Boolean).map(esc).join(" · ")}</span>
-          <span class="mp-dir">${esc([p.direccion, p.zona, p.cp ? `CP ${p.cp}` : ""].filter(Boolean).join(" · "))}${p.referencia ? `<span class="mut peq" style="display:block">${esc(p.referencia)}</span>` : ""}</span>
-          <span class="mp-acc">${modsActuales().has("mensajes") ? `<button type="button" class="btn chico" data-mpv="${p.id}">Abrir la venta</button>` : ""}<a class="btn lin chico" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Abrir en Google Maps</a><button type="button" class="btn lin chico" data-copiar="${esc([p.direccion, p.zona].filter(Boolean).join(", "))}">Copiar domicilio</button></span></div>`).join("")}`;
-    q("#mpFicha").querySelectorAll("[data-mpv]").forEach((b) => b.onclick = () => { const id = Number(b.dataset.mpv); try { E.mapa?.remove(); } catch { /* ya no está */ } S.msjId = id; S.msjBus = ""; ir("mensajes"); });
+    E.primera = false;
+    if (E.deposito && !E.dep) E.dep = E.L.marker([E.deposito.lat, E.deposito.lng], { interactive: false, icon: E.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: `<span class="mp-dep" title="Tu depósito"></span>` }) }).addTo(E.mapa);
+    // Encuadre: todas las entregas a la vista y lo más cerca que se pueda (el depósito no cuenta para el encuadre)
+    if (!E.encuadrado && (vis.length || E.deposito)) { E.encuadrado = true;
+      if (vis.length) E.mapa.fitBounds(vis.map((p) => [p.lat, p.lng]), { paddingTopLeft: [26, q("#mpFil").offsetHeight + 28], paddingBottomRight: [26, q("#mpTot").offsetHeight + 40], maxZoom: 17, animate: !!E.yaAbierto && !quieto });
+      else E.mapa.setView([E.deposito.lat, E.deposito.lng], 13);
+      E.yaAbierto = true; }
   };
   const cargar = async () => {
     const r = await api("entregas_mapa", { cliente_id: emp }).catch((e) => ({ error: e.message }));
     if (!v.isConnected) return;
-    if (r.error) { q("#mpFicha").innerHTML = `<p class="mut" style="margin:0">No se pudieron traer las entregas: ${esc(r.error)}</p>`; return; }
-    E.puntos = (r.puntos ?? []).map((p) => ({ ...p, sit: mapaSit(p) })); E.deposito = r.deposito ?? null; E.encuadrado = false;
+    if (r.error) { q("#mpTot").innerHTML = `<span>No se pudieron traer las entregas: ${esc(r.error)}</span>`; return; }
+    E.puntos = (r.puntos ?? []).map((p) => ({ ...p, sit: mapaSit(p) })); E.deposito = r.deposito?.lat ? r.deposito : null;
+    if (!E.yaAbierto) E.encuadrado = false;
     pintar();
   };
-  q("#mpAct").onclick = async (ev) => { ev.currentTarget.disabled = true; await cargar(); if (v.isConnected) q("#mpAct").disabled = false; };
+  async function actualizar() { if (E.cargando) return; E.cargando = true; const bs = [$("#mpAct"), q("#mpActM")].filter(Boolean); bs.forEach((b) => b.disabled = true);
+    await cargar(); E.cargando = false; [$("#mpAct"), q("#mpActM")].forEach((b) => { if (b?.isConnected) b.disabled = false; }); }
+  if ($("#mpAct")) $("#mpAct").onclick = actualizar;
   const [L] = await Promise.all([leafletLib().catch(() => null), cargar()]);
   if (!v.isConnected) return;
-  if (!L) { q("#mpMapa").innerHTML = `<p class="mut" style="padding:18px;margin:0">No se pudo cargar el mapa. Revisá la conexión y probá de nuevo.</p>`; return; }
-  q("#mpMapa").innerHTML = ""; E.L = L;
-  E.mapa = L.map(q("#mpMapa"), { zoomControl: true, attributionControl: true }).setView([-34.61, -58.44], 11);
+  if (!L) { q("#mpMapa").innerHTML = `<p class="mut" style="padding:70px 18px 18px;margin:0">No se pudo cargar el mapa. Revisá la conexión y probá de nuevo.</p>`; return; }
+  q("#mpMapa").innerHTML = ""; E.L = L; ajustar();
+  E.mapa = L.map(q("#mpMapa"), { zoomControl: false, attributionControl: true }).setView([-34.61, -58.44], 11);
+  L.control.zoom({ position: "bottomright" }).addTo(E.mapa);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(E.mapa);
-  E.capa = L.layerGroup().addTo(E.mapa);
-  setTimeout(() => { try { E.mapa.invalidateSize(); } catch { /* cerrado */ } pintar(); }, 250);
+  E.mapa.on("popupclose", () => { quitarLinea(); if (E.sel) { E.sel = null; pintar(); } });
+  E.mapa.on("popupopen", (ev) => { const c = ev.popup.getElement(); if (!c) return;
+    c.querySelectorAll("[data-mpv]").forEach((b) => b.onclick = () => { const id = Number(b.dataset.mpv); if (b.dataset.mpt) { S.convTab = S.convTab ?? {}; S.convTab[id] = b.dataset.mpt; } try { E.mapa.remove(); } catch { /* ya no está */ } S.msjId = id; S.msjBus = ""; ir("mensajes"); });
+    const sig = c.querySelector("[data-mpsig]"); if (sig) sig.onclick = () => { E.idx++; const k = E.sel; E.sel = null; E.mapa.closePopup(); E.sel = k; pintar(); abrirMenu(); }; });
+  setTimeout(() => { ajustar(); pintar(); }, 250);
 }
 
 VISTAS.flex_dev = async (entrada = false) => {
