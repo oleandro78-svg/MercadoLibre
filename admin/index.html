@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291635";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612291639";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1594,6 +1594,7 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-pop .leaflet-popup-content{margin:0;padding:12px 12px 6px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.35;display:flex;flex-direction:column;gap:1px}
 .leaflet-container .mp-pop a.leaflet-popup-close-button{color:var(--piz);font:400 24px/34px system-ui,sans-serif;width:34px;height:34px;top:2px;right:2px}
 .mp-est{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.mp-inf{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mp-aba .leaflet-popup-tip-container{top:-19px;bottom:auto;margin-top:0;transform:rotate(180deg)}
 .mp-pop .leaflet-popup-scrolled{border:0}
 .mp-pop2 .leaflet-popup-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;padding-bottom:10px}
 .mp-pop2 .mp-ops{margin:0 -12px -10px 0;border-top:0;border-left:1px solid var(--linea)}.mp-pop2 .mp-ops button,.mp-pop2 .mp-ops a{padding:7px 14px}
@@ -2580,7 +2581,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612291635"></script>
+<script src="../chatbot/skins/skins.js?v=202612291639"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16497,7 +16498,10 @@ async function mapaEntregas(emp, v) {
     const pm = l[E.idx % l.length], dp = E.depositos.find((d) => d.nodo && d.nodo === pm.nodo) ?? (E.depositos.length === 1 ? E.depositos[0] : null);
     if (dp) E.linea = E.L.polyline([[dp.lat, dp.lng], ll], { className: "mp-linea", weight: 2.5, dashArray: "6 9", interactive: false }).addTo(E.mapa);
     const ac = v.clientWidth > v.clientHeight && v.clientHeight < 540;
-    E.L.popup({ className: ac ? "mp-pop mp-pop2" : "mp-pop", maxWidth: ac ? Math.min(560, v.clientWidth - 40) : 290, minWidth: ac ? Math.min(500, v.clientWidth - 40) : 240, maxHeight: Math.max(160, v.clientHeight - q("#mpFil").offsetHeight - 60), offset: [0, -8], autoPanPaddingTopLeft: [12, q("#mpFil").offsetHeight + 18], autoPanPaddingBottomRight: [12, 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa); };
+    // El menú se abre del lado contrario al depósito, para no tapar la línea: depósito arriba → menú abajo
+    const abajo = !!dp && dp.lat > ll[0];
+    const pop = E.L.popup({ className: `mp-pop${ac ? " mp-pop2" : ""}${abajo ? " mp-aba" : ""}`, maxWidth: ac ? Math.min(560, v.clientWidth - 40) : 290, minWidth: ac ? Math.min(500, v.clientWidth - 40) : 240, maxHeight: Math.max(160, v.clientHeight - q("#mpFil").offsetHeight - 60), offset: [0, -8], autoPanPaddingTopLeft: [12, q("#mpFil").offsetHeight + 18], autoPanPaddingBottomRight: [12, abajo ? q("#mpTot").offsetHeight + 34 : 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa);
+    if (abajo) { const el = pop.getElement(); if (el) { pop.options.offset = [0, el.offsetHeight + 48]; pop.update(); } } };
   const elegir = (k) => { E.sel = null; E.mapa.closePopup(); E.sel = k; E.idx = 0; pintar(); const l = visibles().filter((p) => clave(p) === k); if (!l.length) return;
     const ll = [l[0].lat, l[0].lng], z = Math.max(E.mapa.getZoom(), 14);
     if (quieto) { E.mapa.setView(ll, z); abrirMenu(); } else { E.mapa.once("moveend", abrirMenu); E.mapa.flyTo(ll, z, { duration: 0.7 }); } };
