@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301849";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301900";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1241,6 +1241,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .chat-cab .t-nv{display:none}
 @media (min-width:961px){.chat-cab{flex-wrap:nowrap}.chat-cab .venta-cab{display:none}.chat-cab .t{flex:1 1 auto}.chat-cab .acc-cab{flex-wrap:nowrap;flex:none}}
 .acc-cab{margin-left:auto}
+.chat-cab2{display:flex;align-items:center;gap:10px 12px;padding:0 22px 12px;background:var(--sup);border-bottom:1px solid var(--linea)}
 .m-chat .estado{margin:12px 22px 0;border-radius:var(--r-m);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .m-chat .estado>span{flex:1;min-width:0}.aviso-x{all:unset;cursor:pointer;flex:none;width:24px;height:24px;margin:-2px -4px -2px 0;border-radius:6px;display:grid;place-items:center;font-size:20px;line-height:1;color:inherit;opacity:.7}.aviso-x:hover,.aviso-x:focus-visible{opacity:1;background:rgba(0,0,0,.06)}.aviso-x:focus-visible{outline:2px solid var(--cielo)}
 .m-chat .estado svg{flex:none;margin-top:2px}
@@ -1698,7 +1699,12 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
   /* Con una venta abierta no va la franja de arriba (Menú, avisos, ayuda, foto): ahí no aporta y quita lugar */
   body:has(.msj.ver-chat) .barra-movil{display:none}
   .msj.ver-chat,.msj.ver-chat .m-chat{min-height:100dvh}
-  body:has(.msj.ver-chat) .chat-alertas{top:0}
+  /* Al deslizar quedan fijos la flecha con el comprador y el número de venta, y las solapas. El renglón de «Pagó» se va y vuelve al subir */
+  .msj .chat-cab:has(+.chat-cab2){position:sticky;top:0;z-index:22;flex-wrap:nowrap;border-bottom:0;padding-bottom:8px}
+  .chat-cab2{padding:0 14px 10px}.chat-cab2 .venta-cab{flex:1 1 auto;min-width:0}.chat-cab2 .acc-cab{flex:0 0 auto;flex-wrap:nowrap;gap:2px;margin-left:0}.chat-cab2 .acc-i{min-width:46px;font-size:11px}
+  .msj .chat-cab2~.c-tabs{position:sticky;top:var(--cab-alto,72px);z-index:21}
+  body:has(.msj.ver-chat) .chat-alertas{top:calc(var(--cab-alto,72px) + var(--tabs-alto,42px))}
+  html:has(.msj.ver-chat){scroll-padding-top:calc(var(--cab-alto,72px) + 50px)}
   .chat-cab .t-nv{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--piz);margin-top:2px;white-space:nowrap}
   .chat-cab .t-nv b{display:inline;color:var(--tinta);font-weight:500;font-variant-numeric:tabular-nums}
   .chat-cab .t-nv .cp-b{display:inline-flex;margin-left:4px;vertical-align:0;position:relative}.chat-cab .t-nv .cp-b::after{content:"";position:absolute;inset:-9px}
@@ -2626,7 +2632,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612301849"></script>
+<script src="skins/skins.js?v=202612301900"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12040,6 +12046,7 @@ function pintarChat(d) {
   $("#mChat").innerHTML = `
     <div class="chat-cab">${S.msjDesde?.id === c.id ? `<button class="btn lin chico m-atras m-atras-rec" type="button" aria-label="Volver a ${DESDE_TXT[S.msjDesde.de] ?? "Reclamos"}">${ICONO_M.atras}<span>${DESDE_TXT[S.msjDesde.de] ?? "Reclamos"}</span></button>` : movil ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver a la lista">${ICONO_M.atras}</button>` : ""}
       ${foto(c.item_thumbnail)}<div class="t"><b>${esc(nombreComp(c))}</b><span class="mut peq">${esc(c.item_titulo ?? "")}</span>${nroVentaCab(c)}</div>
+      ${movil ? `</div><div class="chat-cab2">` : ""}
       <div class="venta-cab"><b>${pagoTxt(c)}</b><span class="peq">${c.envio_logistica ? tipoEnvio(c) : esc(c.envio_id ? "Envío" : "Sin envío")}${recibida(c) ? `: recibido el ${esc(diaMes(recibida(c)))}` : c.envio_estado ? `: ${esc(estadoEnvioTxt(cEnv))}` : ""}${env.estimada && c.envio_estado !== "delivered" && c.envio_estado !== "cancelled" ? ` · ${envioDemorado(cEnv) ? esc(etqLlega(cEnv)) : `llega ${fechaCorta(env.estimada)}`}` : ""}</span></div>
       <div class="n acc-cab">
         <button type="button" class="acc-i ${c.urgente ? "on urg" : ""}" id="mUrg" aria-pressed="${!!c.urgente}" title="${esc(c.urgente ? `${c.urgente_motivo || "Urgente"}. Tocá para quitarlo` : "Marcar urgente")}">${ICO_ACC.urg}<span>Urgente</span></button>
@@ -12069,6 +12076,8 @@ function pintarChat(d) {
     ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
   colorBarraSistema();
+  // Celular: al deslizar quedan fijos el comprador y las solapas; cada uno se apoya debajo del anterior, según su alto real
+  if (movil) { const mc = $("#mChat"), cc = mc.querySelector(".chat-cab"), ct = mc.querySelector(".c-tabs"), pone = () => { mc.style.setProperty("--cab-alto", `${cc.offsetHeight}px`); mc.style.setProperty("--tabs-alto", `${ct?.offsetHeight ?? 0}px`); }; pone(); try { const ro = new ResizeObserver(pone); ro.observe(cc); if (ct) ro.observe(ct); } catch { /* queda la medida inicial */ } }
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
   const bur = $("#mBur"); bur.scrollTop = bur.scrollHeight;
   escucharInfoMensajes(bur);
