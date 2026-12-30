@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301900";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301916";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2632,7 +2632,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612301900"></script>
+<script src="skins/skins.js?v=202612301916"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -4105,7 +4105,31 @@ function pasoHist() {
 }
 const hayEncima = () => !!document.querySelector(".velo, #fnVisor, #riel.abierto, #nhPanel");
 // Botones «‹» de una pantalla interna: si se llegó con un paso del historial, se vuelve por el historial
-function volverSub(sino) { const l = S.pila.at(-1); if (l?.auto && l.tab === S.tab && history.state?.nav) history.back(); else sino(); }
+// Se vuelve en el momento (sin esperar a que el navegador avise) y el paso del historial se descarta por detrás.
+function volverYa() { if (S.ignorarPop || S.volviendo) return; volverLugar(); S.ignorarPop = S.volviendo = true; setTimeout(() => { S.ignorarPop = S.volviendo = false; }, 1500); history.back(); }
+function volverSub(sino) { if (S.volviendo) return; const l = S.pila.at(-1); if (l?.auto && l.tab === S.tab && history.state?.nav) volverYa(); else sino(); }
+// LISTA VIVA. Al abrir un elemento desde una lista (un reclamo, una devolución), la lista ya armada se aparta entera, con
+// sus filtros, su búsqueda y su posición. Al volver se pone de nuevo tal cual, sin pedirla ni armarla otra vez. Si mientras
+// tanto cambió algo (un aviso en vivo o algo que hizo la persona), se actualiza por detrás, como con cualquier aviso.
+// Vale el mismo tiempo que una lista «fresca» (ajuste de Listas) y solo para volver a esa misma lista.
+function vivaGuardar(tab, datos, porIr) {
+  const m = $("#main"); if (!m?.firstChild) return;
+  const f = document.createDocumentFragment(), v = { tab, ...datos, f, y: window.scrollY, cls: m.className, oc: m.onclick, och: m.onchange, at: Date.now(), nueva: !!porIr };
+  while (m.firstChild) f.appendChild(m.firstChild);
+  S.viva = v;
+}
+function vivaPoner(t) {
+  const v = S.viva; if (!v) return false;
+  if (v.nueva) { v.nueva = false; return false; }   // es el paso que abre el elemento: la lista queda apartada
+  S.viva = null;
+  const max = Number(S.yo?.lista_fresca_min ?? 10) * 60000;
+  if (t !== v.tab || S.devId || S.pvRec || S.pvTab !== v.pv || empRec() !== v.emp || (max > 0 && Date.now() - v.at > max) || !v.f.firstChild) return false;
+  const m = $("#main"); m.textContent = ""; m.appendChild(v.f); m.className = v.cls; m.onclick = v.oc; m.onchange = v.och; S.entrada = false;
+  window.scrollTo(0, v.y);
+  const cambio = !(max > 0) || !RT.ok || FRESCO.corte >= v.at || (v.temas ?? []).some((x) => (FRESCO.nov[x] ?? 0) >= v.at);
+  if (cambio) setTimeout(() => { if (S.tab === t && !S.devId && !S.pvRec && S.pvTab === v.pv) { FRESCO.suave = true; VISTAS[t](); } }, 0);
+  return true;
+}
 function pintarVolver() {
   const b = $("#volverNav"); if (!b) return;
   const l = [...S.pila].reverse().find((x) => !x.auto);
@@ -4128,6 +4152,8 @@ function volverLugar() {
     requestAnimationFrame(() => requestAnimationFrame(() => medirTiempo("salir_venta", { visible: Date.now() - t0, por: "atras", ...(S.popInfo ?? {}), abierta_hace: S.convAbiertaAt ? Date.now() - S.convAbiertaAt : null })));
     return;
   }
+  // Chat del equipo, igual: la lista ya está armada debajo de la conversación
+  if (l.tab === "chat" && S.tab === "chat" && !l.chatId && (S.chatId || S.chatCitas) && $(".cht") && $("#chLista")) { volverChats0(); pintarVolver(); return; }
   const t1 = Date.now(), deVenta = S.tab === "mensajes" && !!S.msjId;
   S.msjId = l.msjId; S.devId = l.devId; S.pvRec = l.pvRec ?? null; S.chatId = l.chatId; // ir() los conserva si se vuelve a esa misma pantalla
   S.navInterno = true; try { ir(l.tab); } finally { S.navInterno = false; }
@@ -4144,7 +4170,7 @@ const TAREAS = []; try { new PerformanceObserver((l) => { for (const x of l.getE
 const ocupadaAntes = (ms = 1500) => { const a = performance.now(), l = TAREAS.filter((x) => a - x.fin < ms); return { tareas: l.length, mayor: Math.max(0, ...l.map((x) => x.dur)), suma: l.reduce((t, x) => t + x.dur, 0), ultima_hace: l.length ? Math.round(a - l.at(-1).fin) : null }; };
 addEventListener("popstate", (e) => {
   S.popInfo = { entrega: Math.round(performance.now() - e.timeStamp), ...ocupadaAntes() };
-  if (S.ignorarPop) { S.ignorarPop = false; return; }
+  if (S.ignorarPop) { S.ignorarPop = S.volviendo = false; return; }
   if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); if ($("#nhPanel")) nhCerrar(); $("#riel")?.classList.remove("abierto"); return; }
   if (S.pila.length) { volverLugar(); return; }
   if (e.state?.base) {
@@ -4198,6 +4224,7 @@ function ir(t) {
   const secciones = !(S.rol === "admin" && !S.soporte);
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", t === "no_incluido" ? b.dataset.mod === S.noMod && b.dataset.t === "no_incluido" : b.dataset.t === t || (secciones && b.dataset.t === seccionDe(t))));
   pintarSubNav(); marcarBarraInf();
+  { const t0 = Date.now(), viva = vivaPoner(t); if (viva) { requestAnimationFrame(() => requestAnimationFrame(() => medirTiempo("volver_lista", { visible: Date.now() - t0, a: t, parte: S.pvTab ?? null }))); return; } }
   $("#main").innerHTML = cargandoPantalla(); window.scrollTo(0, 0);
   VISTAS[t]();
 }
@@ -15189,7 +15216,9 @@ async function vistaReclamos(entrada = false) {
   enlazarBusMod("reclamos", emp, mostrar, "Reclamos");
   enlazarPvTabs();
   $("#rcFil").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; S.rcFil = b.dataset.f; $("#rcFil").querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); ponerBus("reclamos", ""); mostrar(""); };
-  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; const id = Number(b.dataset.conv); if (ventaDesdeReclamos(id)) return; pasoAtras(); S.pvRec = id; detalleReclamoPV(id); };
+  $("#main .rc-lista").onclick = (e) => { const b = e.target.closest("[data-conv]"); if (!b) return; const id = Number(b.dataset.conv); const ap = { pv: "reclamos", emp, temas: ["reclamo", "devoluciones"] };
+    if (modsActuales().has("mensajes")) { vivaGuardar("devoluciones", ap, true); ventaDesdeReclamos(id); return; }
+    pasoAtras(); vivaGuardar("devoluciones", ap, false); S.pvRec = id; detalleReclamoPV(id); };
   escucharClientes(() => { if (S.pvTab === "reclamos") vistaReclamos(); });
 }
 // A quién espera un reclamo abierto (según MercadoLibre)
@@ -15211,7 +15240,7 @@ function volverAReclamos() {
   if (S.msjDesde?.de === "recuperar") { const cl = S.msjDesde.claim; S.msjDesde = null; S.msjId = null; S.opTab = "recuperar"; S.opAbrirRec = cl ? String(cl) : null; ir("oportunidades"); return; }
   S.msjDesde = null;
   const l = S.pila.at(-1);
-  if (l?.auto && l.tab === "devoluciones" && !l.devId && history.state?.nav) { S.pvTab = "reclamos"; history.back(); return; }
+  if (l?.auto && l.tab === "devoluciones" && !l.devId && history.state?.nav) { S.pvTab = "reclamos"; volverYa(); return; }
   S.msjId = null; S.pvRec = null; S.pvTab = "reclamos"; ir("devoluciones");
 }
 async function detalleReclamoPV(id) {
@@ -15306,7 +15335,7 @@ VISTAS.devoluciones = async () => {
     devFilGuardar(F); VISTAS.devoluciones(); };
   if ($("#recFil")) $("#recFil").onclick = (e) => { const m = e.target.closest("[data-mio]"); if (m) { S.recMio = !S.recMio; VISTAS.devoluciones(); return; } const b = e.target.closest("[data-f]"); if (b) { S.recFil = b.dataset.f; VISTAS.devoluciones(); } };
   $("#main").querySelector(".rec-lista").onclick = async (e) => {
-    const b = e.target.closest("[data-id]"); if (b) { pasoAtras(); S.devId = Number(b.dataset.id); ir("devoluciones"); }
+    const b = e.target.closest("[data-id]"); if (b) { pasoAtras(); vivaGuardar("devoluciones", { pv: S.pvTab, emp, temas: ["devoluciones", "reclamo"] }, true); S.devId = Number(b.dataset.id); ir("devoluciones"); }
   };
 };
 // Filtros extra de la lista de Reclamos: mismos criterios que en Devoluciones (se combinan con el grupo y con el buscador)
