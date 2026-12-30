@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300226";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300238";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1610,6 +1610,9 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-pop .leaflet-popup-content{margin:0;padding:12px 12px 6px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.35;display:flex;flex-direction:column;gap:1px}
 .leaflet-container .mp-pop a.leaflet-popup-close-button{color:var(--piz);font:400 24px/34px system-ui,sans-serif;width:34px;height:34px;top:2px;right:2px}
 .mp-est{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}.mp-inf{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mp-toda .leaflet-popup-content-wrapper{cursor:pointer;transition:background-color .12s}.mp-toda .leaflet-popup-content-wrapper:active{background:color-mix(in srgb,var(--sup) 90%,var(--tinta))}
+.mp-fl{color:var(--mr);font-weight:700}.mp-inf:focus-visible{outline:3px solid var(--mr);outline-offset:4px;border-radius:6px}
+.mp-pop .cp-b{position:relative}.mp-pop .cp-b::after{content:"";position:absolute;inset:-9px}
 .mp-aba .leaflet-popup-tip-container{top:-19px;bottom:auto;margin-top:0;transform:rotate(180deg)}
 .mp-pop .leaflet-popup-scrolled{border:0}
 .mp-pop2 .leaflet-popup-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;padding-bottom:10px}
@@ -2597,7 +2600,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612300226"></script>
+<script src="skins/skins.js?v=202612300238"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16548,23 +16551,21 @@ async function mapaEntregas(emp, v) {
     // Distancia en línea recta entre la entrega y el depósito del que sale
     const dpm = depositoDe(p), mts = dpm && E.mapa ? E.mapa.distance([dpm.lat, dpm.lng], [p.lat, p.lng]) : null;
     const dist = mts === null ? "" : mts < 1000 ? `${Math.round(mts / 10) * 10} m` : `${(mts / 1000).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
-    return `<div class="mp-inf"><span class="mp-est"><i class="mp-c ${p.sit}"></i>${esc(MAPA_SIT[p.sit])} · ${esc(p.tipo)}${dist ? `<span class="mp-km" title="Distancia en línea recta al depósito">${dist}</span>` : ""}</span><b class="mp-tt">${esc(p.titulo ?? "Venta")}</b>
+    const abre = modsActuales().has("mensajes");
+    return `<div class="mp-inf"${abre ? ` data-mpv="${p.id}" role="link" tabindex="0" aria-label="Abrir la venta ${esc(String(p.venta ?? ""))}"` : ""}><span class="mp-est"><i class="mp-c ${p.sit}"></i>${esc(MAPA_SIT[p.sit])} · ${esc(p.tipo)}${dist ? `<span class="mp-km" title="Distancia en línea recta al depósito">${dist}</span>` : ""}</span><b class="mp-tt">${esc(p.titulo ?? "Venta")}${abre ? ` <span class="mp-fl" aria-hidden="true">›</span>` : ""}</b>
       ${p.venta ? `<span class="mp-vta"><i>Venta</i><b>${esc(String(p.venta))}</b>${etqCopiar(String(p.venta))}</span>` : ""}
       <div class="mp-dat">${p.comprador ? `<span class="mp-f per">${IC.per}<b>${esc(p.comprador)}</b></span>` : ""}
         ${cu ? `<span class="mp-f"><span class="mp-cu ${p.sit}">${IC.rel}${esc(cu)}</span></span>` : ""}
         <span class="mp-f dir">${IC.pin}<span>${esc(p.direccion ?? "Sin domicilio")}${dir ? etqCopiar(dir) : ""}${p.zona || p.cp ? `<small>${esc([p.zona, p.cp ? `CP ${p.cp}` : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></span></div></div>
-      <div class="mp-ops">${modsActuales().has("mensajes") ? `<button type="button" data-mpv="${p.id}">Abrir la venta</button><button type="button" data-mpv="${p.id}" data-mpt="entrega">Historial de entrega</button><button type="button" data-mpv="${p.id}" data-mpt="chat">Escribirle al comprador</button>` : ""}
-        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}">Abrir en Google Maps</a></div>
       ${l.length > 1 ? `<div class="mp-otra">Entrega ${(E.idx % l.length) + 1} de ${l.length} en este domicilio · <button type="button" data-mpsig>Ver la siguiente ›</button></div>` : ""}`; };
   const abrirMenu = () => { const l = visibles().filter((p) => clave(p) === E.sel); if (!l.length || !E.mapa) return; const ll = [l[0].lat, l[0].lng];
     quitarLinea();
     // La línea sale del depósito de esa venta (MercadoLibre lo informa en cada envío); con un solo depósito, de ese
     const pm = l[E.idx % l.length], dp = depositoDe(pm);
     if (dp) E.linea = E.L.polyline([[dp.lat, dp.lng], ll], { className: "mp-linea", weight: 2.5, dashArray: "6 9", interactive: false }).addTo(E.mapa);
-    const ac = v.clientWidth > v.clientHeight && v.clientHeight < 540;
-    // El menú se abre del lado contrario al depósito, para no tapar la línea: depósito arriba → menú abajo
+    // La ficha se abre del lado contrario al depósito, para no tapar la línea: depósito arriba → ficha abajo
     const abajo = !!dp && dp.lat > ll[0];
-    const pop = E.L.popup({ className: `mp-pop${ac ? " mp-pop2" : ""}${abajo ? " mp-aba" : ""}`, maxWidth: ac ? Math.min(560, v.clientWidth - 40) : 290, minWidth: ac ? Math.min(500, v.clientWidth - 40) : 240, maxHeight: Math.max(160, v.clientHeight - margenBarra() - 50), offset: [0, -8], autoPanPaddingTopLeft: [12, margenBarra() - 8], autoPanPaddingBottomRight: [12, abajo ? q("#mpTot").offsetHeight + 34 : 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa);
+    const pop = E.L.popup({ className: `mp-pop mp-toda${abajo ? " mp-aba" : ""}`, maxWidth: 290, minWidth: 240, maxHeight: Math.max(160, v.clientHeight - margenBarra() - 50), offset: [0, -8], autoPanPaddingTopLeft: [12, margenBarra() - 8], autoPanPaddingBottomRight: [12, abajo ? q("#mpTot").offsetHeight + 34 : 30] }).setLatLng(ll).setContent(menu(l)).openOn(E.mapa);
     if (abajo) { const el = pop.getElement(); if (el) { pop.options.offset = [0, el.offsetHeight + 48]; pop.update(); } } };
   const elegir = (k) => { E.sel = null; E.mapa.closePopup(); E.sel = k; E.idx = 0; pintar(); const l = visibles().filter((p) => clave(p) === k); if (!l.length) return;
     const ll = [l[0].lat, l[0].lng], z = Math.max(E.mapa.getZoom(), 14);
@@ -16652,10 +16653,13 @@ async function mapaEntregas(emp, v) {
   // Los botones del menú se atienden desde el recuadro del menú, no botón por botón: el mapa vuelve a dibujar el
   // contenido al acomodarlo (por ejemplo cuando se abre hacia abajo) y los botones nuevos quedarían sin respuesta.
   E.mapa.on("popupopen", (ev) => { const c = ev.popup.getElement(); if (!c || c.dataset.mpOk) return; c.dataset.mpOk = "1";
+    c.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-mpv]")) { e.preventDefault(); e.target.click(); } });
     c.addEventListener("click", (e) => {
       if (e.target.closest("[data-mpsig]")) { E.idx++; const k = E.sel; E.sel = null; E.mapa.closePopup(); E.sel = k; pintar(); abrirMenu(); return; }
-      const b = e.target.closest("[data-mpv]"); if (!b) return;
-      const id = Number(b.dataset.mpv); if (b.dataset.mpt) { S.convTab = S.convTab ?? {}; S.convTab[id] = b.dataset.mpt; }
+      // Toda la ficha abre la venta, salvo los íconos de copiar, la ✕ y «Ver la siguiente»
+      if (e.target.closest("[data-copiar], .leaflet-popup-close-button, .mp-otra")) return;
+      const b = e.target.closest(".leaflet-popup-content-wrapper") && c.querySelector("[data-mpv]"); if (!b) return;
+      const id = Number(b.dataset.mpv);
       // Se recuerda cómo estaba el mapa para volver a la misma vista
       const ce = E.mapa.getCenter(); S.mapaVolver = { emp, pl: E.pl, fil: E.fil, tipos: [...E.tipos], centro: [ce.lat, ce.lng], zoom: E.mapa.getZoom(), sel: E.sel, idx: E.idx };
       E.saliendo = true; try { E.mapa.remove(); } catch { /* ya no está */ } S.msjId = id; S.msjBus = ""; S.msjDesde = { id, de: "mapa" }; ir("mensajes"); }); });
