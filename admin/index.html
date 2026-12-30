@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300336";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300342";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2618,7 +2618,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612300336"></script>
+<script src="../chatbot/skins/skins.js?v=202612300342"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11499,6 +11499,8 @@ async function abrirConv(id) {
   await pedido;
   const ms = Date.now() - t0;
   medirTiempo("abrir_venta", { ms, ...fases });
+  // Se adelanta el pedido de la solapa Factura (solo ventas de MercadoLibre), para que al tocarla ya esté
+  if (d && d.conversacion?.canal !== "tn") setTimeout(() => { if (S.msjId === id) pedirFactura(id).catch(() => {}); }, 300);
   if (S.msjId !== id || S.tab !== "mensajes") { informarError(new Error(`abrirConv cortado: msjId=${S.msjId} tab=${S.tab} (${ms} ms)`), `abrirConv ${id}`); return; }
   if (err || ms > 8000) informarError(new Error(`abrirConv ${err ? `falló: ${err.message}` : "lento"} (${ms} ms)`), `abrirConv ${id}`);
   // Si no se pudo traer o mostrar, se dice y se ofrece reintentar (nunca queda en "Cargando")
@@ -12175,9 +12177,19 @@ async function hojasPdf(bytes, ancho, max = 20) {
   }
   return { hojas: out, total: doc.numPages };
 }
+// Datos de facturación de la venta. Cada pedido consulta a MercadoLibre (tarda), así que se piden apenas se abre la
+// venta y la respuesta queda en la memoria de la sesión unos minutos: al tocar la solapa Factura ya están. No se guardan
+// en el teléfono (son datos fiscales del comprador): viven solo mientras la app está abierta.
+const FAC_MEM = new Map(), FAC_MIN = 5;
+function pedirFactura(id) {
+  const g = FAC_MEM.get(id); if (g && Date.now() - g.at < FAC_MIN * 60_000) return g.p;
+  const p = api("venta_factura", { id }); FAC_MEM.set(id, { p, at: Date.now() }); p.catch(() => { if (FAC_MEM.get(id)?.p === p) FAC_MEM.delete(id); });
+  if (FAC_MEM.size > 30) FAC_MEM.delete(FAC_MEM.keys().next().value);
+  return p;
+}
 async function cargarFactura(id) {
   const caja = $("#cFac"); if (!caja) return;
-  const r = await seguro(() => api("venta_factura", { id }));
+  const r = await seguro(() => pedirFactura(id));
   if (!r || S.msjConv?.conversacion?.id !== id) return;
   caja.dataset.listo = "1";
   const d = r.datos, mon = r.moneda ?? "ARS";
