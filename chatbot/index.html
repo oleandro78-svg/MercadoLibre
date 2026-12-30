@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300313";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300329";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1736,6 +1736,24 @@ h3 .te{font-size:13px;margin-left:4px}
 .fx-ops span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--sup);font-size:13.5px}
 .fx-ops input:checked+span{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}.fx-ops input:focus-visible+span{outline:2px solid var(--cielo)}
 .fx-g select{width:100%}
+/* Filtros en dos pasos: lista de grupos y, al entrar a uno, sus opciones por renglón. Los colores salen de los de cada
+   apariencia (tinta, línea y el color principal), así queda bien en la clara, la oscura, la de WhatsApp y la de Instagram. */
+.fx-dos{gap:0;min-height:min(52vh,420px);align-content:start}
+.fx-lst{display:flex;flex-direction:column}.fx-dos [hidden]{display:none!important}
+.fx-fila{display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:var(--tinta);text-align:left;border:0;border-bottom:1px solid var(--linea);background:transparent;padding:13px 2px;cursor:pointer}
+.fx-fila b{flex:1;font-size:15px;font-weight:600;min-width:0}.fx-fila .v{color:var(--piz);font-size:13.5px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-fila .v.on{color:color-mix(in srgb,var(--pino) 60%,var(--tinta));font-weight:700}.fx-fila i{font-style:normal;color:var(--piz)}
+.fx-fila:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}.fx-fila:focus-visible,.fx-volver:focus-visible{outline:2px solid var(--cielo);outline-offset:-2px}
+.fx-volver{justify-self:start;font:inherit;font-weight:700;border:0;background:transparent;color:color-mix(in srgb,var(--pino) 60%,var(--tinta));cursor:pointer;padding:4px 2px 10px}
+.fx-dos .fx-g legend{display:none}.fx-dos .fx-ops{display:block}.fx-dos .fx-ops label{display:block}
+.fx-dos .fx-ops span{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--linea);border-radius:0;background:transparent;color:var(--tinta);padding:12px 2px;font-size:15px}
+.fx-dos .fx-ops span::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid color-mix(in srgb,var(--piz) 55%,var(--linea))}
+.fx-dos .fx-ops input[type="checkbox"]+span::before{border-radius:5px}
+/* :root y !important porque las apariencias de WhatsApp e Instagram pintan la opción elegida como pastilla llena */
+:root .fx-dos .fx-ops input:checked+span{background:transparent!important;color:var(--tinta)!important;border-color:var(--linea)!important;font-weight:600}
+.fx-dos .fx-ops input:checked+span::before{border-color:var(--pino);background:radial-gradient(var(--pino) 0 45%,transparent 50%)}
+.fx-dos .fx-ops input[type="checkbox"]:checked+span::before{background:var(--pino);box-shadow:inset 0 0 0 3px var(--sup)}
+.fx-dos .fx-ops input:focus-visible+span{outline:2px solid var(--cielo);outline-offset:-2px}
 .fx-pie{display:flex;gap:10px;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}.fx-pie .btn{flex:1;justify-content:center}
 .hilo .h-venta{grid-column:2/-1;font-size:12.5px;color:var(--piz)}
 .etq-img{grid-row:span 5;display:flex;flex-direction:column;align-items:center;gap:4px}.etq-img .foto{grid-row:auto}.etq-img .can{margin:0}
@@ -2600,7 +2618,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612300313"></script>
+<script src="skins/skins.js?v=202612300329"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11244,6 +11262,24 @@ function hojaFiltros(emp) {
   h.querySelector("#fxProdQ").oninput = listar;
   h.querySelector("#fxProdL").onchange = (e) => { const i = e.target.closest("[data-pp]"); if (!i) return; elegidos = i.checked ? [...elegidos, i.dataset.pp] : elegidos.filter((x) => x !== i.dataset.pp); ponerT(); };
   h.querySelector("#fxProdN").onclick = () => { elegidos = []; ponerT(); listar(); };
+  // Dos pasos, como los ajustes del teléfono: primero la lista de grupos con lo elegido en cada uno; al tocar un grupo
+  // se pasa a sus opciones, una por renglón. Los controles son los mismos de siempre: solo cambia cómo se muestran.
+  { const cu = h.querySelector(".fx-cuerpo"), grupos = [...cu.querySelectorAll(":scope > fieldset.fx-g")], tit = h.querySelector(".cajon-cab h2");
+    cu.classList.add("fx-dos");
+    const lista = document.createElement("div"); lista.className = "fx-lst"; cu.prepend(lista);
+    const volver = document.createElement("button"); volver.type = "button"; volver.className = "fx-volver"; volver.textContent = "‹ Todos los filtros"; cu.prepend(volver);
+    const resumen = (g) => { if (g.querySelector("#fxProdT")) return [h.querySelector("#fxProdT").textContent, elegidos.length > 0];
+      const sel = [...g.querySelectorAll("input:checked")], act = sel.filter((i) => i.type === "checkbox" ? (i.name.startsWith("fxs_") || i.value !== "") : (i.value !== "" && i.value !== "todas"));
+      const txt = (i) => i.nextElementSibling?.textContent?.trim() ?? "";
+      return [act.length > 1 ? `${act.length} elegidos` : act.length === 1 ? txt(act[0]) : sel.length ? txt(sel[0]) : "Ninguno", act.length > 0]; };
+    const ver = (i) => { lista.hidden = i != null; volver.hidden = i == null; grupos.forEach((g, j) => g.hidden = j !== i); tit.textContent = i == null ? "Filtrar" : grupos[i].querySelector("legend")?.textContent ?? "Filtrar";
+      if (i == null) lista.innerHTML = grupos.map((g, j) => { const [t, on] = resumen(g); return `<button type="button" class="fx-fila" data-fxg="${j}"><b>${esc(g.querySelector("legend")?.textContent ?? "")}</b><span class="v${on ? " on" : ""}">${esc(t)}</span><i aria-hidden="true">›</i></button>`; }).join("");
+      cu.scrollTop = 0; };
+    lista.onclick = (e) => { const b = e.target.closest("[data-fxg]"); if (b) ver(Number(b.dataset.fxg)); };
+    volver.onclick = () => ver(null);
+    // En los grupos de una sola opción, elegir ya vuelve a la lista (un toque menos)
+    cu.addEventListener("change", (e) => { if (e.target.type === "radio" && e.target.name !== "fx_dias") setTimeout(() => ver(null), 120); });
+    ver(null); }
   h.querySelector("#fxAplicar").onclick = () => {
     const n = {};
     for (const [k] of FX) {
