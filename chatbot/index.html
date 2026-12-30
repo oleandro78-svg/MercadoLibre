@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301410";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612301849";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1238,6 +1238,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .chat-cab .t{min-width:0;flex:1}.chat-cab .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-cab .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-cab .t{flex:1 1 calc(100% - 60px)}
+.chat-cab .t-nv{display:none}
 @media (min-width:961px){.chat-cab{flex-wrap:nowrap}.chat-cab .venta-cab{display:none}.chat-cab .t{flex:1 1 auto}.chat-cab .acc-cab{flex-wrap:nowrap;flex:none}}
 .acc-cab{margin-left:auto}
 .m-chat .estado{margin:12px 22px 0;border-radius:var(--r-m);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
@@ -1694,6 +1695,13 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
      y su contenido entra justo, el navegador frena el gesto ahí (overscroll-behavior) y la pantalla no baja. */
   #cpFac,#cpDin,#cpEnt,#cpVen{overflow-y:visible;overscroll-behavior:auto}
   .msj.ver-lista .m-chat{display:none}.msj.ver-chat .m-lista{display:none}
+  /* Con una venta abierta no va la franja de arriba (Menú, avisos, ayuda, foto): ahí no aporta y quita lugar */
+  body:has(.msj.ver-chat) .barra-movil{display:none}
+  .msj.ver-chat,.msj.ver-chat .m-chat{min-height:100dvh}
+  body:has(.msj.ver-chat) .chat-alertas{top:0}
+  .chat-cab .t-nv{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--piz);margin-top:2px;white-space:nowrap}
+  .chat-cab .t-nv b{display:inline;color:var(--tinta);font-weight:500;font-variant-numeric:tabular-nums}
+  .chat-cab .t-nv .cp-b{display:inline-flex;margin-left:4px;vertical-align:0;position:relative}.chat-cab .t-nv .cp-b::after{content:"";position:absolute;inset:-9px}
   .burbujas .b{max-width:85%}
   .chat-cab,.redactar,.burbujas{padding-left:14px;padding-right:14px}.chat-cab{flex-wrap:wrap}.chat-cab .t{flex:1 1 calc(100% - 110px)}
   .m-chat .estado{margin:10px 14px 0}
@@ -2618,7 +2626,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612301410"></script>
+<script src="skins/skins.js?v=202612301849"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -2915,7 +2923,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tema
 function colorBarraSistema() {
   try {
     const cab = document.querySelector(".barra-movil");
-    const el = cab && cab.offsetParent !== null ? cab : document.body;
+    const cv = document.querySelector(".msj.ver-chat .chat-cab");
+    const el = cab && cab.offsetParent !== null ? cab : cv && cv.offsetParent !== null ? cv : document.body;
     const ing = document.getElementById("ingreso");
     let c = ing && !ing.classList.contains("oculto") && ing.offsetParent !== null ? "#0E3B33" : getComputedStyle(el).backgroundColor;
     if (!c || c === "transparent" || c === "rgba(0, 0, 0, 0)") c = getComputedStyle(document.body).backgroundColor;
@@ -10779,6 +10788,8 @@ const etqParaQuien = (c) => c.es_mia || c.para_mi ? `<span class="chip c-simulad
 // Datos de cada módulo: [nombre en el editor, cómo se muestra]. Los de "Etiquetas de color" devuelven su propio chip.
 // Datos de la venta y del envío que se pueden sumar a la etiqueta de Ventas y de Despacho (salen de la orden y del envío de MercadoLibre)
 const ER = (c) => c.envio_raw ?? c.envio ?? {}, EX = (c) => c.extra ?? {};
+// Número de venta en la cabecera de la venta abierta (celular): ocupa el lugar que dejó la franja de arriba
+function nroVentaCab(c) { const n = c.pack_id ?? c.orden_ids?.[0]; return n ? `<div class="t-nv">Venta <b>${esc(String(n))}</b>${etqCopiar(String(n))}</div>` : ""; }
 function etqCp(v, si = "") { return v ? `<span class="cp-par">${esc(v)}${etqCopiar(v)}</span>` : si; }
 const unid = (n) => n == null ? "" : `${num(n)} ${Number(n) === 1 ? "unidad" : "unidades"}`;
 const DATOS_VENTA_MAS = {
@@ -11620,7 +11631,7 @@ function volverLista() {
 function volverLista0() {
   const vista = S.msjId, emp = empMsj();
   S.msjId = null; try { history.replaceState(history.state, "", location.pathname + location.search + "#mensajes"); } catch {}
-  const caja = $(".msj"); if (caja) { caja.classList.remove("ver-chat"); caja.classList.add("ver-lista"); }
+  const caja = $(".msj"); if (caja) { caja.classList.remove("ver-chat"); caja.classList.add("ver-lista"); } colorBarraSistema();
   // La lista que quedó debajo no se vuelve a pedir ni a dibujar: eso repetía la búsqueda en el servidor, redibujaba todo
   // y hacía perder el lugar. Se deja como estaba y solo se pone al día la fila de la venta que se acaba de ver. Los
   // cambios en otras ventas llegan por los avisos en vivo, como siempre.
@@ -12028,7 +12039,7 @@ function pintarChat(d) {
   const conRec = !!(c.mediacion || c.reclamo_ids?.length);
   $("#mChat").innerHTML = `
     <div class="chat-cab">${S.msjDesde?.id === c.id ? `<button class="btn lin chico m-atras m-atras-rec" type="button" aria-label="Volver a ${DESDE_TXT[S.msjDesde.de] ?? "Reclamos"}">${ICONO_M.atras}<span>${DESDE_TXT[S.msjDesde.de] ?? "Reclamos"}</span></button>` : movil ? `<button class="btn lin chico m-atras" type="button" aria-label="Volver a la lista">${ICONO_M.atras}</button>` : ""}
-      ${foto(c.item_thumbnail)}<div class="t"><b>${esc(nombreComp(c))}</b><span class="mut peq">${esc(c.item_titulo ?? "")}</span></div>
+      ${foto(c.item_thumbnail)}<div class="t"><b>${esc(nombreComp(c))}</b><span class="mut peq">${esc(c.item_titulo ?? "")}</span>${nroVentaCab(c)}</div>
       <div class="venta-cab"><b>${pagoTxt(c)}</b><span class="peq">${c.envio_logistica ? tipoEnvio(c) : esc(c.envio_id ? "Envío" : "Sin envío")}${recibida(c) ? `: recibido el ${esc(diaMes(recibida(c)))}` : c.envio_estado ? `: ${esc(estadoEnvioTxt(cEnv))}` : ""}${env.estimada && c.envio_estado !== "delivered" && c.envio_estado !== "cancelled" ? ` · ${envioDemorado(cEnv) ? esc(etqLlega(cEnv)) : `llega ${fechaCorta(env.estimada)}`}` : ""}</span></div>
       <div class="n acc-cab">
         <button type="button" class="acc-i ${c.urgente ? "on urg" : ""}" id="mUrg" aria-pressed="${!!c.urgente}" title="${esc(c.urgente ? `${c.urgente_motivo || "Urgente"}. Tocá para quitarlo` : "Marcar urgente")}">${ICO_ACC.urg}<span>Urgente</span></button>
@@ -12057,6 +12068,7 @@ function pintarChat(d) {
     ${verDinero(c) ? `<div class="c-pane" id="cpDin" hidden><div class="din" id="cDin">${cargandoHTML()}</div></div>` : ""}
     ${c.envio_id || c.estado_orden !== "cancelled" ? `<div class="c-pane" id="cpEnt" hidden><div class="ent-pane"><div id="mEnt"><p class="peq mut" style="margin:0">${buscandoTxt("Buscando la entrega")}</p></div></div></div>` : ""}
     <div class="c-pane" id="cpVen" hidden></div>`;
+  colorBarraSistema();
   if (movil) { rescatarVen(); $("#cpVen")?.appendChild($("#mVen")); }
   const bur = $("#mBur"); bur.scrollTop = bur.scrollHeight;
   escucharInfoMensajes(bur);
