@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300146";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612300226";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1589,7 +1589,7 @@ section.et-seg{display:grid;gap:8px;padding:12px 14px;border-radius:12px;backgro
 .mp-vacio{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:1000;width:min(300px,84%);background:var(--sup);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.2);padding:18px 18px 16px;text-align:center}
 .mp-vacio b{display:block;font-size:17px}.mp-vacio p{margin:4px 0 12px;color:var(--piz);font-size:14px}.mp-vacio p:last-child{margin-bottom:0}
 .mp-vok{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ms) 16%,transparent);color:var(--ms);display:grid;place-items:center;margin:0 auto 8px;font-size:24px;font-weight:700}
-.mp-tot{left:10px;bottom:24px;display:flex;gap:4px 14px;flex-wrap:wrap;padding:7px 12px;font-size:14px;color:var(--piz);max-width:calc(100% - 80px)}.mp-tot b{color:var(--tinta)}
+.mp-tot{left:10px;bottom:24px;display:flex;gap:4px 14px;flex-wrap:wrap;padding:7px 12px;font-size:14px;color:var(--piz);max-width:calc(100% - 80px)}.mp-tot b{color:var(--tinta)}.mp-tot span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mp-c{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}/* Colores propios de cada situación, fijos: no dependen de la apariencia elegida (en alguna, el verde y el azul de la
    marca son el mismo color) y así dos filtros nunca comparten color. */
 .mp-wrap{--ms:#1E8E5A;--mr:#2E5BD0;--md:#C0392B;--mg:#D99A1C}
@@ -2597,7 +2597,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612300146"></script>
+<script src="skins/skins.js?v=202612300226"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -16583,8 +16583,10 @@ async function mapaEntregas(emp, v) {
     q("#mpFil").querySelectorAll("[data-mppl]").forEach((b) => b.onclick = () => { E.pl = b.dataset.mppl; E.fil = "todas"; cambio(); });
     q("#mpFil").querySelectorAll("[data-mpf]").forEach((b) => b.onclick = () => { E.fil = b.dataset.mpf; cambio(); });
     q("#mpFil").querySelectorAll("[data-mpt2]").forEach((b) => b.onclick = () => { const t = b.dataset.mpt2; E.tipos.has(t) ? E.tipos.delete(t) : E.tipos.add(t); if (E.tipos.size === 2) E.tipos.clear(); cambio(); });
-    const vis = visibles(), sin = P.filter((p) => (!p.lat || !p.lng) && pasaTipo(p) && pasaSit(p)).length, nd = vis.filter((p) => p.sit === "dem").length, nr = vis.filter((p) => p.sit === "rep").length;
-    q("#mpTot").innerHTML = `<span><b>${num(vis.length)}</b> ${vis.length === 1 ? "entrega" : "entregas"}</span><span><b>${num(nd)}</b> ${nd === 1 ? "demorada" : "demoradas"}</span><span><b>${num(nr)}</b> en reparto</span>${sin ? `<span>${num(sin)} sin ubicar</span>` : ""}`;
+    const vis = visibles(), sin = P.filter((p) => (!p.lat || !p.lng) && pasaTipo(p) && pasaSit(p)).length, cu = (k) => vis.filter((p) => p.sit === k).length;
+    // Los totales hacen también de referencia de colores: cada situación con su punto, incluidas las reprogramadas
+    const tt = (k, uno, varios) => { const n = cu(k); return `<span><i class="mp-c ${k}"></i><b>${num(n)}</b> ${n === 1 ? uno : varios}</span>`; };
+    q("#mpTot").innerHTML = `<span><b>${num(vis.length)}</b> ${vis.length === 1 ? "entrega" : "entregas"}</span>${tt("salir", "por salir", "por salir")}${tt("rep", "en reparto", "en reparto")}${tt("dem", "demorada", "demoradas")}${tt("rpg", "reprogramada", "reprogramadas")}${sin ? `<span>${num(sin)} sin ubicar</span>` : ""}`;
     // Cartel cuando no queda nada en el plazo elegido (ni por despachar ni en la calle)
     let vc = q("#mpVacio"); const prox = faltan("proximos");
     if (E.cargado && !P.length) { if (!vc) { vc = document.createElement("div"); vc.id = "mpVacio"; vc.className = "mp-vacio"; v.appendChild(vc); }
