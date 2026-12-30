@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300238";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300313";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2600,7 +2600,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612300238"></script>
+<script src="../chatbot/skins/skins.js?v=202612300313"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11466,7 +11466,7 @@ async function abrirConv(id) {
     else if (deBov) return;   // sin conexión: queda a la vista lo guardado
     fallo(err?.message ?? "No respondió el servidor."); return;
   }
-  { const x = sinPersonales(d); MEM_INST.set(claveV, x); BOVEDA.poner(claveV, x, BOVEDA.venceDesde("ventas", d.conversacion?.envio_entregado_at) ?? BOVEDA.sinVencer()); }
+  guardarVentaTel(id, d);
   // Si mientras tanto la persona empezó a escribir sobre lo guardado, se conserva lo escrito
   const txV = deBov ? $("#mTx") : null, escrito = txV && txV.value !== txV.defaultValue ? txV.value : null, conFoco = !!txV && document.activeElement === txV;
   S.msjConv = d;
@@ -11517,12 +11517,20 @@ function tnBloqueEventos(c) {
     caja.querySelectorAll("[data-cp]").forEach((x) => x.onclick = () => { copiarTexto(x.dataset.cp, null); aviso("Copiado"); });
   };
 }
+// La copia de la venta que queda en el teléfono (sin domicilios, teléfonos ni datos fiscales) para abrirla al instante.
+// Se renueva cada vez que llega la versión real: al abrir, al refrescar y después de enviar un mensaje. Si no, la
+// próxima vez se vería primero la conversación vieja y un momento después lo último que se escribió.
+function guardarVentaTel(id, d, emp = empMsj()) {
+  try { const k = BOVEDA.clave("venta", emp, id), x = sinPersonales(d); MEM_INST.set(k, x); BOVEDA.poner(k, x, BOVEDA.venceDesde("ventas", d.conversacion?.envio_entregado_at) ?? BOVEDA.sinVencer()); } catch { /* queda la copia anterior */ }
+}
 // Llegó un mensaje en la conversación abierta: se agrega sin borrar lo que la persona está escribiendo
 async function refrescarConv(id) {
   const tx = $("#mTx");
   const escribiendo = !!tx && !!tx.value.trim() && tx.value !== tx.defaultValue; // con el cuadro vacío no hay nada que cuidar
   const antes = new Set((S.msjConv?.mensajes ?? []).map((m) => String(m.id)));
+  const empR = empMsj();
   const d = await api("mensajes_conversacion", { id }).catch(() => null);
+  if (d) guardarVentaTel(id, d, empR);   // aunque ya se haya salido de la venta: así la próxima vez abre al día
   if (!d || S.msjId !== id || S.tab !== "mensajes") return;
   const nuevos = (d.mensajes ?? []).filter((m) => !antes.has(String(m.id)));
   S.msjConv = d;
@@ -12730,7 +12738,7 @@ function redactarLibre(d) {
     const nombres = [...mats.map((id) => mat.find((m) => Number(m.id) === Number(id))?.titulo).filter(Boolean), ...adj.map((a) => a.nombre)];
     tx.value = ""; bor.listo(); elegidos.clear(); sueltos.length = 0; pintarSueltos(); tx.dispatchEvent(new Event("input"));
     enviarComoWhatsApp({ texto, nombres, boton: b, llamar: () => api("mensaje_enviar", { id: c.id, texto, material_ids: mats, adjuntos: adj }),
-      alSalir: () => { cargarHilos(empMsj()); setTimeout(() => { if (S.msjId === c.id && !$("#mTx")?.value) refrescarConv(c.id); }, 2500); } });
+      alSalir: () => { cargarHilos(empMsj()); setTimeout(() => { if (S.msjId === c.id && $("#mTx")?.value) { const e = empMsj(); api("mensajes_conversacion", { id: c.id }).then((d) => { if (d) guardarVentaTel(c.id, d, e); }).catch(() => {}); } else refrescarConv(c.id); }, 2500); } });
   };
 }
 
