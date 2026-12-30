@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300329";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202612300336";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2618,7 +2618,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202612300329"></script>
+<script src="../chatbot/skins/skins.js?v=202612300336"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11486,12 +11486,19 @@ async function abrirConv(id) {
   const claveV = BOVEDA.clave("venta", empMsj(), id); let llego = false, deBov = false;
   const pedido = api("mensajes_conversacion", { id }).then((x) => { d = x; }, (e) => { err = e; }).finally(() => { llego = true; });
   const g = MEM_INST.get(claveV) ?? await BOVEDA.sacar(claveV);
+  const fases = {};
   if (g && !llego && S.msjId === id && S.tab === "mensajes") {
-    try { S.msjConv = JSON.parse(JSON.stringify(g)); pintarChat(S.msjConv); pintarVenta(S.msjConv); deBov = true; BOVEDA.marca($("#mChat .chat-cab"), true); }
+    try { S.msjConv = JSON.parse(JSON.stringify(g)); pintarChat(S.msjConv); pintarVenta(S.msjConv); deBov = true; BOVEDA.marca($("#mChat .chat-cab"), true); fases.guardado = Date.now() - t0; }
     catch { deBov = false; if ($("#mChat")) $("#mChat").innerHTML = cargandoChat(); if ($("#mVen")) $("#mVen").innerHTML = ""; }
   }
+  // Sin copia en el teléfono (primera vez que se abre): se pide primero lo que ya tiene Mostrador, sin esperar a que el
+  // servidor vuelva a consultar MercadoLibre ni a que la IA escriba un borrador. Se muestra eso y enseguida llega lo completo.
+  if (!deBov && !llego) api("mensajes_conversacion", { id, refrescar: false, borrador: false }).then((x) => {
+    if (!x || llego || deBov || S.msjId !== id || S.tab !== "mensajes") return;
+    try { S.msjConv = x; pintarChat(x); pintarVenta(x); deBov = true; fases.rapido = Date.now() - t0; } catch { /* espera a lo completo */ } }).catch(() => {});
   await pedido;
   const ms = Date.now() - t0;
+  medirTiempo("abrir_venta", { ms, ...fases });
   if (S.msjId !== id || S.tab !== "mensajes") { informarError(new Error(`abrirConv cortado: msjId=${S.msjId} tab=${S.tab} (${ms} ms)`), `abrirConv ${id}`); return; }
   if (err || ms > 8000) informarError(new Error(`abrirConv ${err ? `falló: ${err.message}` : "lento"} (${ms} ms)`), `abrirConv ${id}`);
   // Si no se pudo traer o mostrar, se dice y se ofrece reintentar (nunca queda en "Cargando")
@@ -11580,7 +11587,10 @@ async function refrescarConv(id) {
   bur.innerHTML = burbujas(d.mensajes); chatAlFinal(); cargarMinis(id).then(() => chatAlFinal());
   // Como WhatsApp: sin carteles; el mensaje nuevo aparece abajo y la pantalla baja para mostrarlo
 }
-function volverLista() { volverSub(volverLista0); }
+// Medición temporal de demoras (abrir y salir de una venta), para ver en el registro cuánto tarda de verdad en cada equipo
+function medirTiempo(que, datos) { try { api("diag_lista", { lista: `tiempo_${que}`, motivo: JSON.stringify({ ...datos, movil: anchoMovil(), red: navigator.connection?.effectiveType ?? null }) }).catch(() => {}); } catch { /* sin medir */ } }
+function volverLista() { const t0 = Date.now(), con = S.msjId; volverSub(volverLista0);
+  requestAnimationFrame(() => requestAnimationFrame(() => { const visible = Date.now() - t0; setTimeout(() => medirTiempo("salir_venta", { visible, lista: S.msjTrayendo ? "cargando" : "lista", historial: !!(S.pila.at(-1)?.auto), venta: !!con }), 1500); })); }
 function volverLista0() {
   S.msjId = null; try { history.replaceState(history.state, "", location.pathname + location.search + "#mensajes"); } catch {}
   const caja = $(".msj"); if (caja) { caja.classList.remove("ver-chat"); caja.classList.add("ver-lista"); }
