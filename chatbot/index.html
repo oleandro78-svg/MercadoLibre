@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012038";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012056";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2692,7 +2692,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202701012038"></script>
+<script src="skins/skins.js?v=202701012056"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -14579,7 +14579,7 @@ async function abrirChat(id) {
   };
   escucharMenuChat($("#chMsjs"), st, (accion, m, e) => {
     if (accion === "reaccionar") return reaccionar(m, e);
-    if (accion === "responder") $("#chMsjs").querySelector(`[data-responder="${m.id}"]`)?.click();
+    if (accion === "responder") responderA(m);
     else if (accion === "agendar") agendarMensaje(m, st.miembros);
     else if (accion === "fijar") { const quitar = st.chat?.fijado?.id === m.id; seguro(() => api("chat_fijar_msj", { cliente_id: empChat(), chat_id: id, mensaje_id: quitar ? null : m.id })).then((ok) => { if (ok) { aviso(quitar ? "Ya no está fijado" : "Mensaje fijado"); S.chatRecargar?.(); } }); }
     else if (accion === "hilo") abrirHilo(id, m.id);
@@ -14592,6 +14592,10 @@ async function abrirChat(id) {
       h.querySelector("#chEdOk").onclick = async () => { const r = await seguro(() => api("chat_editar", { cliente_id: empChat(), mensaje_id: m.id, texto: tx2.value })); if (!r) return; h.remove(); if (r.texto) { m.texto = r.texto; m.editado = true; pintar(false); } };
     }
   });
+  // Responder un mensaje: queda citado arriba de la caja (se elige desde el menú del mensaje o deslizándolo)
+  const responderA = (m) => { if (!m) return; st.resp = m;
+      $("#chResp").innerHTML = `<div class="ch-cita-resp"><span><b>Respondiendo a ${esc(m.mio ? "vos" : m.autor)}</b><br>${esc(String(m.texto ?? "").slice(0, 120))}</span><button type="button" class="aviso-x" id="chRespX" aria-label="No responder">×</button></div>`;
+      $("#chRespX").onclick = () => { st.resp = null; $("#chResp").innerHTML = ""; }; tx.focus(); };
   $("#chMsjs").onclick = async (e) => {
     const rb = e.target.closest("[data-responder]"); if (rb) {
       const m = st.msjs.find((x) => x.id === Number(rb.dataset.responder)); st.resp = m;
@@ -14632,7 +14636,7 @@ async function abrirChat(id) {
       ${m.encuesta ? `<div class="ch-enc" role="group" aria-label="Opciones de la encuesta">${(() => { const tot = m.encuesta.opciones.reduce((a, o) => a + o.n, 0); return m.encuesta.opciones.map((o, i) => `<button type="button" class="ch-op" data-voto="${m.id}:${i}" aria-pressed="${m.encuesta.mio === i}"><span class="l"><span>${esc(o.t)}</span><span>${o.n}${o.quienes.length ? ` · ${esc(o.quienes.join(", "))}` : ""}</span></span><span class="bar"><i style="width:${tot ? Math.round(o.n * 100 / tot) : 0}%"></i></span></button>`).join(""); })()}${m.encuesta.faltan.length ? `<div class="ch-x"><span class="ch-chip">Falta votar: ${esc(m.encuesta.faltan.join(", "))}</span></div>` : ""}</div>` : ""}
       ${m.confirmar || m.tarea || m.recordar ? `<div class="ch-x">${m.confirmar ? (m.mio ? `<span class="ch-chip ok">Enterado ${m.enterados?.n ?? 0} de ${m.enterados?.total ?? 0}</span>${m.enterados?.faltan?.length ? `<span class="ch-chip">Faltan: ${esc(m.enterados.faltan.join(", "))}</span>` : ""}` : m.enterado ? `<span class="ch-chip ok">Enterado ✓</span>` : `<button type="button" class="ch-bt" data-enterado="${m.id}">Enterado</button>`) : ""}${m.tarea ? `<button type="button" class="ch-chip ${m.tarea.hecha ? "ok" : ""}" data-tarea="${m.id}">${m.tarea.hecha ? "Tarea hecha ✓" : "Tarea"}${m.tarea.quienes.length ? ` · ${esc(m.tarea.quienes.join(", "))}` : ""}${m.tarea.hecha ? "" : ` · ${esc(cuandoChat(m.tarea.inicio))}`}</button>` : ""}${m.recordar ? `<span class="ch-chip">⏰ Te aviso ${esc(cuandoChat(m.recordar))}</span>` : ""}</div>` : ""}
       ${m.hilo ? `<button type="button" class="ch-hilo" data-hilo="${m.id}">${m.hilo.n} ${m.hilo.n === 1 ? "respuesta" : "respuestas"} · última de ${esc(m.hilo.autor)} ›</button>` : ""}
-      <span class="ch-pie"><button type="button" class="ch-acc" data-responder="${m.id}">Responder</button><button type="button" class="ch-acc" data-agendar="${m.id}">Agendar</button>${m.editado ? `<span class="ch-edit">Editado</span>` : ""}<span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span>${st.reac?.[m.id]?.length ? `<button type="button" class="ch-reac" data-reac="${m.id}" aria-label="Ver quién reaccionó">${st.reac[m.id].map((g) => `<span>${g.e}</span>`).join("")}${st.reac[m.id].reduce((a, g) => a + g.n, 0) > 1 ? `<em>${st.reac[m.id].reduce((a, g) => a + g.n, 0)}</em>` : ""}</button>` : ""}</div>`;
+      <span class="ch-pie">${m.editado ? `<span class="ch-edit">Editado</span>` : ""}<span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span>${st.reac?.[m.id]?.length ? `<button type="button" class="ch-reac" data-reac="${m.id}" aria-label="Ver quién reaccionó">${st.reac[m.id].map((g) => `<span>${g.e}</span>`).join("")}${st.reac[m.id].reduce((a, g) => a + g.n, 0) > 1 ? `<em>${st.reac[m.id].reduce((a, g) => a + g.n, 0)}</em>` : ""}</button>` : ""}</div>`;
   };
   const pintar = (todo) => {
     const box = $("#chMsjs"); if (!box) return;
