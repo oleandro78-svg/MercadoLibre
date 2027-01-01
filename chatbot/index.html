@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012028";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012038";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2692,7 +2692,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202701012028"></script>
+<script src="skins/skins.js?v=202701012038"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -14174,6 +14174,7 @@ function enlazarListaChats() {
     const bm = e.target.closest("[data-cbmsj]");
     if (bm) { const m = S.chatBus.res.mensajes[Number(bm.dataset.cbmsj)]; S.chatBus.ver = { chat: m.chat_id, id: m.id }; abrirChat(m.chat_id); return; }
     if (e.target.closest("[data-miest]")) { ponerEstadoChat(); return; }
+    const pe = e.target.closest("[data-persona]"); if (pe) { if (pe.disabled) return; pe.disabled = true; seguro(() => api("chat_nuevo", { cliente_id: empChat(), miembros: [pe.dataset.persona] })).then((n) => { pe.disabled = false; if (!n?.id) return; if (S.chatBus) S.chatBus.ver = null; S.chatListaEmp = null; abrirChat(n.id); cargarChats(); }); return; }
     const b = e.target.closest("[data-chat],[data-citas]"); if (!b) return; if (S.chatBus) S.chatBus.ver = null; if (b.dataset.citas) abrirCitas(); else abrirChat(Number(b.dataset.chat)); };
 }
 // Lista de chats como la pantalla principal de WhatsApp: búsqueda, filtros (Todos, No leídos, Grupos) y globito verde
@@ -14239,9 +14240,13 @@ function pintarListaChats() {
   const chats = r.chats.filter((c) => (!q || `${c.nombre} ${c.ultimo?.texto ?? ""}`.toLowerCase().includes(q)) && (f !== "noleidos" || c.no_leidos) && (f !== "grupos" || (c.tipo !== "directo" && c.tipo !== "propio")) && (f !== "personas" || c.tipo === "directo")).sort((a, b) => (b.tipo === "propio" ? 2 : b.fijado ? 1 : 0) - (a.tipo === "propio" ? 2 : a.fijado ? 1 : 0));
   const estDe = (c) => { if (c.tipo !== "directo") return ""; const o = (c.miembros ?? []).find((x) => x.id !== S.chatYo?.id), e = o && r.estados?.[o.id]; return e ? `<span class="ch-est">${esc(e.texto)}</span>` : ""; };
   const miEst = r.estados?.[S.chatYo?.id];
+  // Toda la gente del equipo está en la lista, aunque nunca se le haya escrito: al tocarla se abre el chat de a dos
+  const conChat = new Set(r.chats.filter((c) => c.tipo === "directo").flatMap((c) => (c.miembros ?? []).map((x) => x.id)));
+  const sinChat = f === "todos" || f === "personas" ? (r.equipo ?? []).filter((p) => p.id !== S.chatYo?.id && !conChat.has(p.id) && (!q || p.nombre.toLowerCase().includes(q))) : [];
   const citas = !q && (f === "todos" || (f === "noleidos" && r.citas));
   $("#chLista").innerHTML = (citas ? `<button type="button" class="ch-it ${S.chatCitas ? "on" : ""}" data-citas="1"><i class="av av-n" aria-hidden="true">@</i><span class="ch-tx"><b>Te citaron en notas</b><span class="ch-l2"><span class="mut ch-ult">Notas internas donde te nombraron</span>${r.citas ? `<span class="cuenta-n">${r.citas}</span>` : ""}</span></span></button>` : "") + chats.map((c) => `<button type="button" class="ch-it ${c.id === S.chatId ? "on" : ""}" data-chat="${c.id}">${avatar(c.nombre, c.tipo)}<span class="ch-tx"><span class="ch-l1"><b>${esc(c.nombre)}${estDe(c)}</b><span class="ch-hora ${c.no_leidos ? "nl" : ""}">${c.fijado ? `<svg class="ch-fijo" viewBox="0 0 16 16" role="img" aria-label="Fijado"><path d="M9.5 1.5l5 5-2 .7-2.6 2.6.3 3.2-1 1-3-3-3.7 3.5-.5-.5L5.5 10l-3-3 1-1 3.2.3 2.6-2.6z"/></svg>` : ""}${c.ultimo ? horaCorta(c.ultimo.fecha) : ""}</span></span><span class="ch-l2"><span class="mut ch-ult">${c.ultimo ? `${c.tipo !== "directo" || c.ultimo.autor === "Vos" ? `${esc(c.ultimo.autor)}: ` : ""}${esc(c.ultimo.texto || "Ficha compartida")}` : c.tipo === "general" ? "Todo el equipo" : "Sin mensajes todavía"}</span>${c.no_leidos ? `<span class="cuenta-n">${c.no_leidos}</span>` : ""}</span></span></button>`).join("")
-    + (!chats.length ? `<p class="wa-vacio">${q ? "No hay chats con eso." : f === "noleidos" ? "No hay chats sin leer." : f === "grupos" ? "No hay grupos." : f === "personas" ? "No hay chats con personas." : "Todavía no hay chats."}</p>` : "");
+    + sinChat.map((p) => `<button type="button" class="ch-it" data-persona="${esc(p.id)}">${avatar(p.nombre, "directo")}<span class="ch-tx"><span class="ch-l1"><b>${esc(p.nombre)}${r.estados?.[p.id] ? `<span class="ch-est">${esc(r.estados[p.id].texto)}</span>` : ""}</b></span><span class="ch-l2"><span class="mut ch-ult">Sin mensajes todavía</span></span></span></button>`).join("")
+    + (!chats.length && !sinChat.length ? `<p class="wa-vacio">${q ? "No hay chats con eso." : f === "noleidos" ? "No hay chats sin leer." : f === "grupos" ? "No hay grupos." : f === "personas" ? "No hay chats con personas." : "Todavía no hay chats."}</p>` : "");
   if (!q && f === "todos") $("#chLista").insertAdjacentHTML("afterbegin", `<button type="button" class="ch-it" data-miest="1"><i class="av av-n" aria-hidden="true">●</i><span class="ch-tx"><b>Tu estado</b><span class="ch-l2"><span class="mut ch-ult">${miEst ? `${esc(miEst.texto)}${miEst.hasta ? ` · hasta ${esc(cuandoChat(miEst.hasta))}` : ""}` : "Contales a los demás en qué estás"}</span></span></span></button>`);
 }
 function marcarLista(sel) { document.querySelectorAll("#chLista .ch-it").forEach((x) => x.classList.toggle("on", x.matches(sel))); const c = $(".cht"); if (c) { c.classList.add("ver-chat"); c.classList.remove("ver-lista"); altoChat(); setTimeout(altoChat, 300); } }
