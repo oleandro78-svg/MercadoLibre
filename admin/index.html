@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202701011731";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202701011818";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1285,6 +1285,9 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .ig-fila .av{flex:none}.ig-mas{background:var(--pino)!important;color:var(--sobre-pino)!important;font-size:20px}
 .ig-t{flex:1;min-width:0;display:flex;flex-direction:column}.ig-t b{font-size:15px;font-weight:600}.ig-t span{font-size:13px;color:var(--piz)}.ig-linea{color:var(--pino)!important;font-weight:500}
 .ig-tag{font-size:11.5px;background:var(--pino-2);color:var(--pino-t);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.ig-dv{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;border-bottom:1px solid var(--linea);font-size:14.5px}.ig-dv span:first-child{color:var(--piz)}.ig-dv span:last-child{text-align:right}
+.ch-edit{font-style:italic}.ch-fijo{width:12px;height:12px;fill:var(--piz);margin-right:4px;vertical-align:-1px}
+.ch-pts{position:relative}.ch-pts summary{list-style:none;font-size:18px;line-height:1;padding:6px 12px}.ch-pts summary::-webkit-details-marker{display:none}.ch-pts .menu-l{right:0;left:auto;min-width:220px}
 .ig-nota{margin:12px 16px 0;color:var(--piz);font-size:13.5px}
 .ig-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 16px}.ig-gal button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--sup2)}.ig-gal img{width:100%;height:100%;object-fit:cover;display:block}
 .ig-fichas{display:grid;gap:8px;padding:6px 16px}
@@ -2666,7 +2669,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202701011731"></script>
+<script src="../chatbot/skins/skins.js?v=202701011818"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11785,6 +11788,9 @@ const haceInfo = (t) => {
   if (d.toDateString() === ayer.toDateString()) return `ayer, ${h}`;
   return `${d.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: d.getFullYear() === hoy.getFullYear() ? undefined : "numeric" })}, ${h}`;
 };
+const ICO_EDITAR_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+// Un mensaje propio con texto se puede corregir durante los minutos que fija la configuración (0 = nunca)
+const sePuedeEditar = (m, st) => !!(m.mio && m.texto && !m.aviso && st.editarMin > 0 && Date.now() - new Date(m.fecha).getTime() < st.editarMin * 60000);
 const ICO_INFO_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6M12 7.6v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICO_COPIAR_WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>`;
 function infoMensaje(m) {
@@ -11871,7 +11877,7 @@ function escucharMenuChat(caja, st, accion) {
     const m = st.msjs.find((x) => `cm-${x.id}` === b.id); if (!m || m.aviso) return;
     const mia = (st.reac?.[m.id] ?? []).find((x) => x.yo)?.e;
     const pie = `<div class="mm-emo" role="group" aria-label="Reaccionar">${REAC_FILA.map((e) => `<button type="button" data-mm="emo:${e}" class="${mia === e ? "on" : ""}" aria-label="Reaccionar con ${e}" aria-pressed="${mia === e}">${e}</button>`).join("")}<button type="button" data-mm="mas" class="mm-mas" aria-label="Más emojis">+</button></div>`;
-    abrirMenu(b, [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.imagenes?.length ? [["guardar", ICO_GUARDAR_WA, "Guardar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Agendar"]], async (k) => {
+    abrirMenu(b, [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.imagenes?.length ? [["guardar", ICO_GUARDAR_WA, "Guardar"]] : []), ...(sePuedeEditar(m, st) ? [["editar", ICO_EDITAR_WA, "Editar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Agendar"]], async (k) => {
       if (k === "copiar") { try { await navigator.clipboard.writeText(m.texto); aviso("Mensaje copiado"); } catch { aviso("No se pudo copiar"); } }
       else if (k === "guardar") { for (const u of m.imagenes) await guardarFotoChat(u); }
       else if (k === "info") infoChat(m, st);
@@ -13714,6 +13720,7 @@ function rtEvento(ev, p) {
   if (ev === "preguntas") rtLuego("nhist", () => $("#nhPanel") ? nhCargar() : nhContar(), 1500);
   if (ev === "facturacion") { factEnVivo(p); return; }
   if (ev === "chat") {
+    if (p.editado) { if (S.tab === "chat" && S.chatId === p.chat && S.chatRecargar) S.chatRecargar(); else if (S.tab === "chat") rtLuego("chatl", cargarChats, 300); return; }
     if (S.tab === "chat") { if (S.chatId === p.chat && S.chatTraer) rtLuego("chatm", () => S.chatTraer(true), 30); rtLuego("chatl", cargarChats, 300); }
     if (p.autor_id !== yo && !(S.tab === "chat" && S.chatId === p.chat && !document.hidden)) { sonar(); aviso(p.nuevo ? `${p.autor} te sumó a ${p.grupo}` : p.grupo ? `${p.autor} escribió en ${p.grupo}` : `${p.autor} te escribió`); }
     rtLuego("chatc", contarChat, 400);
@@ -14188,9 +14195,9 @@ function pintarListaChats() {
     return;
   }
   const q = ($("#chBus")?.value ?? "").trim().toLowerCase(), f = S.chatFil ?? "todos";
-  const chats = r.chats.filter((c) => (!q || `${c.nombre} ${c.ultimo?.texto ?? ""}`.toLowerCase().includes(q)) && (f !== "noleidos" || c.no_leidos) && (f !== "grupos" || c.tipo !== "directo"));
+  const chats = r.chats.filter((c) => (!q || `${c.nombre} ${c.ultimo?.texto ?? ""}`.toLowerCase().includes(q)) && (f !== "noleidos" || c.no_leidos) && (f !== "grupos" || c.tipo !== "directo")).sort((a, b) => (b.fijado ? 1 : 0) - (a.fijado ? 1 : 0));
   const citas = !q && (f === "todos" || (f === "noleidos" && r.citas));
-  $("#chLista").innerHTML = (citas ? `<button type="button" class="ch-it ${S.chatCitas ? "on" : ""}" data-citas="1"><i class="av av-n" aria-hidden="true">@</i><span class="ch-tx"><b>Te citaron en notas</b><span class="ch-l2"><span class="mut ch-ult">Notas internas donde te nombraron</span>${r.citas ? `<span class="cuenta-n">${r.citas}</span>` : ""}</span></span></button>` : "") + chats.map((c) => `<button type="button" class="ch-it ${c.id === S.chatId ? "on" : ""}" data-chat="${c.id}">${avatar(c.nombre, c.tipo)}<span class="ch-tx"><span class="ch-l1"><b>${esc(c.nombre)}</b><span class="ch-hora ${c.no_leidos ? "nl" : ""}">${c.ultimo ? horaCorta(c.ultimo.fecha) : ""}</span></span><span class="ch-l2"><span class="mut ch-ult">${c.ultimo ? `${c.tipo !== "directo" || c.ultimo.autor === "Vos" ? `${esc(c.ultimo.autor)}: ` : ""}${esc(c.ultimo.texto || "Ficha compartida")}` : c.tipo === "general" ? "Todo el equipo" : "Sin mensajes todavía"}</span>${c.no_leidos ? `<span class="cuenta-n">${c.no_leidos}</span>` : ""}</span></span></button>`).join("")
+  $("#chLista").innerHTML = (citas ? `<button type="button" class="ch-it ${S.chatCitas ? "on" : ""}" data-citas="1"><i class="av av-n" aria-hidden="true">@</i><span class="ch-tx"><b>Te citaron en notas</b><span class="ch-l2"><span class="mut ch-ult">Notas internas donde te nombraron</span>${r.citas ? `<span class="cuenta-n">${r.citas}</span>` : ""}</span></span></button>` : "") + chats.map((c) => `<button type="button" class="ch-it ${c.id === S.chatId ? "on" : ""}" data-chat="${c.id}">${avatar(c.nombre, c.tipo)}<span class="ch-tx"><span class="ch-l1"><b>${esc(c.nombre)}</b><span class="ch-hora ${c.no_leidos ? "nl" : ""}">${c.fijado ? `<svg class="ch-fijo" viewBox="0 0 16 16" role="img" aria-label="Fijado"><path d="M9.5 1.5l5 5-2 .7-2.6 2.6.3 3.2-1 1-3-3-3.7 3.5-.5-.5L5.5 10l-3-3 1-1 3.2.3 2.6-2.6z"/></svg>` : ""}${c.ultimo ? horaCorta(c.ultimo.fecha) : ""}</span></span><span class="ch-l2"><span class="mut ch-ult">${c.ultimo ? `${c.tipo !== "directo" || c.ultimo.autor === "Vos" ? `${esc(c.ultimo.autor)}: ` : ""}${esc(c.ultimo.texto || "Ficha compartida")}` : c.tipo === "general" ? "Todo el equipo" : "Sin mensajes todavía"}</span>${c.no_leidos ? `<span class="cuenta-n">${c.no_leidos}</span>` : ""}</span></span></button>`).join("")
     + (!chats.length ? `<p class="wa-vacio">${q ? "No hay chats con eso." : f === "noleidos" ? "No hay chats sin leer." : f === "grupos" ? "No hay grupos." : "Todavía no hay chats."}</p>` : "");
 }
 function marcarLista(sel) { document.querySelectorAll("#chLista .ch-it").forEach((x) => x.classList.toggle("on", x.matches(sel))); const c = $(".cht"); if (c) { c.classList.add("ver-chat"); c.classList.remove("ver-lista"); altoChat(); setTimeout(altoChat, 300); } }
@@ -14372,6 +14379,11 @@ async function abrirChat(id) {
     if (accion === "reaccionar") return reaccionar(m, e);
     if (accion === "responder") $("#chMsjs").querySelector(`[data-responder="${m.id}"]`)?.click();
     else if (accion === "agendar") agendarMensaje(m, st.miembros);
+    else if (accion === "editar") {
+      const h = cajon(`<div class="cajon-cab"><h2>Corregir el mensaje</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div><textarea id="chEdTx" rows="5" maxlength="4000" style="width:100%">${esc(m.texto)}</textarea><p class="et-nota">Queda marcado como «Editado» para todos.</p><div class="fila" style="margin-top:10px"><div class="n"><button class="btn pri chico" type="button" id="chEdOk">Guardar</button></div></div>`, true);
+      const tx2 = h.querySelector("#chEdTx"); tx2.focus(); tx2.setSelectionRange(tx2.value.length, tx2.value.length);
+      h.querySelector("#chEdOk").onclick = async () => { const r = await seguro(() => api("chat_editar", { cliente_id: empChat(), mensaje_id: m.id, texto: tx2.value })); if (!r) return; h.remove(); if (r.texto) { m.texto = r.texto; m.editado = true; pintar(false); } };
+    }
   });
   $("#chMsjs").onclick = async (e) => {
     const rb = e.target.closest("[data-responder]"); if (rb) {
@@ -14404,7 +14416,7 @@ async function abrirChat(id) {
       ${m.imagenes?.length ? `<div class="ch-fotos">${m.imagenes.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto" loading="lazy"></a>`).join("")}</div>` : ""}
       ${m.texto ? `<div class="ch-tx ${soloEmojis(m.texto) ? "ch-emo-solo" : ""}">${textoChat(m.texto, nombres)}</div>` : ""}
       ${(m.fichas ?? []).map((f) => fichaHtml(f)).join("")}
-      <span class="ch-pie"><button type="button" class="ch-acc" data-responder="${m.id}">Responder</button><button type="button" class="ch-acc" data-agendar="${m.id}">Agendar</button><span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span>${st.reac?.[m.id]?.length ? `<button type="button" class="ch-reac" data-reac="${m.id}" aria-label="Ver quién reaccionó">${st.reac[m.id].map((g) => `<span>${g.e}</span>`).join("")}${st.reac[m.id].reduce((a, g) => a + g.n, 0) > 1 ? `<em>${st.reac[m.id].reduce((a, g) => a + g.n, 0)}</em>` : ""}</button>` : ""}</div>`;
+      <span class="ch-pie"><button type="button" class="ch-acc" data-responder="${m.id}">Responder</button><button type="button" class="ch-acc" data-agendar="${m.id}">Agendar</button>${m.editado ? `<span class="ch-edit">Editado</span>` : ""}<span>${new Date(m.fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</span>${tilde(m)}</span>${st.reac?.[m.id]?.length ? `<button type="button" class="ch-reac" data-reac="${m.id}" aria-label="Ver quién reaccionó">${st.reac[m.id].map((g) => `<span>${g.e}</span>`).join("")}${st.reac[m.id].reduce((a, g) => a + g.n, 0) > 1 ? `<em>${st.reac[m.id].reduce((a, g) => a + g.n, 0)}</em>` : ""}</button>` : ""}</div>`;
   };
   const pintar = (todo) => {
     const box = $("#chMsjs"); if (!box) return;
@@ -14442,7 +14454,7 @@ async function abrirChat(id) {
       // Lo que se mostró desde el teléfono se reemplaza por lo que manda el servidor
       if (primera && st.deBoveda) { st.msjs = []; st.deBoveda = false; BOVEDA.marca($("#chMsjs")?.closest(".m-chat")?.querySelector(".chat-cab"), false); }
       const reacAntes = JSON.stringify(st.reac ?? {});
-      st.chat = r.chat; st.miembros = r.miembros; if (r.reacciones) st.reac = r.reacciones;
+      st.chat = r.chat; st.miembros = r.miembros; if (r.reacciones) st.reac = r.reacciones; if (r.editar_min != null) st.editarMin = Number(r.editar_min);
       // Nunca agregar dos veces el mismo mensaje
       const ya = new Set(st.msjs.map((m) => m.id)), nuevos = r.mensajes.filter((m) => !ya.has(m.id));
       if (nuevos.length) { st.msjs = [...st.msjs, ...nuevos]; }
@@ -14452,10 +14464,13 @@ async function abrirChat(id) {
       $("#chMsjs")?.classList.toggle("grupo", r.chat.tipo !== "directo");
       $("#chMiem").textContent = r.chat.tipo === "directo" ? "" : r.miembros.map((x) => x.id === S.chatYo?.id ? "Vos" : x.nombre).join(", ");
       if (primera) {
-        // Tocar el nombre del grupo abre «Info del grupo» (como en WhatsApp). Los chats de a dos no tienen.
-        const cabInfo = $("#chConv .chat-cab"); if (cabInfo) { const esG = r.chat.tipo !== "directo"; cabInfo.classList.toggle("ch-con-info", esG);
-          cabInfo.onclick = esG ? (e) => { if (e.target.closest(".m-atras, #chAcc button")) return; infoGrupo(r.chat.id); } : null;
-          const zona = cabInfo.querySelector(".t"); if (zona && esG) { zona.setAttribute("role", "button"); zona.tabIndex = 0; zona.setAttribute("aria-label", `Info del grupo ${r.chat.nombre}`); zona.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); infoGrupo(r.chat.id); } }; } }
+        // Tocar el nombre abre la info: del grupo, o de la persona en un chat de a dos. Los tres puntos tienen lo mismo a mano.
+        const cabInfo = $("#chConv .chat-cab"), esG = r.chat.tipo !== "directo", otro = esG ? null : r.miembros.find((x) => x.id !== S.chatYo?.id);
+        $("#chAcc").innerHTML = `<details class="menu-p ch-pts"><summary class="btn lin chico" aria-label="Más opciones">⋮</summary><div class="menu-l" role="menu"><button type="button" role="menuitem" data-cpt="info">${esG ? "Info del grupo" : "Ver a la persona"}</button><button type="button" role="menuitem" data-cpt="buscar">Buscar en este chat</button><button type="button" role="menuitem" data-cpt="comp">Fotos y fichas</button><button type="button" role="menuitem" data-cpt="aj">Silenciar o fijar</button>${otro ? `<button type="button" role="menuitem" data-cpt="grupo">Nuevo grupo con ${esc(otro.nombre.split(" ")[0])}</button>` : ""}</div></details>`;
+        $("#chAcc").onclick = (e) => { const b = e.target.closest("[data-cpt]"); if (!b) return; b.closest("details")?.removeAttribute("open"); const k = b.dataset.cpt;
+          if (k === "buscar") buscarEnChat(r.chat.id); else if (k === "grupo") nuevoChat(empChat(), { grupo: true, elegidos: [otro.id] }); else infoGrupo(r.chat.id, k === "info" ? "int" : k); };
+        if (cabInfo) { cabInfo.classList.add("ch-con-info"); cabInfo.onclick = (e) => { if (e.target.closest(".m-atras, #chAcc")) return; infoGrupo(r.chat.id); };
+          const zona = cabInfo.querySelector(".t"); if (zona) { zona.setAttribute("role", "button"); zona.tabIndex = 0; zona.setAttribute("aria-label", `Info de ${r.chat.nombre}`); zona.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); infoGrupo(r.chat.id); } }; } }
       }
       pintar(primera || bajar); fotosGuardadas($("#chMsjs"));
       if (S.chatBus?.ver?.chat === id) marcarBusquedaChat(id, primera);
@@ -14469,6 +14484,8 @@ async function abrirChat(id) {
     S.chatTimer = setTimeout(traer, RT.ok ? 30000 : document.hidden ? 15000 : 3000);
   };
   S.chatTraer = traer;
+  // Alguien corrigió un mensaje: se vuelven a leer los de este chat y se reemplazan los que cambiaron
+  S.chatRecargar = async () => { const r = await api("chat_mensajes", { cliente_id: empChat(), chat_id: id }).catch(() => null); if (!r?.mensajes || S.chatId !== id || !$("#chMsjs")) return; const por = new Map(r.mensajes.map((m) => [m.id, m])); st.msjs = st.msjs.map((m) => por.get(m.id) ?? m); pintar(false); };
   tx.addEventListener("focus", () => { setTimeout(altoChat, 50); setTimeout(altoChat, 350); });
   // Lo que quedó en la cola de envío de este chat vuelve a mostrarse como pendiente
   { const cola = (await BOVEDA.sacar(colaClave(empChat(), id))) ?? []; if (cola.length && S.chatId === id) { st.pend = cola.map((x) => ({ ...x, fotos: [], enCola: !x.err, err: !!x.err })); setTimeout(colaVaciar, 800); } }
@@ -14546,29 +14563,49 @@ function nuevoChat(emp, inicio = null) {
 // INFO DEL GRUPO (al tocar el nombre): integrantes, lo compartido y ajustes. Reglas de Leandro (01/01/2027):
 // «Todo el equipo» y los grupos de trabajo no cambian de nombre ni de integrantes desde acá; no se descarga la conversación.
 const TIPO_CHAT_TXT = { general: "Todo el equipo", trabajo: "Grupo de trabajo", grupo: "Grupo" };
-async function infoGrupo(id) {
+function buscarEnChat(id) { S.chatBus = S.chatBus ?? { f: {} }; S.chatBus.f.chat = id; if (anchoMovil() && S.chatId) volverChats(); setTimeout(() => { buscarChats(); $("#chBus")?.focus(); }, 60); }
+async function infoGrupo(id, tabIni = "int") {
   const v = document.createElement("div"); v.className = "mi-velo ig-velo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Info del grupo");
   v.innerHTML = `<div class="mi-cab"><button type="button" class="mi-volver" aria-label="Volver">←</button><h2>Info del grupo</h2></div><div class="mi-cuerpo ig-cuerpo"><p class="mut">Cargando…</p></div>`;
   document.body.appendChild(v);
   const cerrar = () => { v.remove(); document.removeEventListener("keydown", tecla); };
   const tecla = (e) => { if (e.key === "Escape" && !document.querySelector(".velo")) cerrar(); };
   v.querySelector(".mi-volver").onclick = cerrar; document.addEventListener("keydown", tecla);
-  const E = { tab: "int", r: null };
+  const E = { tab: tabIni, r: null };
   const cargar = async () => { const r = await api("chat_ficha", { cliente_id: empChat(), chat_id: id }).catch((e) => ({ error: e.message })); if (!v.isConnected) return; E.r = r; pintar(); };
   const estado = (m) => { if (!m.visto_at) return "Todavía no entró"; const seg = (Date.now() - new Date(m.visto_at).getTime()) / 1000; return seg < 180 ? `<span class="ig-linea">En línea</span>` : `Visto ${esc(haceInfo(m.visto_at).replace(/^H/, "h").replace(/^J/, "j"))}`; };
   function pintar() {
     const r = E.r, cu = v.querySelector(".ig-cuerpo");
     if (r.error) { cu.innerHTML = `<p class="mut">No se pudo traer la info del grupo: ${esc(r.error)}</p><button class="btn lin chico" type="button" data-ig="otra">Probar de nuevo</button>`; return; }
+    const ajustes = `<button type="button" class="ig-aj" data-ig="sil" role="switch" aria-checked="${r.silenciado}"><span><b>Silenciar los avisos de este ${r.chat.tipo === "directo" ? "chat" : "grupo"}</b><small>No suena ni vibra; los mensajes siguen llegando</small></span><i class="ig-sw${r.silenciado ? " on" : ""}" aria-hidden="true"></i></button>
+        <button type="button" class="ig-aj" data-ig="fijar" role="switch" aria-checked="${r.fijado}"><span><b>Fijar arriba de la lista</b><small>Queda primero en tu lista de chats; los demás no lo ven</small></span><i class="ig-sw${r.fijado ? " on" : ""}" aria-hidden="true"></i></button>`;
+    const compartido = `${r.fotos.length ? `<p class="ig-cnt">Fotos (${r.fotos.length})</p><div class="ig-gal">${r.fotos.map((f, i) => `<button type="button" data-igf="${i}" aria-label="Foto de ${esc(f.de ?? "")}"><img src="${esc(f.url)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+        ${r.fichas.length ? `<p class="ig-cnt">Ventas, reclamos y devoluciones compartidos (${r.fichas.length})</p><div class="ig-fichas">${r.fichas.map((f) => fichaHtml(f)).join("")}</div>` : ""}
+        ${!r.fotos.length && !r.fichas.length ? `<p class="ig-nota">Todavía no se compartieron fotos ni fichas acá.</p>` : ""}`;
+    const acc0 = (k, ico, t, on = false) => `<button type="button" class="ig-acc${on ? " on" : ""}" data-ig="${k}"><span aria-hidden="true">${ico}</span>${t}</button>`;
+    // Chat de a dos: la pantalla es de la otra persona
+    if (r.chat.tipo === "directo") {
+      const q = r.persona; v.querySelector(".mi-cab h2").textContent = "Info de la persona";
+      if (!q) { cu.innerHTML = `<p class="ig-nota">Esta persona ya no está en el equipo.</p>`; return; }
+      if (E.tab === "int") E.tab = "datos";
+      const hor = horarioTexto(q.horario);
+      const pan = E.tab === "datos" ? `${hor ? `<div class="ig-dv"><span>Horario</span><span>${esc(hor)}</span></div>` : ""}${q.desde ? `<div class="ig-dv"><span>En el equipo desde</span><span>${esc(new Date(q.desde).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }))}</span></div>` : ""}
+          <p class="ig-cnt">Grupos en común (${r.comunes.length})</p>${r.comunes.map((g) => `<button type="button" class="ig-fila" data-igc="${g.id}">${avatar(g.nombre, g.tipo)}<span class="ig-t"><b>${esc(g.nombre)}</b><span>${g.integrantes} ${g.integrantes === 1 ? "integrante" : "integrantes"}</span></span></button>`).join("") || `<p class="ig-nota">No comparten ningún grupo.</p>`}`
+        : E.tab === "comp" ? compartido : ajustes;
+      cu.innerHTML = `<div class="ig-cab">${avatar(q.nombre, "directo")}<h3>${esc(q.nombre)}</h3><p>${q.admin ? "Administra el equipo" : "Operador"}${q.trabajo.length ? ` · ${esc(q.trabajo.join(", "))}` : ""}</p><p>${estado(q)}</p></div>
+        <div class="ig-accs">${acc0("buscar", "⌕", "Buscar")}${acc0("sil", r.silenciado ? "🔕" : "🔔", r.silenciado ? "Silenciado" : "Silenciar", r.silenciado)}${acc0("grupocon", "+", "Nuevo grupo")}</div>
+        <div class="ig-tabs" role="tablist">${[["datos", "Datos"], ["comp", "Fotos y fichas"], ["aj", "Ajustes"]].map(([k, t]) => `<button type="button" role="tab" data-igt="${k}" aria-selected="${E.tab === k}">${t}</button>`).join("")}</div>
+        <div class="ig-pan">${pan}</div>`;
+      return;
+    }
     const c = r.chat, p = r.puede, n = r.miembros.length, menu = [p.sumar && ["sumar", "Sumar personas"], p.renombrar && ["nombre", "Cambiar el nombre"], p.describir && ["desc", "Cambiar la descripción"], p.parecido && ["parecido", "Crear un grupo parecido"]].filter(Boolean);
     const acc = (k, ico, t, on = false) => `<button type="button" class="ig-acc${on ? " on" : ""}" data-ig="${k}"><span aria-hidden="true">${ico}</span>${t}</button>`;
     const pan = E.tab === "int" ? `<p class="ig-cnt">${n} ${n === 1 ? "integrante" : "integrantes"}</p>
         ${p.sumar ? `<button type="button" class="ig-fila ig-sumar" data-ig="sumar"><i class="av ig-mas" aria-hidden="true">+</i><span class="ig-t"><b>Sumar personas</b></span></button>` : ""}
         ${r.miembros.map((m) => `<div class="ig-fila">${avatar(m.nombre, "directo")}<span class="ig-t"><b>${m.vos ? "Vos" : esc(m.nombre)}</b><span>${m.admin ? "Administra el equipo" : estado(m)}${m.admin && !m.vos ? ` · ${estado(m)}` : ""}</span></span>${m.creo ? `<span class="ig-tag">Creó el grupo</span>` : ""}${p.quitar && !m.vos ? `<button type="button" class="btn lin chico" data-igq="${esc(m.id)}" data-ign="${esc(m.nombre)}">Quitar</button>` : ""}</div>`).join("")}
         ${c.tipo === "general" ? `<p class="ig-nota">En este grupo está todo el equipo: entra solo quien se suma al negocio y sale quien lo deja.</p>` : c.tipo === "trabajo" ? `<p class="ig-nota">Los integrantes de este grupo salen de los grupos de trabajo de Equipo. Desde acá no se suman ni se quitan.</p>` : ""}`
-      : E.tab === "comp" ? `${r.fotos.length ? `<p class="ig-cnt">Fotos (${r.fotos.length})</p><div class="ig-gal">${r.fotos.map((f, i) => `<button type="button" data-igf="${i}" aria-label="Foto de ${esc(f.de ?? "")}"><img src="${esc(f.url)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-        ${r.fichas.length ? `<p class="ig-cnt">Ventas, reclamos y devoluciones compartidos (${r.fichas.length})</p><div class="ig-fichas">${r.fichas.map((f) => fichaHtml(f)).join("")}</div>` : ""}
-        ${!r.fotos.length && !r.fichas.length ? `<p class="ig-nota">Todavía no se compartieron fotos ni fichas en este grupo.</p>` : ""}`
-      : `<button type="button" class="ig-aj" data-ig="sil" role="switch" aria-checked="${r.silenciado}"><span><b>Silenciar los avisos de este grupo</b><small>No suena ni vibra; los mensajes siguen llegando</small></span><i class="ig-sw${r.silenciado ? " on" : ""}" aria-hidden="true"></i></button>
+      : E.tab === "comp" ? compartido
+      : `${ajustes}
         ${p.salir ? `<button type="button" class="ig-aj ig-pel" data-ig="salir"><span><b>Salir del grupo</b></span></button>` : `<p class="ig-nota">${c.tipo === "general" ? "De «Todo el equipo» no se puede salir." : "De un grupo de trabajo no se sale desde el chat: se maneja en Equipo."}</p>`}`;
     cu.innerHTML = `<div class="ig-cab">${avatar(c.nombre, c.tipo)}<h3>${esc(c.nombre)}</h3><p>${TIPO_CHAT_TXT[c.tipo] ?? "Grupo"} · ${n} ${n === 1 ? "integrante" : "integrantes"}</p>${c.descripcion ? `<p class="ig-desc">${esc(c.descripcion).replace(/\n/g, "<br>")}</p>` : p.describir ? `<button type="button" class="ig-link" data-ig="desc">Agregar una descripción</button>` : ""}</div>
       <div class="ig-accs">${acc("buscar", "⌕", "Buscar")}${acc("sil", r.silenciado ? "🔕" : "🔔", r.silenciado ? "Silenciado" : "Silenciar", r.silenciado)}${p.sumar ? acc("sumar", "+", "Sumar") : ""}${menu.length ? `<details class="menu-p ig-menu"><summary class="ig-acc"><span aria-hidden="true">⋮</span>Más</summary><div class="menu-l" role="menu">${menu.map(([k, t]) => `<button type="button" role="menuitem" data-ig="${k}">${t}</button>`).join("")}</div></details>` : ""}</div>
@@ -14580,11 +14617,14 @@ async function infoGrupo(id) {
     const t = e.target.closest("[data-igt]"); if (t) { E.tab = t.dataset.igt; pintar(); return; }
     const fo = e.target.closest("[data-igf]"); if (fo) { verFotos(r.fotos.map((f) => ({ url: f.url, de: f.de })), Number(fo.dataset.igf)); return; }
     const fi = e.target.closest("[data-ficha]"); if (fi) { cerrar(); abrirFicha(fi); return; }
+    const gc = e.target.closest("[data-igc]"); if (gc) { cerrar(); abrirChat(Number(gc.dataset.igc)); return; }
     const q = e.target.closest("[data-igq]"); if (q) { if (!confirm(`¿Quitar a ${q.dataset.ign} del grupo? Deja de ver los mensajes nuevos.`)) return; if (await seguro(() => api("chat_quitar", { cliente_id: empChat(), chat_id: id, usuario_id: q.dataset.igq }))) { await cargar(); abrirChat(id); } return; }
     const b = e.target.closest("[data-ig]"); if (!b) return; const k = b.dataset.ig; b.closest("details")?.removeAttribute("open");
     if (k === "otra") return cargar();
     if (k === "sil") { const on = !r.silenciado; r.silenciado = on; pintar(); if (!(await seguro(() => api("notif_chat_silenciar", { chat_id: id, silenciado: on })))) { r.silenciado = !on; pintar(); } return; }
-    if (k === "buscar") { cerrar(); S.chatBus = S.chatBus ?? { f: {} }; S.chatBus.f.chat = id; if (anchoMovil() && S.chatId) volverChats(); setTimeout(() => { buscarChats(); $("#chBus")?.focus(); }, 60); return; }
+    if (k === "buscar") { cerrar(); buscarEnChat(id); return; }
+    if (k === "fijar") { const on = !r.fijado; r.fijado = on; pintar(); if (!(await seguro(() => api("chat_fijar", { cliente_id: empChat(), chat_id: id, fijado: on })))) { r.fijado = !on; pintar(); } else cargarChats(); return; }
+    if (k === "grupocon") { cerrar(); nuevoChat(empChat(), { grupo: true, elegidos: [r.persona.id] }); return; }
     if (k === "sumar" || k === "nombre") { cerrar(); opcionesGrupo({ id: c.id, nombre: c.nombre }, r.miembros); return; }
     if (k === "salir") { if (!confirm("¿Salir del grupo? Ya no vas a ver sus mensajes nuevos.")) return; if (await seguro(() => api("chat_salir", { cliente_id: empChat(), chat_id: id }))) { cerrar(); volverChats(); } return; }
     if (k === "desc") { const h = cajon(`<div class="cajon-cab"><h2>Descripción del grupo</h2><button class="btn lin chico" data-cerrar>Cerrar</button></div><textarea id="igDesc" rows="4" maxlength="300" style="width:100%" placeholder="Para qué es este grupo">${esc(c.descripcion ?? "")}</textarea><div class="fila" style="margin-top:12px"><div class="n"><button class="btn pri chico" type="button" id="igDescOk">Guardar</button></div></div>`, true);
