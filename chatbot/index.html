@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701011840";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701011925";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2670,7 +2670,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202701011840"></script>
+<script src="skins/skins.js?v=202701011925"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -4141,7 +4141,7 @@ function pasoAtras() {
 function pasoHist() {
   try { if (history.state?.ov) { S.ovAbierto = false; history.replaceState({ nav: S.pila.length }, "", location.href); } else history.pushState({ nav: S.pila.length }, "", location.href); } catch {}
 }
-const hayEncima = () => !!document.querySelector(".velo, #fnVisor, #riel.abierto, #nhPanel");
+const hayEncima = () => !!document.querySelector(".velo, .mi-velo, #fnVisor, #riel.abierto, #nhPanel");
 // Botones «‹» de una pantalla interna: si se llegó con un paso del historial, se vuelve por el historial
 // Se vuelve en el momento (sin esperar a que el navegador avise) y el paso del historial se descarta por detrás.
 function volverYa() { if (S.ignorarPop || S.volviendo) return; volverLugar(); S.ignorarPop = S.volviendo = true; setTimeout(() => { S.ignorarPop = S.volviendo = false; }, 1500); history.back(); }
@@ -4209,7 +4209,16 @@ const ocupadaAntes = (ms = 1500) => { const a = performance.now(), l = TAREAS.fi
 addEventListener("popstate", (e) => {
   S.popInfo = { entrega: Math.round(performance.now() - e.timeStamp), ...ocupadaAntes() };
   if (S.ignorarPop) { S.ignorarPop = S.volviendo = false; return; }
-  if (S.ovAbierto) { S.cerrandoPorAtras = true; document.querySelectorAll(".velo, #fnVisor").forEach((v) => v.remove()); if ($("#nhPanel")) nhCerrar(); $("#riel")?.classList.remove("abierto"); return; }
+  if (S.ovAbierto) {
+    // Se cierra solo lo de más arriba: una hoja abierta sobre una pantalla de información no se lleva la pantalla
+    const hojas = document.querySelectorAll(".velo, #fnVisor"), info = [...document.querySelectorAll(".mi-velo")].at(-1);
+    if (hojas.length) hojas.forEach((v) => v.remove());
+    else if (info) { const bt = info.querySelector(".mi-volver"); if (bt) bt.click(); if (info.isConnected) info.remove(); }
+    else { if ($("#nhPanel")) nhCerrar(); $("#riel")?.classList.remove("abierto"); }
+    // Si debajo queda otra cosa abierta, vuelve a ocupar su paso del historial para que el próximo Atrás la cierre
+    if (hayEncima()) { try { history.pushState({ ov: 1 }, "", location.href); } catch {} } else S.cerrandoPorAtras = true;
+    return;
+  }
   if (S.pila.length) { volverLugar(); return; }
   if (e.state?.base) {
     if (Date.now() - (S.salirAt ?? 0) < 2500) { history.back(); return; }
