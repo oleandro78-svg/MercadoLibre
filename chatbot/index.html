@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701011818";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701011840";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1439,6 +1439,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .cal-prox{display:grid;gap:6px}.cal-pi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-m);padding:10px 14px}.cal-pi:hover{border-color:var(--cielo)}.cal-pi:focus-visible{outline:2px solid var(--cielo)}
 .cal-pf{display:grid;min-width:92px;font-size:13px;text-transform:capitalize}.cal-pt{display:grid;min-width:0;gap:2px}
 .ev-form{display:grid;gap:12px}.ev-form label{display:grid;gap:4px;font-size:13px}.ev-form input,.ev-form select,.ev-form textarea{width:100%}.ev-fila{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.ev-form .ev-chk{display:flex;align-items:center;gap:8px}.ev-form .ev-chk input{width:auto}
+.nt-men button.nt-grp{border-style:dashed;color:var(--tinta)}
 .nt-men button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 @media (max-width:960px){
   .cht{grid-template-columns:minmax(0,1fr);position:fixed;left:0;right:0;top:var(--cht-top,57px);height:var(--cht-alto,calc(100dvh - 57px));z-index:20;background:var(--papel)}
@@ -2669,7 +2670,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202701011818"></script>
+<script src="skins/skins.js?v=202701011840"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12395,7 +12396,7 @@ async function panelNotas(caja, origen, ref, alContar) {
   const porId = new Map(notas.map((n) => [n.id, n]));
   const corregidas = new Set(notas.map((n) => n.corrige_id).filter(Boolean));
   const fh = (f) => { const e = fechaHoraAR(f); return e ? `${e.dia} ${e.hora}` : ""; };
-  const nombres = [...(r.equipo ?? []).map((m) => m.nombre), "Todos"].sort((a, b) => b.length - a.length);
+  const nombres = [...(r.equipo ?? []).map((m) => m.nombre), ...(r.grupos ?? []).map((g) => g.nombre), "Todos"].sort((a, b) => b.length - a.length);
   const citas = (t) => { let h = esc(t); for (const n of nombres) h = h.replace(new RegExp(`@${esc(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "gi"), (x) => `<b class="nt-cita">${x}</b>`); return h; };
   const TIPO = { pregunta: "Preguntó", venta: "Compró", devolucion: "Devolución" };
   const donde = (o, rf, txt) => o === origen && String(rf) === String(ref) ? `<span class="nt-donde">acá</span>` : `<button type="button" class="nt-ir" data-nir="${o}:${esc(rf)}">en la ${esc(txt ?? o)}</button>`;
@@ -12417,7 +12418,7 @@ async function panelNotas(caja, origen, ref, alContar) {
     <div class="nt-form">
       <div class="nt-ref" data-ncorr-ver hidden></div>
       <textarea placeholder="Escribí una nota para el equipo" aria-label="Nota interna" maxlength="4000"></textarea>
-      <div class="nt-acc"><span class="nt-men" aria-label="Citar a alguien del equipo">${[...(r.equipo ?? []).filter((m) => m.id !== r.yo).map((m) => m.nombre), ...((r.equipo ?? []).length > 1 ? ["Todos"] : [])].map((n) => `<button type="button" data-nmen="${esc(n)}" title="Citarlo en la nota: le llega un aviso">@${esc(n)}</button>`).join("")}</span>
+      <div class="nt-acc"><span class="nt-men" aria-label="Citar a alguien del equipo">${[...(r.equipo ?? []).filter((m) => m.id !== r.yo).map((m) => [m.nombre, "Citarlo en la nota: le llega un aviso", ""]), ...(r.grupos ?? []).map((g) => [g.nombre, `Grupo de trabajo: le llega un aviso a ${g.integrantes === 1 ? "su integrante" : `sus ${g.integrantes} integrantes`}`, " nt-grp"]), ...((r.equipo ?? []).length > 1 ? [["Todos", "Le llega un aviso a todo el equipo", " nt-grp"]] : [])].map(([n, tt, cl]) => `<button type="button" class="${cl.trim()}" data-nmen="${esc(n)}" title="${esc(tt)}">@${esc(n)}</button>`).join("")}</span>
         <span class="n"><button class="btn pri chico" type="button" data-nguardar>Guardar nota</button></span></div>
     </div>`;
   if (S.irNotas) { S.irNotas = false; caja.scrollIntoView({ block: "start" }); }
