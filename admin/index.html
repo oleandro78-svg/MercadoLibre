@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202701011925";</script>
+<script>window.MOSTRADOR_LINK = "dueno"; window.MOSTRADOR_BUILD = "202701011946";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2670,7 +2670,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="../chatbot/skins/skins.js?v=202701011925"></script>
+<script src="../chatbot/skins/skins.js?v=202701011946"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11998,12 +11998,12 @@ async function infoChat(m, st) {
   const leyeron = ps.filter((p) => p.leido), llego = ps.filter((p) => p.entregado && !p.leido), falta = ps.filter((p) => !p.entregado);
   const lista = (l, k) => `<ul class="mi-lista">${l.map((p) => `<li><span>${esc(p.nombre)}</span><span class="mi-val">${p[k] ? haceInfo(p[k]) : k === "leido_at" ? "leído" : "entregado"}</span></li>`).join("")}</ul>`;
   // Grupos: como WhatsApp, una tarjeta "Visto por" y otra "Entregado a", con la foto (iniciales) de cada uno y "N restantes"
-  const persona = (p, k) => `<li class="mi-per">${avPersona(p.nombre)}<span class="mi-per-tx"><span class="mi-per-n">${esc(p.nombre)}</span><span class="mi-per-h">${p[k] ? haceInfo(p[k]) : k === "leido_at" ? "Visto" : "Entregado"}</span></span></li>`;
-  const restan = (n) => n ? `<li class="mi-resto">${n} ${n === 1 ? "restante" : "restantes"}</li>` : "";
-  const tarjeta = (titulo, cls, l, k, resto) => `<div class="mi-tarjeta mi-grupo"><div class="mi-gtit"><span>${titulo}</span><span class="tilde ${cls}">${TILDE2}</span></div><ul class="mi-plista">${l.map((p) => persona(p, k)).join("")}${restan(resto)}</ul></div>`;
+  const persona = (p, k) => `<li class="mi-per">${avPersona(p.nombre)}<span class="mi-per-tx"><span class="mi-per-n">${esc(p.nombre)}</span><span class="mi-per-h">${p[k] ? haceInfo(p[k]) : k === "leido_at" ? "Visto" : k === "sin" ? "Le llega cuando abra la app" : "Entregado"}</span></span></li>`;
+  // Cada persona aparece con su nombre en una sola tarjeta: lo vio, le llegó y no lo vio, o todavía no le llegó
+  const tarjeta = (titulo, cls, l, k, svg = TILDE2, vacio = "Nadie todavía") => `<div class="mi-tarjeta mi-grupo"><div class="mi-gtit"><span>${titulo}</span><span class="tilde ${cls}">${svg}</span></div><ul class="mi-plista">${l.length ? l.map((p) => persona(p, k)).join("") : `<li class="mi-resto">${vacio}</li>`}</ul></div>`;
   const cuerpo = directo && ps.length === 1
     ? `<div class="mi-tarjeta">${fila(TILDE2, "leido", "Leído", ps[0].leido ? (ps[0].leido_at ? haceInfo(ps[0].leido_at) : "sí") : "—")}${fila(TILDE2, "", "Entregado", ps[0].entregado ? (ps[0].entregado_at ? haceInfo(ps[0].entregado_at) : "sí") : "—")}</div>`
-    : tarjeta("Visto por", "leido", leyeron, "leido_at", ps.length - leyeron.length) + tarjeta("Entregado a", "", llego, "entregado_at", falta.length);
+    : tarjeta("Visto por", "leido", leyeron, "leido_at") + tarjeta("Entregado a", "", llego, "entregado_at", TILDE2, leyeron.length && !falta.length ? "Ya lo vieron todos" : "Nadie todavía") + (falta.length ? tarjeta("Todavía no les llegó", "", falta, "sin", TILDE1) : "");
   const tildeBurbuja = ps.length && leyeron.length === ps.length ? `<span class="tilde leido">${TILDE2}</span>` : ps.length && !falta.length ? `<span class="tilde">${TILDE2}</span>` : `<span class="tilde">${TILDE1}</span>`;
   const v = document.createElement("div"); v.className = "mi-velo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Info del mensaje");
   v.innerHTML = `<div class="mi-cab"><button type="button" class="mi-volver" aria-label="Volver">←</button><h2>Info. del mensaje</h2></div>
