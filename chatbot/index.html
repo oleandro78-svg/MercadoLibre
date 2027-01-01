@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012015";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701012022";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -2210,7 +2210,8 @@ td .btn,td.n .btn,.n>.btn{white-space:nowrap}
 .ch-b.ch-lin>.ch-pie{float:right;margin:8px 0 -1px 12px;gap:4px}
 /* Menú del mensaje con la fila de emojis debajo, separada por una raya */
 .mm-menu.mm-con-pie{flex-direction:column;gap:0;padding:4px 4px 2px;border-radius:16px}
-.mm-acc{display:flex;gap:2px;justify-content:space-between}.mm-acc button span{white-space:nowrap}
+.mm-menu.mm-con-pie{max-width:calc(100vw - 16px);box-sizing:border-box}
+.mm-acc{display:flex;gap:2px;justify-content:space-between}.mm-acc button{flex:1 1 0;min-width:min-content;padding-left:4px;padding-right:4px}.mm-acc button span{white-space:normal;text-align:center;line-height:1.15;font-size:12.5px}
 .mm-emo{display:flex;align-items:center;justify-content:space-between;gap:2px;border-top:1px solid var(--linea);margin-top:4px;padding:6px 4px}
 .mm-menu .mm-emo button{min-width:0;width:38px;height:38px;padding:0;flex-direction:row;justify-content:center;font-size:25px;line-height:1;border-radius:50%}
 .mm-menu .mm-emo button.on{background:var(--pino-2)}
@@ -2684,7 +2685,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202701012015"></script>
+<script src="skins/skins.js?v=202701012022"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -11901,16 +11902,21 @@ function escucharMenuChat(caja, st, accion) {
     const m = st.msjs.find((x) => `cm-${x.id}` === b.id); if (!m || m.aviso) return;
     const mia = (st.reac?.[m.id] ?? []).find((x) => x.yo)?.e;
     const pie = `<div class="mm-emo" role="group" aria-label="Reaccionar">${REAC_FILA.map((e) => `<button type="button" data-mm="emo:${e}" class="${mia === e ? "on" : ""}" aria-label="Reaccionar con ${e}" aria-pressed="${mia === e}">${e}</button>`).join("")}<button type="button" data-mm="mas" class="mm-mas" aria-label="Más emojis">+</button></div>`;
-    abrirMenu(b, [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.imagenes?.length ? [["guardar", ICO_GUARDAR_WA, "Guardar"]] : []), ...(sePuedeEditar(m, st) ? [["editar", ICO_EDITAR_WA, "Editar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Crear tarea"],
+    const todas = [["responder", ICO_RESP_WA, "Responder"], ...(m.texto ? [["copiar", ICO_COPIAR_WA, "Copiar"]] : []), ...(m.imagenes?.length ? [["guardar", ICO_GUARDAR_WA, "Guardar"]] : []), ...(sePuedeEditar(m, st) ? [["editar", ICO_EDITAR_WA, "Editar"]] : []), ...(m.mio ? [["info", ICO_INFO_WA, "Info"]] : []), ["agendar", ICO_CAL_WA, "Crear tarea"],
       ...(st.chat?.puede_fijar ? [["fijar", ICO_PIN_CH, st.chat.fijado?.id === m.id ? "Quitar fijado" : "Fijar"]] : []), ...(st.chat && st.chat.tipo !== "propio" ? [["hilo", ICO_HILO_CH, "Responder en hilo"]] : []),
-      ["recordar", ICO_RELOJ_CH, "Recordarme"], ...(st.chat && st.chat.tipo !== "propio" ? [["aguardados", ICO_ESTRELLA_CH, "A Guardados"]] : []), ["reenviar", ICO_REENV_CH, "Reenviar"]], async (k) => {
+      ["recordar", ICO_RELOJ_CH, "Recordarme"], ...(st.chat && st.chat.tipo !== "propio" ? [["aguardados", ICO_ESTRELLA_CH, "A Guardados"]] : []), ["reenviar", ICO_REENV_CH, "Reenviar"]];
+    // En la fila entran cinco botones: los cuatro primeros y «Más», que abre el resto en una lista (así no se sale de la pantalla)
+    const resto = todas.length > 5 ? todas.slice(4) : [];
+    const elegir = async (k) => {
+      if (k === "masop") { abrirMenu(b, resto, elegir, true); return; }
       if (k === "copiar") { try { await navigator.clipboard.writeText(m.texto); aviso("Mensaje copiado"); } catch { aviso("No se pudo copiar"); } }
       else if (k === "guardar") { for (const u of m.imagenes) await guardarFotoChat(u); }
       else if (k === "info") infoChat(m, st);
       else if (k === "mas") hojaEmojis((e) => accion("reaccionar", m, e), mia);
       else if (k.startsWith("emo:")) accion("reaccionar", m, k.slice(4));
       else accion(k, m);
-    }, false, pie);
+    };
+    abrirMenu(b, resto.length ? [...todas.slice(0, 4), ["masop", `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>`, "Más"]] : todas, elegir, false, pie);
   });
   deslizarResponder(caja, (b) => { const m = st.msjs.find((x) => `cm-${x.id}` === b.id); if (m && !m.aviso) accion("responder", m); });
 }
