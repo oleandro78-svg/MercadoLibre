@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mostrador">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202612311405";</script>
+<script>window.MOSTRADOR_LINK = "app"; window.MOSTRADOR_BUILD = "202701011524";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
@@ -1537,7 +1537,7 @@ th.ord-th{cursor:pointer;user-select:none}th.ord-th:hover{color:var(--tinta)}.or
 .rc-vuelta>b{margin-bottom:4px}.rc-vuelta>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.rc-vuelta>div+div{border-top:1px solid var(--linea)}.rc-vuelta>div b{white-space:nowrap}
 .rc-vuelta p{margin:6px 0 0;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}.rc-v-ok{background:var(--pino-2);color:var(--pino-t)}.rc-v-ojo{background:var(--ambar-2);color:var(--ambar-t)}
 .rc-vuelta small{color:var(--piz);font-size:12.5px;margin-top:6px}
-.rc-accs{display:grid!important;gap:8px}.rc-accs .btn{width:100%;justify-content:center}.rc-plazo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--ladrillo);color:#fff}.rc-plazo b{font-size:17px;white-space:nowrap}
+.rc-accs{display:grid!important;gap:8px}.rc-accs.rc-fluye{position:static!important;margin:16px 0;padding:0;background:none;border:0;box-shadow:none}.rc-accs .btn{width:100%;justify-content:center}.rc-plazo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--ladrillo);color:#fff}.rc-plazo b{font-size:17px;white-space:nowrap}
 .rc-acc-f{display:grid;gap:8px;margin-top:12px}.rc-acc-f .btn{width:100%;justify-content:center}.btn.peligro{background:var(--ladrillo);border-color:var(--ladrillo);color:#fff}
 .et{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-size:15px}.et *{min-width:0}.et h3{margin:0 0 6px;font-size:13.5px;color:var(--piz);font-weight:500}
 .et-tipo{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--sup);border:1px solid var(--linea)}.et-tipo b{display:block;font-size:16px}.et-tipo p{margin:2px 0 0;color:var(--piz);font-size:14px;line-height:1.4}
@@ -2632,7 +2632,7 @@ body.fact-sin-totales .fact-tj,body.fact-sin-totales .fact-mono,body.fact-sin-to
 .ec-tnom{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ec-tnom input{flex:1;min-width:0}
 .ec-tg{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--linea);padding:9px 0}.ec-tg span{min-width:0}.ec-tg small{display:block;font-size:12.5px}.ec-tg input{width:104px;flex:none;text-align:right}
 </style>
-<script src="skins/skins.js?v=202612311405"></script>
+<script src="skins/skins.js?v=202701011524"></script>
 </head>
 <body class="verificando">
 <div class="arr-esq" aria-hidden="true"><div class="a-cab"></div><div class="a-cue"><i style="height:26px;width:200px;margin:4px 0 10px"></i><i style="height:13px;width:70%;margin-bottom:18px"></i><div class="panel" style="padding:6px 16px"><div class="esq"><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div><div class="esq-f"><i class="esq-a"></i><div><i class="esq-b"></i><i class="esq-c"></i><i class="esq-d"></i></div></div></div></div></div><div class="a-inf"></div></div>
@@ -12448,6 +12448,9 @@ async function cargarReclamo(id) {
   const pie = lista.find((x) => x.abierto);
   $("#cpRec").querySelector(".rec-pie")?.remove();
   if (pie) $("#cpRec").insertAdjacentHTML("beforeend", accionesReclamo(pie, (S.pvRec === id ? S.pvRecConv : S.msjConv?.conversacion) ?? {}));
+  // Celular: ahí se desliza la página entera y este bloque (costo de la vuelta + botones) es alto; pegado abajo tapaba
+  // media pantalla. Va como una parte más del reclamo, justo antes del historial, así los botones quedan a mano.
+  if (pie && anchoMovil()) { const acc = $("#cpRec").querySelector(".rc-accs"), lts = [...caja.querySelectorAll(".rec-lt")], lt = lts.length === lista.length ? lts[lista.indexOf(pie)] : lts[0], seg = lt?.previousElementSibling?.classList.contains("lt-seg") ? lt.previousElementSibling : lt; acc?.classList.add("rc-fluye"); if (acc && seg) seg.before(acc); }
   enlazarAccionesReclamo(id, pie);
   caja.querySelectorAll("[data-rdev]").forEach((b) => b.onclick = () => { S.devId = Number(b.dataset.rdev); ir("devoluciones"); });
   caja.onclick = async (e) => {
